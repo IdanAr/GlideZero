@@ -8,7 +8,6 @@ namespace Hoverboard.Game.UI
     /// <summary>The four tricks, the board and the outfit.</summary>
     public sealed class LoadoutScreen
     {
-        static readonly string[] Keys = { "A", "S", "D", "F" };
         static readonly string[] Outfits = { "Outfit 1", "Outfit 2", "Outfit 3" };
         static readonly string[] Stats = { "Top speed", "Acceleration", "Grip", "Cornering" };
 
@@ -46,7 +45,7 @@ namespace Hoverboard.Game.UI
                 var area = new Rect(centre - 860f + (i % 2) * 430f, top + 160f + (i / 2) * 150f, 400f, 120f);
                 var key = Array.IndexOf(picks, i);
                 if (ui.Button(area, _tricks[i], key >= 0, 28)) _flow.ToggleTrick(i);
-                if (key >= 0) ui.Label(new Rect(area.x + 14f, area.y + 4f, 80f, 40f), Keys[key], 30,
+                if (key >= 0) ui.Label(new Rect(area.x + 14f, area.y + 4f, 140f, 34f), ControlNames.Tricks[key], 22,
                     color: UiKit.Accent);
             }
 

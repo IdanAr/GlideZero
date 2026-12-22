@@ -220,6 +220,59 @@ namespace Hoverboard.Game.Tests
             Assert.That(() => view.Render(in prev, in cur, 0.5f), Is.Not.AllocatingGCMemory());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Shield_BubbleShowsExactlyWhileTheShieldIsUp(bool night)
+        {
+            var track = night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), night);
+            var bubble = view.Shield;
+            Assert.IsNotNull(bubble);
+            Assert.IsFalse(bubble.activeSelf, "hidden before the first render");
+
+            var r = At(0, 10f);
+            view.Render(in r, in r, 1f);
+            Assert.IsFalse(bubble.activeSelf);
+
+            r.ShieldUp = true;
+            r.ShieldTimer = 12f;
+            view.Render(in r, in r, 1f);
+            Assert.IsTrue(bubble.activeSelf);
+            Assert.AreSame(view.transform, bubble.transform.parent, "on the root, so tricks don't turn it");
+            var material = bubble.GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.Less(material.color.a, 1f);
+            Assert.AreEqual((int)UnityEngine.Rendering.RenderQueue.Transparent, material.renderQueue);
+            Assert.IsTrue(material.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"));
+
+            // The same bubble every time: shown and hidden, never made again.
+            r.ShieldUp = false;
+            r.ShieldTimer = 0f;
+            view.Render(in r, in r, 1f);
+            Assert.IsFalse(bubble.activeSelf);
+            r.ShieldUp = true;
+            view.Render(in r, in r, 1f);
+            Assert.AreSame(bubble, view.Shield);
+            Assert.IsTrue(bubble.activeSelf);
+            Assert.IsNull(bubble.GetComponent<Collider>());
+        }
+
+        [Test]
+        public void Shield_TogglingAllocatesNothing()
+        {
+            var view = Make(TrackLibrary.SkyPark(), Entry(), false);
+            var off = At(0, 10f);
+            var on = off;
+            on.ShieldUp = true;
+            view.Render(in on, in on, 1f);
+            view.Render(in off, in off, 1f);
+
+            Assert.That(() =>
+            {
+                view.Render(in on, in on, 1f);
+                view.Render(in off, in off, 1f);
+            }, Is.Not.AllocatingGCMemory());
+        }
+
         [Test]
         public void NoTrick_PoseIsUpright()
         {

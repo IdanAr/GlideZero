@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Hoverboard.Game.Boot;
+using Hoverboard.Game.Views;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -37,6 +38,9 @@ namespace Hoverboard.Editor
             EditorUtility.SetDirty(glow);
             KeepMaterial("Lit", LitShader);
             KeepMaterial("Unlit", UnlitShader);
+            var translucent = KeepMaterial("UnlitTranslucent", UnlitShader);
+            ViewMaterials.MakeTranslucent(translucent);
+            EditorUtility.SetDirty(translucent);
 
             CreateScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

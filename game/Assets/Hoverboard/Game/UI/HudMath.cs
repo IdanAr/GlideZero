@@ -22,6 +22,31 @@ namespace Hoverboard.Game.UI
             return count <= Counts.Length ? Counts[count - 1] : count.ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// The item slot: the item held, and a raised shield with its whole seconds left,
+        /// rounded up so that it never shows 0 while the shield is still up.
+        /// </summary>
+        public static string ItemText(ItemType held, bool shieldUp, float shieldSeconds)
+        {
+            var item = HeldText(held);
+            if (!shieldUp) return item ?? "No item";
+            var shield = string.Format(CultureInfo.InvariantCulture, "Shield up ({0} s)",
+                Math.Max(1, (int)Math.Ceiling(shieldSeconds - 1e-4f)));
+            return item == null ? shield : item + "    " + shield;
+        }
+
+        static string HeldText(ItemType item)
+        {
+            switch (item)
+            {
+                case ItemType.Shockwave: return $"Shockwave  ({ControlNames.Item})";
+                case ItemType.Slick: return $"Slick  ({ControlNames.Item})";
+                case ItemType.Shield: return $"Shield  ({ControlNames.Item})";
+                case ItemType.Boost: return $"Boost item  ({ControlNames.Item})";
+                default: return null;
+            }
+        }
+
         /// <summary>Minutes, seconds and hundredths.</summary>
         public static string FormatTime(float seconds)
         {

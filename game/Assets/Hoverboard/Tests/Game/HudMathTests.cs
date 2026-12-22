@@ -17,6 +17,22 @@ namespace Hoverboard.Game.Tests
         public void CountdownText_CountsDownThenGo(int tick, string expected) =>
             Assert.AreEqual(expected, HudMath.CountdownText(tick, 180));
 
+        [TestCase(ItemType.None, false, 0f, "No item")]
+        [TestCase(ItemType.Slick, false, 0f, "Slick  (Space / LB)")]
+        [TestCase(ItemType.Shield, false, 0f, "Shield  (Space / LB)")]
+        [TestCase(ItemType.None, true, 15f, "Shield up (15 s)")]
+        [TestCase(ItemType.None, true, 11.2f, "Shield up (12 s)")]
+        [TestCase(ItemType.None, true, 0.01f, "Shield up (1 s)")]
+        [TestCase(ItemType.Boost, true, 3.5f, "Boost item  (Space / LB)    Shield up (4 s)")]
+        public void ItemText_ShowsTheItemAndARaisedShield(ItemType held, bool shieldUp, float seconds, string expected) =>
+            Assert.AreEqual(expected, HudMath.ItemText(held, shieldUp, seconds));
+
+        [Test]
+        public void ControlNames_NameAKeyAndAPadButtonForEachTrickSlot()
+        {
+            CollectionAssert.AreEqual(new[] { "A / Pad A", "S / Pad B", "D / Pad X", "F / Pad Y" }, ControlNames.Tricks);
+        }
+
         [Test]
         public void WrongWay_NeedsASecondOfReversing()
         {

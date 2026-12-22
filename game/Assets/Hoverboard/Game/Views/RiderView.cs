@@ -24,6 +24,9 @@ namespace Hoverboard.Game.Views
         const float GrabTiltDeg = 30f;
         const float BigGrabTiltDeg = 45f;
         const float BlinkRate = 10f;
+        const float ShieldDiameter = 2.4f;
+        const float ShieldCentreHeight = 0.25f;
+        static readonly Color ShieldColor = new Color(0.5f, 0.92f, 1f, 0.28f);
 
         /// <summary>Body and visor, by RiderEntry.Outfit mod 3.</summary>
         static readonly (string body, string visor)[] Outfits =
@@ -37,6 +40,7 @@ namespace Hoverboard.Game.Views
         TrickCatalog _tricks;
         Transform _pose;
         TrailRenderer _trail;
+        GameObject _shield;
         bool _placed;
 
         public int Index { get; private set; }
@@ -48,6 +52,9 @@ namespace Hoverboard.Game.Views
         public Color BoardColor { get; private set; }
 
         internal Transform Pose => _pose;
+
+        /// <summary>The bubble shown while the rider's shield is up.</summary>
+        internal GameObject Shield => _shield;
 
         public static Color BoardColorOf(BoardDefinition board)
         {
@@ -87,6 +94,15 @@ namespace Hoverboard.Game.Views
             var board = Shape(PrimitiveType.Cube, "Board", _pose, new Vector3(0f, -0.38f, 0f),
                 new Vector3(0.7f, 0.12f, 1.8f));
             Paint(board, assets.Own(ViewMaterials.Lit("Board", BoardColor)));
+
+            // On the root, not the pose, so the bubble stays still through tricks and crashes.
+            _shield = Shape(PrimitiveType.Sphere, "Shield", transform, new Vector3(0f, ShieldCentreHeight, 0f),
+                Vector3.one * ShieldDiameter);
+            var shieldRenderer = _shield.GetComponent<MeshRenderer>();
+            shieldRenderer.sharedMaterial = assets.Own(ViewMaterials.Translucent("Shield", ShieldColor));
+            shieldRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            shieldRenderer.receiveShadows = false;
+            _shield.SetActive(false);
 
             if (night) AddNightExtras(assets, board.transform);
         }
@@ -157,6 +173,7 @@ namespace Hoverboard.Game.Views
             _pose.localRotation = PoseRotation(in prev, in cur, t);
             var visible = cur.RespawnTimer <= 0f || ((int)(cur.RespawnTimer * BlinkRate) & 1) == 0;
             if (_pose.gameObject.activeSelf != visible) _pose.gameObject.SetActive(visible);
+            if (_shield.activeSelf != cur.ShieldUp) _shield.SetActive(cur.ShieldUp);
         }
 
         Quaternion PoseRotation(in RiderState prev, in RiderState cur, float t)

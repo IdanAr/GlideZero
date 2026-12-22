@@ -12,16 +12,17 @@ namespace Hoverboard.Game.UI
         const float MapMargin = 30f;
         const float BarWidth = 500f;
 
-        static readonly string[] Keys = { "A", "S", "D", "F" };
-
         readonly RaceRunner _runner;
         readonly MedalStore _medals;
-        readonly string[] _tricks = new string[Keys.Length];
+        readonly string[] _tricks = new string[ControlNames.Tricks.Length];
         Minimap _map;
         WrongWayTimer _wrongWayTimer;
         bool _wrongWay;
         string _best;
         string _targets;
+        // The item slot's text, made again only when what it shows changes.
+        string _itemText;
+        int _itemKey = -1;
 
         public Hud(RaceRunner runner, MedalStore medals)
         {
@@ -37,7 +38,7 @@ namespace Hoverboard.Game.UI
             _wrongWay = false;
 
             var loadout = config.Riders[_runner.LocalRider].Loadout;
-            for (var i = 0; i < _tricks.Length; i++) _tricks[i] = $"{Keys[i]}  {config.Tricks[loadout[i]].Name}";
+            for (var i = 0; i < _tricks.Length; i++) _tricks[i] = $"{ControlNames.Tricks[i]}   {config.Tricks[loadout[i]].Name}";
 
             _best = _targets = null;
             if (config.Mode != RaceMode.TimeAttack) return;
@@ -121,31 +122,33 @@ namespace Hoverboard.Game.UI
             var fill = bar;
             fill.width *= Mathf.Clamp01(rider.BoostStored / config.Tuning.MaxStoredBoost);
             ui.Fill(fill, active ? new Color(1f, 0.9f, 0.3f) : UiKit.Accent);
-            ui.Label(bar, "BOOST  (R)", 22, TextAnchor.MiddleCenter);
+            ui.Label(bar, BoostLabel, 22, TextAnchor.MiddleCenter);
 
             if (config.Mode != RaceMode.Solo) return;
-            ui.Label(new Rect(bar.x, bar.y - 60f, bar.width, 45f), ItemText(rider.HeldItem), 32,
+            ui.Label(new Rect(bar.x - 250f, bar.y - 60f, bar.width + 500f, 45f), ItemText(in rider), 32,
                 TextAnchor.MiddleCenter);
         }
 
-        static string ItemText(ItemType item)
+        const string BoostLabel = "BOOST  (" + ControlNames.Boost + ")";
+
+        string ItemText(in RiderState rider)
         {
-            switch (item)
+            var seconds = rider.ShieldUp ? (int)System.Math.Ceiling(rider.ShieldTimer - 1e-4f) : -1;
+            var key = (int)rider.HeldItem * 1000 + seconds + 1;
+            if (key != _itemKey)
             {
-                case ItemType.Shockwave: return "Shockwave  (Space)";
-                case ItemType.Slick: return "Slick  (Space)";
-                case ItemType.Shield: return "Shield  (Space)";
-                case ItemType.Boost: return "Boost item  (Space)";
-                default: return "No item";
+                _itemKey = key;
+                _itemText = HudMath.ItemText(rider.HeldItem, rider.ShieldUp, rider.ShieldTimer);
             }
+            return _itemText;
         }
 
         void DrawTricks(UiKit ui)
         {
             var top = ui.Height - 230f;
-            ui.Panel(new Rect(20f, top, 280f, 210f));
+            ui.Panel(new Rect(20f, top, 440f, 210f));
             for (var i = 0; i < _tricks.Length; i++)
-                ui.Label(new Rect(40f, top + 10f + i * 48f, 260f, 45f), _tricks[i], 30);
+                ui.Label(new Rect(40f, top + 10f + i * 48f, 420f, 45f), _tricks[i], 30);
         }
 
         void DrawMap(UiKit ui, RaceSimulation sim, int local)

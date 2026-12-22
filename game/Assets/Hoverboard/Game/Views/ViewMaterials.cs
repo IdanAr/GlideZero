@@ -19,13 +19,36 @@ namespace Hoverboard.Game.Views
             if (emission > 0f)
             {
                 material.EnableKeyword("_EMISSION");
+                // No global illumination flag: nothing is baked or lit by these materials.
                 material.SetColor("_EmissionColor", color * emission);
-                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             return material;
         }
 
         public static Material Unlit(string name, Color color) => Create(UnlitShader, name, color);
+
+        /// <summary>An unlit see-through material: the colour's alpha is how solid it is.</summary>
+        public static Material Translucent(string name, Color color) =>
+            MakeTranslucent(Create(UnlitShader, name, color));
+
+        /// <summary>
+        /// What URP's material inspector sets for a Transparent surface with Alpha blending.
+        /// ProjectSetup gives a kept material the same, so a build keeps the shader variant.
+        /// </summary>
+        internal static Material MakeTranslucent(Material material)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            return material;
+        }
 
         /// <summary>Draws both faces, for surfaces with no thickness.</summary>
         public static Material TwoSided(Material material)
