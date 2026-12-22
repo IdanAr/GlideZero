@@ -88,6 +88,32 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Load_UnreadableFile_IsNeverOverwritten()
+        {
+            var good = new MedalStore(_path);
+            good.Record("skypark", 115f, Medal.Gold);
+            good.Record("neon", 125f, Medal.Silver);
+            var before = File.ReadAllBytes(_path);
+
+            MedalStore store;
+            // Held open with no sharing, the file can't be read.
+            using (new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                LogAssert.Expect(LogType.Warning, new Regex("could not be read"));
+                store = new MedalStore(_path);
+            }
+
+            // Released before the record, so only the store itself can keep the file safe.
+            LogAssert.Expect(LogType.Warning, new Regex("not saved"));
+            store.Record("skypark", 100f, Medal.Gold);
+            store.Record("neon", 100f, Medal.Gold);
+
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(_path));
+            Assert.IsFalse(File.Exists(_path + ".tmp"));
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
         public void Save_LeavesNoTempFile()
         {
             var store = new MedalStore(_path);

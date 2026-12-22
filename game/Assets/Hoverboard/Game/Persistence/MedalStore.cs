@@ -28,6 +28,10 @@ namespace Hoverboard.Game.Persistence
 
         readonly string _path;
         Data _data;
+        // The file is there but couldn't be read: saving would replace it with what little
+        // is known now, so nothing is saved until the game starts again.
+        bool _readFailed;
+        bool _warnedNotSaved;
 
         public MedalStore(string filePath)
         {
@@ -86,30 +90,56 @@ namespace Hoverboard.Game.Persistence
             }
             catch (ArgumentException e)
             {
-                var backup = _path + ".corrupt";
-                Debug.LogWarning($"The medal file is corrupt ({e.Message}). It is kept as {backup}.");
-                Attempt(() =>
-                {
-                    if (File.Exists(backup)) File.Delete(backup);
-                    File.Move(_path, backup);
-                });
+                KeepCorrupt(e.Message);
                 return new Data();
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                Debug.LogWarning($"The medal file could not be read: {e.Message}");
+                _readFailed = true;
+                Debug.LogWarning($"The medal file could not be read: {e.Message}. No records are saved until the game restarts.");
                 return new Data();
             }
         }
 
-        void Save() => Attempt(() =>
+        /// <summary>Moves a corrupt file aside, so that a new one can start.</summary>
+        void KeepCorrupt(string reason)
+        {
+            var backup = _path + ".corrupt";
+            try
+            {
+                if (File.Exists(backup)) File.Delete(backup);
+                File.Move(_path, backup);
+                Debug.LogWarning($"The medal file is corrupt ({reason}). It is kept as {backup}.");
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // Left where it is, so a save must not overwrite it either.
+                _readFailed = true;
+                Debug.LogWarning($"The medal file is corrupt ({reason}) and could not be moved aside: {e.Message}. "
+                    + "No records are saved until the game restarts.");
+            }
+        }
+
+        void Save()
+        {
+            if (_readFailed)
+            {
+                if (!_warnedNotSaved)
+                    Debug.LogWarning("The record is not saved: the medal file could not be read, so it is left alone.");
+                _warnedNotSaved = true;
+                return;
+            }
+            Attempt(Write);
+        }
+
+        void Write()
         {
             var temporary = _path + ".tmp";
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path)));
             File.WriteAllText(temporary, JsonUtility.ToJson(_data, true));
             if (File.Exists(_path)) File.Replace(temporary, _path, null);
             else File.Move(temporary, _path);
-        });
+        }
 
         // A disk that can't be written loses a record, not the game.
         static void Attempt(Action write)
