@@ -26,6 +26,12 @@ namespace Hoverboard.Game.Boot
 
         static readonly int[] DefaultLoadout = { 0, 1, 2, 4 };
 
+        /// <summary>
+        /// Spin, Backflip, Corkscrew and Double Back: long tricks, so that a bot that picks one
+        /// step too long can crash on the 25° jumps, and a short one for slow takeoffs.
+        /// </summary>
+        public static readonly IReadOnlyList<int> BotLoadout = Array.AsReadOnly(new[] { 1, 4, 6, 7 });
+
         readonly MedalStore _medals;
         readonly List<int> _picks = new List<int>(DefaultLoadout);
 
@@ -143,7 +149,7 @@ namespace Hoverboard.Game.Boot
                         Name = $"Bot {i}",
                         Stats = BotsUseMyStats ? PlayerStats : default,
                         Board = Boards.Allround,
-                        Loadout = (int[])DefaultLoadout.Clone(),
+                        Loadout = ToArray(BotLoadout),
                         IsBot = true,
                         Difficulty = BotLevel,
                         Outfit = i % 3,
@@ -165,6 +171,13 @@ namespace Hoverboard.Game.Boot
                 Tuning = tuning,
                 Tricks = Tricks,
             };
+        }
+
+        static int[] ToArray(IReadOnlyList<int> list)
+        {
+            var array = new int[list.Count];
+            for (var i = 0; i < array.Length; i++) array[i] = list[i];
+            return array;
         }
 
         void Require(GameScreen screen, GameScreen? or = null)

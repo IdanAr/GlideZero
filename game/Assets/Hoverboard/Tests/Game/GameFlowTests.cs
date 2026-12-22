@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Hoverboard.Game.Boot;
@@ -94,7 +95,7 @@ namespace Hoverboard.Game.Tests
                 Assert.AreEqual($"Bot {i}", bot.Name);
                 Assert.AreEqual(BotDifficulty.Hard, bot.Difficulty);
                 Assert.AreSame(Boards.Allround, bot.Board);
-                CollectionAssert.AreEqual(new[] { 0, 1, 2, 4 }, bot.Loadout);
+                CollectionAssert.AreEqual(GameFlow.BotLoadout, bot.Loadout);
                 Assert.AreEqual(default(RiderStats), bot.Stats);
             }
         }
@@ -194,6 +195,43 @@ namespace Hoverboard.Game.Tests
             finally
             {
                 Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void BotLoadout_IsValid_AndHoldsTheLongTricks()
+        {
+            var tricks = TrickCatalog.Default;
+            var loadout = new List<int>(GameFlow.BotLoadout).ToArray();
+            Assert.IsTrue(tricks.ValidateLoadout(loadout));
+            CollectionAssert.AreEqual(new[] { 1, 4, 6, 7 }, loadout);
+            // The two longest tricks of the catalog are among them.
+            var longest = tricks.All.Select((t, i) => (t.BigSeconds, i)).OrderByDescending(p => p.BigSeconds)
+                .Take(2).Select(p => p.i);
+            CollectionAssert.IsSubsetOf(longest, loadout);
+        }
+
+        /// <summary>
+        /// On every 25° jump, at the speeds a bot takes it, the longest trick that lands leaves
+        /// a longer one that doesn't, so a bot's trick error can crash it there.
+        /// </summary>
+        [Test]
+        public void BotLoadout_OneStepTooLong_CrashesOnThe25DegreeJumps()
+        {
+            var tuning = new TuningSet();
+            var tolerance = StatModel.Derive(default(RiderStats), Boards.Allround, tuning).LandingTolerance;
+            var options = GameFlow.BotLoadout
+                .SelectMany(i => new[] { TrickCatalog.Default[i].SmallSeconds, TrickCatalog.Default[i].BigSeconds })
+                .OrderBy(x => x).ToArray();
+
+            foreach (var track in TrackLibrary.All)
+            foreach (var ramp in track.Ramps.Where(r => MathF.Abs(r.LaunchAngleDeg - 25f) < 0.01f))
+            for (var speed = 24f; speed <= 28f; speed += 1f)
+            {
+                var lands = RampMath.Airtime(speed, ramp, tuning.Gravity) + tolerance;
+                var fits = options.Count(x => x <= lands);
+                Assert.Less(fits, options.Length, $"{track.Id} at {speed} m/s: every trick lands");
+                Assert.Greater(fits, 0, $"{track.Id} at {speed} m/s: no trick lands");
             }
         }
 
