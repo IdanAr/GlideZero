@@ -36,12 +36,13 @@ namespace Hoverboard.Simulation
 
         // Walls and bumps
         /// <summary>
-        /// The fraction of speed a hit takes is WallHitLossHeadOn × (1 − cos angle)^WallHitLossExponent,
-        /// the angle being between the rider's direction of travel and the wall. With 0.9 and
-        /// 0.9: about 2% at a 10° graze, 30% at 45° and 90% head-on.
+        /// The fraction of speed a hit takes is WallHitLossHeadOn × (1 − cos(90° × angle / MaxHeadingDegrees))^WallHitLossExponent,
+        /// the angle being between the rider's direction of travel and the wall: a hit at the
+        /// max heading is head-on. The exponent shapes the curve between: higher makes shallow
+        /// hits cheaper. With 0.9 and 1.05: about 2% at a 10° graze, 35% at 45° and 90% at 75°.
         /// </summary>
         public float WallHitLossHeadOn = 0.9f;
-        public float WallHitLossExponent = 0.9f;
+        public float WallHitLossExponent = 1.05f;
         /// <summary>
         /// m/s² taken off a rider's forward speed on every tick of wall contact, on top of
         /// the hit that starts it; never below 0. 0 makes leaning on a wall free.

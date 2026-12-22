@@ -187,11 +187,15 @@ namespace Hoverboard.Simulation
 
         /// <summary>
         /// The fraction of speed a wall hit takes, for the angle in radians between the
-        /// direction of travel and the wall: none for a graze along it, the most head-on.
+        /// direction of travel and the wall: none for a graze along it, the most head-on. The
+        /// board never points further from the track than the max heading, so a hit at that
+        /// angle is as steep as hits get and counts as head-on.
         /// </summary>
         public static float WallHitLoss(float angle, TuningSet t)
         {
-            var steepness = 1f - MathF.Cos(Math.Clamp(angle, 0f, MathF.PI / 2f));
+            var max = t.MaxHeadingDegrees * MathF.PI / 180f;
+            var share = max > 0f ? Math.Clamp(angle / max, 0f, 1f) : 1f;
+            var steepness = 1f - MathF.Cos(share * MathF.PI / 2f);
             return Math.Clamp(t.WallHitLossHeadOn * MathF.Pow(steepness, t.WallHitLossExponent), 0f, 1f);
         }
 

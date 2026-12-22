@@ -159,6 +159,7 @@ namespace Hoverboard.Simulation.Tests
 
         [TestCase(10f, 0.02f)]
         [TestCase(45f, 0.30f)]
+        [TestCase(75f, 0.90f)]
         [TestCase(90f, 0.90f)]
         public void WallHitLoss_FollowsTheAngle(float degrees, float about)
         {
@@ -170,6 +171,11 @@ namespace Hoverboard.Simulation.Tests
         [Test]
         public void WallHitLoss_HeadOn_IsAtLeast80Percent() =>
             Assert.GreaterOrEqual(RiderMotor.WallHitLoss(MathF.PI / 2f, _t), 0.8f);
+
+        [Test]
+        public void WallHitLoss_AtTheMaxHeading_CountsAsHeadOn() =>
+            Assert.AreEqual(RiderMotor.WallHitLoss(MathF.PI / 2f, _t),
+                RiderMotor.WallHitLoss(_t.MaxHeadingDegrees * MathF.PI / 180f, _t), 1e-6f);
 
         /// <summary>Speed lost by one hit at the given angle, starting a tick away from the wall.</summary>
         float HitAt(float degrees)
@@ -184,6 +190,14 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(7.5f, r.Lateral, "held at the wall");
             Assert.AreEqual(0f, r.LateralVelocity, "slides along it");
             return 1f - r.Speed / speed;
+        }
+
+        [Test]
+        public void HitAtTheMaxHeading_LosesAtLeast80Percent()
+        {
+            var lost = HitAt(_t.MaxHeadingDegrees);
+            TestContext.WriteLine($"lost {lost:P1} at {_t.MaxHeadingDegrees}°");
+            Assert.GreaterOrEqual(lost, 0.8f);
         }
 
         [Test]
