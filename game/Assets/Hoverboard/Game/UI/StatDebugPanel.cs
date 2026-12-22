@@ -102,6 +102,12 @@ namespace Hoverboard.Game.UI
             t.WallHitLossHeadOn = Slider(ref p, "Wall hit loss head-on", t.WallHitLossHeadOn, 0f, 1f, Physics);
             t.WallHitLossExponent = Slider(ref p, "Wall hit loss exponent", t.WallHitLossExponent, 0.3f, 3f, Physics);
             t.WallScrapeDecel = Slider(ref p, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f, Physics);
+            p += 10f;
+            t.SteerTurnRate = Slider(ref p, "Steer turn rate (rad/s)", t.SteerTurnRate, 0.5f, 5f, Physics);
+            t.BaseMaxLateralAccel = Slider(ref p, "Grip limit (m/s²)", t.BaseMaxLateralAccel, 10f, 60f, Physics);
+            t.BaseGrip = Slider(ref p, "Turn response (1/s)", t.BaseGrip, 1f, 20f, Physics);
+            t.MaxHeadingDegrees = Slider(ref p, "Max heading (°)", t.MaxHeadingDegrees, 20f, 89f, Physics);
+            t.AirControl = Slider(ref p, "Air control", t.AirControl, 0f, 1f, Physics);
 
             if (_ui.Button(new Rect(Margin, y, Inner, 56f),
                     $"Bots use my stats: {(Flow.BotsUseMyStats ? "ON" : "OFF")}", Flow.BotsUseMyStats, 26))

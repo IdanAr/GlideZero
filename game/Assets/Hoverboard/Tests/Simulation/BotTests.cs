@@ -323,6 +323,7 @@ namespace Hoverboard.Simulation.Tests
             r.Progress = before;
             r.Lateral = 7.5f;
             r.LateralVelocity = 0f;
+            r.Heading = 0f;
             r.Speed = 0f;
             r.WallContact = true;
             Assert.Greater(MathF.Abs(sim.Config.Track.SampleRider(0, curveS).Curvature), 0.01f);

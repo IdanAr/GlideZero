@@ -127,7 +127,7 @@ namespace Hoverboard.Simulation.Tests
                 var driver = new Driver(t);
                 var limit = WallLimit(t, s);
                 var r = Rider(s, shortcut.Side * (limit - 0.05f));
-                r.LateralVelocity = shortcut.Side * 6f;
+                r.Heading = shortcut.Side * MathF.Atan2(6f, FullSpeed);
 
                 var events = driver.Step(ref r, Input(shortcut.Side));
 

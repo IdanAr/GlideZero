@@ -39,7 +39,12 @@ namespace Hoverboard.Simulation
         public int PathId;
         public float S;
         public float Lateral;
+        /// <summary>Speed × sin(Heading): how fast the rider moves across the path.</summary>
         public float LateralVelocity;
+        /// <summary>Radians the board points right of the path's tangent; the track turns under it.</summary>
+        public float Heading;
+        /// <summary>Radians per second the steering turns the board at, which follows the input at the grip's pace.</summary>
+        public float YawRate;
         public float Speed;
         public float Height;
         public float VerticalVelocity;

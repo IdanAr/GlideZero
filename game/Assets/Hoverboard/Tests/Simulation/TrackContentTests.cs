@@ -304,6 +304,24 @@ namespace Hoverboard.Simulation.Tests
             Assert.That(mean, Is.InRange(36f, 44f));
         }
 
+        static IEnumerable<TestCaseData> TracksAndLevels =>
+            from id in TrackIds
+            from d in new[] { BotDifficulty.Easy, BotDifficulty.Normal, BotDifficulty.Hard }
+            select new TestCaseData(id, d);
+
+        /// <summary>The bots steer through every corner: a race alone hits no wall and falls off nothing.</summary>
+        [TestCaseSource(nameof(TracksAndLevels))]
+        public void Bots_SteerThroughEveryCorner_WithoutHittingAWall(string id, BotDifficulty d)
+        {
+            var t = Track(id);
+            var run = BalanceTests.Drive(t, default, Boards.Allround, BotProfile.For(d));
+            TestContext.WriteLine($"{id} {d}: {run.Seconds:F2} s, {run.Count(SimEventType.WallHit)} wall hits, " +
+                $"{run.Count(SimEventType.EnteredShortcut)} shortcuts");
+
+            Assert.AreEqual(0, run.Count(SimEventType.WallHit));
+            Assert.AreEqual(0, run.Count(SimEventType.FellOff));
+        }
+
         [TestCaseSource(nameof(TrackIds))]
         public void Shortcut_SavesAtLeastHalfASecond_ForReferenceDriver(string id)
         {

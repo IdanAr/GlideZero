@@ -8,7 +8,7 @@ namespace Hoverboard.Simulation
     {
         // Speed
         public float BaseMaxSpeed = 28f;
-        public float MaxSpeedBonusAtFullStat = 0.011f;
+        public float MaxSpeedBonusAtFullStat = 0.012f;
         public float BaseAccel = 9f;
         public float AccelBonusAtFullStat = 0.2f;
         public float ReverseMaxSpeed = 8f;
@@ -16,12 +16,22 @@ namespace Hoverboard.Simulation
         public float CoastDecel = 3f;
 
         // Handling
+        /// <summary>
+        /// Per second: how quickly the board's turn follows the steering, which takes about
+        /// 1/Grip seconds.
+        /// </summary>
         public float BaseGrip = 6f;
         public float GripBonusAtFullStat = 0.25f;
-        public float BaseMaxLateralAccel = 22f;
+        /// <summary>
+        /// The most sideways acceleration a turn can ask for: full steer turns the board at no
+        /// more than MaxLateralAccel / speed rad/s.
+        /// </summary>
+        public float BaseMaxLateralAccel = 30f;
         public float LateralAccelBonusAtFullStat = 0.04f;
-        public float SteerLateralSpeed = 14f;
-        public float DriftFraction = 0.15f;
+        /// <summary>Rad/s full steer turns the board at, where the cornering grip allows it.</summary>
+        public float SteerTurnRate = 2.2f;
+        /// <summary>The board never points further than this from the path's direction.</summary>
+        public float MaxHeadingDegrees = 75f;
         public float AirControl = 0.3f;
 
         // Walls and bumps

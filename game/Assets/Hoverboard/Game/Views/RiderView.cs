@@ -150,8 +150,7 @@ namespace Hoverboard.Game.Views
             var s = Mathf.Lerp(prev.S, cur.S, t);
             var lateral = Mathf.Lerp(prev.Lateral, cur.Lateral, t);
             var height = Mathf.Lerp(prev.Height, cur.Height, t);
-            var lateralVelocity = Mathf.Lerp(prev.LateralVelocity, cur.LateralVelocity, t);
-            var speed = Mathf.Lerp(prev.Speed, cur.Speed, t);
+            var heading = Mathf.Lerp(prev.Heading, cur.Heading, t);
 
             var frame = _track.SampleRider(cur.PathId, s);
             var forward = SimToUnity.ToUnity(frame.Forward);
@@ -160,10 +159,9 @@ namespace Hoverboard.Game.Views
             TrackForward = forward;
 
             var position = SimToUnity.ToUnity(frame.Position) + right * lateral + up * (height + RideHeight);
-            // |Speed|, so that a rider rolling backwards doesn't snap round to face the way
-            // they're going as the speed crosses zero.
-            var yaw = Mathf.Atan2(lateralVelocity, Mathf.Abs(speed));
-            var facing = forward * Mathf.Cos(yaw) + right * Mathf.Sin(yaw);
+            // The board's own heading against the road. Rolling backwards it still points the
+            // way it did, so it doesn't snap round as the speed crosses zero.
+            var facing = forward * Mathf.Cos(heading) + right * Mathf.Sin(heading);
 
             var jumped = !_placed || Vector3.Distance(transform.position, position) > TrailBreakDistance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, up));

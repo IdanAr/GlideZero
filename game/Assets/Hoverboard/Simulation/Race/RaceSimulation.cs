@@ -12,7 +12,8 @@ namespace Hoverboard.Simulation
         const int EventCapacity = 128;
         const int ItemEventCapacity = 64;
         const float FinishedThrottle = 0.5f;
-        const float FinishedSteerDamping = 0.5f;
+        /// <summary>How hard a finished rider steers back toward the track's direction, per radian off it.</summary>
+        const float FinishedHeadingGain = 3f;
         const float BumpLateralSpeed = 2f;
         /// <summary>How far short of a ramp lip or a shortcut mouth a bump leaves a rider.</summary>
         const float BumpStopShort = 0.01f;
@@ -129,7 +130,7 @@ namespace Hoverboard.Simulation
 
             for (var i = 0; i < _riders.Length; i++)
             {
-                _inputs[i] = _riders[i].FinishTick < 0 ? inputs[i].Sanitized() : CoastInput(in _riders[i]);
+                _inputs[i] = _riders[i].FinishTick < 0 ? inputs[i].Sanitized() : CoastInput(in _riders[i], in _tunings[i]);
                 _wasBoosting[i] = _riders[i].BoostActiveTimer > 0f;
                 StepRider(i);
             }
@@ -167,6 +168,8 @@ namespace Hoverboard.Simulation
             h.Add(r.S);
             h.Add(r.Lateral);
             h.Add(r.LateralVelocity);
+            h.Add(r.Heading);
+            h.Add(r.YawRate);
             h.Add(r.Speed);
             h.Add(r.Height);
             h.Add(r.VerticalVelocity);
@@ -200,12 +203,15 @@ namespace Hoverboard.Simulation
 
         float SecondsSinceGo(int tick) => (tick - _goTick) * SimConstants.Dt;
 
-        /// <summary>A finished rider rolls on in a straight line and uses nothing.</summary>
-        static RiderInput CoastInput(in RiderState r)
+        /// <summary>A finished rider rolls on along the track and uses nothing.</summary>
+        RiderInput CoastInput(in RiderState r, in RiderTuning tune)
         {
             var input = RiderInput.Neutral;
             input.Throttle = FinishedThrottle;
-            input.Steer = Math.Clamp(-r.LateralVelocity * FinishedSteerDamping, -1f, 1f);
+            var curvature = _track.SampleRider(r.PathId, r.S).Curvature;
+            var wanted = curvature * RiderMotor.AlongSpeed(in r, curvature) - r.Heading * FinishedHeadingGain;
+            var full = RiderMotor.FullSteerRate(in r, in tune, _t);
+            input.Steer = full != 0f ? Math.Clamp(wanted / full, -1f, 1f) : 0f;
             return input;
         }
 
@@ -295,9 +301,12 @@ namespace Hoverboard.Simulation
                     Shove(ref a, -alongUnit * push, -acrossUnit * push);
                     Shove(ref b, alongUnit * push, acrossUnit * push);
 
+                    // A knock turns each board away from the other, once: boards already
+                    // moving apart sideways aren't turned again on the ticks that follow.
                     var side = across < 0f ? -1f : 1f;
-                    a.LateralVelocity = -side * BumpLateralSpeed;
-                    b.LateralVelocity = side * BumpLateralSpeed;
+                    if ((b.LateralVelocity - a.LateralVelocity) * side > 0f) continue;
+                    RiderMotor.Nudge(ref a, -side * BumpLateralSpeed, _t);
+                    RiderMotor.Nudge(ref b, side * BumpLateralSpeed, _t);
                 }
             }
         }

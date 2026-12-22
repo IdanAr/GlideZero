@@ -21,7 +21,6 @@ namespace Hoverboard.Simulation
                 Grip = t.BaseGrip * (1f + t.GripBonusAtFullStat * cornering) * board.GripMul,
                 MaxLateralAccel = t.BaseMaxLateralAccel * (1f + t.LateralAccelBonusAtFullStat * cornering)
                     * board.LateralAccelMul,
-                SteerLateralSpeed = t.SteerLateralSpeed,
                 LandingTolerance = t.LandingToleranceBase
                     + (t.LandingToleranceAtFullBalance - t.LandingToleranceBase) * balance,
             };

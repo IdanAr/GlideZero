@@ -21,8 +21,7 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(28f, tuning.MaxSpeed, Tolerance);
             Assert.AreEqual(9f, tuning.Accel, Tolerance);
             Assert.AreEqual(6f, tuning.Grip, Tolerance);
-            Assert.AreEqual(22f, tuning.MaxLateralAccel, Tolerance);
-            Assert.AreEqual(14f, tuning.SteerLateralSpeed, Tolerance);
+            Assert.AreEqual(30f, tuning.MaxLateralAccel, Tolerance);
             Assert.AreEqual(0.05f, tuning.LandingTolerance, Tolerance);
         }
 
@@ -50,7 +49,7 @@ namespace Hoverboard.Simulation.Tests
             var tuning = DeriveAllround(new RiderStats { Cornering = 1f });
 
             Assert.AreEqual(7.5f, tuning.Grip, Tolerance);
-            Assert.AreEqual(22f * (1f + new TuningSet().LateralAccelBonusAtFullStat), tuning.MaxLateralAccel, Tolerance);
+            Assert.AreEqual(30f * (1f + new TuningSet().LateralAccelBonusAtFullStat), tuning.MaxLateralAccel, Tolerance);
             Assert.AreEqual(9f, tuning.Accel, Tolerance);
         }
 
@@ -70,7 +69,7 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(28f * 1.03f, tuning.MaxSpeed, Tolerance);
             Assert.AreEqual(9f * 0.92f, tuning.Accel, Tolerance);
             Assert.AreEqual(6f * 0.85f, tuning.Grip, Tolerance);
-            Assert.AreEqual(22f * 0.90f, tuning.MaxLateralAccel, Tolerance);
+            Assert.AreEqual(30f * 0.90f, tuning.MaxLateralAccel, Tolerance);
         }
 
         [Test]
@@ -170,7 +169,6 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(expected.Accel, actual.Accel);
             Assert.AreEqual(expected.Grip, actual.Grip);
             Assert.AreEqual(expected.MaxLateralAccel, actual.MaxLateralAccel);
-            Assert.AreEqual(expected.SteerLateralSpeed, actual.SteerLateralSpeed);
             Assert.AreEqual(expected.LandingTolerance, actual.LandingTolerance);
         }
     }

@@ -42,6 +42,14 @@ namespace Hoverboard.Simulation.Tests
             return events;
         }
 
+        /// <summary>Toward the centreline: the heading that reaches it 10 m on.</summary>
+        float SteerToCentre(in RiderState r, TrackDefinition track)
+        {
+            var turn = (MathF.Atan2(-r.Lateral, 10f) - r.Heading) * 4f;
+            var full = RiderMotor.FullSteerRate(in r, in _tune, _t);
+            return full != 0f ? Math.Clamp(turn / full, -1f, 1f) : 0f;
+        }
+
         static TrackDefinition ArcTrack(float radius)
         {
             return new TrackDefinition("arc", "Arc", false, TrackFixtures.Arc(radius, true), 1,
@@ -168,9 +176,9 @@ namespace Hoverboard.Simulation.Tests
         {
             const float speed = 10f;
             var r = Rider(lateral: 7.49f, speed: speed);
-            // Steering at exactly the current sideways speed leaves it unchanged this tick.
-            r.LateralVelocity = speed * MathF.Tan(degrees * MathF.PI / 180f);
-            var events = Step(ref r, _oval, Input(steer: r.LateralVelocity / _t.SteerLateralSpeed));
+            // With no steer the board keeps pointing at the wall at this angle.
+            r.Heading = degrees * MathF.PI / 180f;
+            var events = Step(ref r, _oval, Input());
 
             Assert.AreEqual(MotorEvents.WallHit, events);
             Assert.AreEqual(7.5f, r.Lateral, "held at the wall");
@@ -204,25 +212,111 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void NoSteer_BelowGripLimit_DriftsOutwardSlowly()
+        public void NoSteer_OnACurve_DriftsOutward_IntoTheOutsideWall()
         {
+            // A right turn: the outside is to the left. The board keeps its heading, the road turns.
             var r = Rider(s: 5f, speed: 28f);
+            var events = MotorEvents.None;
+            var ticks = 0;
+            for (; ticks < 120 && (events & MotorEvents.WallHit) == 0; ticks++)
+                events |= Step(ref r, ArcTrack(40f), Input(throttle: 1f));
 
-            Run(ref r, ArcTrack(40f), Input(throttle: 1f), 1f);
-
-            TestContext.WriteLine($"lateral after 1 s on R40: {r.Lateral}");
-            Assert.That(-r.Lateral, Is.InRange(0.1f, 1f));
+            TestContext.WriteLine($"hit the wall after {ticks * Dt:F2} s at lateral {r.Lateral}, heading {r.Heading}");
+            Assert.AreNotEqual(MotorEvents.None, events & MotorEvents.WallHit);
+            Assert.AreEqual(-7.5f, r.Lateral, 0.01f, "the outside wall");
         }
 
         [Test]
-        public void AboveGripLimit_SlidesOutwardFast()
+        public void NoSteer_OnAStraight_HoldsTheLateral()
         {
-            var r = Rider(s: 5f, speed: 28f);
+            var r = Rider(s: 20f, lateral: 2f, speed: 28f);
+            var widest = 0f;
+            for (var i = 0; i < 120; i++)
+            {
+                Step(ref r, _oval, Input(throttle: 1f));
+                widest = MathF.Max(widest, MathF.Abs(r.Lateral - 2f));
+            }
 
-            var events = Run(ref r, ArcTrack(20f), Input(throttle: 1f), 1f);
+            TestContext.WriteLine($"lateral moved at most {widest} m over 2 s, S {r.S}");
+            Assert.Less(r.S, 200f, "still on the straight");
+            Assert.LessOrEqual(widest, 0.1f);
+            Assert.AreEqual(0f, r.Heading, 1e-6f);
+        }
 
-            TestContext.WriteLine($"lateral after 1 s on R20: {r.Lateral}, events {events}");
-            Assert.IsTrue(-r.Lateral > 2f || (events & MotorEvents.WallHit) != 0);
+        [Test]
+        public void SteeringRight_TurnsAndMovesRight()
+        {
+            var r = Rider(s: 20f, speed: 20f);
+
+            Run(ref r, _oval, Input(steer: 1f, throttle: 1f), 0.5f);
+
+            TestContext.WriteLine($"after 0.5 s of right steer: lateral {r.Lateral}, heading {r.Heading}");
+            Assert.Greater(r.Heading, 0.1f);
+            Assert.Greater(r.Lateral, 0.5f);
+            Assert.Greater(r.LateralVelocity, 0f);
+        }
+
+        [Test]
+        public void SteeringLeft_InReverse_MovesLeft()
+        {
+            var r = Rider(s: 100f, speed: -8f);
+
+            Run(ref r, _oval, Input(steer: -1f, brake: 1f), 0.5f);
+
+            TestContext.WriteLine($"after 0.5 s reversing with left steer: lateral {r.Lateral}");
+            Assert.Less(r.Lateral, -0.1f);
+        }
+
+        [Test]
+        public void TurnRate_IsLimitedByTheGrip_AtSpeed()
+        {
+            var slow = Rider(s: 20f, speed: 10f);
+            var fast = Rider(s: 20f, speed: 28f);
+            var slowRate = RiderMotor.FullSteerRate(in slow, in _tune, _t);
+            var fastRate = RiderMotor.FullSteerRate(in fast, in _tune, _t);
+
+            TestContext.WriteLine($"full steer turns {slowRate} rad/s at 10 m/s, {fastRate} rad/s at 28 m/s");
+            Assert.AreEqual(_t.SteerTurnRate, slowRate, 1e-4f);
+            Assert.AreEqual(_tune.MaxLateralAccel / 28f, fastRate, 1e-4f);
+        }
+
+        [Test]
+        public void Heading_IsClampedToTheMaximum()
+        {
+            var r = Rider(s: 20f, speed: 6f);
+
+            Run(ref r, _oval, Input(steer: 1f), 1.5f);
+
+            Assert.LessOrEqual(r.Heading, _t.MaxHeadingDegrees * MathF.PI / 180f + 1e-5f);
+        }
+
+        [Test]
+        public void SkyPark_TightestCorner_IsMakeableAtTopSpeed_WithFullSteer()
+        {
+            var track = TrackLibrary.SkyPark();
+            var tightest = 0f;
+            var apex = 0f;
+            for (var s = 0f; s < track.LapLength; s += 0.5f)
+            {
+                var k = MathF.Abs(track.Main.Sample(s).Curvature);
+                if (k > tightest) { tightest = k; apex = s; }
+            }
+            var into = MathF.Sign(track.Main.Sample(apex).Curvature);
+            var start = apex;
+            while (MathF.Abs(track.Main.Sample(start - 0.5f).Curvature) > tightest * 0.25f) start -= 0.5f;
+            var end = apex;
+            while (MathF.Abs(track.Main.Sample(end + 0.5f).Curvature) > tightest * 0.25f) end += 0.5f;
+
+            // From the outside of the corner, a metre and a half off the wall, at top speed.
+            var r = Rider(s: start - 5f, lateral: -into * 6f, speed: _tune.MaxSpeed);
+            var events = MotorEvents.None;
+            for (var i = 0; i < 600 && r.S < end; i++)
+                events |= Step(ref r, track, Input(steer: into, throttle: 1f));
+
+            TestContext.WriteLine($"corner {start}..{end} m, radius {1f / tightest:F1} m, out at S {r.S}, lateral {r.Lateral}, speed {r.Speed}");
+            Assert.GreaterOrEqual(r.S, end);
+            Assert.AreEqual(MotorEvents.None, events & (MotorEvents.WallHit | MotorEvents.FellOff));
+            Assert.GreaterOrEqual(r.Speed, _tune.MaxSpeed - 0.5f);
         }
 
         [Test]
@@ -269,17 +363,23 @@ namespace Hoverboard.Simulation.Tests
         {
             var track = TrackFixtures.TestOval(withShortcut: true);
             var r = Rider(s: 219f, lateral: 5f, speed: 20f);
+            // Pointing along the shortcut, which leaves at a steep angle, so as to ride it to its end.
+            var main = track.Main.Sample(220f);
+            var along = track.Shortcuts[0].Path.Sample(0f).Forward;
+            r.Heading = MathF.Atan2(System.Numerics.Vector3.Dot(along, main.Right), System.Numerics.Vector3.Dot(along, main.Forward));
+            r.Lateral = 5f - 1f * MathF.Sin(r.Heading);
 
             var events = Run(ref r, track, Input(throttle: 1f), 0.1f);
             Assert.AreEqual(MotorEvents.EnteredShortcut, events);
             Assert.AreEqual(1, r.PathId);
             Assert.Less(r.S, 2f);
-            // Placed where the move ends, on a road that leaves at a steep angle.
-            Assert.AreEqual(0f, r.Lateral, 0.5f);
+            // Placed where the move ends, on a road that leaves at a steep angle: still
+            // pointing along the main path, the board is carried across the shortcut.
+            Assert.LessOrEqual(MathF.Abs(r.Lateral), track.Shortcuts[0].Path.Sample(r.S).HalfWidth - _t.RiderHalfWidth);
 
             events = MotorEvents.None;
             for (var i = 0; i < 600 && r.PathId == 1; i++)
-                events |= Step(ref r, track, Input(throttle: 1f));
+                events |= Step(ref r, track, Input(steer: SteerToCentre(in r, track), throttle: 1f));
 
             TestContext.WriteLine($"exit S {r.S}, progress {r.Progress}");
             Assert.AreEqual(MotorEvents.ExitedShortcut, events);
@@ -348,9 +448,9 @@ namespace Hoverboard.Simulation.Tests
                 new Ramp[0], new BoostPad[0], new ItemBoxSlot[0], new[] { shortcut },
                 new[] { 1f, 2f, 3f });
             var r = Rider(s: 219.9f, lateral: 7.45f, speed: 20f);
-            r.LateralVelocity = 10f;
+            r.Heading = MathF.Atan2(10f, 20f);
 
-            var events = Step(ref r, track, Input(steer: 10f / 14f, throttle: 1f));
+            var events = Step(ref r, track, Input(throttle: 1f));
 
             Assert.AreEqual(MotorEvents.EnteredShortcut, events);
             Assert.AreEqual(1, r.PathId);

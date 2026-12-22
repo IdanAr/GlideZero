@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace Hoverboard.Simulation
 {
@@ -21,14 +22,37 @@ namespace Hoverboard.Simulation
         /// <summary>How far outside a skipped shortcut's gate the line stays.</summary>
         const float GateClearance = 1.5f;
 
-        // Steering
-        const float SteerGain = 0.4f;
-        const float SteerDamping = 0.15f;
+        // Steering: aim the board at the line a look-ahead away, turning with the track.
+        const float LookAheadSeconds = 0.8f;
+        /// <summary>How far off the wall, in metres, the board stays until the opening.</summary>
+        const float OpeningClearance = 0.3f;
+        /// <summary>About how far, in radians, the board has turned toward a shortcut as it crosses in.</summary>
+        const float EntryHeading = 0.18f;
+        /// <summary>About how far past the shortcut's centreline, in metres, the board crosses in.</summary>
+        const float EntryLateral = 1.5f;
+        /// <summary>From this many metres before a shortcut's end, the line moves to the outside of the turn out.</summary>
+        const float ExitLineDistance = 50f;
+        /// <summary>Metres off the shortcut's edge that line keeps.</summary>
+        const float ExitLineClearance = 0.4f;
+        /// <summary>Metres between the places tried, and the error allowed, in the search for the main road under a shortcut's end.</summary>
+        const float MainSearchStep = 1f;
+        const int ProjectIterations = 4;
+        const float MinLookAhead = 6f;
+        /// <summary>Rad/s of turn asked for per radian the board is off the wanted heading.</summary>
+        const float HeadingGain = 4f;
+        const float MaxLineHeading = 0.5f;
+        const float MaxPursuitHeading = 1.1f;
+        const float RecoverySteerGain = 0.5f;
 
-        // Speed
-        const float CornerLookAhead = 40f;
-        const float BrakeOverFraction = 1.2f;
-        const float CornerBrake = 0.3f;
+        // Speed: brake early enough to be at each corner's speed when it comes.
+        const float PlanAhead = 60f;
+        /// <summary>The share of the grip a corner is planned at, leaving room to correct the line.</summary>
+        const float CornerMargin = 0.85f;
+        /// <summary>The share of the brakes the plan counts on, against the decision interval's delay.</summary>
+        const float PlanBrakeFraction = 0.6f;
+        const float BrakePerMetrePerSecond = 0.5f;
+        /// <summary>Metres the exit from a shortcut leaves for turning onto the main path, inside the wall.</summary>
+        const float ExitTurnMargin = 1f;
 
         // Boost and items
         const float StraightCurvature = 0.005f;
@@ -69,10 +93,12 @@ namespace Hoverboard.Simulation
         int _ticksToDecision;
         /// <summary>The path the last decision was made on: a target across the main path means nothing on a shortcut.</summary>
         int _decisionPathId;
-        /// <summary>True when the last decision found no corner to ease off for.</summary>
-        bool _cruise;
-        float _brake;
+        /// <summary>The fastest this rider means to go now, for the corners coming.</summary>
+        float _speedCap = float.MaxValue;
         float _target;
+        /// <summary>The shortcut being ridden into from the main path, or -1.</summary>
+        int _pursuit = -1;
+
 
         // Stuck recovery
         int _stuckTicks;
@@ -134,7 +160,7 @@ namespace Hoverboard.Simulation
 
             if (Drive(sim, in r, track, ref input))
             {
-                Boost(in r, track, ref input);
+                Boost(sim, in r, track, ref input);
                 Trick(sim, in r, track, ref input);
             }
             Item(sim, in r, track, ref input);
@@ -160,7 +186,7 @@ namespace Hoverboard.Simulation
                 // so steering toward the centreline is the same sign in reverse.
                 _recoveryTicks--;
                 input.Brake = 1f;
-                input.Steer = Steer(0f, in r);
+                input.Steer = Math.Clamp(-r.Lateral * RecoverySteerGain, -1f, 1f);
                 // Decide afresh once recovered.
                 if (_recoveryTicks == 0) _ticksToDecision = 0;
                 _secondTapSlot = -1;
@@ -177,33 +203,26 @@ namespace Hoverboard.Simulation
             }
             _ticksToDecision--;
 
-            input.Throttle = _cruise ? CruiseThrottle(sim, in r) : 0f;
-            input.Brake = _brake;
-            input.Steer = Steer(_target, in r);
+            // The turns into and out of a shortcut come up fast: checked every tick.
+            var cap = MathF.Min(_speedCap, TurningCap(sim, in r, track));
+            if (_pursuit >= 0 && r.PathId == 0) cap = MathF.Min(cap, EntryCap(sim, in r, track, track.Shortcuts[_pursuit]));
+            if (r.PathId != 0) cap = MathF.Min(cap, ExitCap(sim, in r, track));
+            input.Throttle = r.Speed < cap ? CruiseThrottle(sim, in r) : 0f;
+            input.Brake = Math.Clamp((r.Speed - cap) * BrakePerMetrePerSecond, 0f, 1f);
+            input.Steer = Steer(sim, in r, track);
             return true;
         }
 
         void Decide(RaceSimulation sim, in RiderState r, TrackDefinition track)
         {
-            // Speed: ease off for a corner that would push past the grip this rider dares.
-            var demand = MaxCurvature(track, r.PathId, r.S, 0f, CornerLookAhead) * r.Speed * r.Speed;
-            var limit = sim.Tuning(_index).MaxLateralAccel * _profile.CornerSafety;
-            if (demand > limit)
-            {
-                _cruise = false;
-                _brake = demand > limit * BrakeOverFraction ? CornerBrake : 0f;
-            }
-            else
-            {
-                _cruise = true;
-                _brake = 0f;
-            }
+            _speedCap = SpeedCap(sim, in r, track);
 
             var halfWidth = track.SampleRider(r.PathId, r.S).HalfWidth;
             var edge = MathF.Max(0f, halfWidth - EdgeMargin);
 
             var gate = r.PathId == 0 ? ShortcutAhead(track, r.S) : -1;
-            if (gate >= 0 && _shortcutThisLap)
+            _pursuit = gate >= 0 && _shortcutThisLap ? gate : -1;
+            if (_pursuit >= 0)
             {
                 var shortcut = track.Shortcuts[gate];
                 _target = Math.Clamp((shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f, -edge, edge);
@@ -218,6 +237,119 @@ namespace Hoverboard.Simulation
             var target = line + wander;
             if (gate >= 0) target = AvoidGate(track.Shortcuts[gate], target);
             _target = Math.Clamp(target, -edge, edge);
+            if (r.PathId != 0)
+                _target = ExitLine(track, track.Shortcuts[r.PathId - 1], r.S,
+                    halfWidth - sim.Config.Tuning.RiderHalfWidth - ExitLineClearance, _target);
+        }
+
+        /// <summary>
+        /// The fastest speed from which every corner of the next stretch can still be braked
+        /// for, at the share of the grip this rider dares.
+        /// </summary>
+        float SpeedCap(RaceSimulation sim, in RiderState r, TrackDefinition track)
+        {
+            var limit = sim.Tuning(_index).MaxLateralAccel * _profile.CornerSafety * CornerMargin;
+            var brake = sim.Config.Tuning.BrakeDecel * PlanBrakeFraction;
+            var cap = float.MaxValue;
+            var samples = (int)(PlanAhead / SampleStep);
+            for (var k = 0; k <= samples; k++)
+            {
+                var d = k * SampleStep;
+                var curvature = MathF.Abs(CurvatureAhead(track, r.PathId, r.S, d));
+                if (curvature <= 0f) continue;
+                cap = MathF.Min(cap, MathF.Sqrt(limit / curvature + 2f * brake * d));
+            }
+            return cap;
+        }
+
+        /// <summary>
+        /// On a shortcut, its end is a corner too: the turn onto the main path there, across
+        /// the main road's width.
+        /// </summary>
+        float ExitCap(RaceSimulation sim, in RiderState r, TrackDefinition track)
+        {
+            var shortcut = track.Shortcuts[r.PathId - 1];
+            var exit = track.Main.Sample(shortcut.ExitS);
+            var turn = ExitTurn(track, shortcut);
+            var bend = 1f - MathF.Cos(turn);
+            if (bend <= 0f) return float.MaxValue;
+            // The board comes out on the inside of the turn, as far across as the line there
+            // holds it.
+            var across = MathF.Max(0f, MathF.Sign(turn) * r.Lateral) * MathF.Cos(turn);
+            var room = exit.HalfWidth - sim.Config.Tuning.RiderHalfWidth - ExitTurnMargin + across;
+            var limit = sim.Tuning(_index).MaxLateralAccel * _profile.CornerSafety * CornerMargin;
+            var brake = sim.Config.Tuning.BrakeDecel * PlanBrakeFraction;
+            var left = MathF.Max(0f, shortcut.Path.Length - r.S);
+            return MathF.Sqrt(limit * room / bend + 2f * brake * left);
+        }
+
+        /// <summary>
+        /// The shortcut leaves the main path at an angle. The board crosses into it still
+        /// turning, by about EntryHeading, and must finish the turn across the shortcut's width:
+        /// a turn of radius v²/a by the rest of the angle moves it (v²/a)(1 − cos rest) across.
+        /// </summary>
+        float EntryCap(RaceSimulation sim, in RiderState r, TrackDefinition track, Shortcut shortcut)
+        {
+            var entry = track.Main.Sample(shortcut.EntryS);
+            var start = shortcut.Path.Sample(0f);
+            var angle = MathF.Abs(MathF.Atan2(Vector3.Dot(start.Forward, entry.Right), Vector3.Dot(start.Forward, entry.Forward)));
+            var bend = 1f - MathF.Cos(MathF.Max(0f, angle - EntryHeading));
+            if (bend <= 0f) return float.MaxValue;
+            var room = start.HalfWidth - sim.Config.Tuning.RiderHalfWidth + EntryLateral;
+            var toGate = track.Main.Wrap(shortcut.EntryS - r.S);
+            if (toGate > track.LapLength / 2f) toGate = 0f;
+            var limit = sim.Tuning(_index).MaxLateralAccel * _profile.CornerSafety * CornerMargin;
+            var brake = sim.Config.Tuning.BrakeDecel * PlanBrakeFraction;
+            return MathF.Sqrt(limit * MathF.Max(room, 0.5f) / bend + 2f * brake * toGate);
+        }
+
+        /// <summary>
+        /// While the board points toward an edge, the speed from which it can still turn back
+        /// parallel before reaching it: a turn of radius v²/a moves it (v²/a)(1 − cos heading)
+        /// across. Checked every tick, as the heading changes fast.
+        /// </summary>
+        float TurningCap(RaceSimulation sim, in RiderState r, TrackDefinition track)
+        {
+            var bend = 1f - MathF.Cos(r.Heading);
+            if (bend <= 0f || r.Speed <= 0f) return float.MaxValue;
+            var side = MathF.Sign(r.Heading);
+            var frame = track.SampleRider(r.PathId, r.S);
+            var room = MathF.Max(0.1f, frame.HalfWidth - sim.Config.Tuning.RiderHalfWidth - side * r.Lateral);
+            var limit = sim.Tuning(_index).MaxLateralAccel * CornerMargin;
+            return MathF.Sqrt(limit * room / bend);
+        }
+
+        /// <summary>Curvature d metres on, past a shortcut's end onto the main path.</summary>
+        static float CurvatureAhead(TrackDefinition track, int pathId, float s, float d)
+        {
+            if (pathId == 0) return track.Main.Sample(track.Main.Wrap(s + d)).Curvature;
+            var shortcut = track.Shortcuts[pathId - 1];
+            var past = s + d - shortcut.Path.Length;
+            return past <= 0f
+                ? shortcut.Path.Sample(s + d).Curvature
+                : track.Main.Sample(track.Main.Wrap(shortcut.ExitS + past)).Curvature;
+        }
+
+        /// <summary>
+        /// The turn, in radians and signed as curvature is, from a shortcut's end onto the main
+        /// path.
+        /// </summary>
+        static float ExitTurn(TrackDefinition track, Shortcut shortcut)
+        {
+            var end = shortcut.Path.Sample(shortcut.Path.Length);
+            var exit = track.Main.Sample(shortcut.ExitS);
+            return MathF.Atan2(Vector3.Dot(exit.Forward, end.Right), Vector3.Dot(exit.Forward, end.Forward));
+        }
+
+        /// <summary>
+        /// Near a shortcut's end, the inside of the turn onto the main path. The board keeps
+        /// its heading through the corner, so it comes out pointing toward the outside, and from
+        /// the inside it has the whole road to finish the turn across.
+        /// </summary>
+        static float ExitLine(TrackDefinition track, Shortcut shortcut, float s, float edge, float target)
+        {
+            if (shortcut.Path.Length - s > ExitLineDistance) return target;
+            return MathF.Sign(ExitTurn(track, shortcut)) * edge;
         }
 
         /// <summary>
@@ -243,17 +375,137 @@ namespace Hoverboard.Simulation
             var cap = _profile.Throttle * sim.Tuning(_index).MaxSpeed;
             if (r.BoostActiveTimer > 0f) cap *= t.BoostSpeedMultiplier;
             if (r.WobbleTimer > 0f) cap *= t.WobbleSpeedFactor;
-            return r.Speed < cap ? 1f : 0f;
+            return r.Speed < MathF.Min(cap, _speedCap) ? 1f : 0f;
         }
 
-        static float Steer(float target, in RiderState r) =>
-            Math.Clamp((target - r.Lateral) * SteerGain - r.LateralVelocity * SteerDamping, -1f, 1f);
-
-        void Boost(in RiderState r, TrackDefinition track, ref RiderInput input)
+        /// <summary>
+        /// Turns with the track's curvature, and toward the heading that would reach the line a
+        /// look-ahead away, which damps the heading as the line comes near. Riding into a
+        /// shortcut, it aims at a point that far along the shortcut instead.
+        /// </summary>
+        float Steer(RaceSimulation sim, in RiderState r, TrackDefinition track)
         {
-            // One press at a time: a press while boosting would spend the store at once.
+            var frame = track.SampleRider(r.PathId, r.S);
+            var look = MathF.Max(MinLookAhead, MathF.Abs(r.Speed) * LookAheadSeconds);
+
+            float wanted;
+            var aim = default(Vector3);
+            if (r.PathId != 0 && ExitPoint(track, track.Shortcuts[r.PathId - 1], r.S, look, out aim))
+            {
+                // Cutting the corner out over the main road, where it is underneath.
+                var offset = aim - (frame.Position + frame.Right * r.Lateral);
+                wanted = MathF.Atan2(Vector3.Dot(offset, frame.Right), Vector3.Dot(offset, frame.Forward));
+                wanted = Math.Clamp(wanted, -MaxPursuitHeading, MaxPursuitHeading);
+                wanted = HoldOnTheShortcut(sim, track, track.Shortcuts[r.PathId - 1], in r, in frame, wanted);
+            }
+            else if (_pursuit >= 0 && r.PathId == 0 && PursuitPoint(track, r.S, look, out aim))
+            {
+                var offset = aim - (frame.Position + frame.Right * r.Lateral);
+                wanted = MathF.Atan2(Vector3.Dot(offset, frame.Right), Vector3.Dot(offset, frame.Forward));
+                wanted = Math.Clamp(wanted, -MaxPursuitHeading, MaxPursuitHeading);
+                wanted = HoldOffTheWall(track, in r, frame.HalfWidth - sim.Config.Tuning.RiderHalfWidth, wanted);
+            }
+            else
+            {
+                wanted = Math.Clamp(MathF.Atan2(_target - r.Lateral, look), -MaxLineHeading, MaxLineHeading);
+            }
+            // Going backwards, the board points the other way from where it goes.
+            if (r.Speed < 0f) wanted = -wanted;
+
+            var turn = frame.Curvature * RiderMotor.AlongSpeed(in r, frame.Curvature)
+                + (wanted - r.Heading) * HeadingGain;
+            var tune = sim.Tuning(_index);
+            var full = RiderMotor.FullSteerRate(in r, in tune, sim.Config.Tuning);
+            return full != 0f ? Math.Clamp(turn / full, -1f, 1f) : 0f;
+        }
+
+        /// <summary>
+        /// Before the opening the wall is still there: the heading toward the gate side is
+        /// held to one that reaches the edge no sooner than the opening does.
+        /// </summary>
+        float HoldOffTheWall(TrackDefinition track, in RiderState r, float edge, float wanted)
+        {
+            var shortcut = track.Shortcuts[_pursuit];
+            var toOpening = track.Main.Wrap(shortcut.OpeningStartS - r.S);
+            if (toOpening <= 0f || toOpening > track.LapLength / 2f) return wanted;
+            var room = MathF.Max(0f, edge - OpeningClearance - shortcut.Side * r.Lateral);
+            var most = MathF.Atan2(room, toOpening);
+            return shortcut.Side > 0f ? MathF.Min(wanted, most) : MathF.Max(wanted, -most);
+        }
+
+        /// <summary>
+        /// Where the cut toward the main path would cross the shortcut's edge with no main road
+        /// underneath, the heading is held to one that reaches that edge only at the end.
+        /// </summary>
+        static float HoldOnTheShortcut(RaceSimulation sim, TrackDefinition track, Shortcut shortcut,
+            in RiderState r, in TrackFrame frame, float wanted)
+        {
+            if (wanted == 0f) return wanted;
+            var side = MathF.Sign(wanted);
+            var room = MathF.Max(0f, frame.HalfWidth - side * r.Lateral);
+            var toEnd = MathF.Max(0.1f, shortcut.Path.Length - r.S);
+            var across = room / MathF.Tan(MathF.Abs(wanted));
+            var riderHalfWidth = sim.Config.Tuning.RiderHalfWidth;
+            // The first place on along the edge with the main road under it.
+            for (var d = MathF.Min(across, toEnd); d < toEnd; d += MainSearchStep)
+            {
+                var crossing = frame.Position + frame.Forward * d + frame.Right * (side * frame.HalfWidth);
+                if (!MainBeneath(track, shortcut, crossing, riderHalfWidth)) continue;
+                return d <= across ? wanted : side * MathF.Atan2(room, d);
+            }
+            return side * MathF.Atan2(MathF.Max(0f, room - ExitLineClearance), toEnd);
+        }
+
+        /// <summary>Whether the main road is under a point near a shortcut's end.</summary>
+        static bool MainBeneath(TrackDefinition track, Shortcut shortcut, Vector3 point, float riderHalfWidth)
+        {
+            var exit = track.Main.Sample(shortcut.ExitS);
+            var s = shortcut.ExitS + Vector3.Dot(point - exit.Position, exit.Forward);
+            var main = exit;
+            for (var k = 0; k < ProjectIterations; k++)
+            {
+                main = track.Main.Sample(track.Main.Wrap(s));
+                s += Vector3.Dot(point - main.Position, main.Forward);
+            }
+            var offset = point - main.Position;
+            return MathF.Abs(Vector3.Dot(offset, main.Forward)) <= MainSearchStep
+                && MathF.Abs(Vector3.Dot(offset, main.Right)) <= main.HalfWidth - riderHalfWidth;
+        }
+
+        /// <summary>
+        /// Within a look-ahead of a shortcut's end, the point on the main path a look-ahead on.
+        /// </summary>
+        static bool ExitPoint(TrackDefinition track, Shortcut shortcut, float s, float look, out Vector3 aim)
+        {
+            var toEnd = shortcut.Path.Length - s;
+            aim = default;
+            if (toEnd > look) return false;
+            aim = track.Main.Sample(track.Main.Wrap(shortcut.ExitS + look - toEnd)).Position;
+            return true;
+        }
+
+        /// <summary>
+        /// Within a look-ahead of the gate, the point a look-ahead on along the shortcut being
+        /// ridden into. False further back, where the line to the gate is aimed for instead.
+        /// </summary>
+        bool PursuitPoint(TrackDefinition track, float s, float look, out Vector3 aim)
+        {
+            var shortcut = track.Shortcuts[_pursuit];
+            var toGate = track.Main.Wrap(shortcut.EntryS - s);
+            if (toGate > track.LapLength / 2f) toGate -= track.LapLength;
+            aim = default;
+            if (toGate > look) return false;
+            aim = shortcut.Path.Sample(Math.Clamp(look - toGate, 0f, shortcut.Path.Length)).Position;
+            return true;
+        }
+
+        void Boost(RaceSimulation sim, in RiderState r, TrackDefinition track, ref RiderInput input)
+        {
+            // One press at a time: a press while boosting would spend the store at once. Not
+            // while a corner or a shortcut's turn ahead holds the speed down anyway.
+            var boosted = sim.Tuning(_index).MaxSpeed * sim.Config.Tuning.BoostSpeedMultiplier;
             if (r.BoostStored >= MinBoostToPress && r.BoostActiveTimer <= 0f
-                && IsStraight(track, r.PathId, r.S))
+                && IsStraight(track, r.PathId, r.S) && _speedCap >= boosted)
                 input.Boost = true;
         }
 
@@ -395,13 +647,17 @@ namespace Hoverboard.Simulation
             return false;
         }
 
-        /// <summary>The index of the shortcut whose gate is within the approach ahead on the main path, or -1.</summary>
+        /// <summary>
+        /// The index of the shortcut whose opening is within the approach ahead on the main
+        /// path, or is being passed, or -1.
+        /// </summary>
         static int ShortcutAhead(TrackDefinition track, float s)
         {
             for (var i = 0; i < track.Shortcuts.Count; i++)
             {
-                var ahead = track.Main.Wrap(track.Shortcuts[i].EntryS - s);
-                if (ahead > 0f && ahead <= ShortcutApproach) return i;
+                var shortcut = track.Shortcuts[i];
+                var toEnd = track.Main.Wrap(shortcut.OpeningStartS + shortcut.OpeningLength - s);
+                if (toEnd > 0f && toEnd <= ShortcutApproach + shortcut.OpeningLength) return i;
             }
             return -1;
         }

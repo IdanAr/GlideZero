@@ -98,19 +98,34 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void Render_FacesAlongTheTrack_TurnedByLateralVelocity()
+        public void Render_FacesAlongTheTrack_TurnedByTheHeading()
         {
             var track = TrackLibrary.SkyPark();
             var view = Make(track, Entry(), false);
             var r = At(0, 10f);
             r.Speed = 10f;
-            r.LateralVelocity = 10f;
+            r.Heading = Mathf.PI / 4f;
             view.Render(in r, in r, 1f);
 
             var frame = track.SampleRider(0, 10f);
             var expected = (SimToUnity.ToUnity(frame.Forward) + SimToUnity.ToUnity(frame.Right)).normalized;
             AreClose(expected, view.transform.forward);
             AreClose(SimToUnity.ToUnity(frame.Forward), view.TrackForward);
+        }
+
+        [Test]
+        public void Render_Reversing_StillFacesItsHeading()
+        {
+            var track = TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), false);
+            var r = At(0, 10f);
+            r.Speed = -5f;
+            r.Heading = 0f;
+            r.LateralVelocity = 0f;
+            view.Render(in r, in r, 1f);
+
+            var frame = track.SampleRider(0, 10f);
+            AreClose(SimToUnity.ToUnity(frame.Forward), view.transform.forward);
         }
 
         [Test]

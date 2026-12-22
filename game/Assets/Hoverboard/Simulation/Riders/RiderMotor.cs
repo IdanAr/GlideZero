@@ -1,16 +1,25 @@
 using System;
+using System.Numerics;
 
 namespace Hoverboard.Simulation
 {
     /// <summary>
     /// The arcade movement of one rider in track space. It runs for every rider on
-    /// every tick, so it allocates nothing.
+    /// every tick, so it allocates nothing. The board holds its heading in the world:
+    /// with no steering, the track turns away under it.
     /// </summary>
     public static class RiderMotor
     {
-        const float FullSteerSpeed = 8f;
+        /// <summary>Below this speed steering turns the board proportionally less.</summary>
+        public const float FullSteerSpeed = 8f;
+        /// <summary>Below this speed, in m/s, a board entering a shortcut is set along it.</summary>
+        const float StandingSpeed = 1f;
         const float WobbleSteerFactor = 0.5f;
         const float MinArcScale = 0.2f;
+        const float MinTurnSpeed = 0.01f;
+        /// <summary>Speed below which a bump turns the board as if it were going this fast.</summary>
+        const float MinNudgeSpeed = 4f;
+        const int ProjectIterations = 4;
 
         public static MotorEvents Step(ref RiderState r, in RiderInput input, in RiderTuning tune,
             TuningSet t, TrackDefinition track, float dt)
@@ -28,7 +37,7 @@ namespace Hoverboard.Simulation
                 var curvature = track.SampleRider(r.PathId, r.S).Curvature;
 
                 UpdateSpeed(ref r, in control, in tune, t, dt);
-                UpdateLateral(ref r, in control, in tune, t, curvature, dt);
+                UpdateHeading(ref r, in control, in tune, t, curvature, dt);
                 events = ApplyEdges(ref r, t, track, dt);
                 if ((events & MotorEvents.FellOff) == 0)
                     events |= Advance(ref r, t, track, curvature, dt);
@@ -64,21 +73,53 @@ namespace Hoverboard.Simulation
                     : MathF.Min(r.Speed + t.CoastDecel * dt, 0f);
         }
 
-        static void UpdateLateral(ref RiderState r, in RiderInput input, in RiderTuning tune,
+        /// <summary>
+        /// Steering turns the board; grip is how quickly it answers. The track turns under the
+        /// rider by its curvature times the distance covered, so with no input the board holds
+        /// its world heading and drifts toward the outside of a bend.
+        /// </summary>
+        static void UpdateHeading(ref RiderState r, in RiderInput input, in RiderTuning tune,
             TuningSet t, float curvature, float dt)
         {
-            // Cornering pushes the rider outward; past the grip limit the excess slides.
-            var push = -curvature * r.Speed * r.Speed;
-            var slide = MathF.Sign(push) * MathF.Max(0f, MathF.Abs(push) - tune.MaxLateralAccel);
-
-            var target = input.Steer * tune.SteerLateralSpeed
-                * Math.Clamp(MathF.Abs(r.Speed) / FullSteerSpeed, 0f, 1f);
-            if (r.Airborne) target *= t.AirControl;
-            if (r.WobbleTimer > 0f) target *= WobbleSteerFactor;
-
-            r.LateralVelocity +=
-                ((target - r.LateralVelocity) * tune.Grip + push * t.DriftFraction + slide) * dt;
+            var command = input.Steer * FullSteerRate(in r, in tune, t);
+            r.YawRate += (command - r.YawRate) * MathF.Min(1f, tune.Grip * dt);
+            var trackTurn = curvature * Travel(in r, curvature, dt);
+            r.Heading = ClampHeading(r.Heading + r.YawRate * dt - trackTurn, t);
+            r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
             r.Lateral += r.LateralVelocity * dt;
+        }
+
+        /// <summary>
+        /// The rate, in rad/s and + to the right, that full right steer turns the board at now:
+        /// SteerTurnRate, but no more than the cornering grip allows at this speed, less below
+        /// FullSteerSpeed, scaled in the air and while wobbling. Reversing turns it the other way.
+        /// </summary>
+        public static float FullSteerRate(in RiderState r, in RiderTuning tune, TuningSet t)
+        {
+            var speed = MathF.Abs(r.Speed);
+            var rate = MathF.Min(t.SteerTurnRate, tune.MaxLateralAccel / MathF.Max(speed, MinTurnSpeed))
+                * Math.Clamp(speed / FullSteerSpeed, 0f, 1f);
+            if (r.Airborne) rate *= t.AirControl;
+            if (r.WobbleTimer > 0f) rate *= WobbleSteerFactor;
+            return r.Speed < 0f ? -rate : rate;
+        }
+
+        /// <summary>Metres of S per second the rider covers on their path.</summary>
+        public static float AlongSpeed(in RiderState r, float curvature) =>
+            r.Speed * MathF.Cos(r.Heading) / MathF.Max(MinArcScale, 1f - curvature * r.Lateral);
+
+        /// <summary>Turns the board so that it moves sideways at about the given speed, as a knock does.</summary>
+        public static void Nudge(ref RiderState r, float sideways, TuningSet t)
+        {
+            var speed = MathF.Max(MathF.Abs(r.Speed), MinNudgeSpeed);
+            r.Heading = ClampHeading(r.Heading + MathF.Atan2(sideways, speed) * (r.Speed < 0f ? -1f : 1f), t);
+            r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
+        }
+
+        static float ClampHeading(float heading, TuningSet t)
+        {
+            var max = t.MaxHeadingDegrees * MathF.PI / 180f;
+            return Math.Clamp(heading, -max, max);
         }
 
         /// <summary>Walls stop the rider at the edge; a wall-less shortcut lets them fall off it.</summary>
@@ -90,10 +131,18 @@ namespace Hoverboard.Simulation
             {
                 r.WallContact = false;
                 if (MathF.Abs(r.Lateral) <= halfWidth) return MotorEvents.None;
+                // Off the side where the main road is underneath, as at the mouth: back onto it.
+                switch (BackOntoMain(ref r, t, track))
+                {
+                    case Overhang.Placed: return MotorEvents.ExitedShortcut;
+                    case Overhang.Held: return MotorEvents.None;
+                }
 
                 r.RespawnTimer = t.FallRespawnSeconds;
                 r.Speed = 0f;
                 r.LateralVelocity = 0f;
+                r.Heading = 0f;
+                r.YawRate = 0f;
                 // A fall ends any jump, and the trick with it.
                 r.Airborne = false;
                 r.VerticalVelocity = 0f;
@@ -114,14 +163,20 @@ namespace Hoverboard.Simulation
 
                 // The hit that starts a contact costs speed, the more the steeper it is; then
                 // the rider slides along the wall, and leaning on it costs only the scrape below.
+                // The wall runs along the track, so the heading is the angle of the hit.
+                var into = MathF.Sign(r.Heading) * MathF.Sign(r.Speed) == MathF.Sign(r.Lateral);
                 if (!r.WallContact)
                 {
                     events = MotorEvents.WallHit;
-                    var angle = MathF.Atan2(MathF.Abs(r.LateralVelocity), MathF.Abs(r.Speed));
-                    r.Speed *= 1f - WallHitLoss(angle, t);
+                    r.Speed *= 1f - WallHitLoss(into ? MathF.Abs(r.Heading) : 0f, t);
                 }
                 r.Lateral = MathF.Sign(r.Lateral) * limit;
-                r.LateralVelocity = 0f;
+                if (into)
+                {
+                    r.Heading = 0f;
+                    r.YawRate = 0f;
+                }
+                r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
             }
 
             r.WallContact = MathF.Abs(r.Lateral) >= limit;
@@ -141,8 +196,7 @@ namespace Hoverboard.Simulation
         }
 
         /// <summary>Metres of S covered this tick. The inside of a curve is the shorter way round.</summary>
-        static float Travel(in RiderState r, float curvature, float dt) =>
-            r.Speed * dt / MathF.Max(MinArcScale, 1f - curvature * r.Lateral);
+        static float Travel(in RiderState r, float curvature, float dt) => AlongSpeed(in r, curvature) * dt;
 
         /// <summary>
         /// The path id of the shortcut whose opening a main-path rider at s and lateral is in,
@@ -177,14 +231,23 @@ namespace Hoverboard.Simulation
                 var entered = OpeningEntered(track, from, r.Lateral, limit);
                 if (entered > 0)
                 {
-                    // Where the move ends in the world, placed on the shortcut's road.
+                    // Where the move ends in the world, placed on the shortcut's road, heading
+                    // the same way in the world.
                     var shortcut = track.Shortcuts[entered - 1];
                     var frame = track.Main.Sample(to);
                     var (s, lateral) = shortcut.Project(frame.Position + frame.Right * r.Lateral);
-                    var inside = shortcut.Path.Sample(s).HalfWidth - t.RiderHalfWidth;
+                    var onto = shortcut.Path.Sample(s);
+                    var inside = onto.HalfWidth - t.RiderHalfWidth;
                     r.PathId = entered;
                     r.S = s;
                     r.Lateral = Math.Clamp(lateral, -inside, inside);
+                    // A board all but standing, as one just set down at the mouth after a fall
+                    // is, has no way to keep: it is put down along the shortcut instead.
+                    r.Heading = MathF.Abs(r.Speed) < StandingSpeed
+                        ? 0f
+                        : ClampHeading(r.Heading - TurnBetween(in frame, in onto), t);
+                    if (MathF.Abs(r.Speed) < StandingSpeed) r.YawRate = 0f;
+                    r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
                     r.WallContact = false;
                     events = MotorEvents.EnteredShortcut;
                 }
@@ -198,11 +261,13 @@ namespace Hoverboard.Simulation
                 var shortcut = track.Shortcuts[r.PathId - 1];
                 if (to >= shortcut.Path.Length)
                 {
-                    r.PathId = 0;
-                    r.S = track.Main.Wrap(shortcut.ExitS + (to - shortcut.Path.Length));
-                    var limit = track.SampleRider(0, r.S).HalfWidth - t.RiderHalfWidth;
-                    r.Lateral = Math.Clamp(r.Lateral, -limit, limit);
-                    r.WallContact = false;
+                    // Past the end, in the world, then on the main path from where it rejoins.
+                    var end = shortcut.Path.Sample(shortcut.Path.Length);
+                    var world = end.Position + end.Forward * (to - shortcut.Path.Length) + end.Right * r.Lateral;
+                    var exit = track.Main.Sample(shortcut.ExitS);
+                    var offset = world - exit.Position;
+                    PlaceOnMain(ref r, t, track, shortcut.ExitS + Vector3.Dot(offset, exit.Forward),
+                        Vector3.Dot(offset, exit.Right), in end);
                     events = MotorEvents.ExitedShortcut;
                 }
                 else
@@ -215,6 +280,64 @@ namespace Hoverboard.Simulation
             events |= MoveVertically(ref r, t, track, ramp, dt);
             AddProgress(ref r, track, before);
             return events;
+        }
+
+        /// <summary>The angle, + to the right, that the to frame's forward is turned from the from frame's.</summary>
+        static float TurnBetween(in TrackFrame from, in TrackFrame to) =>
+            MathF.Atan2(Vector3.Dot(to.Forward, from.Right), Vector3.Dot(to.Forward, from.Forward));
+
+        /// <summary>Puts a shortcut rider on the main path at s and lateral, heading the same way in the world.</summary>
+        static void PlaceOnMain(ref RiderState r, TuningSet t, TrackDefinition track, float s, float lateral,
+            in TrackFrame leaving)
+        {
+            s = track.Main.Wrap(s);
+            var frame = track.Main.Sample(s);
+            var limit = frame.HalfWidth - t.RiderHalfWidth;
+            r.PathId = 0;
+            r.S = s;
+            r.Lateral = Math.Clamp(lateral, -limit, limit);
+            r.Heading = ClampHeading(r.Heading + TurnBetween(in frame, in leaving), t);
+            r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
+            r.WallContact = false;
+        }
+
+        enum Overhang { Off, Placed, Held }
+
+        /// <summary>
+        /// A rider over the edge of a wall-less shortcut, above the main road, is put back on
+        /// it. Where the opening would take them straight back in, at its far end, they are held
+        /// at the shortcut's edge instead, still on the ground. Off: there is no road below.
+        /// </summary>
+        static Overhang BackOntoMain(ref RiderState r, TuningSet t, TrackDefinition track)
+        {
+            var leaving = track.SampleRider(r.PathId, r.S);
+            var world = leaving.Position + leaving.Right * r.Lateral;
+
+            // A few Newton steps along the main path, from where the shortcut maps to.
+            var s = track.MainEquivalentS(r.PathId, r.S);
+            var frame = track.Main.Sample(s);
+            for (var k = 0; k < ProjectIterations; k++)
+            {
+                s = track.Main.Wrap(s + Vector3.Dot(world - frame.Position, frame.Forward));
+                frame = track.Main.Sample(s);
+            }
+            var offset = world - frame.Position;
+            var lateral = Vector3.Dot(offset, frame.Right);
+            if (MathF.Abs(Vector3.Dot(offset, frame.Forward)) > 1f || MathF.Abs(lateral) > frame.HalfWidth)
+                return Overhang.Off;
+            var limit = frame.HalfWidth - t.RiderHalfWidth;
+            if (OpeningEntered(track, s, Math.Clamp(lateral, -limit, limit), limit) > 0)
+            {
+                r.Lateral = MathF.Sign(r.Lateral) * leaving.HalfWidth;
+                if (MathF.Sign(r.Heading) * MathF.Sign(r.Speed) == MathF.Sign(r.Lateral)) r.Heading = 0f;
+                r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
+                return Overhang.Held;
+            }
+
+            var before = track.MainEquivalentS(r.PathId, r.S);
+            PlaceOnMain(ref r, t, track, s, lateral, in leaving);
+            AddProgress(ref r, track, before);
+            return Overhang.Placed;
         }
 
         /// <summary>The index of the ramp whose lip this move passes going forward, or -1.</summary>
@@ -274,6 +397,8 @@ namespace Hoverboard.Simulation
             r.S = shortcut.EntryS;
             r.Lateral = GateCentre(shortcut);
             r.LateralVelocity = 0f;
+            r.Heading = 0f;
+            r.YawRate = 0f;
             r.Speed = 0f;
             r.VerticalVelocity = 0f;
             r.WallContact = false;

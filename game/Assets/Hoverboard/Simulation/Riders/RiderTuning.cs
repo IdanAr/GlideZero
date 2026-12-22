@@ -7,7 +7,6 @@ namespace Hoverboard.Simulation
         public float Accel;
         public float Grip;
         public float MaxLateralAccel;
-        public float SteerLateralSpeed;
         public float LandingTolerance;
     }
 }

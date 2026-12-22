@@ -299,8 +299,9 @@ namespace Hoverboard.Simulation.Tests
             Assert.GreaterOrEqual(Math.Abs(b.Lateral - a.Lateral), 1.6f - 0.01f);
             Assert.AreEqual(0.2f, a.Lateral, 1e-4f);
             Assert.AreEqual(1.8f, b.Lateral, 1e-4f);
-            Assert.AreEqual(-2f, a.LateralVelocity);
-            Assert.AreEqual(2f, b.LateralVelocity);
+            // Each is turned away from the other, as a 2 m/s sideways shove at walking pace would.
+            Assert.AreEqual(-MathF.Atan2(2f, 4f), a.Heading, 1e-4f);
+            Assert.AreEqual(MathF.Atan2(2f, 4f), b.Heading, 1e-4f);
         }
 
         [Test]
@@ -398,7 +399,7 @@ namespace Hoverboard.Simulation.Tests
             r.FinishTick = sim.Tick;
             r.BoostStored = 3f;
             r.HeldItem = ItemType.Boost;
-            r.LateralVelocity = 1f;
+            r.Heading = 0.2f;
             var input = RiderInput.Neutral;
             input.Brake = 1f;
             input.Steer = 1f;
@@ -410,7 +411,7 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(3f, sim.Rider(0).BoostStored);
             Assert.AreEqual(ItemType.Boost, sim.Rider(0).HeldItem);
             Assert.AreEqual(0.5f * sim.Tuning(0).Accel * Dt, sim.Rider(0).Speed, 1e-5f);
-            Assert.Less(sim.Rider(0).LateralVelocity, 1f);
+            Assert.Less(sim.Rider(0).Heading, 0.2f, "turned back along the road, not by the steer pressed");
         }
 
         [Test]
@@ -473,7 +474,10 @@ namespace Hoverboard.Simulation.Tests
             sim.EditRider(1).Speed = 20f;
             CollectionAssert.AreEqual(new[] { new SimEvent(SimEventType.EnteredShortcut, 1) }, StepOnce());
 
-            sim.EditRider(1).Lateral = 10f;
+            // Off its edge halfway along, over the infield: near the mouth the main road would
+            // be underneath, and the rider would be put back on it.
+            sim.EditRider(1).S = 35f;
+            sim.EditRider(1).Lateral = 4f;
             CollectionAssert.AreEqual(new[] { new SimEvent(SimEventType.FellOff, 1) }, StepOnce());
 
             var after = new List<SimEvent>();
