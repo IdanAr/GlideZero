@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 
 namespace Hoverboard.Simulation.Tests
@@ -117,7 +118,7 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void Boost_RaisesTopSpeed30Percent_ThenDecays()
+        public void Boost_RaisesTopSpeedByTheMultiplier_ThenDecays()
         {
             var r = Rider(stored: 4f);
             Step(ref r, Input(boost: true));
@@ -130,10 +131,13 @@ namespace Hoverboard.Simulation.Tests
                 Step(ref r, Input());
                 ticks++;
             }
-            for (var i = 0; i < 180; i++) Step(ref r, Input());
+            // Long enough to coast from the boosted top speed back down to the normal one.
+            var decayTicks = (int)MathF.Ceiling(
+                _tune.MaxSpeed * (_t.BoostSpeedMultiplier - 1f) / _t.CoastDecel * SimConstants.TickRate) + 1;
+            for (var i = 0; i < decayTicks; i++) Step(ref r, Input());
 
-            TestContext.WriteLine($"peak {peak}, boost ran {ticks} ticks, 3 s later {r.Speed}");
-            Assert.AreEqual(36.4f, peak, 0.1f);
+            TestContext.WriteLine($"peak {peak}, boost ran {ticks} ticks, {decayTicks} ticks later {r.Speed}");
+            Assert.AreEqual(_tune.MaxSpeed * _t.BoostSpeedMultiplier, peak, 0.1f);
             Assert.LessOrEqual(r.Speed, 28.1f);
         }
 

@@ -27,11 +27,11 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void Derive_FullTopSpeed_AddsTwoPercent()
+        public void Derive_FullTopSpeed_AddsTheTopSpeedBonus()
         {
             var tuning = DeriveAllround(new RiderStats { TopSpeed = 1f });
 
-            Assert.AreEqual(28.56f, tuning.MaxSpeed, Tolerance);
+            Assert.AreEqual(28f * (1f + new TuningSet().MaxSpeedBonusAtFullStat), tuning.MaxSpeed, Tolerance);
         }
 
         [Test]
@@ -39,7 +39,7 @@ namespace Hoverboard.Simulation.Tests
         {
             var tuning = DeriveAllround(new RiderStats { Acceleration = 1f });
 
-            Assert.AreEqual(11.25f, tuning.Accel, Tolerance);
+            Assert.AreEqual(9f * (1f + new TuningSet().AccelBonusAtFullStat), tuning.Accel, Tolerance);
             Assert.AreEqual(28f, tuning.MaxSpeed, Tolerance);
             Assert.AreEqual(6f, tuning.Grip, Tolerance);
         }

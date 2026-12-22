@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh editmode|playmode|all
+# Usage: tools/test.sh editmode|playmode|all [extra Unity args, e.g. -testFilter Name]
 # Runs Unity tests in batch mode. Exits 0 only when Unity exits 0, at least one
 # test ran and none failed.
 set -uo pipefail
@@ -8,6 +8,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 
 run() {
   local platform="$1"
+  shift
   local results="$root/artifacts/$platform.xml"
   local log="$root/artifacts/$platform.log"
 
@@ -34,7 +35,7 @@ run() {
 
   "$unity" -batchmode -nographics -projectPath "$root/game" \
     -runTests -testPlatform "$platform" \
-    -testResults "$results" -logFile "$log"
+    -testResults "$results" -logFile "$log" "$@"
   local rc=$?
 
   if [[ ! -f "$results" ]]; then
@@ -57,12 +58,13 @@ run() {
 }
 
 case "${1:-}" in
-  editmode) run EditMode ;;
-  playmode) run PlayMode ;;
+  editmode) shift; run EditMode "$@" ;;
+  playmode) shift; run PlayMode "$@" ;;
   all)
+    shift
     status=0
-    run EditMode || status=1
-    run PlayMode || status=1
+    run EditMode "$@" || status=1
+    run PlayMode "$@" || status=1
     exit "$status"
     ;;
   *)

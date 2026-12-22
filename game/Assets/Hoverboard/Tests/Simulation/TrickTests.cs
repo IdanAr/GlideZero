@@ -133,7 +133,7 @@ namespace Hoverboard.Simulation.Tests
 
             TestContext.WriteLine($"{result.Outcome}, stored {r.BoostStored}");
             Assert.AreEqual(TrickOutcome.Landed, result.Outcome);
-            Assert.AreEqual(0.72f, r.BoostStored, 0.001f);
+            Assert.AreEqual(0.45f * _t.BoostSecondsPerTrickSecond, r.BoostStored, 0.001f);
             Assert.AreEqual(0f, r.CrashTimer);
             Assert.AreEqual(-1, r.Trick.Slot);
         }
@@ -177,7 +177,7 @@ namespace Hoverboard.Simulation.Tests
             Assert.IsTrue(r.Trick.IsBig);
             Assert.AreEqual(_catalog[1].BigSeconds, r.Trick.Duration);
             RunUntil(ref r, MotorEvents.Landed);
-            Assert.AreEqual(0.8f * 1.6f, r.BoostStored, 0.001f);
+            Assert.AreEqual(0.8f * _t.BoostSecondsPerTrickSecond, r.BoostStored, 0.001f);
         }
 
         [Test]

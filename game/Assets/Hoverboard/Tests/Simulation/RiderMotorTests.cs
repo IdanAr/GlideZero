@@ -359,7 +359,7 @@ namespace Hoverboard.Simulation.Tests
 
             Run(ref boosted, _oval, Input(throttle: 1f), 4f);
             Run(ref wobbling, _oval, Input(throttle: 1f), 4f);
-            Assert.AreEqual(28f * 1.3f, boosted.Speed, 1e-3f);
+            Assert.AreEqual(28f * _t.BoostSpeedMultiplier, boosted.Speed, 1e-3f);
             Assert.AreEqual(28f * 0.6f, wobbling.Speed, 1e-3f);
         }
 

@@ -67,6 +67,8 @@ namespace Hoverboard.Simulation
 
         // Held between decisions
         int _ticksToDecision;
+        /// <summary>The path the last decision was made on: a target across the main path means nothing on a shortcut.</summary>
+        int _decisionPathId;
         /// <summary>True when the last decision found no corner to ease off for.</summary>
         bool _cruise;
         float _brake;
@@ -165,8 +167,11 @@ namespace Hoverboard.Simulation
                 return false;
             }
 
+            // A new path needs a new decision now, not at the end of the interval.
+            if (r.PathId != _decisionPathId) _ticksToDecision = 0;
             if (_ticksToDecision <= 0)
             {
+                _decisionPathId = r.PathId;
                 Decide(sim, in r, track);
                 _ticksToDecision = _decisionTicks;
             }

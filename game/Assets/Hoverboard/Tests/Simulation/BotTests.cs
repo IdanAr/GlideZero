@@ -259,6 +259,36 @@ namespace Hoverboard.Simulation.Tests
                 if (run.DifficultyOf(i) == H) Assert.GreaterOrEqual(entered, 2, $"rider {i}");
                 else Assert.AreEqual(0, entered, $"rider {i}");
             }
+            Assert.AreEqual(0, run.Events.Count(e => e.Type == SimEventType.FellOff), "nobody falls off the shortcut");
+        }
+
+        /// <summary>
+        /// A line decided on the main path is across the main path; held onto a shortcut, it
+        /// would steer for the gate's offset there. So the brain decides again on entering.
+        /// </summary>
+        [Test]
+        public void EnteringShortcut_DecidesAfresh_OnThatTick()
+        {
+            // Slow decisions and no wander, so a held line would still be the gate's.
+            var profile = new BotProfile(1f, 0f, 1f, 1f, 0f, 0f, 0f, 1f);
+            var config = RaceHarness.Config(1, RaceMode.TimeAttack, TrackFixtures.TestOval(withShortcut: true));
+            var gate = config.Track.Shortcuts[0];
+            Assert.Greater(gate.GateLateralMin, 2f, "the gate is well off the centreline");
+            var sim = new RaceSimulation(config);
+            var brain = new BotBrain(0, profile, 1);
+            var inputs = new RiderInput[1];
+
+            for (var n = 0; n < MaxTicks && sim.Rider(0).PathId == 0; n++)
+            {
+                inputs[0] = brain.Think(sim);
+                sim.Step(inputs);
+            }
+            Assert.AreEqual(1, sim.Rider(0).PathId, "took the shortcut");
+
+            // Toward the shortcut's own centreline, not the gate's offset across the main path.
+            var steer = brain.Think(sim).Steer;
+            TestContext.WriteLine($"lateral {sim.Rider(0).Lateral:F2} m on the shortcut, steer {steer:F2}");
+            Assert.Less(MathF.Abs(steer), 0.5f);
         }
 
         [TestCase(BotDifficulty.Easy)]
