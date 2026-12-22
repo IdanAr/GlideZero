@@ -10,7 +10,7 @@ namespace Hoverboard.Game.UI
         public const string Item = "Space / LB";
         /// <summary>The next of the three cameras. The gamepad's Select opens the tuning panel, so the d-pad.</summary>
         public const string Camera = "C / D-pad Up";
-        /// <summary>Held, with camera C: look back.</summary>
+        /// <summary>Held, with camera B or C: look back.</summary>
         public const string LookBack = "B / R3";
     }
 }
