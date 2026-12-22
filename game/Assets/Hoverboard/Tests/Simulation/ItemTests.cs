@@ -293,6 +293,20 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
+        public void Slick_IgnoresARespawningRider()
+        {
+            var fallen = At(28f);
+            fallen.RespawnTimer = 0.5f;
+            Riders(At(30f, held: ItemType.Slick), fallen);
+
+            Step(0);
+
+            Assert.AreEqual(0f, _riders[1].SpinTimer);
+            Assert.AreEqual(20f, _riders[1].Speed);
+            Assert.AreEqual(1, _items.Hazards.Count);
+        }
+
+        [Test]
         public void Slick_WrapsOnTheMainPath_AndClampsOnAShortcut()
         {
             var onShortcut = At(1f, held: ItemType.Slick);

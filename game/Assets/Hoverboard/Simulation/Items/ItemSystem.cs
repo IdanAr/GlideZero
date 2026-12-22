@@ -199,13 +199,14 @@ namespace Hoverboard.Simulation
             }
         }
 
-        /// <summary>The first grounded rider on the hazard, or -1.</summary>
+        /// <summary>The first grounded rider on the hazard, or -1. A rider who fell off can't trigger it.</summary>
         int FirstOver(RiderState[] riders, in Hazard hazard)
         {
             var armed = hazard.Age >= _t.SlickArmSeconds - SimConstants.TimerEpsilon;
             for (var i = 0; i < riders.Length; i++)
             {
-                if (riders[i].Airborne || (i == hazard.Owner && !armed)) continue;
+                if (riders[i].Airborne || riders[i].RespawnTimer > 0f
+                    || (i == hazard.Owner && !armed)) continue;
                 if (Touches(in riders[i], hazard.PathId, hazard.S, hazard.Lateral)) return i;
             }
             return -1;

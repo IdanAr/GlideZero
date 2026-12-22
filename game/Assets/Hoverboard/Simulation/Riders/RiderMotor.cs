@@ -266,8 +266,11 @@ namespace Hoverboard.Simulation
         static float GateCentre(Shortcut shortcut) =>
             (shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f;
 
-        /// <summary>Adds the main-path distance moved, taking the short way across the line.</summary>
-        static void AddProgress(ref RiderState r, TrackDefinition track, float mainSBefore)
+        /// <summary>
+        /// Adds the main-path distance moved, taking the short way across the line. Anything
+        /// that changes a rider's S or path calls it, so that Progress stays consistent.
+        /// </summary>
+        internal static void AddProgress(ref RiderState r, TrackDefinition track, float mainSBefore)
         {
             var moved = track.MainEquivalentS(r.PathId, r.S) - mainSBefore;
             if (moved > track.LapLength / 2f) moved -= track.LapLength;
