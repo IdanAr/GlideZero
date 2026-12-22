@@ -302,9 +302,10 @@ namespace Hoverboard.Simulation
                     Shove(ref b, alongUnit * push, acrossUnit * push);
 
                     // A knock turns each board away from the other, once: boards already
-                    // moving apart sideways aren't turned again on the ticks that follow.
+                    // moving apart sideways, or at a standstill already pointing apart, aren't
+                    // turned again on the ticks that follow.
                     var side = across < 0f ? -1f : 1f;
-                    if ((b.LateralVelocity - a.LateralVelocity) * side > 0f) continue;
+                    if ((RiderMotor.KnockSideways(in b) - RiderMotor.KnockSideways(in a)) * side > 0f) continue;
                     RiderMotor.Nudge(ref a, -side * BumpLateralSpeed, _t);
                     RiderMotor.Nudge(ref b, side * BumpLateralSpeed, _t);
                 }

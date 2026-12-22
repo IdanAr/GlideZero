@@ -116,6 +116,14 @@ namespace Hoverboard.Simulation
             r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
         }
 
+        /// <summary>
+        /// How fast the board goes sideways, as a knock judges it: below walking pace, as if
+        /// at walking pace, so a board standing still still counts as turned the way it points.
+        /// The same as the lateral velocity at and above walking pace.
+        /// </summary>
+        public static float KnockSideways(in RiderState r) =>
+            MathF.Max(MathF.Abs(r.Speed), MinNudgeSpeed) * MathF.Sin(r.Heading) * (r.Speed < 0f ? -1f : 1f);
+
         static float ClampHeading(float heading, TuningSet t)
         {
             var max = t.MaxHeadingDegrees * MathF.PI / 180f;

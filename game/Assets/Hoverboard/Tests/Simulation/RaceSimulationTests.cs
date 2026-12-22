@@ -305,6 +305,27 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
+        public void Bumping_RidersPinnedTogetherAtAStandstill_AreTurnedOnlyOnce()
+        {
+            var sim = Started(RaceHarness.Config(2));
+
+            // Held overlapping, still, tick after tick, as two boards wedged together are.
+            for (var n = 0; n < 120; n++)
+            {
+                Place(sim, 0, 30f, 4f);
+                Place(sim, 1, 30f, 4.8f);
+                sim.Step(All(sim, RiderInput.Neutral));
+            }
+
+            var knock = MathF.Atan2(2f, 4f);
+            for (var i = 0; i < 2; i++)
+            {
+                TestContext.WriteLine($"rider {i}: heading {sim.Rider(i).Heading * 180f / MathF.PI:F1}°, speed {sim.Rider(i).Speed}");
+                Assert.LessOrEqual(Math.Abs(sim.Rider(i).Heading), knock + 1e-4f, $"rider {i} turned by one knock at most");
+            }
+        }
+
+        [Test]
         public void Bumping_AcrossTheLine_PushesAlongTheLine_AndKeepsProgress()
         {
             var sim = Started(RaceHarness.Config(2));
