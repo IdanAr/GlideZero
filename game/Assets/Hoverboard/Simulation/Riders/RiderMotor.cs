@@ -112,9 +112,13 @@ namespace Hoverboard.Simulation
                     return MotorEvents.None;
                 }
 
-                if (!r.WallContact) events = MotorEvents.WallHit;
-                var impact = MathF.Abs(r.LateralVelocity);
-                r.Speed *= 1f - t.WallSpeedLossAtHardHit * MathF.Min(1f, impact / HardWallImpact);
+                // Only the hit that starts a contact costs speed; leaning on a wall is free.
+                if (!r.WallContact)
+                {
+                    events = MotorEvents.WallHit;
+                    var impact = MathF.Abs(r.LateralVelocity);
+                    r.Speed *= 1f - t.WallSpeedLossAtHardHit * MathF.Min(1f, impact / HardWallImpact);
+                }
                 r.Lateral = MathF.Sign(r.Lateral) * limit;
                 r.LateralVelocity = 0f;
             }

@@ -102,6 +102,20 @@ namespace Hoverboard.Simulation.Tests
             TestContext.WriteLine($"speed after 2 s against the wall: {r.Speed}");
         }
 
+        [Test]
+        public void LeaningOnWall_DoesNotBleedSpeed()
+        {
+            var r = Rider(speed: 20f);
+            var hits = 0;
+
+            for (var i = 0; i < 120; i++)
+                if ((Step(ref r, _oval, Input(steer: 1f, throttle: 1f)) & MotorEvents.WallHit) != 0) hits++;
+
+            TestContext.WriteLine($"speed after 2 s leaning on the wall: {r.Speed}");
+            Assert.GreaterOrEqual(r.Speed, 0.95f * _tune.MaxSpeed);
+            Assert.AreEqual(1, hits);
+        }
+
         [TestCase(10f, 0.85f)]
         [TestCase(2f, 0.97f)]
         public void HardWallImpact_Loses15Percent_GentleLosesLess(float impact, float factor)
