@@ -37,20 +37,33 @@ isn't finished when you land, you crash. Land it and you earn boost.
 
 - **You steer through every corner.** Let go of the steering and the board keeps going the way it points. On a
   bend that carries you to the outside wall. The bots steer too.
-- **Walls cost more the harder you hit them.** Brushing a wall at a shallow angle costs a little speed.
-  Hitting it nearly head-on costs most of it. Riding along a wall slowly costs speed as well.
+- **Walls cost more the harder you hit them.** Brushing a wall at a shallow angle costs a little speed (about
+  2% at 10°). A 45° hit costs about a third. The steepest hit the board can make, pointing about 75° off the
+  road, counts as head-on and costs about 90%. Riding along a wall slowly costs speed as well.
 - **You can enter a shortcut anywhere in its opening**, the gap in the wall you can see, even while pressed
   against the wall. Near the end of a shortcut you can cut over onto the main road where it's underneath.
+- **The shortcuts curve gently** away from the road and back, instead of turning off it sharply. Slip in along
+  the wall and you're already pointing nearly along the shortcut. Near its mouth, drifting back toward the main
+  road holds you at the shortcut's edge rather than dropping you off. Steered sensibly, without braking, each
+  shortcut saves you a little under a second.
+- **Medal times are tougher.** The reference rider now steers every corner itself, so medals are about 1.5 s
+  faster on Sky Park and about 3 s faster on Neon District than in the first playtest. Gold is now **112.4 s**
+  on Sky Park and **111.4 s** on Neon District (silver 120.0 s and 119.0 s, bronze 131.0 s and 129.8 s).
 - **Boosting looks like boosting.** The view widens and the camera drops back a little. White speed streaks
   rush past. A glowing exhaust trails from the back of the board, brighter at night. Other riders' boosts
   show the exhaust too.
-- **New F1 sliders**, in the right-hand column under the wall sliders:
+- **New F1 sliders**, all in the right-hand column. For walls:
+  - Wall hit loss head-on: the share of your speed a head-on hit takes.
+  - Wall hit curve: how the cost of a hit grows with its angle. Higher makes glancing hits cheaper; a
+    head-on hit costs the same either way.
+  - Wall scrape: the speed you lose each second while riding along a wall.
+
+  And under them, for steering:
   - Steer turn rate: how fast full steering turns the board at low speed.
   - Grip limit: how hard you can turn at speed. Higher means tighter turns at full speed.
   - Turn response: how quickly the board answers the steering.
   - Max heading: how far the board can point away from the road.
   - Air control: how much you can steer in the air.
-  - From the first round of fixes: Wall hit loss head-on, Wall hit loss exponent, and Wall scrape.
 
 ## What to try
 
@@ -80,7 +93,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
       pick the track and board, get to the loadout screen or start a race, then open F1.
       First drag the four sliders at the top (Top speed, Acceleration, Cornering, Balance) all the way to the
       right. It then shows how many seconds a fully grown rider saves over 2 minutes. We're aiming for about 3
-      or less. Neon District with the Rocket board measures about +4.0, so it may need tuning. The game
+      or less. Neon District with the Rocket board measures about +4.5, so it may need tuning. The game
       freezes for a moment while it measures.
 - [ ] **When you're done measuring, press "Reset to defaults" in the F1 panel.** The sliders stay as you left
       them for every race after. Maxed stats still count for Time Attack medals, and the bots get them too
