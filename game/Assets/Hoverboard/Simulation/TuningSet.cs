@@ -1,0 +1,71 @@
+namespace Hoverboard.Simulation
+{
+    /// <summary>
+    /// Every gameplay number of the simulation. Units are metres, seconds and m/s;
+    /// fields named Factor, Multiplier, Fraction or Bonus are plain ratios.
+    /// </summary>
+    public sealed class TuningSet
+    {
+        // Speed
+        public float BaseMaxSpeed = 28f;
+        public float MaxSpeedBonusAtFullStat = 0.02f;
+        public float BaseAccel = 9f;
+        public float AccelBonusAtFullStat = 0.25f;
+        public float ReverseMaxSpeed = 8f;
+        public float BrakeDecel = 25f;
+        public float CoastDecel = 3f;
+
+        // Handling
+        public float BaseGrip = 6f;
+        public float GripBonusAtFullStat = 0.25f;
+        public float BaseMaxLateralAccel = 22f;
+        public float LateralAccelBonusAtFullStat = 0.15f;
+        public float SteerLateralSpeed = 14f;
+        public float DriftFraction = 0.15f;
+        public float AirControl = 0.3f;
+
+        // Walls and bumps
+        public float WallSpeedLossAtHardHit = 0.15f;
+        public float RiderHalfWidth = 0.5f;
+        public float BumpRadius = 0.8f;
+
+        // Jumps and tricks
+        public float Gravity = 20f;
+        public float TakeoffWindowBefore = 0.35f;
+        public float TakeoffWindowAfter = 0.2f;
+        public float LandingToleranceBase = 0.05f;
+        public float LandingToleranceAtFullBalance = 0.15f;
+        public float CrashSeconds = 0.6f;
+        public float CrashSpeedFactor = 0.4f;
+
+        // Boost
+        public float BoostSpeedMultiplier = 1.3f;
+        public float BoostAccelMultiplier = 1.5f;
+        public float BoostSecondsPerTrickSecond = 1.6f;
+        public float MaxStoredBoost = 4f;
+        public float BoostChargeSeconds = 1.5f;
+        public float BoostPadSeconds = 1.0f;
+
+        // Race
+        public float FallRespawnSeconds = 1.0f;
+        public float FinishTimeoutSeconds = 30f;
+        public float CountdownSeconds = 3f;
+        public float TimeAttackCapSeconds = 600f;
+
+        // Items
+        public float ItemBoxRespawnSeconds = 3f;
+        public float PickupRadius = 1.5f;
+        public float ShockwaveRadius = 12f;
+        public float WobbleSeconds = 0.8f;
+        public float WobbleSpeedFactor = 0.6f;
+        public float SlickLifetime = 20f;
+        public float SlickArmSeconds = 1f;
+        public float SpinSeconds = 0.8f;
+        public float SpinSpeedFactor = 0.5f;
+        public float ShieldSeconds = 15f;
+        public float BoostItemSeconds = 1.5f;
+
+        /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>
+        public TuningSet Clone() => (TuningSet)MemberwiseClone();
+    }
+}
