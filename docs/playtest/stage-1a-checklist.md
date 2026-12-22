@@ -23,6 +23,8 @@ Unity version in Unity Hub.
 | Tricks 1–4 | A S D F | Face buttons A, B, X, Y (Xbox names) |
 | Boost | R | Right shoulder |
 | Use item | Space | Left shoulder |
+| Switch camera | C | D-pad up |
+| Look back (camera C only, hold) | B | Press the right stick in |
 | Pause | Esc | Start |
 | Confirm on menus | Enter | Bottom face button (A on Xbox) |
 | Tuning panel | F1 | Select / View |
@@ -32,6 +34,41 @@ On a Mac keyboard you'll probably need **Fn+F1** and **Fn+F3** (F3 alone opens M
 
 **Tricks:** press a trick button just before you leave a ramp. Press it twice for the big version. If the trick
 isn't finished when you land, you crash. Land it and you earn boost.
+
+## What changed since the second playtest
+
+- **A light steering assist.** When you aren't steering, the board slowly turns back to point along the road.
+  It's deliberately weak: let go on a tight corner at full speed and you still reach the outside wall, and on a
+  gentle bend you drift wide over two or three seconds. It only takes some of the work out of small
+  corrections. The F1 panel has a new **Steer assist** slider in the right-hand column (0 is off, as in the
+  last playtest; 1 is the strongest). It starts at about a third.
+- **The arrow keys ease in.** Holding left or right now builds up to full steering over about 0.15 s, and
+  letting go returns to straight in under 0.1 s, so a quick tap is a small nudge instead of a jerk. A
+  controller's stick is unchanged.
+- **Falling off a shortcut puts you back on it**, about 3 m before the spot where you fell, standing still,
+  pointing along the shortcut, after the same one-second wait. You no longer start again from its mouth. The
+  bots come back the same way.
+- **The bot levels are further apart.** Riding alone on either track, without items, a bot finishes at about:
+  - Easy: bronze-medal pace (around 132 s on Sky Park). It sometimes skips the shortcut and fails more tricks.
+  - Normal: silver-medal pace (around 120 s).
+  - Hard: gold-medal pace (around 111 s). It always takes the shortcut and almost never fails a trick.
+
+  Each level is about 8–10% slower than the one above it. No bot hits the walls on a normal lap, and Normal and
+  Hard bots never fall off a shortcut.
+- **Three cameras.** Press **C** (or d-pad up on a controller) during a race to switch. The camera's name shows
+  for two seconds. The game remembers your choice until you close it.
+  - **Camera A, quarter view:** high up and to one side, always facing the same way (the direction the race
+    starts in), like the original game. You see the riders around you and the road ahead on every side, but
+    "left" on screen isn't always your left.
+  - **Camera B, raised chase:** behind you and turning with you, like before, but much higher, looking down on
+    you in the middle of the screen. You see about 15 m of road behind you, so riders catching up are on
+    screen. **This is the camera the game starts with.**
+  - **Camera C, chase:** the camera from the last playtest, low and behind you, the best view of the road
+    ahead. Riders up to 40 m behind you show as small arrows in their colour along the bottom of the screen,
+    with how many metres back they are. Hold **B** (or press the right stick in) to look backwards.
+- **New medal times**, because the reference rider uses the steering assist too: gold is now **111.8 s** on Sky
+  Park and **110.3 s** on Neon District (silver 119.4 s and 117.8 s, bronze 130.2 s and 128.5 s).
+- The race screen shows the camera and look-back keys above the trick list.
 
 ## What changed since the first playtest
 
@@ -47,10 +84,10 @@ isn't finished when you land, you crash. Land it and you earn boost.
   road holds you at the shortcut's edge rather than dropping you off. Steered sensibly, without braking, each
   shortcut saves you a little under a second.
 - **Shortcuts have no walls.** Once you're in, ease off the steering: hold it all the way and you ride off
-  the far edge, fall off and start again from its mouth.
+  the far edge and fall off. (Since the second playtest you come back on the shortcut, near where you fell.)
 - **Medal times are tougher.** The reference rider now steers every corner itself, so medals are about 1.5 s
-  faster on Sky Park and about 3 s faster on Neon District than in the first playtest. Gold is now **112.4 s**
-  on Sky Park and **111.4 s** on Neon District (silver 120.0 s and 119.0 s, bronze 131.0 s and 129.8 s).
+  faster on Sky Park and about 3 s faster on Neon District than in the first playtest. (They changed again
+  after the second playtest: see above.)
 - **Boosting looks like boosting.** The view widens and the camera drops back a little. White speed streaks
   rush past. A glowing exhaust trails from the back of the board, brighter at night. Other riders' boosts
   show the exhaust too.
@@ -77,8 +114,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
 - [ ] Every item: Shockwave, Slick, Shield, Boost. The Shield now shows as a bubble around the rider, and in
       the item slot with its seconds left.
 - [ ] The shortcut on each track
-- [ ] Bots on Easy, Normal and Hard. Normal bots ride close to a perfect line, so a first-timer may find
-      Normal hard and Hard very hard. Tell us what you'd change.
+- [ ] Bots on Easy, Normal and Hard. Can you beat each level? Is the gap between them about right?
 - [ ] Time Attack, going for a medal
 - [ ] Keyboard and controller
 - [ ] Pause, restart, and back to the menu
@@ -90,6 +126,12 @@ isn't finished when you land, you crash. Land it and you earn boost.
       "Turn response" sliders.
 - [ ] Hit a wall gently, then hard, and ride along one. Does the speed you lose feel fair?
 - [ ] Ride into each shortcut from different places in its opening, including pressed against the wall.
+- [ ] Fall off a shortcut on purpose, near its start and near its end. Do you come back where you'd expect?
+- [ ] Ride a full race with the steering assist at its starting value, then one with the "Steer assist" slider
+      at 0 and one near 1. Which is least tiring while still feeling like you steer?
+- [ ] Tap and hold the arrow keys on a straight. Is the steering smoother? Too slow to respond?
+- [ ] Ride a full race in each camera, A, B and C (press C to switch). On camera C, watch for the arrows at the
+      bottom when someone is right behind you, and hold B to look back.
 - [ ] Boost on a straight. Does it feel fast now? Is the camera's widening too much, or not enough?
 - [ ] "Measure edge" in the F1 panel, for each board on each track. It measures the track you last started
       from the menu (Sky Park if you haven't started one yet) and the board picked on the loadout screen. So
@@ -108,7 +150,11 @@ isn't finished when you land, you crash. Land it and you earn boost.
 - [ ] Is the timing for tricks too tight, or too loose?
 - [ ] Is the crash penalty fair?
 - [ ] Are the bots too strong, or too weak, at each level?
-- [ ] Is the camera comfortable?
+- [ ] **Which camera do you prefer, A, B or C, and why?** Is anything about it you'd change (higher, lower,
+      closer, further)?
+- [ ] On camera C, do the arrows tell you enough about who's behind you? Is looking back useful?
+- [ ] Is the steering assist too strong, too weak, or about right? Does it ever steer for you when you don't
+      want it to?
 - [ ] Is Neon District easy to read at night?
 - [ ] **Is riding fun?**
 
