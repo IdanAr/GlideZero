@@ -50,7 +50,7 @@ namespace Hoverboard.Simulation.Tests
             var tuning = DeriveAllround(new RiderStats { Cornering = 1f });
 
             Assert.AreEqual(7.5f, tuning.Grip, Tolerance);
-            Assert.AreEqual(25.3f, tuning.MaxLateralAccel, Tolerance);
+            Assert.AreEqual(22f * (1f + new TuningSet().LateralAccelBonusAtFullStat), tuning.MaxLateralAccel, Tolerance);
             Assert.AreEqual(9f, tuning.Accel, Tolerance);
         }
 

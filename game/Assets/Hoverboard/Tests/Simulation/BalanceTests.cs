@@ -6,9 +6,9 @@ using NUnit.Framework;
 namespace Hoverboard.Simulation.Tests
 {
     /// <summary>
-    /// The design's balance promises, measured with a flawless computer rider on Sky Park:
-    /// full growth is worth about 2.5%, a missed big trick costs about as much, and no board
-    /// is strictly best.
+    /// The design's balance promises, measured with a flawless computer rider: full growth is
+    /// worth about 2.5% on either track, each driving stat is worth something on its own, and on
+    /// Sky Park a missed big trick costs about as much as full growth and no board is strictly best.
     /// </summary>
     public class BalanceTests
     {
@@ -133,16 +133,44 @@ namespace Hoverboard.Simulation.Tests
             return false;
         }
 
-        [Test]
-        public void GearEdge_FullVsZeroStats_IsAbout2_5Percent()
-        {
-            var t = TrackLibrary.SkyPark();
-            var zero = ReferenceRace(t, default, Boards.Allround);
-            var full = ReferenceRace(t, RiderStats.Full, Boards.Allround);
-            var edge = (zero - full) / zero;
-            TestContext.WriteLine($"zero stats {zero:F2} s, full stats {full:F2} s, edge {edge:P2}");
+        static IEnumerable<string> TrackIds => TrackLibrary.All.Select(t => t.Id);
 
-            Assert.That(edge, Is.InRange(0.020f, 0.030f));
+        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+
+        /// <summary>A rider with one driving stat at full and the rest at zero.</summary>
+        static RiderStats OnlyStat(string stat)
+        {
+            switch (stat)
+            {
+                case "TopSpeed": return new RiderStats { TopSpeed = 1f };
+                case "Acceleration": return new RiderStats { Acceleration = 1f };
+                case "Cornering": return new RiderStats { Cornering = 1f };
+                default: throw new ArgumentException(stat);
+            }
+        }
+
+        static float Edge(TrackDefinition t, RiderStats stats)
+        {
+            var zero = ReferenceRace(t, default, Boards.Allround);
+            var grown = ReferenceRace(t, stats, Boards.Allround);
+            var edge = (zero - grown) / zero;
+            TestContext.WriteLine($"{t.Id}: zero stats {zero:F2} s, grown {grown:F2} s, edge {edge:P2}");
+            return edge;
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void GearEdge_FullVsZeroStats_IsAbout2_5Percent(string id)
+        {
+            Assert.That(Edge(Track(id), RiderStats.Full), Is.InRange(0.020f, 0.030f));
+        }
+
+        // Balance is left out: it only widens the landing tolerance, which a clean run never needs.
+        [TestCase("TopSpeed")]
+        [TestCase("Acceleration")]
+        [TestCase("Cornering")]
+        public void EachDrivingStat_AloneGivesAtLeastHalfAPercent(string stat)
+        {
+            Assert.GreaterOrEqual(Edge(TrackLibrary.SkyPark(), OnlyStat(stat)), 0.005f);
         }
 
         [Test]

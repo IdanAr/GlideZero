@@ -8,9 +8,9 @@ namespace Hoverboard.Simulation
     {
         // Speed
         public float BaseMaxSpeed = 28f;
-        public float MaxSpeedBonusAtFullStat = 0.005f;
+        public float MaxSpeedBonusAtFullStat = 0.011f;
         public float BaseAccel = 9f;
-        public float AccelBonusAtFullStat = 0.02f;
+        public float AccelBonusAtFullStat = 0.2f;
         public float ReverseMaxSpeed = 8f;
         public float BrakeDecel = 25f;
         public float CoastDecel = 3f;
@@ -19,7 +19,7 @@ namespace Hoverboard.Simulation
         public float BaseGrip = 6f;
         public float GripBonusAtFullStat = 0.25f;
         public float BaseMaxLateralAccel = 22f;
-        public float LateralAccelBonusAtFullStat = 0.15f;
+        public float LateralAccelBonusAtFullStat = 0.04f;
         public float SteerLateralSpeed = 14f;
         public float DriftFraction = 0.15f;
         public float AirControl = 0.3f;
