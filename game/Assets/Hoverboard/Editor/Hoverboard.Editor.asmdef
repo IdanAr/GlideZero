@@ -1,0 +1,19 @@
+{
+    "name": "Hoverboard.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Hoverboard.Game",
+        "Hoverboard.Simulation"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
