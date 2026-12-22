@@ -15,6 +15,18 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void ScreenshotFolder_OnlyWithTheFlag_DefaultArtifacts()
+        {
+            Assert.IsNull(SmokeRun.ScreenshotFolder(new[] { "game", "-smoke" }, "/work"));
+            Assert.AreEqual(System.IO.Path.GetFullPath("/work/artifacts"),
+                SmokeRun.ScreenshotFolder(new[] { "game", "-smoke", "-screenshots", "-logFile", "x" }, "/work"));
+            Assert.AreEqual(System.IO.Path.GetFullPath("/work/shots"),
+                SmokeRun.ScreenshotFolder(new[] { "game", "-screenshots", "shots" }, "/work"));
+            Assert.AreEqual(System.IO.Path.GetFullPath("/abs/dir"),
+                SmokeRun.ScreenshotFolder(new[] { "game", "-screenshots", "/abs/dir" }, "/work"));
+        }
+
+        [Test]
         public void Config_IsOneLapOfSixHardBots()
         {
             var config = SmokeRun.Config(TrackLibrary.NeonDistrict());

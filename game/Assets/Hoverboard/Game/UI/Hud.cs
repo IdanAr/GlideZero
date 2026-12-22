@@ -143,9 +143,13 @@ namespace Hoverboard.Game.UI
             return _itemText;
         }
 
+        const string CameraHint = "Camera  " + ControlNames.Camera + "     Look back  " + ControlNames.LookBack;
+
         void DrawTricks(UiKit ui)
         {
             var top = ui.Height - 230f;
+            ui.Panel(new Rect(20f, top - 52f, 560f, 44f));
+            ui.Label(new Rect(36f, top - 52f, 540f, 44f), CameraHint, 24);
             ui.Panel(new Rect(20f, top, 440f, 210f));
             for (var i = 0; i < _tricks.Length; i++)
                 ui.Label(new Rect(40f, top + 10f + i * 48f, 420f, 45f), _tricks[i], 30);

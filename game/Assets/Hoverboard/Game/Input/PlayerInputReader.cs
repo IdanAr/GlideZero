@@ -7,7 +7,8 @@ namespace Hoverboard.Game.Inputs
     /// <summary>
     /// Reads the keyboard and the gamepad into an InputLatch: the axes every frame, the
     /// presses as they happen. The arrow keys' steering is eased in and out (KeySteerRamp);
-    /// the stick's goes through as it is. G is reserved for passing and does nothing yet.
+    /// the stick's goes through as it is. C switches camera and B looks back. G is reserved
+    /// for passing and does nothing yet.
     /// </summary>
     // Before the race runner, so that a frame's ticks see that frame's axes.
     [DefaultExecutionOrder(-100)]
@@ -26,6 +27,12 @@ namespace Hoverboard.Game.Inputs
         /// <summary>Enter or the gamepad's South button, which is also trick slot 1.</summary>
         public event Action ConfirmPressed;
 
+        /// <summary>C or the gamepad's d-pad up: the next camera. Select is taken by the tuning panel.</summary>
+        public event Action CameraPressed;
+
+        /// <summary>B or the right stick's click, held: look back.</summary>
+        public bool LookBackHeld => _lookBack != null && _lookBack.IsPressed();
+
         // Each device has its own axis actions. A value action follows only the control
         // actuated most, so one shared action could hold on to a key or a stick that has
         // since let go; read apart, each goes back to 0 on release and on removal.
@@ -36,6 +43,7 @@ namespace Hoverboard.Game.Inputs
         InputAction _throttlePad;
         InputAction _brakeKeys;
         InputAction _brakePad;
+        InputAction _lookBack;
         readonly KeySteerRamp _keySteer = new KeySteerRamp();
 
         void OnEnable() => EnableActions();
@@ -59,6 +67,7 @@ namespace Hoverboard.Game.Inputs
             _map.Disable();
             _map.Dispose();
             _map = null;
+            _lookBack = null;
             _keySteer.Reset();
             Latch.SetAxes(0f, 0f, 0f);
         }
@@ -108,6 +117,8 @@ namespace Hoverboard.Game.Inputs
             Button("Boost", "<Keyboard>/r", "<Gamepad>/rightShoulder").performed += _ => Latch.PressBoost();
             Button("Item", "<Keyboard>/space", "<Gamepad>/leftShoulder").performed += _ => Latch.PressItem();
             Button("Pause", "<Keyboard>/escape", "<Gamepad>/start").performed += _ => PausePressed?.Invoke();
+            Button("Camera", "<Keyboard>/c", "<Gamepad>/dpad/up").performed += _ => CameraPressed?.Invoke();
+            _lookBack = Button("LookBack", "<Keyboard>/b", "<Gamepad>/rightStickPress");
             var confirm = Button("Confirm", "<Keyboard>/enter", "<Gamepad>/buttonSouth");
             confirm.AddBinding("<Keyboard>/numpadEnter");
             confirm.performed += _ => ConfirmPressed?.Invoke();

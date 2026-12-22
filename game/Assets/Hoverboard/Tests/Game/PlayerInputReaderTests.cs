@@ -224,6 +224,31 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void C_AndDpadUp_SwitchCamera_BAndRightStickClick_HeldLookBack()
+        {
+            var cameras = 0;
+            _reader.CameraPressed += () => cameras++;
+
+            PressAndRelease(_keyboard.cKey);
+            PressAndRelease(_gamepad.dpad.up);
+            Assert.AreEqual(2, cameras);
+
+            Assert.IsFalse(_reader.LookBackHeld);
+            Press(_keyboard.bKey);
+            Assert.IsTrue(_reader.LookBackHeld);
+            Release(_keyboard.bKey);
+            Assert.IsFalse(_reader.LookBackHeld);
+            Press(_gamepad.rightStickButton);
+            Assert.IsTrue(_reader.LookBackHeld);
+            Release(_gamepad.rightStickButton);
+            Assert.IsFalse(_reader.LookBackHeld);
+            // Neither is a race input.
+            var input = Frame();
+            Assert.AreEqual(-1, input.TrickSlot);
+            Assert.IsFalse(input.Boost);
+        }
+
+        [Test]
         public void G_IsReserved_DoesNothing()
         {
             var events = 0;

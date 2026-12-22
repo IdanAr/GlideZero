@@ -13,7 +13,10 @@ namespace Hoverboard.Game.PlayTests
     public class RaceRunnerPlayTests
     {
         const int Timeout = 6000;
-        static readonly float ChaseDistance = Mathf.Sqrt(17f * 17f + 15f * 15f);
+        /// <summary>From the default camera, B, to the rider it looks at.</summary>
+        static readonly float ChaseDistance =
+            Mathf.Sqrt(CameraModes.RaisedChase.Back * CameraModes.RaisedChase.Back
+                + CameraModes.RaisedChase.Up * CameraModes.RaisedChase.Up);
 
         readonly List<Object> _made = new List<Object>();
         WorldLook _look;
@@ -131,9 +134,9 @@ namespace Hoverboard.Game.PlayTests
                 if (frames == 600) leader = _runner.View(_runner.Sim.Standings[0]).transform.position;
                 if (frames == 601)
                 {
-                    // Spectating follows the leader, from 17 back and 15 up whatever the heading.
+                    // Spectating follows the leader, from 18 back and 22 up whatever the heading.
                     Assert.AreEqual(ChaseDistance, Vector3.Distance(_camera.transform.position, leader), 1e-3f);
-                    Assert.AreEqual(60f, _camera.fieldOfView, 1e-3f);
+                    Assert.AreEqual(CameraModes.RaisedChase.FovDeg, _camera.fieldOfView, 1e-3f);
                     cameraChecked = true;
                 }
             }

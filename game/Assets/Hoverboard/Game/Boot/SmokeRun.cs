@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Diagnostics;
 using Hoverboard.Simulation;
 using UnityEngine;
@@ -12,11 +14,17 @@ namespace Hoverboard.Game.Boot
     /// <summary>
     /// The -smoke run of a built player: a lap of six Hard bots on each track, its frame
     /// rate logged, then the game quits with 0 if both races finished and 1 otherwise.
-    /// It keeps no records and never opens the player's medal file.
+    /// It keeps no records and never opens the player's medal file. With -screenshots [dir]
+    /// it also saves a PNG of each camera mid-race on Sky Park, into dir or ./artifacts.
     /// </summary>
     public sealed class SmokeRun : MonoBehaviour
     {
         const string Flag = "-smoke";
+        const string ScreenshotsFlag = "-screenshots";
+        /// <summary>Race seconds into Sky Park before the first screenshot.</summary>
+        const float ScreenshotsFrom = 12f;
+        /// <summary>Real seconds between switching camera and the shot: settled, and its name gone.</summary>
+        const float ScreenshotSettle = ChaseCamera.NameSeconds + 0.3f;
         const int Riders = 6;
         const uint Seed = 1;
         const float TimeoutSeconds = 180f;
@@ -26,6 +34,17 @@ namespace Hoverboard.Game.Boot
         public GameBootstrap Boot { get; set; }
 
         public static bool Requested(string[] args) => Array.IndexOf(args, Flag) >= 0;
+
+        /// <summary>The folder for the camera screenshots, or null when they weren't asked for.</summary>
+        public static string ScreenshotFolder(string[] args, string workingDirectory)
+        {
+            var at = Array.IndexOf(args, ScreenshotsFlag);
+            if (at < 0) return null;
+            var given = at + 1 < args.Length && !args[at + 1].StartsWith("-", StringComparison.Ordinal)
+                ? args[at + 1]
+                : "artifacts";
+            return Path.GetFullPath(Path.Combine(workingDirectory, given));
+        }
 
         public static RaceConfig Config(TrackDefinition track)
         {
@@ -65,6 +84,7 @@ namespace Hoverboard.Game.Boot
             Application.runInBackground = true;
             Time.timeScale = 1f;
 
+            var shots = ScreenshotFolder(Environment.GetCommandLineArgs(), Directory.GetCurrentDirectory());
             var allFinished = true;
             foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
             {
@@ -93,11 +113,15 @@ namespace Hoverboard.Game.Boot
                 yield return null;
                 LogLook(config.Track);
 
+                var shotsDue = shots != null && track.Id == TrackLibrary.SkyPark().Id;
                 while (sim.Result == null && Time.realtimeSinceStartup - started < TimeoutSeconds)
                 {
                     yield return null;
                     // Racing frames only: the countdown is left out.
                     if (sim.Tick > countdownTicks) frames.Add(Time.unscaledDeltaTime);
+                    if (!shotsDue || sim.RaceSeconds < ScreenshotsFrom) continue;
+                    shotsDue = false;
+                    yield return Screenshots(shots);
                 }
 
                 var finished = sim.Result != null;
@@ -106,6 +130,36 @@ namespace Hoverboard.Game.Boot
             }
 
             Application.Quit(allFinished ? 0 : 1);
+        }
+
+        /// <summary>One PNG of each camera, and one of camera C looking back, in turn as the race goes on.</summary>
+        IEnumerator Screenshots(string folder)
+        {
+            Directory.CreateDirectory(folder);
+            var chase = Boot.Chase;
+            var was = chase.Mode;
+            var shots = new[]
+            {
+                (CameraMode.QuarterView, false, "camera-A-quarter-view.png"),
+                (CameraMode.RaisedChase, false, "camera-B-raised-chase.png"),
+                (CameraMode.Chase, false, "camera-C-chase.png"),
+                (CameraMode.Chase, true, "camera-C-look-back.png"),
+            };
+            foreach (var (mode, back, file) in shots)
+            {
+                chase.SetMode(mode);
+                chase.LookBack = back;
+                var until = Time.realtimeSinceStartup + ScreenshotSettle;
+                while (Time.realtimeSinceStartup < until) yield return null;
+                var path = Path.Combine(folder, file);
+                ScreenCapture.CaptureScreenshot(path);
+                // Written at the end of a frame.
+                yield return null;
+                yield return null;
+                Debug.Log("SMOKE screenshot " + path);
+            }
+            chase.LookBack = false;
+            chase.SetMode(was);
         }
 
         /// <summary>So that a shader stripped from the build shows in the log, not only as pink.</summary>

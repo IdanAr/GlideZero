@@ -53,6 +53,7 @@ namespace Hoverboard.Game.Boot
 
         public GameFlow Flow { get; private set; }
         public RaceRunner Runner => _runner;
+        internal ChaseCamera Chase => _chase;
 
         /// <summary>
         /// Where records are kept. Set it before the object is first active to keep a
@@ -81,6 +82,7 @@ namespace Hoverboard.Game.Boot
             _runner.Latch = _reader.Latch;
             _chase = cameraObject.AddComponent<ChaseCamera>();
             _chase.Runner = _runner;
+            cameraObject.AddComponent<CameraOverlay>();
 
             // A smoke run has no screens, and so never touches the player's records.
             _smoke = SmokeRun.Requested(Environment.GetCommandLineArgs());
@@ -117,6 +119,7 @@ namespace Hoverboard.Game.Boot
             _runner.RaceFinished += OnRaceFinished;
             _reader.ConfirmPressed += OnConfirm;
             _reader.PausePressed += OnPause;
+            _reader.CameraPressed += OnCameraPressed;
             InputSystem.onDeviceChange += OnDeviceChange;
             _listeningForDevices = true;
         }
@@ -144,6 +147,7 @@ namespace Hoverboard.Game.Boot
             action?.Invoke();
 
             if (Flow.Current == GameScreen.Racing) _hud.Tick(Time.deltaTime);
+            _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
         }
 
         void OnGUI()
@@ -178,6 +182,12 @@ namespace Hoverboard.Game.Boot
         }
 
         void OnPause() => _pausePressed = true;
+
+        // The camera stays as it was left from race to race, until the game is closed.
+        void OnCameraPressed()
+        {
+            if (Flow.Current == GameScreen.Racing) _chase.NextMode();
+        }
 
         // Switching to another window or losing the controller mid-race pauses it, as Esc would.
         void OnApplicationFocus(bool focused)
