@@ -10,8 +10,18 @@ namespace Hoverboard.Game.Inputs
     /// </summary>
     public sealed class KeySteerRamp
     {
-        public const float RiseSeconds = 0.15f;
-        public const float ReturnSeconds = 0.08f;
+        public const float DefaultRiseSeconds = 0.07f;
+        public const float MaxRiseSeconds = 0.3f;
+        public const float ReturnSeconds = 0.04f;
+
+        float _riseSeconds = DefaultRiseSeconds;
+
+        /// <summary>Seconds from straight to full steer, 0 to MaxRiseSeconds; 0 is at once.</summary>
+        public float RiseSeconds
+        {
+            get => _riseSeconds;
+            set => _riseSeconds = Mathf.Clamp(value, 0f, MaxRiseSeconds);
+        }
 
         public float Value { get; private set; }
 
@@ -40,7 +50,7 @@ namespace Hoverboard.Game.Inputs
                 }
             }
             if (left > 0f && Mathf.Abs(target) > Mathf.Abs(v))
-                v = Mathf.MoveTowards(v, target, left / RiseSeconds);
+                v = RiseSeconds > 0f ? Mathf.MoveTowards(v, target, left / RiseSeconds) : target;
 
             Value = v;
             return v;

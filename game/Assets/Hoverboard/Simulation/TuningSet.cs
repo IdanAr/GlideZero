@@ -38,7 +38,7 @@ namespace Hoverboard.Simulation
         /// SteerAssist × RiderMotor.AssistRateAtFull per second. Too weak to take a corner for
         /// the rider; 0 leaves the heading entirely to the steering.
         /// </summary>
-        public float SteerAssist = 0.33f;
+        public float SteerAssist = 0.15f;
 
         // Walls and bumps
         /// <summary>

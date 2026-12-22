@@ -153,7 +153,7 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void Keyboard_Steer_RampsInOverAbout0_15s_AndATapStaysSmall()
+        public void Keyboard_Steer_RampsInOverAbout0_07s_AndATapStaysSmall()
         {
             const float frame = 1f / 60f;
             Press(_keyboard.rightArrowKey);
@@ -163,17 +163,25 @@ namespace Hoverboard.Game.Tests
             Assert.Less(tap, 0.25f, "a one-frame tap");
             Assert.AreEqual(0f, Frame(frame).Steer, "back to 0 once let go");
 
-            // Frames of 1/120 s: nine are 0.075 s, half the rise time.
-            const float fast = 1f / 120f;
+            // Frames of 1/200 s: seven are 0.035 s, half the rise time.
+            const float fast = 1f / 200f;
             Press(_keyboard.leftArrowKey);
             var steer = 0f;
-            for (var i = 0; i < 9; i++) steer = Frame(fast).Steer;
+            for (var i = 0; i < 7; i++) steer = Frame(fast).Steer;
             Assert.AreEqual(-0.5f, steer, 0.02f, "half the rise time");
-            for (var i = 0; i < 9; i++) steer = Frame(fast).Steer;
+            for (var i = 0; i < 8; i++) steer = Frame(fast).Steer;
             Assert.AreEqual(-1f, steer, 1e-4f);
             Release(_keyboard.leftArrowKey);
-            for (var i = 0; i < 10; i++) steer = Frame(fast).Steer;
-            Assert.AreEqual(0f, steer, "back to 0 in about 0.08 s");
+            for (var i = 0; i < 9; i++) steer = Frame(fast).Steer;
+            Assert.AreEqual(0f, steer, "back to 0 in about 0.04 s");
+        }
+
+        [Test]
+        public void Keyboard_RiseTimeOfZero_SteersFullAtOnce()
+        {
+            _reader.KeyRiseSeconds = 0f;
+            Press(_keyboard.rightArrowKey);
+            Assert.AreEqual(1f, Frame(1f / 240f).Steer);
         }
 
         [Test]

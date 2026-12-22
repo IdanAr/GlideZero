@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using Hoverboard.Game.Boot;
 using Hoverboard.Game.Diagnostics;
+using Hoverboard.Game.Inputs;
 using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -32,9 +33,13 @@ namespace Hoverboard.Game.UI
         public GameFlow Flow { get; set; }
         public bool IsOpen { get; private set; }
 
-        /// <summary>The default physics, zero stats and bots without them.</summary>
-        public static void ResetToDefaults(GameFlow flow)
+        /// <summary>The input reader the key rise slider writes to; with none there is no slider.</summary>
+        public PlayerInputReader Reader { get; set; }
+
+        /// <summary>The default physics, zero stats, bots without them and the default key rise.</summary>
+        public static void ResetToDefaults(GameFlow flow, PlayerInputReader reader = null)
         {
+            if (reader != null) reader.KeyRiseSeconds = KeySteerRamp.DefaultRiseSeconds;
             flow.Tuning = new TuningSet();
             flow.PlayerStats = default;
             flow.BotsUseMyStats = false;
@@ -109,6 +114,10 @@ namespace Hoverboard.Game.UI
             t.MaxHeadingDegrees = Slider(ref p, "Max heading (°)", t.MaxHeadingDegrees, 20f, 89f, Physics);
             t.AirControl = Slider(ref p, "Air control", t.AirControl, 0f, 1f, Physics);
             t.SteerAssist = Slider(ref p, "Steer assist", t.SteerAssist, 0f, 1f, Physics);
+            // Not physics: it shapes the arrow keys' input, so it applies at once.
+            if (Reader != null)
+                Reader.KeyRiseSeconds = Slider(ref p, "Key rise (s), now", Reader.KeyRiseSeconds, 0f,
+                    KeySteerRamp.MaxRiseSeconds, Physics);
 
             if (_ui.Button(new Rect(Margin, y, Inner, 56f),
                     $"Bots use my stats: {(Flow.BotsUseMyStats ? "ON" : "OFF")}", Flow.BotsUseMyStats, 26))
@@ -122,7 +131,7 @@ namespace Hoverboard.Game.UI
             if (_ui.Button(new Rect(Margin, y, half, 60f), "Measure edge", size: 26)) MeasureEdge();
             if (_ui.Button(new Rect(Margin + half + Margin, y, half, 60f), "Reset to defaults", size: 26))
             {
-                ResetToDefaults(Flow);
+                ResetToDefaults(Flow, Reader);
                 _edge = null;
             }
             y += 70f;

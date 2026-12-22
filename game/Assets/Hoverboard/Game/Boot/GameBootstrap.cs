@@ -114,7 +114,9 @@ namespace Hoverboard.Game.Boot
             _results.MenuPressed += () => _pending = BackToMenu;
 
             var diagnostics = Child("Diagnostics");
-            diagnostics.AddComponent<StatDebugPanel>().Flow = Flow;
+            var panel = diagnostics.AddComponent<StatDebugPanel>();
+            panel.Flow = Flow;
+            panel.Reader = _reader;
             diagnostics.AddComponent<PerfOverlay>();
 
             _runner.RaceFinished += OnRaceFinished;

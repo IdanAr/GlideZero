@@ -54,9 +54,9 @@ namespace Hoverboard.Simulation.Tests
                 new Ramp[0], new BoostPad[0], new ItemBoxSlot[0], new Shortcut[0], new[] { 1f, 2f, 3f });
 
         [Test]
-        public void Default_IsAboutAThird()
+        public void Default_IsLight()
         {
-            Assert.AreEqual(0.33f, new TuningSet().SteerAssist, 0.03f);
+            Assert.AreEqual(0.15f, new TuningSet().SteerAssist, 1e-6f);
         }
 
         [Test]
@@ -75,14 +75,13 @@ namespace Hoverboard.Simulation.Tests
 
         [TestCase(60f)]
         [TestCase(100f)]
-        public void GentleBend_NoSteer_DriftsWideOverSeconds_WhereWithoutTheAssistItHitsAtOnce(float radius)
+        public void GentleBend_NoSteer_DriftsWide_LaterThanWithoutTheAssist(float radius)
         {
             var off = SecondsToTheWall(Bend(radius), 5f, 0f, 0f, out _);
             var on = SecondsToTheWall(Bend(radius), 5f, 0f, new TuningSet().SteerAssist, out var r);
 
             TestContext.WriteLine($"radius {radius} m: the wall after {off:F2} s without the assist, {on:F2} s with it");
-            Assert.Greater(on, off);
-            Assert.GreaterOrEqual(on, 2f, "a few seconds");
+            Assert.GreaterOrEqual(on, off * 1.25f, "the assist buys some time");
             Assert.Less(on, float.PositiveInfinity, "the wall still comes");
             Assert.Less(r.Lateral, 0f, "on the outside");
         }
@@ -101,7 +100,7 @@ namespace Hoverboard.Simulation.Tests
 
             TestContext.WriteLine($"heading 0.3 -> {r.Heading:F3} rad after 0.5 s");
             Assert.Greater(r.Heading, 0f);
-            Assert.Less(r.Heading, 0.3f * 0.4f);
+            Assert.Less(r.Heading, 0.3f * 0.6f);
         }
 
         [Test]

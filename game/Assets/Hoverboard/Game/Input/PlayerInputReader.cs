@@ -33,6 +33,14 @@ namespace Hoverboard.Game.Inputs
         /// <summary>B or the right stick's click, held: look back.</summary>
         public bool LookBackHeld => _lookBack != null && _lookBack.IsPressed();
 
+        /// <summary>The arrow keys' rise time to full steer (KeySteerRamp). A view-side value: it
+        /// shapes the input, is no part of the physics and so doesn't affect medals.</summary>
+        public float KeyRiseSeconds
+        {
+            get => _keySteer.RiseSeconds;
+            set => _keySteer.RiseSeconds = value;
+        }
+
         // Each device has its own axis actions. A value action follows only the control
         // actuated most, so one shared action could hold on to a key or a stick that has
         // since let go; read apart, each goes back to 0 on release and on removal.
