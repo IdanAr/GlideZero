@@ -10,7 +10,6 @@ namespace Hoverboard.Simulation
     {
         const float FullSteerSpeed = 8f;
         const float WobbleSteerFactor = 0.5f;
-        const float HardWallImpact = 10f;
         const float MinArcScale = 0.2f;
 
         public static MotorEvents Step(ref RiderState r, in RiderInput input, in RiderTuning tune,
@@ -113,13 +112,13 @@ namespace Hoverboard.Simulation
                     return MotorEvents.None;
                 }
 
-                // The hit that starts a contact costs speed; leaning on the wall costs only
-                // the scrape below.
+                // The hit that starts a contact costs speed, the more the steeper it is; then
+                // the rider slides along the wall, and leaning on it costs only the scrape below.
                 if (!r.WallContact)
                 {
                     events = MotorEvents.WallHit;
-                    var impact = MathF.Abs(r.LateralVelocity);
-                    r.Speed *= 1f - t.WallSpeedLossAtHardHit * MathF.Min(1f, impact / HardWallImpact);
+                    var angle = MathF.Atan2(MathF.Abs(r.LateralVelocity), MathF.Abs(r.Speed));
+                    r.Speed *= 1f - WallHitLoss(angle, t);
                 }
                 r.Lateral = MathF.Sign(r.Lateral) * limit;
                 r.LateralVelocity = 0f;
@@ -129,6 +128,16 @@ namespace Hoverboard.Simulation
             if (r.WallContact && t.WallScrapeDecel > 0f && r.Speed > 0f)
                 r.Speed = MathF.Max(0f, r.Speed - t.WallScrapeDecel * dt);
             return events;
+        }
+
+        /// <summary>
+        /// The fraction of speed a wall hit takes, for the angle in radians between the
+        /// direction of travel and the wall: none for a graze along it, the most head-on.
+        /// </summary>
+        public static float WallHitLoss(float angle, TuningSet t)
+        {
+            var steepness = 1f - MathF.Cos(Math.Clamp(angle, 0f, MathF.PI / 2f));
+            return Math.Clamp(t.WallHitLossHeadOn * MathF.Pow(steepness, t.WallHitLossExponent), 0f, 1f);
         }
 
         /// <summary>Metres of S covered this tick. The inside of a curve is the shorter way round.</summary>

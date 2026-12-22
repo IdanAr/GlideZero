@@ -102,36 +102,32 @@ namespace Hoverboard.Simulation.Tests
             TestContext.WriteLine($"speed after 2 s against the wall: {r.Speed}");
         }
 
+        /// <summary>Under throttle the scrape eats into the acceleration: 0.8 s on the wall, before either reaches top speed.</summary>
         [Test]
-        public void LeaningOnWall_DoesNotBleedSpeed()
+        public void ScrapingAlongTheWall_SlowsTheRider()
         {
-            var r = Rider(speed: 20f);
+            const int ticks = 48;
+            RiderState OnTheWall()
+            {
+                var r = Rider(lateral: 7.5f, speed: 20f);
+                r.WallContact = true;
+                return r;
+            }
+
+            _t.WallScrapeDecel = 0f;
+            var free = OnTheWall();
+            for (var i = 0; i < ticks; i++) Step(ref free, _oval, Input(steer: 1f, throttle: 1f));
+
+            _t.WallScrapeDecel = new TuningSet().WallScrapeDecel;
+            var scraped = OnTheWall();
             var hits = 0;
-
-            for (var i = 0; i < 120; i++)
-                if ((Step(ref r, _oval, Input(steer: 1f, throttle: 1f)) & MotorEvents.WallHit) != 0) hits++;
-
-            TestContext.WriteLine($"speed after 2 s leaning on the wall: {r.Speed}");
-            Assert.GreaterOrEqual(r.Speed, 0.95f * _tune.MaxSpeed);
-            Assert.AreEqual(1, hits);
-        }
-
-        [Test]
-        public void LeaningOnWall_WithScrape_EndsSlowerThanWithout()
-        {
-            var free = Rider(speed: 20f);
-            for (var i = 0; i < 120; i++) Step(ref free, _oval, Input(steer: 1f, throttle: 1f));
-
-            _t.WallScrapeDecel = 12f;
-            var scraped = Rider(speed: 20f);
-            var hits = 0;
-            for (var i = 0; i < 120; i++)
+            for (var i = 0; i < ticks; i++)
                 if ((Step(ref scraped, _oval, Input(steer: 1f, throttle: 1f)) & MotorEvents.WallHit) != 0) hits++;
 
-            TestContext.WriteLine($"after 2 s on the wall: {free.Speed} m/s free, {scraped.Speed} m/s scraping");
+            TestContext.WriteLine($"after 0.8 s on the wall: {free.Speed} m/s free, {scraped.Speed} m/s scraping");
             Assert.IsTrue(scraped.WallContact);
-            Assert.AreEqual(1, hits);
-            Assert.Less(scraped.Speed, free.Speed - 1f);
+            Assert.AreEqual(0, hits, "already leaning on it");
+            Assert.Less(scraped.Speed, free.Speed - 2f);
         }
 
         [Test]
@@ -151,23 +147,46 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void WallScrape_IsOffByDefault() => Assert.AreEqual(0f, new TuningSet().WallScrapeDecel);
+        public void WallScrape_IsAbout4ByDefault() => Assert.AreEqual(4f, new TuningSet().WallScrapeDecel);
 
-        [TestCase(10f, 0.85f)]
-        [TestCase(2f, 0.97f)]
-        public void HardWallImpact_Loses15Percent_GentleLosesLess(float impact, float factor)
+        [TestCase(10f, 0.02f)]
+        [TestCase(45f, 0.30f)]
+        [TestCase(90f, 0.90f)]
+        public void WallHitLoss_FollowsTheAngle(float degrees, float about)
         {
-            var r = Rider(lateral: 7.49f, speed: 28f);
+            var loss = RiderMotor.WallHitLoss(degrees * MathF.PI / 180f, _t);
+            TestContext.WriteLine($"{degrees}°: {loss:P1}");
+            Assert.AreEqual(about, loss, 0.25f * about);
+        }
+
+        [Test]
+        public void WallHitLoss_HeadOn_IsAtLeast80Percent() =>
+            Assert.GreaterOrEqual(RiderMotor.WallHitLoss(MathF.PI / 2f, _t), 0.8f);
+
+        /// <summary>Speed lost by one hit at the given angle, starting a tick away from the wall.</summary>
+        float HitAt(float degrees)
+        {
+            const float speed = 10f;
+            var r = Rider(lateral: 7.49f, speed: speed);
             // Steering at exactly the current sideways speed leaves it unchanged this tick.
-            r.LateralVelocity = impact;
+            r.LateralVelocity = speed * MathF.Tan(degrees * MathF.PI / 180f);
+            var events = Step(ref r, _oval, Input(steer: r.LateralVelocity / _t.SteerLateralSpeed));
 
-            var events = Step(ref r, _oval, Input(steer: impact / 14f, throttle: 1f));
-
-            TestContext.WriteLine($"impact {impact}: speed factor {r.Speed / 28f}");
             Assert.AreEqual(MotorEvents.WallHit, events);
-            Assert.AreEqual(factor, r.Speed / 28f, 0.005f);
-            Assert.AreEqual(7.5f, r.Lateral);
-            Assert.AreEqual(0f, r.LateralVelocity);
+            Assert.AreEqual(7.5f, r.Lateral, "held at the wall");
+            Assert.AreEqual(0f, r.LateralVelocity, "slides along it");
+            return 1f - r.Speed / speed;
+        }
+
+        [Test]
+        public void ShallowHit_LosesLessThanSteep()
+        {
+            var shallow = HitAt(10f);
+            var steep = HitAt(45f);
+            TestContext.WriteLine($"lost {shallow:P1} at 10°, {steep:P1} at 45°");
+            Assert.Less(shallow, 0.05f);
+            Assert.Greater(steep, 0.2f);
+            Assert.Less(shallow, steep);
         }
 
         [Test]

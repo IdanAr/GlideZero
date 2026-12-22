@@ -25,12 +25,18 @@ namespace Hoverboard.Simulation
         public float AirControl = 0.3f;
 
         // Walls and bumps
-        public float WallSpeedLossAtHardHit = 0.15f;
+        /// <summary>
+        /// The fraction of speed a hit takes is WallHitLossHeadOn × (1 − cos angle)^WallHitLossExponent,
+        /// the angle being between the rider's direction of travel and the wall. With 0.9 and
+        /// 0.9: about 2% at a 10° graze, 30% at 45° and 90% head-on.
+        /// </summary>
+        public float WallHitLossHeadOn = 0.9f;
+        public float WallHitLossExponent = 0.9f;
         /// <summary>
         /// m/s² taken off a rider's forward speed on every tick of wall contact, on top of
         /// the hit that starts it; never below 0. 0 makes leaning on a wall free.
         /// </summary>
-        public float WallScrapeDecel = 0f;
+        public float WallScrapeDecel = 4f;
         public float RiderHalfWidth = 0.5f;
         public float BumpRadius = 0.8f;
 

@@ -15,10 +15,13 @@ namespace Hoverboard.Game.UI
     /// </summary>
     public sealed class StatDebugPanel : MonoBehaviour
     {
-        const float PanelWidth = 700f;
+        const float ColumnWidth = 700f;
+        // Stats and buttons on the left, physics numbers on the right.
+        const float PanelWidth = 2f * ColumnWidth;
         const float PanelHeight = 1040f;
         const float Margin = 20f;
-        const float Inner = PanelWidth - 2f * Margin;
+        const float Inner = ColumnWidth - 2f * Margin;
+        const float Physics = ColumnWidth;
         const int WindowId = 0x5747;
 
         readonly UiKit _ui = new UiKit();
@@ -88,14 +91,17 @@ namespace Hoverboard.Game.UI
             y += 10f;
 
             var t = Flow.Tuning;
-            t.BaseMaxSpeed = Slider(ref y, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 56f);
-            t.BoostSpeedMultiplier = Slider(ref y, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f);
-            t.CrashSeconds = Slider(ref y, "CrashSeconds", t.CrashSeconds, 0.3f, 1.2f);
-            t.CrashSpeedFactor = Slider(ref y, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f);
-            t.Gravity = Slider(ref y, "Gravity", t.Gravity, 10f, 40f);
-            t.TakeoffWindowBefore = Slider(ref y, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f);
-            t.WallScrapeDecel = Slider(ref y, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f);
-            y += 10f;
+            var p = 90f;
+            t.BaseMaxSpeed = Slider(ref p, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 56f, Physics);
+            t.BoostSpeedMultiplier = Slider(ref p, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f, Physics);
+            t.CrashSeconds = Slider(ref p, "CrashSeconds", t.CrashSeconds, 0.3f, 1.2f, Physics);
+            t.CrashSpeedFactor = Slider(ref p, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f, Physics);
+            t.Gravity = Slider(ref p, "Gravity", t.Gravity, 10f, 40f, Physics);
+            t.TakeoffWindowBefore = Slider(ref p, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f, Physics);
+            p += 10f;
+            t.WallHitLossHeadOn = Slider(ref p, "Wall hit loss head-on", t.WallHitLossHeadOn, 0f, 1f, Physics);
+            t.WallHitLossExponent = Slider(ref p, "Wall hit loss exponent", t.WallHitLossExponent, 0.3f, 3f, Physics);
+            t.WallScrapeDecel = Slider(ref p, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f, Physics);
 
             if (_ui.Button(new Rect(Margin, y, Inner, 56f),
                     $"Bots use my stats: {(Flow.BotsUseMyStats ? "ON" : "OFF")}", Flow.BotsUseMyStats, 26))
@@ -127,15 +133,16 @@ namespace Hoverboard.Game.UI
             _edge = $"{value}\n{track.DisplayName}, {board.Name} board";
         }
 
-        float Slider(ref float y, string name, float value, float min, float max)
+        float Slider(ref float y, string name, float value, float min, float max, float column = 0f)
         {
-            _ui.Label(new Rect(Margin, y, 260f, 34f), name, 24);
-            var next = GUI.HorizontalSlider(new Rect(Margin + 270f, y + 9f, 300f, 24f), value, min, max,
+            var x = column + Margin;
+            _ui.Label(new Rect(x, y, 260f, 34f), name, 24);
+            var next = GUI.HorizontalSlider(new Rect(x + 270f, y + 9f, 300f, 24f), value, min, max,
                 _slider, _thumb);
             // Two decimals, so that a slider can be put back exactly on its default: any
             // other physics saves no medals.
             if (next != value) next = (float)Math.Round(next, 2);
-            _ui.Label(new Rect(Margin + 580f, y, 90f, 34f),
+            _ui.Label(new Rect(x + 580f, y, 90f, 34f),
                 next.ToString("0.00", CultureInfo.InvariantCulture), 24);
             y += 40f;
             return next;
