@@ -264,7 +264,8 @@ namespace Hoverboard.Simulation.Tests
 
         /// <summary>
         /// A line decided on the main path is across the main path; held onto a shortcut, it
-        /// would steer for the gate's offset there. So the brain decides again on entering.
+        /// would steer for the gate's offset there, off the shortcut's edge. So the brain
+        /// decides again on entering, and rides the shortcut's own centreline.
         /// </summary>
         [Test]
         public void EnteringShortcut_DecidesAfresh_OnThatTick()
@@ -286,9 +287,16 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(1, sim.Rider(0).PathId, "took the shortcut");
 
             // Toward the shortcut's own centreline, not the gate's offset across the main path.
-            var steer = brain.Think(sim).Steer;
-            TestContext.WriteLine($"lateral {sim.Rider(0).Lateral:F2} m on the shortcut, steer {steer:F2}");
-            Assert.Less(MathF.Abs(steer), 0.5f);
+            var fell = false;
+            for (var n = 0; n < 60 && sim.Rider(0).PathId == 1; n++)
+            {
+                inputs[0] = brain.Think(sim);
+                sim.Step(inputs);
+                fell |= sim.EventsThisTick.Any(e => e.Type == SimEventType.FellOff);
+            }
+            TestContext.WriteLine($"lateral {sim.Rider(0).Lateral:F2} m a second into the shortcut");
+            Assert.IsFalse(fell);
+            Assert.Less(MathF.Abs(sim.Rider(0).Lateral), 1.5f);
         }
 
         [TestCase(BotDifficulty.Easy)]

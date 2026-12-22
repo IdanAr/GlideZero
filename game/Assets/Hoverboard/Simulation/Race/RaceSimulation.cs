@@ -316,15 +316,14 @@ namespace Hoverboard.Simulation
         }
 
         /// <summary>
-        /// The motor only launches a rider, or lets them into a shortcut, when its own move
-        /// crosses the lip or the mouth. So a bump stops short of both and leaves that to it.
+        /// The motor only launches a rider when its own move crosses the lip. So a bump stops
+        /// short of it and leaves that to the motor. A shortcut's opening is a stretch, not a
+        /// line, so a bump can't carry a rider past it.
         /// </summary>
         float StopShortOfFeatures(float s, float along)
         {
             for (var i = 0; i < _track.Ramps.Count; i++)
                 along = StopShort(s, along, _track.Ramps[i].SLip);
-            for (var i = 0; i < _track.Shortcuts.Count; i++)
-                along = StopShort(s, along, _track.Shortcuts[i].EntryS);
             return along;
         }
 

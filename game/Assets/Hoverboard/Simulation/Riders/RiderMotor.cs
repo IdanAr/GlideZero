@@ -30,7 +30,7 @@ namespace Hoverboard.Simulation
 
                 UpdateSpeed(ref r, in control, in tune, t, dt);
                 UpdateLateral(ref r, in control, in tune, t, curvature, dt);
-                events = ApplyEdges(ref r, t, track, curvature, dt);
+                events = ApplyEdges(ref r, t, track, dt);
                 if ((events & MotorEvents.FellOff) == 0)
                     events |= Advance(ref r, t, track, curvature, dt);
             }
@@ -83,8 +83,7 @@ namespace Hoverboard.Simulation
         }
 
         /// <summary>Walls stop the rider at the edge; a wall-less shortcut lets them fall off it.</summary>
-        static MotorEvents ApplyEdges(ref RiderState r, TuningSet t, TrackDefinition track,
-            float curvature, float dt)
+        static MotorEvents ApplyEdges(ref RiderState r, TuningSet t, TrackDefinition track, float dt)
         {
             var halfWidth = track.SampleRider(r.PathId, r.S).HalfWidth;
 
@@ -107,9 +106,8 @@ namespace Hoverboard.Simulation
             var events = MotorEvents.None;
             if (MathF.Abs(r.Lateral) > limit)
             {
-                // An open gate has no wall: leave a rider who is about to pass through it.
-                if (r.PathId == 0
-                    && GateCrossed(track, r.S, r.S + Travel(in r, curvature, dt), r.Lateral) > 0)
+                // The opening has no wall: leave a rider who is riding through it.
+                if (r.PathId == 0 && OpeningEntered(track, r.S, r.Lateral, limit) > 0)
                 {
                     r.WallContact = false;
                     return MotorEvents.None;
@@ -137,14 +135,18 @@ namespace Hoverboard.Simulation
         static float Travel(in RiderState r, float curvature, float dt) =>
             r.Speed * dt / MathF.Max(MinArcScale, 1f - curvature * r.Lateral);
 
-        /// <summary>The path id of the shortcut whose gate this move goes through, or 0 for none.</summary>
-        static int GateCrossed(TrackDefinition track, float from, float to, float lateral)
+        /// <summary>
+        /// The path id of the shortcut whose opening a main-path rider at s and lateral is in,
+        /// at or past its inner edge, or 0 for none. limit is where the wall would stop them:
+        /// a rider pressed against it is always past the inner edge.
+        /// </summary>
+        static int OpeningEntered(TrackDefinition track, float s, float lateral, float limit)
         {
             for (var i = 0; i < track.Shortcuts.Count; i++)
             {
                 var shortcut = track.Shortcuts[i];
-                if (from < shortcut.EntryS && shortcut.EntryS <= to
-                    && lateral >= shortcut.GateLateralMin && lateral <= shortcut.GateLateralMax)
+                if (shortcut.InOpening(s)
+                    && shortcut.Side * lateral >= MathF.Min(shortcut.InnerEdge(s), limit))
                     return i + 1;
             }
             return 0;
@@ -162,13 +164,18 @@ namespace Hoverboard.Simulation
 
             if (r.PathId == 0)
             {
-                var entered = GateCrossed(track, from, to, r.Lateral);
+                var limit = track.SampleRider(0, from).HalfWidth - t.RiderHalfWidth;
+                var entered = OpeningEntered(track, from, r.Lateral, limit);
                 if (entered > 0)
                 {
+                    // Where the move ends in the world, placed on the shortcut's road.
                     var shortcut = track.Shortcuts[entered - 1];
+                    var frame = track.Main.Sample(to);
+                    var (s, lateral) = shortcut.Project(frame.Position + frame.Right * r.Lateral);
+                    var inside = shortcut.Path.Sample(s).HalfWidth - t.RiderHalfWidth;
                     r.PathId = entered;
-                    r.S = to - shortcut.EntryS;
-                    r.Lateral -= GateCentre(shortcut);
+                    r.S = s;
+                    r.Lateral = Math.Clamp(lateral, -inside, inside);
                     r.WallContact = false;
                     events = MotorEvents.EnteredShortcut;
                 }

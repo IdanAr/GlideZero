@@ -59,7 +59,7 @@ namespace Hoverboard.Simulation.Tests
             var entry = main.Sample(220f);
             var points = new[] { entry.Position + entry.Right * 5f, main.Sample(330f).Position };
             var path = new TrackPath(points, Widths(2, 3f), closed: false);
-            return new Shortcut(path, 220f, 330f, 3f, 7f, false);
+            return new Shortcut(main, path, 220f, 330f, 3f, 7f, false);
         }
 
         /// <summary>A half circle starting at the origin heading +Z.</summary>

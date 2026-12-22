@@ -255,7 +255,8 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(MotorEvents.EnteredShortcut, events);
             Assert.AreEqual(1, r.PathId);
             Assert.Less(r.S, 2f);
-            Assert.AreEqual(0f, r.Lateral, 0.2f);
+            // Placed where the move ends, on a road that leaves at a steep angle.
+            Assert.AreEqual(0f, r.Lateral, 0.5f);
 
             events = MotorEvents.None;
             for (var i = 0; i < 600 && r.PathId == 1; i++)
@@ -323,7 +324,7 @@ namespace Hoverboard.Simulation.Tests
         {
             var baseTrack = TrackFixtures.TestOval(withShortcut: true);
             var source = baseTrack.Shortcuts[0];
-            var shortcut = new Shortcut(source.Path, source.EntryS, source.ExitS, 7f, 12f, false);
+            var shortcut = new Shortcut(baseTrack.Main, source.Path, source.EntryS, source.ExitS, 7f, 12f, false);
             var track = new TrackDefinition("gate", "Gate", false, baseTrack.Main, 1,
                 new Ramp[0], new BoostPad[0], new ItemBoxSlot[0], new[] { shortcut },
                 new[] { 1f, 2f, 3f });

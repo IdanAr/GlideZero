@@ -15,8 +15,9 @@ namespace Hoverboard.Game.Views
         const float NeonWidth = 0.3f;
         // How finely the edges of the wall openings are found.
         const float GapScan = 0.25f;
-        const float GateLeadIn = 1f;
-        const float MouthClearance = 0.1f;
+        // Around the opening, only the opening decides where the wall stands.
+        const float MouthMargin = 1f;
+        const float MouthClearance = Shortcut.MouthClearance;
         const float PadLift = 0.04f;
         const float StartLineLift = 0.03f;
         const float StartLineLength = 1.5f;
@@ -119,18 +120,29 @@ namespace Hoverboard.Game.Views
             return segments;
         }
 
+        /// <summary>
+        /// The mouth is the shortcut's own opening, the stretch the simulation lets riders in
+        /// over; elsewhere, such as where it rejoins, the wall opens where its road crosses.
+        /// </summary>
         static bool Blocked(TrackDefinition track, float side, float s)
         {
             var point = Edge(track.Main, s, side);
             foreach (var shortcut in track.Shortcuts)
             {
-                var gateSide = Mathf.Sign(shortcut.GateLateralMin + shortcut.GateLateralMax);
-                var fromGate = Mathf.DeltaAngle(shortcut.EntryS / track.LapLength * 360f,
-                    s / track.LapLength * 360f) / 360f * track.LapLength;
-                if (side == gateSide && Mathf.Abs(fromGate) <= GateLeadIn) return true;
+                if (side == shortcut.Side)
+                {
+                    if (shortcut.InOpening(s)) return true;
+                    if (NearMouth(track, shortcut, s)) continue;
+                }
                 if (OnRoad(shortcut.Path, point)) return true;
             }
             return false;
+        }
+
+        static bool NearMouth(TrackDefinition track, Shortcut shortcut, float s)
+        {
+            var along = Mathf.Repeat(s - shortcut.OpeningStartS + MouthMargin, track.LapLength);
+            return along <= shortcut.OpeningLength + 2f * MouthMargin;
         }
 
         /// <summary>Whether a point lies on a path's road, seen from above.</summary>

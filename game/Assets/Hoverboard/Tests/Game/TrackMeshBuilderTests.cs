@@ -133,11 +133,27 @@ namespace Hoverboard.Game.Tests
 
             var gate = EdgeDistancesNear(track, MeshOf(view, "Walls/" + gateSide), side, entry);
             CollectionAssert.IsEmpty(gate.Where(s => s > entry - 0.9f && s < entry + 6f).ToList());
-            Assert.IsTrue(gate.Any(s => s > entry - 3f && s < entry - 0.9f), "wall up to the gate");
+            Assert.IsTrue(gate.Any(s => s > entry - 4f && s < entry - 0.9f), "wall up to the opening");
             Assert.IsTrue(gate.Any(s => s > entry + 6f && s < entry + 16f), "wall again after the mouth");
 
             var other = EdgeDistancesNear(track, MeshOf(view, "Walls/" + otherSide), -side, entry);
             Assert.IsTrue(other.Any(s => Mathf.Abs(s - entry) <= 1f), "no gap on the far side");
+        }
+
+        /// <summary>The wall's gap at the mouth is the simulation's opening, to the scan's quarter metre.</summary>
+        [TestCaseSource(nameof(TrackIds))]
+        public void Walls_GapAtTheMouth_IsTheShortcutsOpening(string id)
+        {
+            var track = Track(id);
+            var shortcut = track.Shortcuts[0];
+            var gateSide = shortcut.Side > 0f ? "Right" : "Left";
+            var start = shortcut.OpeningStartS;
+            var end = start + shortcut.OpeningLength;
+
+            var wall = EdgeDistancesNear(track, MeshOf(Build(track), "Walls/" + gateSide), shortcut.Side, start + 10f);
+            CollectionAssert.IsEmpty(wall.Where(s => s > start + 0.05f && s < end - 0.05f).ToList(), "no wall in the opening");
+            Assert.IsTrue(wall.Any(s => s <= start + 0.05f && s > start - 0.4f), "the wall stops at its start");
+            Assert.IsTrue(wall.Any(s => s >= end - 0.05f && s < end + 0.4f), "and starts again at its end");
         }
 
         [TestCaseSource(nameof(TrackIds))]

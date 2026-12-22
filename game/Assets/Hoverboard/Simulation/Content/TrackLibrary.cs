@@ -145,7 +145,7 @@ namespace Hoverboard.Simulation
             var from = entry.Position + entry.Right * ((gateMin + gateMax) * 0.5f);
             var to = main.Sample(exitS).Position;
             var path = new TrackPath(new[] { from, to }, new[] { halfWidth, halfWidth }, closed: false);
-            return new Shortcut(path, entryS, exitS, gateMin, gateMax, hasWalls: false);
+            return new Shortcut(main, path, entryS, exitS, gateMin, gateMax, hasWalls: false);
         }
     }
 }

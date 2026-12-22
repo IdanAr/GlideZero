@@ -376,7 +376,8 @@ namespace Hoverboard.Simulation.Tests
         public void Bump_AtShortcutEntry_DoesNotSkipGate()
         {
             var track = TrackFixtures.TestOval(withShortcut: true);
-            var sim = RearEnd(track, track.Shortcuts[0].EntryS, 5f);
+            // Well inside the opening: a shove along the road can't carry the rider past it.
+            var sim = RearEnd(track, track.Shortcuts[0].EntryS, 6f);
 
             var events = new List<SimEvent>();
             for (var n = 0; n < 3; n++)
@@ -467,7 +468,8 @@ namespace Hoverboard.Simulation.Tests
             Place(sim, 1, 30f, 7.9f);
             CollectionAssert.AreEqual(new[] { new SimEvent(SimEventType.WallHit, 1) }, StepOnce());
 
-            Place(sim, 1, 219.9f, 5f);
+            // Just past the gate line, at the gate's centre: inside the opening's inner edge.
+            Place(sim, 1, 220.1f, 5f);
             sim.EditRider(1).Speed = 20f;
             CollectionAssert.AreEqual(new[] { new SimEvent(SimEventType.EnteredShortcut, 1) }, StepOnce());
 

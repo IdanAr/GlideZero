@@ -138,7 +138,7 @@ namespace Hoverboard.Simulation.Tests
             var oval = TrackFixtures.TestOval();
             var lap = oval.LapLength;
             var path = TrackFixtures.Straight(40f);
-            var across = new Shortcut(path, lap - 20f, 30f, 3f, 7f, false);
+            var across = new Shortcut(oval.Main, path, lap - 20f, 30f, 3f, 7f, false);
             var track = new TrackDefinition(
                 oval.Id, oval.DisplayName, oval.IsNight, oval.Main, oval.Laps,
                 oval.Ramps, oval.BoostPads, oval.ItemBoxes, new[] { across }, oval.MedalSeconds);
