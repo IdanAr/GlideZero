@@ -429,31 +429,43 @@ namespace Hoverboard.Simulation
             return MotorEvents.Landed;
         }
 
+        /// <summary>
+        /// A rider who fell off a shortcut is set back down on it when the timer runs out: on
+        /// its centreline, standing, pointing along it, a little short of where they fell.
+        /// </summary>
         static MotorEvents CountDownRespawn(ref RiderState r, TuningSet t, TrackDefinition track,
             float dt)
         {
             r.RespawnTimer -= dt;
             if (r.RespawnTimer > SimConstants.TimerEpsilon) return MotorEvents.None;
 
-            var shortcut = track.Shortcuts[r.PathId - 1];
             var before = track.MainEquivalentS(r.PathId, r.S);
             r.RespawnTimer = 0f;
-            r.PathId = 0;
-            r.S = shortcut.EntryS;
-            r.Lateral = GateCentre(shortcut);
+            r.S = MathF.Max(0f, r.S - FallStepBack(track, track.Shortcuts[r.PathId - 1]));
+            r.Lateral = 0f;
             r.LateralVelocity = 0f;
             r.Heading = 0f;
             r.YawRate = 0f;
             r.Speed = 0f;
             r.VerticalVelocity = 0f;
             r.WallContact = false;
-            r.Height = track.GroundHeight(0, r.S);
+            r.Height = track.GroundHeight(r.PathId, r.S);
             AddProgress(ref r, track, before);
             return MotorEvents.Respawned;
         }
 
-        static float GateCentre(Shortcut shortcut) =>
-            (shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f;
+        /// <summary>Metres of main-path progress a fall sets a rider back by, at most.</summary>
+        public const float FallSetBack = 3f;
+
+        /// <summary>
+        /// Metres along the shortcut that set a rider back FallSetBack of progress or less: the
+        /// shortcut is shorter than the main road it cuts, so each of its metres counts for more.
+        /// </summary>
+        static float FallStepBack(TrackDefinition track, Shortcut shortcut)
+        {
+            var span = track.Main.Wrap(shortcut.ExitS - shortcut.EntryS);
+            return span > 0f ? FallSetBack * MathF.Min(1f, shortcut.Path.Length / span) : FallSetBack;
+        }
 
         /// <summary>
         /// Adds the main-path distance moved, taking the short way across the line. Anything

@@ -426,7 +426,7 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void Shortcut_FallOff_RespawnsAtEntryAfter1s_LosesProgress()
+        public void Shortcut_FallOff_RespawnsOnTheShortcut_AFewMetresBack_After1s()
         {
             var track = TrackFixtures.TestOval(withShortcut: true);
             var r = Rider(speed: 20f);
@@ -453,13 +453,16 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(MotorEvents.Respawned, Step(ref r, track, Input(throttle: 1f)));
 
             TestContext.WriteLine($"progress at fall {progressAtFall}, after respawn {r.Progress}");
-            Assert.AreEqual(0, r.PathId);
-            Assert.AreEqual(220f, r.S);
-            Assert.AreEqual(5f, r.Lateral);
+            Assert.AreEqual(1, r.PathId);
+            Assert.Less(r.S, sAtFall);
+            Assert.GreaterOrEqual(r.S, sAtFall - RiderMotor.FallSetBack);
+            Assert.AreEqual(0f, r.Lateral);
             Assert.AreEqual(0f, r.Speed);
+            Assert.AreEqual(0f, r.Heading);
             Assert.AreEqual(0f, r.RespawnTimer);
             Assert.Less(r.Progress, progressAtFall);
-            Assert.AreEqual(220f, r.Progress, 0.01f);
+            Assert.GreaterOrEqual(r.Progress, progressAtFall - RiderMotor.FallSetBack - 1e-3f);
+            Assert.AreEqual(track.MainEquivalentS(1, r.S), r.Progress, 0.01f);
         }
 
         [Test]
