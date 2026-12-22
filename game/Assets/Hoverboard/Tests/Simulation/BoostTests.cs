@@ -91,6 +91,32 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
+        public void Boost_Press_WhileSpunOut_CostsNothing()
+        {
+            var r = Rider(stored: 4f);
+            r.SpinTimer = 0.5f;
+
+            var result = Step(ref r, Input(boost: true));
+
+            Assert.IsFalse(result.BoostStarted);
+            Assert.AreEqual(0f, r.BoostActiveTimer);
+            Assert.AreEqual(4f, r.BoostStored);
+        }
+
+        [Test]
+        public void Boost_Press_WhileRespawning_CostsNothing()
+        {
+            var r = Rider(stored: 4f);
+            r.RespawnTimer = 0.5f;
+
+            var result = Step(ref r, Input(boost: true));
+
+            Assert.IsFalse(result.BoostStarted);
+            Assert.AreEqual(0f, r.BoostActiveTimer);
+            Assert.AreEqual(4f, r.BoostStored);
+        }
+
+        [Test]
         public void Boost_RaisesTopSpeed30Percent_ThenDecays()
         {
             var r = Rider(stored: 4f);

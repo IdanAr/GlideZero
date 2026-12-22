@@ -19,7 +19,7 @@ namespace Hoverboard.Simulation
             if (OnPad(in r, track))
                 r.BoostActiveTimer = MathF.Max(r.BoostActiveTimer, t.BoostPadSeconds);
 
-            if (input.Boost && r.CrashTimer <= 0f && r.BoostStored > 0f)
+            if (input.Boost && !r.IsIncapacitated && r.BoostStored > 0f)
             {
                 var charge = MathF.Min(t.BoostChargeSeconds, r.BoostStored);
                 r.BoostActiveTimer += charge;

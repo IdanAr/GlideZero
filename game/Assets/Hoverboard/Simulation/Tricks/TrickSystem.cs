@@ -23,7 +23,7 @@ namespace Hoverboard.Simulation
         {
             if (!r.Airborne) UpdateTakeoffWindow(ref r, track, t);
 
-            if (r.Trick.WindowOpen && r.CrashTimer <= 0f)
+            if (r.Trick.WindowOpen && !r.IsIncapacitated)
                 RegisterTaps(ref r, input.Sanitized(), loadout, catalog);
 
             if (!r.Airborne) return;

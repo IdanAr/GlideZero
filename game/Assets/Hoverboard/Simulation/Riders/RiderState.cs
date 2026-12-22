@@ -1,9 +1,13 @@
 namespace Hoverboard.Simulation
 {
-    /// <summary>The item a rider holds. Only the empty slot exists so far.</summary>
+    /// <summary>The item a rider holds.</summary>
     public enum ItemType
     {
         None = 0,
+        Shockwave,
+        Slick,
+        Shield,
+        Boost,
     }
 
     /// <summary>The trick a rider is attempting on the current jump, if any.</summary>
@@ -65,6 +69,9 @@ namespace Hoverboard.Simulation
 
         public float StuckTimer;
         public int HighestLapIndex;
+
+        /// <summary>Crashed, spun out or respawning: the rider's presses are ignored.</summary>
+        public bool IsIncapacitated => CrashTimer > 0f || SpinTimer > 0f || RespawnTimer > 0f;
 
         /// <summary>A rider standing still in a grid slot behind the line.</summary>
         public static RiderState AtGrid(TrackDefinition track, int slot)

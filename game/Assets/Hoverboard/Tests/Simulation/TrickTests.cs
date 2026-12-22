@@ -61,6 +61,21 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
+        public void TrickPress_WhileSpunOutOrRespawning_IsIgnored()
+        {
+            var spun = Rider();
+            spun.SpinTimer = 0.5f;
+            Step(ref spun, Tap(Spin));
+
+            var respawning = Rider();
+            respawning.RespawnTimer = 0.5f;
+            Step(ref respawning, Tap(Spin));
+
+            Assert.AreEqual(-1, spun.Trick.Slot, "spun out");
+            Assert.AreEqual(-1, respawning.Trick.Slot, "respawning");
+        }
+
+        [Test]
         public void RampMath_Airtime_At28_25Deg_Is1_385()
         {
             var airtime = RampMath.Airtime(28f, _oval.Ramps[0], _t.Gravity);
