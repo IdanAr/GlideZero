@@ -46,6 +46,7 @@ namespace Hoverboard.Game.Boot
         bool _pausePressed;
         float _resultsAt;
         uint _seed;
+        bool _smoke;
 
         public GameFlow Flow { get; private set; }
         public RaceRunner Runner => _runner;
@@ -76,6 +77,14 @@ namespace Hoverboard.Game.Boot
             _runner = Child("Race").AddComponent<RaceRunner>();
             _runner.Latch = _reader.Latch;
             cameraObject.AddComponent<ChaseCamera>().Runner = _runner;
+
+            // A smoke run has no screens, and so never touches the player's records.
+            _smoke = SmokeRun.Requested(Environment.GetCommandLineArgs());
+            if (_smoke)
+            {
+                gameObject.AddComponent<SmokeRun>().Boot = this;
+                return;
+            }
 
             var medals = new MedalStore(MedalPath);
             Flow = new GameFlow(medals);
@@ -115,6 +124,8 @@ namespace Hoverboard.Game.Boot
 
         void Update()
         {
+            if (_smoke) return;
+
             // Button clicks come from OnGUI and presses from input callbacks; both are
             // acted on here, where objects can safely come and go.
             var action = _pending;
@@ -205,8 +216,18 @@ namespace Hoverboard.Game.Boot
 
         void Race(RaceConfig config)
         {
-            Time.timeScale = 1f;
             _config = config;
+            Stage(config, LocalRider);
+            _reader.Latch.Consume();
+            _hud.Begin(config);
+        }
+
+        /// <summary>A race nobody rides, for the smoke run.</summary>
+        internal void Spectate(RaceConfig config) => Stage(config, -1);
+
+        void Stage(RaceConfig config, int localRider)
+        {
+            Time.timeScale = 1f;
             _runner.End();
             ClearTrack();
 
@@ -215,9 +236,7 @@ namespace Hoverboard.Game.Boot
             _trackView.transform.SetParent(transform, false);
             _look.ApplyToScene(_camera, _sun);
 
-            _runner.Begin(config, LocalRider, _trackView);
-            _reader.Latch.Consume();
-            _hud.Begin(config);
+            _runner.Begin(config, localRider, _trackView);
         }
 
         void ClearTrack()

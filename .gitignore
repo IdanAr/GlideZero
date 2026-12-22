@@ -10,3 +10,5 @@ artifacts/
 *.csproj
 *.sln
 *.slnx
+# Editor package state with default values, rewritten by every player build.
+game/ProjectSettings/Packages/
