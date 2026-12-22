@@ -1,0 +1,366 @@
+using System;
+using NUnit.Framework;
+
+namespace Hoverboard.Simulation.Tests
+{
+    public class RiderMotorTests
+    {
+        const float Dt = 1f / 60f;
+
+        TuningSet _t;
+        RiderTuning _tune;
+        TrackDefinition _oval;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _t = new TuningSet();
+            _tune = StatModel.Derive(default(RiderStats), Boards.Allround, _t);
+            _oval = TrackFixtures.TestOval();
+        }
+
+        static RiderInput Input(float steer = 0f, float throttle = 0f, float brake = 0f)
+        {
+            var input = RiderInput.Neutral;
+            input.Steer = steer;
+            input.Throttle = throttle;
+            input.Brake = brake;
+            return input;
+        }
+
+        static RiderState Rider(float s = 20f, float lateral = 0f, float speed = 0f) =>
+            new RiderState { S = s, Lateral = lateral, Speed = speed, Progress = s, FinishTick = -1 };
+
+        MotorEvents Step(ref RiderState r, TrackDefinition track, RiderInput input) =>
+            RiderMotor.Step(ref r, in input, in _tune, _t, track, Dt);
+
+        MotorEvents Run(ref RiderState r, TrackDefinition track, RiderInput input, float seconds)
+        {
+            var events = MotorEvents.None;
+            var ticks = (int)MathF.Round(seconds / Dt);
+            for (var i = 0; i < ticks; i++) events |= Step(ref r, track, input);
+            return events;
+        }
+
+        static TrackDefinition ArcTrack(float radius)
+        {
+            return new TrackDefinition("arc", "Arc", false, TrackFixtures.Arc(radius, true), 1,
+                new Ramp[0], new BoostPad[0], new ItemBoxSlot[0], new Shortcut[0],
+                new[] { 1f, 2f, 3f });
+        }
+
+        [Test]
+        public void FullThrottle_FromRest_ReachesTopSpeedInAbout3_1s()
+        {
+            var r = Rider();
+
+            Run(ref r, _oval, Input(throttle: 1f), 2.5f);
+            TestContext.WriteLine($"speed after 2.5 s: {r.Speed}");
+            Assert.Less(r.Speed, 27f);
+            Run(ref r, _oval, Input(throttle: 1f), 0.7f);
+            TestContext.WriteLine($"speed after 3.2 s: {r.Speed}");
+            Assert.GreaterOrEqual(r.Speed, 27.9f);
+        }
+
+        [Test]
+        public void NoInput_CoastsToStop()
+        {
+            var r = Rider(speed: 28f);
+
+            Run(ref r, _oval, RiderInput.Neutral, 10f);
+
+            TestContext.WriteLine($"speed after 10 s: {r.Speed}");
+            Assert.Less(MathF.Abs(r.Speed), 0.05f);
+        }
+
+        [Test]
+        public void Brake_HeldFromRest_ReversesTo8()
+        {
+            var r = Rider();
+
+            Run(ref r, _oval, Input(brake: 1f), 2f);
+
+            TestContext.WriteLine($"speed after 2 s of brake: {r.Speed}");
+            Assert.AreEqual(-8f, r.Speed, 0.01f);
+        }
+
+        [Test]
+        public void HoldingSteerRight_OnStraight_ClampsAtWall()
+        {
+            var r = Rider(speed: 20f);
+            var hits = 0;
+
+            for (var i = 0; i < 120; i++)
+            {
+                if ((Step(ref r, _oval, Input(steer: 1f, throttle: 1f)) & MotorEvents.WallHit) != 0) hits++;
+                Assert.LessOrEqual(r.Lateral, 7.5f);
+            }
+
+            Assert.AreEqual(1, hits);
+            Assert.AreEqual(7.5f, r.Lateral, 0.01f);
+            Assert.IsTrue(r.WallContact);
+            TestContext.WriteLine($"speed after 2 s against the wall: {r.Speed}");
+        }
+
+        [TestCase(10f, 0.85f)]
+        [TestCase(2f, 0.97f)]
+        public void HardWallImpact_Loses15Percent_GentleLosesLess(float impact, float factor)
+        {
+            var r = Rider(lateral: 7.49f, speed: 28f);
+            // Steering at exactly the current sideways speed leaves it unchanged this tick.
+            r.LateralVelocity = impact;
+
+            var events = Step(ref r, _oval, Input(steer: impact / 14f, throttle: 1f));
+
+            TestContext.WriteLine($"impact {impact}: speed factor {r.Speed / 28f}");
+            Assert.AreEqual(MotorEvents.WallHit, events);
+            Assert.AreEqual(factor, r.Speed / 28f, 0.005f);
+            Assert.AreEqual(7.5f, r.Lateral);
+            Assert.AreEqual(0f, r.LateralVelocity);
+        }
+
+        [Test]
+        public void InsideLine_OnRightCurve_AdvancesFaster()
+        {
+            var track = ArcTrack(40f);
+            var inside = Rider(s: 5f, lateral: 5f, speed: 20f);
+            var outside = Rider(s: 5f, lateral: -5f, speed: 20f);
+
+            Run(ref inside, track, Input(throttle: 1f), 1f);
+            Run(ref outside, track, Input(throttle: 1f), 1f);
+
+            TestContext.WriteLine($"inside S {inside.S}, outside S {outside.S}");
+            Assert.Greater(inside.S, outside.S);
+        }
+
+        [Test]
+        public void NoSteer_BelowGripLimit_DriftsOutwardSlowly()
+        {
+            var r = Rider(s: 5f, speed: 28f);
+
+            Run(ref r, ArcTrack(40f), Input(throttle: 1f), 1f);
+
+            TestContext.WriteLine($"lateral after 1 s on R40: {r.Lateral}");
+            Assert.That(-r.Lateral, Is.InRange(0.1f, 1f));
+        }
+
+        [Test]
+        public void AboveGripLimit_SlidesOutwardFast()
+        {
+            var r = Rider(s: 5f, speed: 28f);
+
+            var events = Run(ref r, ArcTrack(20f), Input(throttle: 1f), 1f);
+
+            TestContext.WriteLine($"lateral after 1 s on R20: {r.Lateral}, events {events}");
+            Assert.IsTrue(-r.Lateral > 2f || (events & MotorEvents.WallHit) != 0);
+        }
+
+        [Test]
+        public void Progress_ReversingOverLine_DecreasesContinuously()
+        {
+            var length = _oval.LapLength;
+            var r = Rider(s: 2f, speed: -6f);
+            var largest = 0f;
+
+            for (var i = 0; i < 600 && (r.S < length / 2f || r.S > length - 3f); i++)
+            {
+                var before = r.Progress;
+                Step(ref r, _oval, RiderInput.Neutral);
+                largest = MathF.Max(largest, MathF.Abs(r.Progress - before));
+                Assert.LessOrEqual(r.Progress, before);
+            }
+
+            TestContext.WriteLine($"S {r.S} of {length}, progress {r.Progress}, largest tick {largest}");
+            Assert.AreEqual(length - 3f, r.S, 0.1f);
+            Assert.AreEqual(-3f, r.Progress, 0.1f);
+            Assert.LessOrEqual(largest, 1f);
+        }
+
+        [Test]
+        public void Progress_ForwardLap_EqualsLapLength()
+        {
+            var r = Rider(s: 0f);
+            var previous = 0f;
+
+            for (var i = 0; i < 3600; i++)
+            {
+                previous = r.S;
+                Step(ref r, _oval, Input(throttle: 1f));
+                if (r.S < previous) break;
+            }
+
+            TestContext.WriteLine($"lap {_oval.LapLength}, progress {r.Progress}, S {r.S}");
+            Assert.Less(r.S, previous);
+            Assert.AreEqual(_oval.LapLength, r.Progress, 0.5f);
+        }
+
+        [Test]
+        public void Shortcut_ThroughGate_SwitchesAndExitsAtExitS()
+        {
+            var track = TrackFixtures.TestOval(withShortcut: true);
+            var r = Rider(s: 219f, lateral: 5f, speed: 20f);
+
+            var events = Run(ref r, track, Input(throttle: 1f), 0.1f);
+            Assert.AreEqual(MotorEvents.EnteredShortcut, events);
+            Assert.AreEqual(1, r.PathId);
+            Assert.Less(r.S, 2f);
+            Assert.AreEqual(0f, r.Lateral, 0.2f);
+
+            events = MotorEvents.None;
+            for (var i = 0; i < 600 && r.PathId == 1; i++)
+                events |= Step(ref r, track, Input(throttle: 1f));
+
+            TestContext.WriteLine($"exit S {r.S}, progress {r.Progress}");
+            Assert.AreEqual(MotorEvents.ExitedShortcut, events);
+            Assert.AreEqual(0, r.PathId);
+            Assert.AreEqual(330f, r.S, 0.5f);
+            Assert.AreEqual(r.S, r.Progress, 0.5f);
+        }
+
+        [Test]
+        public void Shortcut_OutsideGate_StaysOnMain()
+        {
+            var track = TrackFixtures.TestOval(withShortcut: true);
+            var r = Rider(s: 219f, speed: 20f);
+
+            var events = Run(ref r, track, Input(throttle: 1f), 0.2f);
+
+            Assert.Greater(r.S, 220f);
+            Assert.AreEqual(0, r.PathId);
+            Assert.AreEqual(MotorEvents.None, events);
+        }
+
+        [Test]
+        public void Shortcut_FallOff_RespawnsAtEntryAfter1s_LosesProgress()
+        {
+            var track = TrackFixtures.TestOval(withShortcut: true);
+            var r = Rider(speed: 20f);
+            r.PathId = 1;
+            r.S = 10f;
+            r.Progress = track.MainEquivalentS(1, 10f);
+
+            var events = MotorEvents.None;
+            for (var i = 0; i < 120 && (events & MotorEvents.FellOff) == 0; i++)
+                events = Step(ref r, track, Input(steer: 1f, throttle: 1f));
+
+            Assert.AreEqual(MotorEvents.FellOff, events);
+            Assert.AreEqual(1, r.PathId);
+            Assert.Greater(r.Lateral, 3f);
+            Assert.AreEqual(0f, r.Speed);
+            Assert.AreEqual(0f, r.LateralVelocity);
+            Assert.AreEqual(_t.FallRespawnSeconds, r.RespawnTimer);
+            var progressAtFall = r.Progress;
+            var sAtFall = r.S;
+
+            for (var i = 0; i < 59; i++)
+                Assert.AreEqual(MotorEvents.None, Step(ref r, track, Input(steer: 1f, throttle: 1f)));
+            Assert.AreEqual(sAtFall, r.S);
+            Assert.AreEqual(MotorEvents.Respawned, Step(ref r, track, Input(throttle: 1f)));
+
+            TestContext.WriteLine($"progress at fall {progressAtFall}, after respawn {r.Progress}");
+            Assert.AreEqual(0, r.PathId);
+            Assert.AreEqual(220f, r.S);
+            Assert.AreEqual(5f, r.Lateral);
+            Assert.AreEqual(0f, r.Speed);
+            Assert.AreEqual(0f, r.RespawnTimer);
+            Assert.Less(r.Progress, progressAtFall);
+            Assert.AreEqual(220f, r.Progress, 0.01f);
+        }
+
+        [Test]
+        public void Shortcut_GateBeyondWallLimit_CanStillBeEntered()
+        {
+            var baseTrack = TrackFixtures.TestOval(withShortcut: true);
+            var source = baseTrack.Shortcuts[0];
+            var shortcut = new Shortcut(source.Path, source.EntryS, source.ExitS, 7f, 12f, false);
+            var track = new TrackDefinition("gate", "Gate", false, baseTrack.Main, 1,
+                new Ramp[0], new BoostPad[0], new ItemBoxSlot[0], new[] { shortcut },
+                new[] { 1f, 2f, 3f });
+            var r = Rider(s: 219.9f, lateral: 7.45f, speed: 20f);
+            r.LateralVelocity = 10f;
+
+            var events = Step(ref r, track, Input(steer: 10f / 14f, throttle: 1f));
+
+            Assert.AreEqual(MotorEvents.EnteredShortcut, events);
+            Assert.AreEqual(1, r.PathId);
+        }
+
+        [Test]
+        public void Shortcut_ReversingAtItsStart_StopsAtZero()
+        {
+            var track = TrackFixtures.TestOval(withShortcut: true);
+            var r = Rider(speed: -8f);
+            r.PathId = 1;
+            r.S = 0.5f;
+
+            Run(ref r, track, Input(brake: 1f), 0.5f);
+
+            Assert.AreEqual(1, r.PathId);
+            Assert.AreEqual(0f, r.S);
+        }
+
+        [Test]
+        public void Timers_CountDownToZero_AndBoostAndShieldAreLeftAlone()
+        {
+            var r = Rider();
+            r.CrashTimer = 0.01f;
+            r.WobbleTimer = 0.5f;
+            r.SpinTimer = 0.5f;
+            r.BoostActiveTimer = 1f;
+            r.ShieldTimer = 1f;
+
+            Step(ref r, _oval, RiderInput.Neutral);
+
+            Assert.AreEqual(0f, r.CrashTimer);
+            Assert.AreEqual(0.5f - Dt, r.WobbleTimer, 1e-5f);
+            Assert.AreEqual(0.5f - Dt, r.SpinTimer, 1e-5f);
+            Assert.AreEqual(1f, r.BoostActiveTimer);
+            Assert.AreEqual(1f, r.ShieldTimer);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CrashOrSpin_IgnoresInput(bool crash)
+        {
+            var r = Rider();
+            if (crash) r.CrashTimer = 0.5f;
+            else r.SpinTimer = 0.5f;
+
+            Run(ref r, _oval, Input(steer: 1f, throttle: 1f), 0.25f);
+
+            Assert.AreEqual(0f, r.Speed);
+            Assert.AreEqual(0f, r.Lateral);
+        }
+
+        [Test]
+        public void BoostAndWobble_ChangeTheSpeedCapAndAcceleration()
+        {
+            var boosted = Rider();
+            boosted.BoostActiveTimer = 100f;
+            var wobbling = Rider();
+            wobbling.WobbleTimer = 100f;
+
+            Step(ref boosted, _oval, Input(throttle: 1f));
+            Assert.AreEqual(9f * 1.5f * Dt, boosted.Speed, 1e-4f);
+
+            Run(ref boosted, _oval, Input(throttle: 1f), 4f);
+            Run(ref wobbling, _oval, Input(throttle: 1f), 4f);
+            Assert.AreEqual(28f * 1.3f, boosted.Speed, 1e-3f);
+            Assert.AreEqual(28f * 0.6f, wobbling.Speed, 1e-3f);
+        }
+
+        [Test]
+        public void AtGrid_PlacesRiderBehindTheLine()
+        {
+            var r = RiderState.AtGrid(_oval, 3);
+
+            Assert.AreEqual(0, r.PathId);
+            Assert.AreEqual(_oval.LapLength - 11f, r.S, 1e-3f);
+            Assert.AreEqual(2.5f, r.Lateral);
+            Assert.AreEqual(-11f, r.Progress);
+            Assert.AreEqual(-1, r.FinishTick);
+            Assert.AreEqual(0, r.HighestLapIndex);
+            Assert.AreEqual(ItemType.None, r.HeldItem);
+        }
+    }
+}

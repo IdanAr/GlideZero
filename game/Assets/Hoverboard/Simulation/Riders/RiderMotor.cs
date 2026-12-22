@@ -1,0 +1,226 @@
+using System;
+
+namespace Hoverboard.Simulation
+{
+    /// <summary>
+    /// The arcade movement of one rider in track space. It runs for every rider on
+    /// every tick, so it allocates nothing.
+    /// </summary>
+    public static class RiderMotor
+    {
+        const float FullSteerSpeed = 8f;
+        const float WobbleSteerFactor = 0.5f;
+        const float HardWallImpact = 10f;
+        const float MinArcScale = 0.2f;
+        const float TimerEpsilon = 1e-4f;
+
+        public static MotorEvents Step(ref RiderState r, in RiderInput input, in RiderTuning tune,
+            TuningSet t, TrackDefinition track, float dt)
+        {
+            MotorEvents events;
+            if (r.RespawnTimer > 0f)
+            {
+                events = CountDownRespawn(ref r, t, track, dt);
+            }
+            else
+            {
+                var control = r.CrashTimer > 0f || r.SpinTimer > 0f
+                    ? RiderInput.Neutral
+                    : input.Sanitized();
+                var curvature = track.SampleRider(r.PathId, r.S).Curvature;
+
+                UpdateSpeed(ref r, in control, in tune, t, dt);
+                UpdateLateral(ref r, in control, in tune, t, curvature, dt);
+                events = ApplyEdges(ref r, t, track, curvature, dt);
+                if ((events & MotorEvents.FellOff) == 0)
+                    events |= Advance(ref r, t, track, curvature, dt);
+            }
+
+            r.CrashTimer = MathF.Max(0f, r.CrashTimer - dt);
+            r.WobbleTimer = MathF.Max(0f, r.WobbleTimer - dt);
+            r.SpinTimer = MathF.Max(0f, r.SpinTimer - dt);
+            return events;
+        }
+
+        static void UpdateSpeed(ref RiderState r, in RiderInput input, in RiderTuning tune,
+            TuningSet t, float dt)
+        {
+            var maxSpeed = tune.MaxSpeed;
+            var accel = tune.Accel;
+            if (r.BoostActiveTimer > 0f)
+            {
+                maxSpeed *= t.BoostSpeedMultiplier;
+                accel *= t.BoostAccelMultiplier;
+            }
+            if (r.WobbleTimer > 0f) maxSpeed *= t.WobbleSpeedFactor;
+
+            if (input.Throttle > 0f && r.Speed < maxSpeed)
+                r.Speed = MathF.Min(r.Speed + accel * input.Throttle * dt, maxSpeed);
+            if (r.Speed > maxSpeed)
+                r.Speed = MathF.Max(r.Speed - t.CoastDecel * dt, maxSpeed);
+            if (input.Brake > 0f)
+                r.Speed = MathF.Max(r.Speed - t.BrakeDecel * input.Brake * dt, -t.ReverseMaxSpeed);
+            if (input.Throttle == 0f && input.Brake == 0f)
+                r.Speed = r.Speed > 0f
+                    ? MathF.Max(r.Speed - t.CoastDecel * dt, 0f)
+                    : MathF.Min(r.Speed + t.CoastDecel * dt, 0f);
+        }
+
+        static void UpdateLateral(ref RiderState r, in RiderInput input, in RiderTuning tune,
+            TuningSet t, float curvature, float dt)
+        {
+            // Cornering pushes the rider outward; past the grip limit the excess slides.
+            var push = -curvature * r.Speed * r.Speed;
+            var slide = MathF.Sign(push) * MathF.Max(0f, MathF.Abs(push) - tune.MaxLateralAccel);
+
+            var target = input.Steer * tune.SteerLateralSpeed
+                * Math.Clamp(MathF.Abs(r.Speed) / FullSteerSpeed, 0f, 1f);
+            if (r.Airborne) target *= t.AirControl;
+            if (r.WobbleTimer > 0f) target *= WobbleSteerFactor;
+
+            r.LateralVelocity +=
+                ((target - r.LateralVelocity) * tune.Grip + push * t.DriftFraction + slide) * dt;
+            r.Lateral += r.LateralVelocity * dt;
+        }
+
+        /// <summary>Walls stop the rider at the edge; a wall-less shortcut lets them fall off it.</summary>
+        static MotorEvents ApplyEdges(ref RiderState r, TuningSet t, TrackDefinition track,
+            float curvature, float dt)
+        {
+            var halfWidth = track.SampleRider(r.PathId, r.S).HalfWidth;
+
+            if (r.PathId != 0 && !track.Shortcuts[r.PathId - 1].HasWalls)
+            {
+                r.WallContact = false;
+                if (MathF.Abs(r.Lateral) <= halfWidth) return MotorEvents.None;
+
+                r.RespawnTimer = t.FallRespawnSeconds;
+                r.Speed = 0f;
+                r.LateralVelocity = 0f;
+                return MotorEvents.FellOff;
+            }
+
+            var limit = halfWidth - t.RiderHalfWidth;
+            var events = MotorEvents.None;
+            if (MathF.Abs(r.Lateral) > limit)
+            {
+                // An open gate has no wall: leave a rider who is about to pass through it.
+                if (r.PathId == 0
+                    && GateCrossed(track, r.S, r.S + Travel(in r, curvature, dt), r.Lateral) > 0)
+                {
+                    r.WallContact = false;
+                    return MotorEvents.None;
+                }
+
+                if (!r.WallContact) events = MotorEvents.WallHit;
+                var impact = MathF.Abs(r.LateralVelocity);
+                r.Speed *= 1f - t.WallSpeedLossAtHardHit * MathF.Min(1f, impact / HardWallImpact);
+                r.Lateral = MathF.Sign(r.Lateral) * limit;
+                r.LateralVelocity = 0f;
+            }
+
+            r.WallContact = MathF.Abs(r.Lateral) >= limit;
+            return events;
+        }
+
+        /// <summary>Metres of S covered this tick. The inside of a curve is the shorter way round.</summary>
+        static float Travel(in RiderState r, float curvature, float dt) =>
+            r.Speed * dt / MathF.Max(MinArcScale, 1f - curvature * r.Lateral);
+
+        /// <summary>The path id of the shortcut whose gate this move goes through, or 0 for none.</summary>
+        static int GateCrossed(TrackDefinition track, float from, float to, float lateral)
+        {
+            for (var i = 0; i < track.Shortcuts.Count; i++)
+            {
+                var shortcut = track.Shortcuts[i];
+                if (from < shortcut.EntryS && shortcut.EntryS <= to
+                    && lateral >= shortcut.GateLateralMin && lateral <= shortcut.GateLateralMax)
+                    return i + 1;
+            }
+            return 0;
+        }
+
+        static MotorEvents Advance(ref RiderState r, TuningSet t, TrackDefinition track,
+            float curvature, float dt)
+        {
+            var events = MotorEvents.None;
+            var before = track.MainEquivalentS(r.PathId, r.S);
+            var from = r.S;
+            var to = from + Travel(in r, curvature, dt);
+
+            if (r.PathId == 0)
+            {
+                var entered = GateCrossed(track, from, to, r.Lateral);
+                if (entered > 0)
+                {
+                    var shortcut = track.Shortcuts[entered - 1];
+                    r.PathId = entered;
+                    r.S = to - shortcut.EntryS;
+                    r.Lateral -= GateCentre(shortcut);
+                    r.WallContact = false;
+                    events = MotorEvents.EnteredShortcut;
+                }
+                else
+                {
+                    r.S = track.Main.Closed ? track.Main.Wrap(to) : to;
+                }
+            }
+            else
+            {
+                var shortcut = track.Shortcuts[r.PathId - 1];
+                if (to >= shortcut.Path.Length)
+                {
+                    r.PathId = 0;
+                    r.S = track.Main.Wrap(shortcut.ExitS + (to - shortcut.Path.Length));
+                    var limit = track.SampleRider(0, r.S).HalfWidth - t.RiderHalfWidth;
+                    r.Lateral = Math.Clamp(r.Lateral, -limit, limit);
+                    r.WallContact = false;
+                    events = MotorEvents.ExitedShortcut;
+                }
+                else
+                {
+                    // Reversing stops at the mouth of a shortcut.
+                    r.S = MathF.Max(0f, to);
+                }
+            }
+
+            // Vertical movement comes with jumps; until then riders follow the ground.
+            r.Height = track.GroundHeight(r.PathId, r.S);
+            AddProgress(ref r, track, before);
+            return events;
+        }
+
+        static MotorEvents CountDownRespawn(ref RiderState r, TuningSet t, TrackDefinition track,
+            float dt)
+        {
+            r.RespawnTimer -= dt;
+            if (r.RespawnTimer > TimerEpsilon) return MotorEvents.None;
+
+            var shortcut = track.Shortcuts[r.PathId - 1];
+            var before = track.MainEquivalentS(r.PathId, r.S);
+            r.RespawnTimer = 0f;
+            r.PathId = 0;
+            r.S = shortcut.EntryS;
+            r.Lateral = GateCentre(shortcut);
+            r.LateralVelocity = 0f;
+            r.Speed = 0f;
+            r.VerticalVelocity = 0f;
+            r.WallContact = false;
+            r.Height = track.GroundHeight(0, r.S);
+            AddProgress(ref r, track, before);
+            return MotorEvents.Respawned;
+        }
+
+        static float GateCentre(Shortcut shortcut) =>
+            (shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f;
+
+        /// <summary>Adds the main-path distance moved, taking the short way across the line.</summary>
+        static void AddProgress(ref RiderState r, TrackDefinition track, float mainSBefore)
+        {
+            var moved = track.MainEquivalentS(r.PathId, r.S) - mainSBefore;
+            if (moved > track.LapLength / 2f) moved -= track.LapLength;
+            else if (moved < -track.LapLength / 2f) moved += track.LapLength;
+            r.Progress += moved;
+        }
+    }
+}
