@@ -20,6 +20,11 @@ namespace Hoverboard.Simulation
         /// <summary>Speed below which a bump turns the board as if it were going this fast.</summary>
         const float MinNudgeSpeed = 4f;
         const int ProjectIterations = 4;
+        /// <summary>
+        /// Per second, at SteerAssist 1: the share of the heading the assist takes back each
+        /// second. At the default 0.33 it is about 3 per second, a third of a second to settle.
+        /// </summary>
+        public const float AssistRateAtFull = 9f;
 
         public static MotorEvents Step(ref RiderState r, in RiderInput input, in RiderTuning tune,
             TuningSet t, TrackDefinition track, float dt)
@@ -84,7 +89,10 @@ namespace Hoverboard.Simulation
             var command = input.Steer * FullSteerRate(in r, in tune, t);
             r.YawRate += (command - r.YawRate) * MathF.Min(1f, tune.Grip * dt);
             var trackTurn = curvature * Travel(in r, curvature, dt);
-            r.Heading = ClampHeading(r.Heading + r.YawRate * dt - trackTurn, t);
+            var heading = r.Heading + r.YawRate * dt - trackTurn;
+            var assist = AssistRate(in r, t);
+            if (assist > 0f) heading -= heading * MathF.Min(1f, assist * dt);
+            r.Heading = ClampHeading(heading, t);
             r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
             r.Lateral += r.LateralVelocity * dt;
         }
@@ -102,6 +110,17 @@ namespace Hoverboard.Simulation
             if (r.Airborne) rate *= t.AirControl;
             if (r.WobbleTimer > 0f) rate *= WobbleSteerFactor;
             return r.Speed < 0f ? -rate : rate;
+        }
+
+        /// <summary>
+        /// Per second, the share of the heading the steering assist takes back: as the steering
+        /// itself, less below FullSteerSpeed and scaled in the air. 0 with the assist off.
+        /// </summary>
+        public static float AssistRate(in RiderState r, TuningSet t)
+        {
+            if (t.SteerAssist <= 0f) return 0f;
+            var rate = t.SteerAssist * AssistRateAtFull * Math.Clamp(MathF.Abs(r.Speed) / FullSteerSpeed, 0f, 1f);
+            return r.Airborne ? rate * t.AirControl : rate;
         }
 
         /// <summary>Metres of S per second the rider covers on their path.</summary>

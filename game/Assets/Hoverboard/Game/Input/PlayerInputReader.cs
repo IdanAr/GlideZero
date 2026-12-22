@@ -6,7 +6,8 @@ namespace Hoverboard.Game.Inputs
 {
     /// <summary>
     /// Reads the keyboard and the gamepad into an InputLatch: the axes every frame, the
-    /// presses as they happen. G is reserved for passing and does nothing yet.
+    /// presses as they happen. The arrow keys' steering is eased in and out (KeySteerRamp);
+    /// the stick's goes through as it is. G is reserved for passing and does nothing yet.
     /// </summary>
     // Before the race runner, so that a frame's ticks see that frame's axes.
     [DefaultExecutionOrder(-100)]
@@ -35,6 +36,7 @@ namespace Hoverboard.Game.Inputs
         InputAction _throttlePad;
         InputAction _brakeKeys;
         InputAction _brakePad;
+        readonly KeySteerRamp _keySteer = new KeySteerRamp();
 
         void OnEnable() => EnableActions();
 
@@ -42,7 +44,8 @@ namespace Hoverboard.Game.Inputs
 
         void OnDestroy() => DisposeActions();
 
-        void Update() => ReadAxes();
+        // Real time: the keys ease the same however the race's clock runs.
+        void Update() => ReadAxes(Time.unscaledDeltaTime);
 
         internal void EnableActions()
         {
@@ -56,19 +59,23 @@ namespace Hoverboard.Game.Inputs
             _map.Disable();
             _map.Dispose();
             _map = null;
+            _keySteer.Reset();
             Latch.SetAxes(0f, 0f, 0f);
         }
 
-        internal void ReadAxes()
+        /// <summary>The axes now, dt seconds after the last read.</summary>
+        internal void ReadAxes(float dt)
         {
             if (_map == null)
             {
+                _keySteer.Reset();
                 Latch.SetAxes(0f, 0f, 0f);
                 return;
             }
 
+            var keys = _keySteer.Step(_steerKeys.ReadValue<float>(), dt);
             Latch.SetAxes(
-                Larger(_steerKeys.ReadValue<float>(), _steerPad.ReadValue<float>()),
+                Larger(keys, _steerPad.ReadValue<float>()),
                 Larger(_throttleKeys.ReadValue<float>(), _throttlePad.ReadValue<float>()),
                 Larger(_brakeKeys.ReadValue<float>(), _brakePad.ReadValue<float>()));
         }

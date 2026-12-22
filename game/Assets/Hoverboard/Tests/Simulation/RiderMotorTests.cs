@@ -3,18 +3,28 @@ using NUnit.Framework;
 
 namespace Hoverboard.Simulation.Tests
 {
+    /// <summary>
+    /// Run with the steering assist off and at its default: the riding model holds either way.
+    /// The assist's own promises are in SteerAssistTests.
+    /// </summary>
+    [TestFixture(false)]
+    [TestFixture(true)]
     public class RiderMotorTests
     {
         const float Dt = 1f / 60f;
 
+        readonly bool _assist;
         TuningSet _t;
         RiderTuning _tune;
         TrackDefinition _oval;
+
+        public RiderMotorTests(bool assist) => _assist = assist;
 
         [SetUp]
         public void SetUp()
         {
             _t = new TuningSet();
+            if (!_assist) _t.SteerAssist = 0f;
             _tune = StatModel.Derive(default(RiderStats), Boards.Allround, _t);
             _oval = TrackFixtures.TestOval();
         }

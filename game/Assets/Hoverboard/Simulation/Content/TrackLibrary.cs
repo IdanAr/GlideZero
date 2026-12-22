@@ -63,7 +63,7 @@ namespace Hoverboard.Simulation
 
             // The reference driver's 109.13 s times 1.03, 1.10 and 1.20.
             return new TrackDefinition("skypark", "Sky Park", false, main, Laps,
-                ramps, pads, boxes, shortcuts, new[] { 112.4f, 120.0f, 131.0f });
+                ramps, pads, boxes, shortcuts, new[] { 111.8f, 119.4f, 130.2f });
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Hoverboard.Simulation
 
             // The reference driver's 108.15 s times 1.03, 1.10 and 1.20.
             return new TrackDefinition("neon", "Neon District", true, main, Laps,
-                ramps, pads, boxes, shortcuts, new[] { 111.4f, 119.0f, 129.8f });
+                ramps, pads, boxes, shortcuts, new[] { 110.3f, 117.8f, 128.5f });
         }
 
         public static IReadOnlyList<TrackDefinition> All =>

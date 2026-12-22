@@ -27,12 +27,18 @@ namespace Hoverboard.Simulation
         /// more than MaxLateralAccel / speed rad/s.
         /// </summary>
         public float BaseMaxLateralAccel = 30f;
-        public float LateralAccelBonusAtFullStat = 0.04f;
+        public float LateralAccelBonusAtFullStat = 0.06f;
         /// <summary>Rad/s full steer turns the board at, where the cornering grip allows it.</summary>
         public float SteerTurnRate = 2.2f;
         /// <summary>The board never points further than this from the path's direction.</summary>
         public float MaxHeadingDegrees = 75f;
         public float AirControl = 0.3f;
+        /// <summary>
+        /// 0 to 1: how strongly the board's heading settles back along the road on its own, at
+        /// SteerAssist × RiderMotor.AssistRateAtFull per second. Too weak to take a corner for
+        /// the rider; 0 leaves the heading entirely to the steering.
+        /// </summary>
+        public float SteerAssist = 0.33f;
 
         // Walls and bumps
         /// <summary>

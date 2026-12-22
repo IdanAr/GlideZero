@@ -108,6 +108,7 @@ namespace Hoverboard.Game.UI
             t.BaseGrip = Slider(ref p, "Turn response (1/s)", t.BaseGrip, 1f, 20f, Physics);
             t.MaxHeadingDegrees = Slider(ref p, "Max heading (°)", t.MaxHeadingDegrees, 20f, 89f, Physics);
             t.AirControl = Slider(ref p, "Air control", t.AirControl, 0f, 1f, Physics);
+            t.SteerAssist = Slider(ref p, "Steer assist", t.SteerAssist, 0f, 1f, Physics);
 
             if (_ui.Button(new Rect(Margin, y, Inner, 56f),
                     $"Bots use my stats: {(Flow.BotsUseMyStats ? "ON" : "OFF")}", Flow.BotsUseMyStats, 26))

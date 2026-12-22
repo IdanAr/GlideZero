@@ -33,9 +33,13 @@ namespace Hoverboard.Game.Tests
             base.TearDown();
         }
 
-        Simulation.RiderInput Frame()
+        /// <summary>
+        /// One frame of dt seconds. By default a long one, past the keys' ramp, so that a held
+        /// arrow reads as full steer at once.
+        /// </summary>
+        Simulation.RiderInput Frame(float dt = 1f)
         {
-            _reader.ReadAxes();
+            _reader.ReadAxes(dt);
             return _reader.Latch.Consume();
         }
 
@@ -146,6 +150,47 @@ namespace Hoverboard.Game.Tests
             Assert.AreEqual(1f, Frame().Steer);
             Release(_keyboard.rightArrowKey);
             Assert.AreEqual(0f, Frame().Steer);
+        }
+
+        [Test]
+        public void Keyboard_Steer_RampsInOverAbout0_15s_AndATapStaysSmall()
+        {
+            const float frame = 1f / 60f;
+            Press(_keyboard.rightArrowKey);
+            var tap = Frame(frame).Steer;
+            Release(_keyboard.rightArrowKey);
+            Assert.Greater(tap, 0f);
+            Assert.Less(tap, 0.25f, "a one-frame tap");
+            Assert.AreEqual(0f, Frame(frame).Steer, "back to 0 once let go");
+
+            // Frames of 1/120 s: nine are 0.075 s, half the rise time.
+            const float fast = 1f / 120f;
+            Press(_keyboard.leftArrowKey);
+            var steer = 0f;
+            for (var i = 0; i < 9; i++) steer = Frame(fast).Steer;
+            Assert.AreEqual(-0.5f, steer, 0.02f, "half the rise time");
+            for (var i = 0; i < 9; i++) steer = Frame(fast).Steer;
+            Assert.AreEqual(-1f, steer, 1e-4f);
+            Release(_keyboard.leftArrowKey);
+            for (var i = 0; i < 10; i++) steer = Frame(fast).Steer;
+            Assert.AreEqual(0f, steer, "back to 0 in about 0.08 s");
+        }
+
+        [Test]
+        public void Gamepad_Stick_PassesThroughUnramped()
+        {
+            // The stick's dead zone reshapes the value; whatever it reads, a short frame has it all.
+            Set(_gamepad.leftStick, new Vector2(0.6f, 0f));
+            var settled = Frame(1f).Steer;
+            Set(_gamepad.leftStick, Vector2.zero);
+            Assert.AreEqual(0f, Frame(1f / 240f).Steer);
+
+            Set(_gamepad.leftStick, new Vector2(0.6f, 0f));
+            var first = Frame(1f / 240f).Steer;
+            Assert.Greater(settled, 0.4f);
+            Assert.AreEqual(settled, first, 1e-6f);
+            Set(_gamepad.leftStick, Vector2.zero);
+            Assert.AreEqual(0f, Frame(1f / 240f).Steer);
         }
 
         [Test]

@@ -380,8 +380,9 @@ namespace Hoverboard.Simulation
 
         /// <summary>
         /// Turns with the track's curvature, and toward the heading that would reach the line a
-        /// look-ahead away, which damps the heading as the line comes near. Riding into a
-        /// shortcut, it aims at a point that far along the shortcut instead.
+        /// look-ahead away, which damps the heading as the line comes near, and against the
+        /// steering assist. Riding into a shortcut, it aims at a point that far along the
+        /// shortcut instead.
         /// </summary>
         float Steer(RaceSimulation sim, in RiderState r, TrackDefinition track)
         {
@@ -412,8 +413,11 @@ namespace Hoverboard.Simulation
             // Going backwards, the board points the other way from where it goes.
             if (r.Speed < 0f) wanted = -wanted;
 
+            // The steering assist pulls the heading back toward the road's: turning against it
+            // as well leaves the heading to this controller.
             var turn = frame.Curvature * RiderMotor.AlongSpeed(in r, frame.Curvature)
-                + (wanted - r.Heading) * HeadingGain;
+                + (wanted - r.Heading) * HeadingGain
+                + RiderMotor.AssistRate(in r, sim.Config.Tuning) * r.Heading;
             var tune = sim.Tuning(_index);
             var full = RiderMotor.FullSteerRate(in r, in tune, sim.Config.Tuning);
             return full != 0f ? Math.Clamp(turn / full, -1f, 1f) : 0f;
