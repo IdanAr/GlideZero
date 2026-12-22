@@ -30,11 +30,11 @@ namespace Hoverboard.Game.Cameras
         public BoostLook Boost { get; set; } = BoostLook.Default;
         public CameraMode Mode { get; private set; } = CameraModes.Default;
 
-        /// <summary>Held: camera C faces backwards. The other cameras ignore it.</summary>
+        /// <summary>Held: cameras B and C face backwards. A ignores it.</summary>
         public bool LookBack { get; set; }
 
-        /// <summary>True while camera C is looking back.</summary>
-        public bool LookingBack => Mode == CameraMode.Chase && LookBack;
+        /// <summary>True while the camera is looking back.</summary>
+        public bool LookingBack => Mode != CameraMode.QuarterView && LookBack;
 
         /// <summary>0 to 1: how far into the boost look the camera is.</summary>
         public float BoostBlend => _boostBlend;

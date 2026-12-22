@@ -123,6 +123,22 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void B_LookBack_FacesBackwards_FromItsRaisedPosition()
+        {
+            var s = CameraModes.RaisedChase;
+            var rider = new Vector3(0f, 0f, 100f);
+            var heading = 0f;
+
+            var (position, rotation) = ChaseCameraMath.Compute(rider, Vector3.forward, ref heading, Dt, in s,
+                lookBack: true);
+
+            Assert.Less(Vector3.Dot(rotation * Vector3.forward, Vector3.forward), -0.5f, "faces back");
+            Assert.AreEqual(rider.z + s.Back, position.z, 1e-3f, "as far in front as it sits behind");
+            Assert.AreEqual(rider.y + s.Up, position.y, 1e-3f, "as high");
+            Assert.Less(OffCentre(position, rotation, rider), 0.5f);
+        }
+
+        [Test]
         public void Boost_WidensTheViewInEveryMode()
         {
             var b = BoostLook.Default;
@@ -136,15 +152,34 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void Markers_OnlyForRidersBehind_Within40m()
+        public void Markers_OnlyForRidersBehind_Within20m()
         {
             Assert.IsTrue(RearMarkerMath.Behind(500f, 480f, out var metres));
             Assert.AreEqual(20f, metres, 1e-4f);
-            Assert.IsTrue(RearMarkerMath.Behind(500f, 460f, out _));
-            Assert.IsFalse(RearMarkerMath.Behind(500f, 459f, out _), "too far back");
+            Assert.IsFalse(RearMarkerMath.Behind(500f, 479f, out _), "too far back");
             Assert.IsFalse(RearMarkerMath.Behind(500f, 510f, out _), "ahead");
             Assert.IsFalse(RearMarkerMath.Behind(500f, 500f, out _), "level");
-            Assert.AreEqual(40f, RearMarkerMath.Range, 5f);
+            Assert.AreEqual(20f, RearMarkerMath.Range);
+        }
+
+        [Test]
+        public void Markers_OnlyTheTwoNearestRidersBehind()
+        {
+            var riders = new int[RearMarkerMath.MaxMarkers];
+            var gaps = new float[RearMarkerMath.MaxMarkers];
+            var count = 0;
+            Assert.AreEqual(2, RearMarkerMath.MaxMarkers);
+
+            RearMarkerMath.Keep(1, 15f, riders, gaps, ref count);
+            Assert.AreEqual(1, count);
+            RearMarkerMath.Keep(2, 18f, riders, gaps, ref count);
+            RearMarkerMath.Keep(3, 4f, riders, gaps, ref count);
+            RearMarkerMath.Keep(4, 19f, riders, gaps, ref count);
+            RearMarkerMath.Keep(5, 9f, riders, gaps, ref count);
+
+            Assert.AreEqual(2, count);
+            CollectionAssert.AreEqual(new[] { 3, 5 }, riders, "nearest first");
+            CollectionAssert.AreEqual(new[] { 4f, 9f }, gaps);
         }
 
         [Test]
@@ -198,6 +233,11 @@ namespace Hoverboard.Game.Tests
                 Assert.AreEqual(CameraMode.RaisedChase, chase.Mode);
                 Assert.IsNull(chase.ShownName);
 
+                chase.LookBack = true;
+                Assert.IsTrue(chase.LookingBack, "B looks back");
+                chase.LookBack = false;
+                Assert.IsFalse(chase.LookingBack);
+
                 chase.NextMode();
                 Assert.AreEqual(CameraMode.Chase, chase.Mode);
                 Assert.AreEqual(CameraModes.Name(CameraMode.Chase), chase.ShownName);
@@ -206,13 +246,23 @@ namespace Hoverboard.Game.Tests
 
                 chase.NextMode();
                 Assert.AreEqual(CameraMode.QuarterView, chase.Mode);
-                Assert.IsFalse(chase.LookingBack, "only camera C looks back");
+                Assert.IsFalse(chase.LookingBack, "camera A has no look back");
                 Assert.AreEqual(2f, ChaseCamera.NameSeconds, 0.5f);
             }
             finally
             {
                 Object.DestroyImmediate(go);
             }
+        }
+
+        [Test]
+        public void Markers_InCamerasBAndC_NotAOrWhileLookingBack()
+        {
+            Assert.IsTrue(RearMarkerMath.Shown(CameraMode.RaisedChase, false));
+            Assert.IsTrue(RearMarkerMath.Shown(CameraMode.Chase, false));
+            Assert.IsFalse(RearMarkerMath.Shown(CameraMode.QuarterView, false));
+            Assert.IsFalse(RearMarkerMath.Shown(CameraMode.RaisedChase, true));
+            Assert.IsFalse(RearMarkerMath.Shown(CameraMode.Chase, true));
         }
 
         [Test]

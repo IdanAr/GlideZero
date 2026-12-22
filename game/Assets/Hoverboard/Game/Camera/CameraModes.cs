@@ -7,9 +7,9 @@ namespace Hoverboard.Game.Cameras
     {
         /// <summary>A: high and diagonal at the race's start direction, never turning.</summary>
         QuarterView,
-        /// <summary>B: turns with the rider like the chase, but higher, looking down on them.</summary>
+        /// <summary>B: turns with the rider like the chase, but higher, looking down on them. The default.</summary>
         RaisedChase,
-        /// <summary>C: the first chase camera, with markers for riders close behind and a look back.</summary>
+        /// <summary>C: the first chase camera, lower and looking further ahead.</summary>
         Chase,
     }
 
@@ -49,16 +49,18 @@ namespace Hoverboard.Game.Cameras
             {
                 case CameraMode.QuarterView: return "Camera A: quarter view";
                 case CameraMode.RaisedChase: return "Camera B: raised chase";
-                default: return "Camera C: chase, with look back";
+                default: return "Camera C: chase";
             }
         }
     }
 
-    /// <summary>Where the camera C markers for riders behind go: pure, so that it tests in edit mode.</summary>
+    /// <summary>Which riders behind get a marker, and where it goes: pure, so that it tests in edit mode.</summary>
     public static class RearMarkerMath
     {
         /// <summary>Metres behind, along the track, within which a rider gets a marker.</summary>
-        public const float Range = 40f;
+        public const float Range = 20f;
+        /// <summary>At most this many markers: for the nearest riders behind.</summary>
+        public const int MaxMarkers = 2;
         /// <summary>The bearing, either side of straight back, that reaches the screen's edge.</summary>
         const float EdgeBearingDeg = 60f;
 
@@ -67,6 +69,30 @@ namespace Hoverboard.Game.Cameras
         {
             metres = mine - theirs;
             return metres > 0f && metres <= Range;
+        }
+
+        /// <summary>
+        /// The chase cameras, B and C, show markers; not A, and not while looking back.
+        /// </summary>
+        public static bool Shown(CameraMode mode, bool lookingBack) => mode != CameraMode.QuarterView && !lookingBack;
+
+        /// <summary>
+        /// Offers a rider behind, metres back, to the nearest MaxMarkers kept so far: the first
+        /// count of riders and gaps, nearest first. Both arrays hold MaxMarkers.
+        /// </summary>
+        public static void Keep(int rider, float metres, int[] riders, float[] gaps, ref int count)
+        {
+            var at = count;
+            while (at > 0 && metres < gaps[at - 1]) at--;
+            if (at >= MaxMarkers) return;
+            if (count < MaxMarkers) count++;
+            for (var k = count - 1; k > at; k--)
+            {
+                riders[k] = riders[k - 1];
+                gaps[k] = gaps[k - 1];
+            }
+            riders[at] = rider;
+            gaps[at] = metres;
         }
 
         /// <summary>

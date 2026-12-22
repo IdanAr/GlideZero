@@ -132,7 +132,7 @@ namespace Hoverboard.Game.Boot
             Application.Quit(allFinished ? 0 : 1);
         }
 
-        /// <summary>One PNG of each camera, and one of camera C looking back, in turn as the race goes on.</summary>
+        /// <summary>One PNG of each camera, and of B and C looking back, in turn as the race goes on.</summary>
         IEnumerator Screenshots(string folder)
         {
             Directory.CreateDirectory(folder);
@@ -142,6 +142,7 @@ namespace Hoverboard.Game.Boot
             {
                 (CameraMode.QuarterView, false, "camera-A-quarter-view.png"),
                 (CameraMode.RaisedChase, false, "camera-B-raised-chase.png"),
+                (CameraMode.RaisedChase, true, "camera-B-look-back.png"),
                 (CameraMode.Chase, false, "camera-C-chase.png"),
                 (CameraMode.Chase, true, "camera-C-look-back.png"),
             };

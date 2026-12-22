@@ -6,8 +6,9 @@ namespace Hoverboard.Game.Cameras
 {
     /// <summary>
     /// What the camera adds to the screen: the name of a camera just switched to, and with
-    /// camera C, a marker low on the screen for every rider close behind and out of view, an
-    /// arrow in their colour over their distance. IMGUI over the race, drawn without allocating.
+    /// cameras B and C, a marker low on the screen for each of the two nearest riders close
+    /// behind that is out of view, an arrow in their colour over their distance. IMGUI over the
+    /// race, drawn without allocating.
     /// </summary>
     [RequireComponent(typeof(ChaseCamera))]
     public sealed class CameraOverlay : MonoBehaviour
@@ -22,7 +23,7 @@ namespace Hoverboard.Game.Cameras
         const float MarkerSpacing = 110f;
         const float RowHeight = 62f;
 
-        /// <summary>"0 m" to "40 m", made once.</summary>
+        /// <summary>"0 m" to RearMarkerMath.Range, made once.</summary>
         static readonly string[] Metres = MakeMetres();
 
         static readonly Color Shadow = new Color(0f, 0f, 0f, 0.75f);
@@ -30,9 +31,12 @@ namespace Hoverboard.Game.Cameras
         readonly UiKit _ui = new UiKit();
         ChaseCamera _chase;
         Camera _camera;
-        // This frame's markers so far, to stack those that would overlap. Grown, never shrunk.
-        float[] _placedX = new float[0];
-        int[] _placedRow = new int[0];
+        // The nearest riders behind this frame.
+        readonly int[] _nearest = new int[RearMarkerMath.MaxMarkers];
+        readonly float[] _gaps = new float[RearMarkerMath.MaxMarkers];
+        // This frame's markers so far, to stack those that would overlap.
+        readonly float[] _placedX = new float[RearMarkerMath.MaxMarkers];
+        readonly int[] _placedRow = new int[RearMarkerMath.MaxMarkers];
 
         /// <summary>Whether the race screen is up. Unset, the overlay always draws (a smoke run).</summary>
         public System.Func<bool> Visible { get; set; }
@@ -59,7 +63,7 @@ namespace Hoverboard.Game.Cameras
             // Over the race screen, under the tuning panel.
             GUI.depth = -5;
             _ui.Begin();
-            if (_chase.Mode == CameraMode.Chase && !_chase.LookingBack) DrawMarkers(target);
+            if (RearMarkerMath.Shown(_chase.Mode, _chase.LookingBack)) DrawMarkers(target);
 
             var name = _chase.ShownName;
             if (name == null) return;
@@ -73,19 +77,21 @@ namespace Hoverboard.Game.Cameras
             var runner = _chase.Runner;
             var sim = runner.Sim;
             var mine = sim.Rider(target).Progress;
-            if (_placedX.Length < sim.RiderCount)
-            {
-                _placedX = new float[sim.RiderCount];
-                _placedRow = new int[sim.RiderCount];
-            }
-            var placed = 0;
+            var count = 0;
             for (var i = 0; i < sim.RiderCount; i++)
             {
                 if (i == target) continue;
                 ref readonly var other = ref sim.Rider(i);
                 if (other.FinishTick >= 0) continue;
-                if (!RearMarkerMath.Behind(mine, other.Progress, out var metres)) continue;
+                if (RearMarkerMath.Behind(mine, other.Progress, out var gap))
+                    RearMarkerMath.Keep(i, gap, _nearest, _gaps, ref count);
+            }
 
+            var placed = 0;
+            for (var n = 0; n < count; n++)
+            {
+                var i = _nearest[n];
+                var metres = _gaps[n];
                 var view = runner.View(i);
                 // A rider the player can already see needs no marker on top of them.
                 if (RearMarkerMath.OnScreen(_camera.WorldToViewportPoint(view.transform.position))) continue;

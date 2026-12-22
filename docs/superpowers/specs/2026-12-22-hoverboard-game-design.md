@@ -73,6 +73,10 @@ Common to every engine option, and therefore decided:
 ### 5.1 Look and camera
 
 - **Camera: high chase (user).** It sits behind the rider, raised, and turns with them. Starting values from the approved mockup: 17 m behind, 15 m up, looking 9 m ahead of the rider, 60° vertical field of view, and the camera's heading smooths toward the track direction (lerp factor about 0.06 per frame at 60 fps). All tunable.
+  - **After playtest 3 the owner chose the raised chase (camera B), which is now the default (user):** 18 m back, 22 m up, look-ahead 0 m (the rider is at the centre of the screen), 60° vertical field of view. It replaces the starting values above.
+  - **Look back (user):** holding B or pressing the right stick in faces backwards from the same raised position.
+  - **Rear markers (user):** an arrow in their colour, with the distance, for the 2 nearest riders behind, only within 20 m and only when out of view.
+  - Camera A (quarter view) and camera C (the lower chase, with the starting values above) remain as switchable alternatives for now.
 - **World: a bright cartoon world (user)** with saturated colours, theme-park rides, balloons, tents and trees. Every world also has **at least one neon night track (user)**.
 - **Night readability rules:**
   - Sign text is never bloomed. Text sits on a dark panel and only the frame glows **(user)**.
