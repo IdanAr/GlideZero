@@ -12,14 +12,11 @@ namespace Hoverboard.Simulation.Tests
     /// </summary>
     public class BalanceTests
     {
-        const int MaxTicks = 20000;
         const int BigRampLap = 2;
         const float BigRampAngle = 35f;
         const float CrashTrickSeconds = 99f;
 
-        /// <summary>Full throttle, no wander, quick decisions, full grip, no mistakes, every shortcut.</summary>
-        internal static readonly BotProfile ReferenceProfile =
-            new BotProfile(1.0f, 0f, 0.1f, 1.0f, 0f, 0f, 0f, 1.0f);
+        internal static readonly BotProfile ReferenceProfile = ReferenceDriver.Profile;
 
         /// <summary>The reference driver, but it never takes a shortcut.</summary>
         internal static readonly BotProfile NoShortcutProfile =
@@ -63,49 +60,29 @@ namespace Hoverboard.Simulation.Tests
             }
         }
 
-        /// <summary>
-        /// Finish time of the reference driver: a BotBrain with ReferenceProfile riding a
-        /// single-rider Time Attack race, no items, seed 1. tweak runs after every step.
-        /// </summary>
+        /// <summary>The finish time of the <see cref="ReferenceDriver"/>. tweak runs after every step.</summary>
         public static float ReferenceRace(TrackDefinition t, RiderStats s, BoardDefinition b,
             Action<RaceSimulation> tweak = null) =>
             Drive(t, s, b, ReferenceProfile, tweak).Seconds;
 
-        /// <summary>One Time Attack race, its single rider driven by a BotBrain with the profile.</summary>
+        /// <summary>One Time Attack race of the reference rider driving with the profile, recorded.</summary>
         internal static Run Drive(TrackDefinition t, RiderStats s, BoardDefinition b, BotProfile profile,
-            Action<RaceSimulation> tweak = null, uint seed = 1, TuningSet tuning = null)
+            Action<RaceSimulation> tweak = null, uint seed = ReferenceDriver.Seed, TuningSet tuning = null)
         {
-            var entry = RaceHarness.Entry();
-            entry.Stats = s;
-            entry.Board = b;
-            var config = new RaceConfig
+            var run = new Run();
+            run.Sim = ReferenceDriver.Race(t, s, b, tuning ?? new TuningSet(), profile, seed, sim =>
             {
-                Track = t,
-                Mode = RaceMode.TimeAttack,
-                Riders = new[] { entry },
-                Seed = seed,
-                Tuning = tuning ?? new TuningSet(),
-                Tricks = TrickCatalog.Default,
-            };
+                var time = sim.RaceSeconds;
+                foreach (var e in sim.EventsThisTick) run.Events.Add((time, e));
+                tweak?.Invoke(sim);
 
-            var run = new Run { Sim = new RaceSimulation(config) };
-            var brain = new BotBrain(0, profile, seed);
-            var inputs = new RiderInput[1];
-            for (var n = 0; n < MaxTicks && run.Sim.Phase != RacePhase.Finished; n++)
-            {
-                inputs[0] = brain.Think(run.Sim);
-                run.Sim.Step(inputs);
-                var time = run.Sim.RaceSeconds;
-                foreach (var e in run.Sim.EventsThisTick) run.Events.Add((time, e));
-                tweak?.Invoke(run.Sim);
-
-                ref readonly var r = ref run.Sim.Rider(0);
+                ref readonly var r = ref sim.Rider(0);
                 run.Time.Add(time);
                 run.Progress.Add(r.Progress);
                 run.Speed.Add(r.Speed);
                 run.PathId.Add(r.PathId);
                 run.S.Add(r.S);
-            }
+            });
 
             Assert.AreEqual(RacePhase.Finished, run.Sim.Phase, $"{t.Id}: the race didn't finish");
             var result = run.Sim.Result.Order[0];

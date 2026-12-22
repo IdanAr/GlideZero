@@ -196,5 +196,52 @@ namespace Hoverboard.Game.Tests
                 Directory.Delete(directory, true);
             }
         }
+
+        [Test]
+        public void EqualsDefaults_FalseWhenAnyFieldDiffers()
+        {
+            Assert.IsTrue(new TuningSet().EqualsDefaults());
+            var fields = typeof(TuningSet).GetFields();
+            Assert.That(fields, Is.Not.Empty);
+            foreach (var field in fields)
+            {
+                var tuned = new TuningSet();
+                field.SetValue(tuned, (float)field.GetValue(tuned) + 0.5f);
+                Assert.IsFalse(tuned.EqualsDefaults(), field.Name);
+            }
+        }
+
+        [Test]
+        public void RaceEnded_TunedPhysics_SavesNoMedal_StatsAloneStillDo()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "hoverboard-flow-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var store = new MedalStore(Path.Combine(directory, "medals.json"));
+                var flow = AtLoadout(RaceMode.TimeAttack, flow: new GameFlow(store));
+                flow.Tuning.BaseMaxSpeed += 10f;
+                flow.ConfirmLoadout(1);
+                // Judged by the physics the race was built with, not the panel's by the finish.
+                flow.Tuning = new TuningSet();
+                flow.RaceEnded(Finish(100f));
+                Assert.IsTrue(flow.MedalNotSaved);
+                Assert.IsFalse(flow.NewBest);
+                Assert.IsNull(store.BestTime("skypark"));
+                Assert.AreEqual(Medal.None, store.BestMedal("skypark"));
+
+                flow.PlayerStats = RiderStats.Full;
+                flow.Restart(2);
+                flow.Tuning.Gravity += 1f;
+                flow.RaceEnded(Finish(100f));
+                Assert.IsFalse(flow.MedalNotSaved);
+                Assert.IsTrue(flow.NewBest);
+                Assert.AreEqual(100f, store.BestTime("skypark"));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
     }
 }

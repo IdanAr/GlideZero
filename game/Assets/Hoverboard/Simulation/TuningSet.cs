@@ -67,5 +67,14 @@ namespace Hoverboard.Simulation
 
         /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>
         public TuningSet Clone() => (TuningSet)MemberwiseClone();
+
+        /// <summary>True when every number is the shipped one.</summary>
+        public bool EqualsDefaults()
+        {
+            var defaults = new TuningSet();
+            foreach (var field in typeof(TuningSet).GetFields())
+                if (!field.GetValue(this).Equals(field.GetValue(defaults))) return false;
+            return true;
+        }
     }
 }

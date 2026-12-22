@@ -13,6 +13,7 @@ namespace Hoverboard.Game.UI
         RaceMode _mode;
         string _medal;
         bool _newBest;
+        bool _medalNotSaved;
 
         public event Action RestartPressed;
         public event Action MenuPressed;
@@ -24,6 +25,7 @@ namespace Hoverboard.Game.UI
             _mode = flow.Mode;
             _medal = flow.EarnedMedal == Medal.None ? "No medal" : $"{flow.EarnedMedal} medal";
             _newBest = flow.NewBest;
+            _medalNotSaved = flow.MedalNotSaved;
         }
 
         public static (string position, string name, string time, string gap)[] Rows(
@@ -55,7 +57,10 @@ namespace Hoverboard.Game.UI
                 ui.Label(new Rect(centre - 480f, top + 280f, 960f, 130f), _rows[0].time, 100,
                     TextAnchor.MiddleCenter);
                 ui.Label(new Rect(centre - 480f, top + 450f, 960f, 70f), _medal, 48, TextAnchor.MiddleCenter);
-                if (_newBest)
+                if (_medalNotSaved)
+                    ui.Label(new Rect(centre - 480f, top + 550f, 960f, 70f), "Tuned physics — medal not saved", 44,
+                        TextAnchor.MiddleCenter, UiKit.Accent);
+                else if (_newBest)
                     ui.Label(new Rect(centre - 480f, top + 550f, 960f, 70f), "NEW BEST", 56,
                         TextAnchor.MiddleCenter, UiKit.Accent);
             }

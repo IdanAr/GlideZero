@@ -97,6 +97,10 @@ namespace Hoverboard.Game.Boot
             _results.RestartPressed += () => _pending = Restart;
             _results.MenuPressed += () => _pending = BackToMenu;
 
+            var diagnostics = Child("Diagnostics");
+            diagnostics.AddComponent<StatDebugPanel>().Flow = Flow;
+            diagnostics.AddComponent<PerfOverlay>();
+
             _runner.RaceFinished += OnRaceFinished;
             _reader.ConfirmPressed += OnConfirm;
             _reader.PausePressed += OnPause;

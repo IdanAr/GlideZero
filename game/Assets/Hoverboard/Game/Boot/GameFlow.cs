@@ -57,6 +57,8 @@ namespace Hoverboard.Game.Boot
         public Medal EarnedMedal { get; private set; }
         /// <summary>The last race set a new best time.</summary>
         public bool NewBest { get; private set; }
+        /// <summary>The race runs on tuned physics, so no record or medal of it is kept.</summary>
+        public bool MedalNotSaved { get; private set; }
 
         public void ChooseRace(TrackDefinition t, RaceMode m, BotDifficulty level)
         {
@@ -117,7 +119,7 @@ namespace Hoverboard.Game.Boot
             {
                 if (row.Rider != PlayerRider || row.Dnf) continue;
                 EarnedMedal = MedalRules.Evaluate(row.Seconds, Track.MedalSeconds);
-                NewBest = _medals != null && _medals.Record(Track.Id, row.Seconds, EarnedMedal);
+                NewBest = !MedalNotSaved && _medals != null && _medals.Record(Track.Id, row.Seconds, EarnedMedal);
             }
         }
 
@@ -151,13 +153,16 @@ namespace Hoverboard.Game.Boot
             EarnedMedal = Medal.None;
             NewBest = false;
             Current = GameScreen.Racing;
+            // Settled now: the panel can change Tuning while this race runs.
+            var tuning = Tuning.Clone();
+            MedalNotSaved = !tuning.EqualsDefaults();
             return new RaceConfig
             {
                 Track = Track,
                 Mode = Mode,
                 Riders = riders,
                 Seed = seed,
-                Tuning = Tuning.Clone(),
+                Tuning = tuning,
                 Tricks = Tricks,
             };
         }

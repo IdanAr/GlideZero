@@ -1,0 +1,149 @@
+using System;
+using System.Globalization;
+using Hoverboard.Game.Boot;
+using Hoverboard.Game.Diagnostics;
+using Hoverboard.Simulation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Hoverboard.Game.UI
+{
+    /// <summary>
+    /// F1 or the gamepad's Select: the player's stats and the main physics numbers, to feel
+    /// and tune the growth edge before real progression exists. It writes into the flow's
+    /// inputs for the next race and never touches the one running.
+    /// </summary>
+    public sealed class StatDebugPanel : MonoBehaviour
+    {
+        const float PanelWidth = 700f;
+        const float PanelHeight = 1040f;
+        const float Margin = 20f;
+        const float Inner = PanelWidth - 2f * Margin;
+        const int WindowId = 0x5747;
+
+        readonly UiKit _ui = new UiKit();
+        GUIStyle _slider;
+        GUIStyle _thumb;
+        string _edge;
+
+        public GameFlow Flow { get; set; }
+        public bool IsOpen { get; private set; }
+
+        /// <summary>The default physics, zero stats and bots without them.</summary>
+        public static void ResetToDefaults(GameFlow flow)
+        {
+            flow.Tuning = new TuningSet();
+            flow.PlayerStats = default;
+            flow.BotsUseMyStats = false;
+        }
+
+        void Update()
+        {
+            var key = Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame;
+            var button = Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame;
+            if (key || button) IsOpen = !IsOpen;
+        }
+
+        void OnGUI()
+        {
+            if (!IsOpen || Flow == null) return;
+            GUI.depth = -10;
+            _ui.Begin();
+            if (_slider == null)
+            {
+                _slider = new GUIStyle(GUI.skin.horizontalSlider) { fixedHeight = 16f };
+                _thumb = new GUIStyle(GUI.skin.horizontalSliderThumb) { fixedWidth = 24f, fixedHeight = 24f };
+            }
+
+            // A window, so that clicks on it don't reach the buttons of the screen behind.
+            var area = new Rect(Margin, Margin, PanelWidth, PanelHeight);
+            GUI.Window(WindowId, area, DrawWindow, GUIContent.none, GUIStyle.none);
+        }
+
+        void OnDestroy() => _ui.Destroy();
+
+        void DrawWindow(int id)
+        {
+            _ui.Panel(new Rect(0f, 0f, PanelWidth, PanelHeight));
+            _ui.Label(new Rect(Margin, 10f, Inner, 40f), "Tuning  (F1 / Select)", 32);
+            _ui.Label(new Rect(Margin, 50f, Inner, 30f), "Changes apply to the next race", 24,
+                color: UiKit.Accent);
+
+            GUI.changed = false;
+            var y = 90f;
+            var stats = Flow.PlayerStats;
+            stats.TopSpeed = Slider(ref y, "Top speed", stats.TopSpeed, 0f, 1f);
+            stats.Acceleration = Slider(ref y, "Acceleration", stats.Acceleration, 0f, 1f);
+            stats.Cornering = Slider(ref y, "Cornering", stats.Cornering, 0f, 1f);
+            stats.Balance = Slider(ref y, "Balance", stats.Balance, 0f, 1f);
+            Flow.PlayerStats = stats;
+
+            var derived = StatModel.Derive(stats, Flow.Board, Flow.Tuning);
+            y += 6f;
+            Line(ref y, $"On the {Flow.Board.Name} board:");
+            Line(ref y, FormattableString.Invariant(
+                $"MaxSpeed {derived.MaxSpeed:0.00}   Accel {derived.Accel:0.00}   Grip {derived.Grip:0.00}"));
+            Line(ref y, FormattableString.Invariant(
+                $"MaxLateralAccel {derived.MaxLateralAccel:0.00}   LandingTolerance {derived.LandingTolerance:0.000}"));
+            y += 10f;
+
+            var t = Flow.Tuning;
+            t.BaseMaxSpeed = Slider(ref y, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 56f);
+            t.BoostSpeedMultiplier = Slider(ref y, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f);
+            t.CrashSeconds = Slider(ref y, "CrashSeconds", t.CrashSeconds, 0.3f, 1.2f);
+            t.CrashSpeedFactor = Slider(ref y, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f);
+            t.Gravity = Slider(ref y, "Gravity", t.Gravity, 10f, 40f);
+            t.TakeoffWindowBefore = Slider(ref y, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f);
+            y += 10f;
+
+            if (_ui.Button(new Rect(Margin, y, Inner, 56f),
+                    $"Bots use my stats: {(Flow.BotsUseMyStats ? "ON" : "OFF")}", Flow.BotsUseMyStats, 26))
+                Flow.BotsUseMyStats = !Flow.BotsUseMyStats;
+            y += 70f;
+
+            // A measurement of other numbers would mislead.
+            if (GUI.changed) _edge = null;
+
+            var half = (Inner - Margin) / 2f;
+            if (_ui.Button(new Rect(Margin, y, half, 60f), "Measure edge", size: 26)) MeasureEdge();
+            if (_ui.Button(new Rect(Margin + half + Margin, y, half, 60f), "Reset to defaults", size: 26))
+            {
+                ResetToDefaults(Flow);
+                _edge = null;
+            }
+            y += 70f;
+            if (_edge != null) _ui.Label(new Rect(Margin, y, Inner, 70f), _edge, 26);
+        }
+
+        void MeasureEdge()
+        {
+            var track = Flow.Track ?? TrackLibrary.SkyPark();
+            var board = Flow.Board;
+            var seconds = EdgeMeter.MeasureSecondsPer120(track, Flow.PlayerStats, board, Flow.Tuning);
+            var value = float.IsNaN(seconds)
+                ? "The reference driver can't finish"
+                : seconds.ToString("+0.00;-0.00;+0.00", CultureInfo.InvariantCulture) + " s per 2 min";
+            _edge = $"{value}\n{track.DisplayName}, {board.Name} board";
+        }
+
+        float Slider(ref float y, string name, float value, float min, float max)
+        {
+            _ui.Label(new Rect(Margin, y, 260f, 34f), name, 24);
+            var next = GUI.HorizontalSlider(new Rect(Margin + 270f, y + 9f, 300f, 24f), value, min, max,
+                _slider, _thumb);
+            // Two decimals, so that a slider can be put back exactly on its default: any
+            // other physics saves no medals.
+            if (next != value) next = (float)Math.Round(next, 2);
+            _ui.Label(new Rect(Margin + 580f, y, 90f, 34f),
+                next.ToString("0.00", CultureInfo.InvariantCulture), 24);
+            y += 40f;
+            return next;
+        }
+
+        void Line(ref float y, string text)
+        {
+            _ui.Label(new Rect(Margin, y, Inner, 30f), text, 22);
+            y += 30f;
+        }
+    }
+}
