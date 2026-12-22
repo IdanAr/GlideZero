@@ -33,6 +33,25 @@ On a Mac keyboard you'll probably need **Fn+F1** and **Fn+F3** (F3 alone opens M
 **Tricks:** press a trick button just before you leave a ramp. Press it twice for the big version. If the trick
 isn't finished when you land, you crash. Land it and you earn boost.
 
+## What changed since the first playtest
+
+- **You steer through every corner.** Let go of the steering and the board keeps going the way it points. On a
+  bend that carries you to the outside wall. The bots steer too.
+- **Walls cost more the harder you hit them.** Brushing a wall at a shallow angle costs a little speed.
+  Hitting it nearly head-on costs most of it. Riding along a wall slowly costs speed as well.
+- **You can enter a shortcut anywhere in its opening**, the gap in the wall you can see, even while pressed
+  against the wall. Near the end of a shortcut you can cut over onto the main road where it's underneath.
+- **Boosting looks like boosting.** The view widens and the camera drops back a little. White speed streaks
+  rush past. A glowing exhaust trails from the back of the board, brighter at night. Other riders' boosts
+  show the exhaust too.
+- **New F1 sliders**, in the right-hand column under the wall sliders:
+  - Steer turn rate: how fast full steering turns the board at low speed.
+  - Grip limit: how hard you can turn at speed. Higher means tighter turns at full speed.
+  - Turn response: how quickly the board answers the steering.
+  - Max heading: how far the board can point away from the road.
+  - Air control: how much you can steer in the air.
+  - From the first round of fixes: Wall hit loss head-on, Wall hit loss exponent, and Wall scrape.
+
 ## What to try
 
 - [ ] Sky Park (day) and Neon District (night)
@@ -50,14 +69,18 @@ isn't finished when you land, you crash. Land it and you earn boost.
 - [ ] The F1 panel: move some sliders, then start a new race (changes apply to the next race, and tuned races
       don't save medals)
 - [ ] Try riding back over a ramp lip and jumping it again: does it give free boost? Should it?
-- [ ] Try holding full throttle through corners, pressed against the wall. Leaning on a wall costs no speed
-      yet: to try a speed cost, set F1 → "Wall scrape" above 0 and race again.
+- [ ] Let go of the steering on a bend and see where the board goes. Then steer through every corner of both
+      tracks. Is the turning too quick, too slow, or about right? Try the "Steer turn rate", "Grip limit" and
+      "Turn response" sliders.
+- [ ] Hit a wall gently, then hard, and ride along one. Does the speed you lose feel fair?
+- [ ] Ride into each shortcut from different places in its opening, including pressed against the wall.
+- [ ] Boost on a straight. Does it feel fast now? Is the camera's widening too much, or not enough?
 - [ ] "Measure edge" in the F1 panel, for each board on each track. It measures the track you last started
       from the menu (Sky Park if you haven't started one yet) and the board picked on the loadout screen. So
       pick the track and board, get to the loadout screen or start a race, then open F1.
       First drag the four sliders at the top (Top speed, Acceleration, Cornering, Balance) all the way to the
       right. It then shows how many seconds a fully grown rider saves over 2 minutes. We're aiming for about 3
-      or less. Neon District with the Rocket board measures about +3.77, so it may need tuning. The game
+      or less. Neon District with the Rocket board measures about +4.0, so it may need tuning. The game
       freezes for a moment while it measures.
 - [ ] **When you're done measuring, press "Reset to defaults" in the F1 panel.** The sliders stay as you left
       them for every race after. Maxed stats still count for Time Attack medals, and the bots get them too
@@ -65,7 +88,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
 
 ## What to tell us
 
-- [ ] How do speed and turning feel?
+- [ ] How do speed and turning feel? Is steering every corner yourself fun, or tiring?
 - [ ] Is the timing for tricks too tight, or too loose?
 - [ ] Is the crash penalty fair?
 - [ ] Are the bots too strong, or too weak, at each level?
