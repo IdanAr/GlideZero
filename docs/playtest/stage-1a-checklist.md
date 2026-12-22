@@ -20,7 +20,7 @@ Unity version in Unity Hub.
 |---|---|---|
 | Steer | Left / Right arrows | Left stick |
 | Accelerate / brake | Up / Down arrows | Right / left trigger |
-| Tricks 1–4 | A S D F | The four face buttons |
+| Tricks 1–4 | A S D F | Face buttons A, B, X, Y (Xbox names) |
 | Boost | R | Right shoulder |
 | Use item | Space | Left shoulder |
 | Pause | Esc | Start |
@@ -39,18 +39,29 @@ isn't finished when you land, you crash. Land it and you earn boost.
 - [ ] All three boards: Allround, Rocket, Carver
 - [ ] A small and a big trick on every ramp
 - [ ] Swap which tricks you carry
-- [ ] Every item: Shockwave, Slick, Shield, Boost
+- [ ] Every item: Shockwave, Slick, Shield, Boost. The Shield now shows as a bubble around the rider, and in
+      the item slot with its seconds left.
 - [ ] The shortcut on each track
-- [ ] Bots on Easy, Normal and Hard
+- [ ] Bots on Easy, Normal and Hard. Normal bots ride close to a perfect line, so a first-timer may find
+      Normal hard and Hard very hard. Tell us what you'd change.
 - [ ] Time Attack, going for a medal
 - [ ] Keyboard and controller
 - [ ] Pause, restart, and back to the menu
 - [ ] The F1 panel: move some sliders, then start a new race (changes apply to the next race, and tuned races
       don't save medals)
-- [ ] "Measure edge" in the F1 panel, for each board on each track. First drag the four sliders at the top
-      (Top speed, Acceleration, Cornering, Balance) all the way to the right. It then shows how many seconds a
-      fully grown rider saves over 2 minutes. We're aiming for about 3 or less. Neon District with the Rocket board measures about
-      +3.77, so it may need tuning. The game freezes for a moment while it measures.
+- [ ] Try riding back over a ramp lip and jumping it again: does it give free boost? Should it?
+- [ ] Try holding full throttle through corners, pressed against the wall. Leaning on a wall costs no speed
+      yet: to try a speed cost, set F1 → "Wall scrape" above 0 and race again.
+- [ ] "Measure edge" in the F1 panel, for each board on each track. It measures the track you last started
+      from the menu (Sky Park if you haven't started one yet) and the board picked on the loadout screen. So
+      pick the track and board, get to the loadout screen or start a race, then open F1.
+      First drag the four sliders at the top (Top speed, Acceleration, Cornering, Balance) all the way to the
+      right. It then shows how many seconds a fully grown rider saves over 2 minutes. We're aiming for about 3
+      or less. Neon District with the Rocket board measures about +3.77, so it may need tuning. The game
+      freezes for a moment while it measures.
+- [ ] **When you're done measuring, press "Reset to defaults" in the F1 panel.** The sliders stay as you left
+      them for every race after. Maxed stats still count for Time Attack medals, and the bots get them too
+      when "Bots use my stats" is on.
 
 ## What to tell us
 
@@ -64,5 +75,15 @@ isn't finished when you land, you crash. Land it and you earn boost.
 
 ## Known limits in this version
 
-- A controller can't change your tricks, board or outfit, or move the F1 sliders. Use the mouse for those.
-- With the F1 panel open, Enter or the bottom face button still confirms the screen behind it.
+Use the mouse or keyboard for the menus. A controller can do only this much:
+
+- **Main menu:** A starts the race that's highlighted (Sky Park, Solo, Normal bots, unless you've clicked
+  something else). It can't choose the track, the mode or the bot level.
+- **Loadout screen:** A starts the race. A controller can't change your tricks, board or outfit, and can't go
+  back to the menu. Esc does nothing here either: use the Back button.
+- **Pause:** A or Start resumes. Restart and Menu need the mouse.
+- **Results:** A races again. Menu needs the mouse.
+- **F1 panel:** a controller can open and close it, but can't move the sliders.
+- With the F1 panel open, Enter or A still confirms the screen behind it.
+
+The race pauses by itself if you switch to another window or your controller disconnects.
