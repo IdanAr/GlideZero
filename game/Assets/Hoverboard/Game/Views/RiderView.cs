@@ -196,8 +196,10 @@ namespace Hoverboard.Game.Views
             var jumped = !_placed || Vector3.Distance(transform.position, position) > TrailBreakDistance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, up));
             if (jumped && _trail != null) _trail.Clear();
-            if (jumped) _exhaust.Clear();
-            _exhaust.emitting = cur.BoostActiveTimer > 0f;
+            // A board being set back down after a fall leaves no exhaust behind it.
+            var respawning = cur.RespawnTimer > 0f;
+            if (jumped || respawning) _exhaust.Clear();
+            _exhaust.emitting = cur.BoostActiveTimer > 0f && !respawning;
             _placed = true;
 
             _pose.localRotation = PoseRotation(in prev, in cur, t);

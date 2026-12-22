@@ -30,6 +30,7 @@ namespace Hoverboard.Game.Boot
         string _medalPath;
 
         Camera _camera;
+        ChaseCamera _chase;
         Light _sun;
         PlayerInputReader _reader;
         RaceRunner _runner;
@@ -78,7 +79,8 @@ namespace Hoverboard.Game.Boot
             _reader = Child("Input").AddComponent<PlayerInputReader>();
             _runner = Child("Race").AddComponent<RaceRunner>();
             _runner.Latch = _reader.Latch;
-            cameraObject.AddComponent<ChaseCamera>().Runner = _runner;
+            _chase = cameraObject.AddComponent<ChaseCamera>();
+            _chase.Runner = _runner;
 
             // A smoke run has no screens, and so never touches the player's records.
             _smoke = SmokeRun.Requested(Environment.GetCommandLineArgs());
@@ -271,6 +273,8 @@ namespace Hoverboard.Game.Boot
             _look?.DestroyMaterials();
             _look = null;
             WorldLook.ClearFromScene(_camera);
+            // Back to the menu or on to another race: no streaks left over from this one.
+            _chase.ClearBoost();
         }
 
         void OnRaceFinished(RaceResult result)

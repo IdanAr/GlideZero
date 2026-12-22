@@ -34,6 +34,16 @@ namespace Hoverboard.Game.Cameras
             }
         }
 
+        /// <summary>
+        /// Drops the boost look and takes the streaks off the screen, as when the race being
+        /// followed ends: with no race the camera isn't updated, and they would stay frozen.
+        /// </summary>
+        public void ClearBoost()
+        {
+            _boostBlend = 0f;
+            if (_streaks != null) _streaks.Clear();
+        }
+
         void LateUpdate()
         {
             var target = Target;
@@ -45,7 +55,7 @@ namespace Hoverboard.Game.Cameras
             {
                 _following = Runner.Sim;
                 _headingDeg = ChaseCameraMath.HeadingOf(view.TrackForward);
-                _boostBlend = 0f;
+                ClearBoost();
             }
 
             var boost = Boost;

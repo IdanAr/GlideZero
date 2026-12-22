@@ -135,6 +135,30 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Render_Exhaust_StopsAndClears_WhileRespawning()
+        {
+            var track = TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), false);
+            var r = At(0, 10f);
+            r.Speed = 30f;
+            r.BoostActiveTimer = 1f;
+            view.Render(in r, in r, 1f);
+            view.Exhaust.AddPosition(view.transform.position);
+            view.Exhaust.AddPosition(view.transform.position + Vector3.forward);
+            Assert.Greater(view.Exhaust.positionCount, 0, "a trail to clear");
+
+            // Fallen with boost left: no exhaust from a board being set back down.
+            r.RespawnTimer = 1f;
+            view.Render(in r, in r, 1f);
+            Assert.IsFalse(view.Exhaust.emitting, "not while respawning");
+            Assert.AreEqual(0, view.Exhaust.positionCount, "the trail is cleared");
+
+            r.RespawnTimer = 0f;
+            view.Render(in r, in r, 1f);
+            Assert.IsTrue(view.Exhaust.emitting, "back to boosting once down");
+        }
+
+        [Test]
         public void Render_Reversing_StillFacesItsHeading()
         {
             var track = TrackLibrary.SkyPark();

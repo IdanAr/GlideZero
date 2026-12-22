@@ -82,6 +82,14 @@ namespace Hoverboard.Game.Cameras
             _particles.Play();
         }
 
+        /// <summary>Removes every streak on screen and any owed, as when the race being followed ends.</summary>
+        public void Clear()
+        {
+            Intensity = 0f;
+            _owed = 0f;
+            if (_particles != null) _particles.Clear(true);
+        }
+
         /// <summary>Emits this frame's share of streaks, none at intensity 0.</summary>
         public void Show(float intensity, float dt)
         {
@@ -97,7 +105,7 @@ namespace Hoverboard.Game.Cameras
             {
                 _owed -= 1f;
                 // Spread evenly round the ring and across its width, frame after frame.
-                _angle += GoldenAngle;
+                _angle = Mathf.Repeat(_angle + GoldenAngle, 2f * Mathf.PI);
                 _spread = Mathf.Repeat(_spread + 0.618034f, 1f);
                 var radius = Mathf.Lerp(InnerRadius, OuterRadius, _spread);
                 _emit.position = new Vector3(Mathf.Cos(_angle) * radius, Mathf.Sin(_angle) * radius * Squash, Distance);
