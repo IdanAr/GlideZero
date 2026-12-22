@@ -46,6 +46,8 @@ isn't finished when you land, you crash. Land it and you earn boost.
   the wall and you're already pointing nearly along the shortcut. Near its mouth, drifting back toward the main
   road holds you at the shortcut's edge rather than dropping you off. Steered sensibly, without braking, each
   shortcut saves you a little under a second.
+- **Shortcuts have no walls.** Once you're in, ease off the steering: hold it all the way and you ride off
+  the far edge, fall off and start again from its mouth.
 - **Medal times are tougher.** The reference rider now steers every corner itself, so medals are about 1.5 s
   faster on Sky Park and about 3 s faster on Neon District than in the first playtest. Gold is now **112.4 s**
   on Sky Park and **111.4 s** on Neon District (silver 120.0 s and 119.0 s, bronze 131.0 s and 129.8 s).
@@ -54,7 +56,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
   show the exhaust too.
 - **New F1 sliders**, all in the right-hand column. For walls:
   - Wall hit loss head-on: the share of your speed a head-on hit takes.
-  - Wall hit curve: how the cost of a hit grows with its angle. Higher makes glancing hits cheaper; a
+  - Wall graze curve: how the cost of a hit grows with its angle. Higher makes glancing hits cheaper; a
     head-on hit costs the same either way.
   - Wall scrape: the speed you lose each second while riding along a wall.
 
@@ -62,7 +64,8 @@ isn't finished when you land, you crash. Land it and you earn boost.
   - Steer turn rate: how fast full steering turns the board at low speed.
   - Grip limit: how hard you can turn at speed. Higher means tighter turns at full speed.
   - Turn response: how quickly the board answers the steering.
-  - Max heading: how far the board can point away from the road.
+  - Max heading: how far the board can point away from the road. Pointing this far away counts as a
+    head-on hit, so lowering it also makes wall hits cost more.
   - Air control: how much you can steer in the air.
 
 ## What to try

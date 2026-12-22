@@ -212,7 +212,7 @@ namespace Hoverboard.Simulation.Tests
         public void Shortcut_AtLeastOne_WithoutWalls(string id) =>
             Assert.That(Track(id).Shortcuts.Any(s => !s.HasWalls));
 
-        /// <summary>An open path reports half the curvature at its ends, so shortcuts are straight.</summary>
+        /// <summary>An open path reports half the curvature at its ends, so shortcut curvature is checked away from the ends.</summary>
         [TestCaseSource(nameof(TrackIds))]
         public void Shortcuts_CurveGently_FromTheGateToTheMainPath(string id)
         {

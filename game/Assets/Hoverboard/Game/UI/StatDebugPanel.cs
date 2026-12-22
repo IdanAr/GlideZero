@@ -100,7 +100,7 @@ namespace Hoverboard.Game.UI
             t.TakeoffWindowBefore = Slider(ref p, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f, Physics);
             p += 10f;
             t.WallHitLossHeadOn = Slider(ref p, "Wall hit loss head-on", t.WallHitLossHeadOn, 0f, 1f, Physics);
-            t.WallHitLossExponent = Slider(ref p, "Wall hit curve (higher: grazes cheaper)", t.WallHitLossExponent, 0.3f, 3f, Physics);
+            t.WallHitLossExponent = Slider(ref p, "Wall graze curve", t.WallHitLossExponent, 0.3f, 3f, Physics);
             t.WallScrapeDecel = Slider(ref p, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f, Physics);
             p += 10f;
             t.SteerTurnRate = Slider(ref p, "Steer turn rate (rad/s)", t.SteerTurnRate, 0.5f, 5f, Physics);
