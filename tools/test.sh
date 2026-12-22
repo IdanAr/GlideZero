@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: tools/test.sh editmode|playmode|all
-# Runs Unity tests in batch mode. Exits 0 only when every test passes.
+# Runs Unity tests in batch mode. Exits 0 only when Unity exits 0, at least one
+# test ran and none failed.
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +13,14 @@ run() {
 
   # Unity leaves the lockfile behind after an aborted batch run (a compile error,
   # for one), so only a lockfile that some process holds open means "in use".
-  if lsof "$root/game/Temp/UnityLockfile" >/dev/null 2>&1; then
+  # Without lsof there's no telling, so any lockfile counts.
+  local lock="$root/game/Temp/UnityLockfile" held=0
+  if command -v lsof >/dev/null 2>&1; then
+    lsof "$lock" >/dev/null 2>&1 && held=1
+  elif [[ -e "$lock" ]]; then
+    held=1
+  fi
+  if (( held )); then
     echo "Close the Unity editor first" >&2
     return 1
   fi
@@ -27,9 +35,10 @@ run() {
   "$unity" -batchmode -nographics -projectPath "$root/game" \
     -runTests -testPlatform "$platform" \
     -testResults "$results" -logFile "$log"
+  local rc=$?
 
   if [[ ! -f "$results" ]]; then
-    echo "$platform: FAILED, no results file. See $log" >&2
+    echo "$platform: FAILED, no results file (Unity exit $rc). See $log" >&2
     grep -E "error CS[0-9]+" "$log" | sort -u >&2
     return 1
   fi
@@ -41,7 +50,10 @@ run() {
   failed="$(sed -E 's/.* failed="([0-9]+)".*/\1/' <<<"$summary")"
   echo "$platform: total=$total passed=$passed failed=$failed"
 
-  [[ "$failed" == "0" ]]
+  if [[ "$rc" != "0" || "$failed" != "0" || ! "$total" =~ ^[1-9][0-9]*$ ]]; then
+    echo "$platform: FAILED (Unity exit $rc, total=$total, failed=$failed). See $log" >&2
+    return 1
+  fi
 }
 
 case "${1:-}" in

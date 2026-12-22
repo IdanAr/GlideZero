@@ -17,10 +17,10 @@ namespace Hoverboard.Simulation.Tests
         public void SimulationSource_UsesNoClockOrUnseededRandom()
         {
             var dir = Path.Combine(Application.dataPath, "Hoverboard/Simulation");
-            var bad = new Regex(@"\bUnityEngine\b|\bDateTime\b|\bStopwatch\b|Environment\.TickCount|new\s+(System\.)?Random\s*\(");
-            var hits = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
-                .Where(f => bad.IsMatch(File.ReadAllText(f)));
-            Assert.That(hits, Is.Empty);
+            var bad = new Regex(@"\bUnityEngine\b|\bDateTime\b|\bStopwatch\b|Environment\.TickCount|\bRandom\b");
+            var files = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories);
+            Assert.That(files, Is.Not.Empty);
+            Assert.That(files.Where(f => bad.IsMatch(File.ReadAllText(f))), Is.Empty);
         }
     }
 }
