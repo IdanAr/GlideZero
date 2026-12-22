@@ -83,6 +83,16 @@ namespace Hoverboard.Game.Views
             else RemoveBloom();
         }
 
+        /// <summary>
+        /// Takes any look's bloom out of the scene and turns the camera's post-processing off,
+        /// so that nothing of a race's look outlives it.
+        /// </summary>
+        public static void ClearFromScene(Camera cam)
+        {
+            if (cam != null) cam.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            RemoveBloom();
+        }
+
         /// <summary>For whoever made the look, once nothing draws with it.</summary>
         public void DestroyMaterials()
         {

@@ -6,6 +6,8 @@ using Hoverboard.Game.Inputs;
 using Hoverboard.Simulation;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -90,6 +92,75 @@ namespace Hoverboard.Game.PlayTests
             yield return null;
             Assert.AreEqual(GameScreen.MainMenu, flow.Current);
             Assert.IsNull(boot.Runner.Sim);
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_FocusLostOrGamepadRemoved_PausesOnlyARace()
+        {
+            var boot = Boot();
+            var flow = boot.Flow;
+            yield return null;
+
+            // Off a race, nothing happens.
+            boot.SendMessage("OnApplicationFocus", false);
+            Assert.AreEqual(GameScreen.MainMenu, flow.Current);
+            Assert.AreEqual(1f, Time.timeScale);
+
+            flow.ChooseRace(TrackLibrary.SkyPark(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            boot.ConfirmLoadout();
+            yield return null;
+
+            boot.SendMessage("OnApplicationFocus", true);
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+            boot.SendMessage("OnApplicationFocus", false);
+            Assert.AreEqual(GameScreen.Paused, flow.Current);
+            Assert.AreEqual(0f, Time.timeScale);
+            // Already paused: it stays paused rather than toggling back.
+            boot.SendMessage("OnApplicationFocus", false);
+            Assert.AreEqual(GameScreen.Paused, flow.Current);
+            boot.TogglePause();
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                yield return null;
+                Assert.AreEqual(GameScreen.Racing, flow.Current, "a controller plugged in doesn't pause");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+            Assert.AreEqual(GameScreen.Paused, flow.Current);
+            Assert.AreEqual(0f, Time.timeScale);
+            boot.TogglePause();
+            Assert.AreEqual(1f, Time.timeScale);
+
+            // Once the game is gone it no longer listens.
+            Object.DestroyImmediate(_game);
+            _game = null;
+            Time.timeScale = 1f;
+            var another = InputSystem.AddDevice<Gamepad>();
+            InputSystem.RemoveDevice(another);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_BackToMenu_LeavesNoBloomBehind()
+        {
+            var boot = Boot();
+            boot.Flow.ChooseRace(TrackLibrary.NeonDistrict(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            boot.ConfirmLoadout();
+            yield return null;
+            var camera = boot.GetComponentInChildren<Camera>();
+            Assert.IsNotNull(GameObject.Find("WorldLook.Volume"), "a night race has its bloom");
+            Assert.IsTrue(camera.GetUniversalAdditionalCameraData().renderPostProcessing);
+
+            boot.BackToMenu();
+            yield return null;
+            Assert.IsNull(GameObject.Find("WorldLook.Volume"));
+            Assert.IsFalse(camera.GetUniversalAdditionalCameraData().renderPostProcessing);
         }
 
         [UnityTest]

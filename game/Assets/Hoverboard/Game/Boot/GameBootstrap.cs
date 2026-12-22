@@ -9,6 +9,7 @@ using Hoverboard.Game.UI;
 using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Hoverboard.Game.Boot
 {
@@ -47,6 +48,7 @@ namespace Hoverboard.Game.Boot
         float _resultsAt;
         uint _seed;
         bool _smoke;
+        bool _listeningForDevices;
 
         public GameFlow Flow { get; private set; }
         public RaceRunner Runner => _runner;
@@ -113,10 +115,14 @@ namespace Hoverboard.Game.Boot
             _runner.RaceFinished += OnRaceFinished;
             _reader.ConfirmPressed += OnConfirm;
             _reader.PausePressed += OnPause;
+            InputSystem.onDeviceChange += OnDeviceChange;
+            _listeningForDevices = true;
         }
 
         void OnDestroy()
         {
+            if (_listeningForDevices) InputSystem.onDeviceChange -= OnDeviceChange;
+            _listeningForDevices = false;
             Time.timeScale = 1f;
             ClearTrack();
             _ui?.Destroy();
@@ -170,6 +176,24 @@ namespace Hoverboard.Game.Boot
         }
 
         void OnPause() => _pausePressed = true;
+
+        // Switching to another window or losing the controller mid-race pauses it, as Esc would.
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) AutoPause();
+        }
+
+        void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change == InputDeviceChange.Removed && device is Gamepad) AutoPause();
+        }
+
+        /// <summary>Pauses a race that is running; does nothing anywhere else, nor in a smoke run.</summary>
+        public void AutoPause()
+        {
+            if (_smoke || Flow == null || Flow.Current != GameScreen.Racing) return;
+            TogglePause();
+        }
 
         Action DefaultAction()
         {
@@ -246,6 +270,7 @@ namespace Hoverboard.Game.Boot
             _trackView = null;
             _look?.DestroyMaterials();
             _look = null;
+            WorldLook.ClearFromScene(_camera);
         }
 
         void OnRaceFinished(RaceResult result)
