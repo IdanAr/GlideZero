@@ -71,13 +71,15 @@ namespace Hoverboard.Simulation.Tests
         }
 
         /// <summary>
-        /// The four longest tricks, for the races that compare crashes. The TestOval ramp gives
-        /// 1.2 to 1.4 s of air at cruising speed, and every option of the default loadout
-        /// (1.0 s at most) fits into that: there is no "one step too long" pick, so
-        /// TrickErrorChance could never crash a bot and Easy and Hard would both read 0.
-        /// With these, the longest fitting pick is about 1.2 to 1.35 s and the next one crashes.
+        /// A loadout for the races that compare crashes. The TestOval ramp gives about 1.2 s of
+        /// air at Easy's cruising speed and 1.3 s at Hard's, and every option of the default
+        /// loadout (1.0 s at most) fits into that: there is no "one step too long" pick, so
+        /// TrickErrorChance could never crash a bot. Nor could it with options only a tenth of a
+        /// second apart, which the landing tolerance covers. With these (0.35 to 1.7 s), the
+        /// longest fitting pick at either speed is the 1.0 s one, and the next, 1.35 s, crashes
+        /// at Easy's speed.
         /// </summary>
-        static readonly int[] LongTricks = { 4, 5, 6, 7 };
+        static readonly int[] LongTricks = { 0, 2, 5, 7 };
 
         // Easy and Hard side by side, a pair to each grid row so that neither starts ahead.
         static List<RaceRun> _easyVsHard;
@@ -97,27 +99,27 @@ namespace Hoverboard.Simulation.Tests
         public void Profiles_MatchTheTable()
         {
             var easy = BotProfile.For(E);
-            Assert.AreEqual(0.85f, easy.Throttle);
+            Assert.AreEqual(0.79f, easy.Throttle);
             Assert.AreEqual(2.5f, easy.LineNoise);
             Assert.AreEqual(0.35f, easy.DecisionInterval);
-            Assert.AreEqual(0.85f, easy.CornerSafety);
-            Assert.AreEqual(0.25f, easy.TrickErrorChance);
+            Assert.AreEqual(0.80f, easy.CornerSafety);
+            Assert.AreEqual(0.35f, easy.TrickErrorChance);
             Assert.AreEqual(0.5f, easy.ItemUseChance);
             Assert.AreEqual(3.0f, easy.ItemMaxDelay);
-            Assert.AreEqual(0f, easy.ShortcutChance);
+            Assert.AreEqual(0.4f, easy.ShortcutChance);
 
             var normal = BotProfile.For(N);
-            Assert.AreEqual(0.95f, normal.Throttle);
+            Assert.AreEqual(0.85f, normal.Throttle);
             Assert.AreEqual(1.5f, normal.LineNoise);
             Assert.AreEqual(0.20f, normal.DecisionInterval);
             Assert.AreEqual(0.95f, normal.CornerSafety);
             Assert.AreEqual(0.10f, normal.TrickErrorChance);
             Assert.AreEqual(0.8f, normal.ItemUseChance);
             Assert.AreEqual(1.5f, normal.ItemMaxDelay);
-            Assert.AreEqual(0.5f, normal.ShortcutChance);
+            Assert.AreEqual(0.7f, normal.ShortcutChance);
 
             var hard = BotProfile.For(H);
-            Assert.AreEqual(1.0f, hard.Throttle);
+            Assert.AreEqual(0.93f, hard.Throttle);
             Assert.AreEqual(0.6f, hard.LineNoise);
             Assert.AreEqual(0.10f, hard.DecisionInterval);
             Assert.AreEqual(1.0f, hard.CornerSafety);
@@ -247,8 +249,9 @@ namespace Hoverboard.Simulation.Tests
             Assert.Greater(meanGap, 0.5);
         }
 
+        /// <summary>How often Easy skips the shortcut is measured on the real tracks, in BotLevelTests.</summary>
         [Test]
-        public void Hard_TakesShortcut_Easy_Never()
+        public void Hard_TakesShortcut_NobodyFallsOff()
         {
             var run = Run(BotConfig(5, TrackFixtures.TestOval(withShortcut: true), H, E, E, H));
 
@@ -257,7 +260,6 @@ namespace Hoverboard.Simulation.Tests
                 var entered = run.Events.Count(e => e.Type == SimEventType.EnteredShortcut && e.Rider == i);
                 TestContext.WriteLine($"rider {i} ({run.DifficultyOf(i)}): {entered} shortcuts");
                 if (run.DifficultyOf(i) == H) Assert.GreaterOrEqual(entered, 2, $"rider {i}");
-                else Assert.AreEqual(0, entered, $"rider {i}");
             }
             Assert.AreEqual(0, run.Events.Count(e => e.Type == SimEventType.FellOff), "nobody falls off the shortcut");
         }
