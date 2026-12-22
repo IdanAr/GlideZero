@@ -6,6 +6,16 @@ set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Only our own test assemblies count. The Input System stays testable in
+# Packages/manifest.json because InputTestFixture needs that, but its own tests
+# must neither count towards the total nor fail the run.
+assemblies_for() {
+  case "$1" in
+    EditMode) echo "Hoverboard.Simulation.Tests;Hoverboard.Game.Tests" ;;
+    PlayMode) echo "Hoverboard.Game.PlayTests" ;;
+  esac
+}
+
 run() {
   local platform="$1"
   shift
@@ -34,7 +44,7 @@ run() {
   rm -f "$results"
 
   "$unity" -batchmode -nographics -projectPath "$root/game" \
-    -runTests -testPlatform "$platform" \
+    -runTests -testPlatform "$platform" -assemblyNames "$(assemblies_for "$platform")" \
     -testResults "$results" -logFile "$log" "$@"
   local rc=$?
 
