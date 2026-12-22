@@ -70,6 +70,13 @@ namespace Hoverboard.Game.Cameras
         }
 
         /// <summary>
+        /// True when a point the camera maps to this viewport point (x and y 0 to 1 across the
+        /// screen, z metres in front) is in view: such a rider needs no marker.
+        /// </summary>
+        public static bool OnScreen(Vector3 viewport) =>
+            viewport.z > 0f && viewport.x >= 0f && viewport.x <= 1f && viewport.y >= 0f && viewport.y <= 1f;
+
+        /// <summary>
         /// The lowest row, 0 up, where a marker at x is at least spacing clear of the count
         /// markers already placed (their x and row given), so that close riders stack.
         /// </summary>

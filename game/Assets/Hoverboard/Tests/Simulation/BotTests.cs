@@ -99,17 +99,17 @@ namespace Hoverboard.Simulation.Tests
         public void Profiles_MatchTheTable()
         {
             var easy = BotProfile.For(E);
-            Assert.AreEqual(0.79f, easy.Throttle);
-            Assert.AreEqual(2.5f, easy.LineNoise);
-            Assert.AreEqual(0.35f, easy.DecisionInterval);
-            Assert.AreEqual(0.80f, easy.CornerSafety);
-            Assert.AreEqual(0.35f, easy.TrickErrorChance);
+            Assert.AreEqual(0.90f, easy.Throttle);
+            Assert.AreEqual(2.0f, easy.LineNoise);
+            Assert.AreEqual(0.30f, easy.DecisionInterval);
+            Assert.AreEqual(0.85f, easy.CornerSafety);
+            Assert.AreEqual(0.30f, easy.TrickErrorChance);
             Assert.AreEqual(0.5f, easy.ItemUseChance);
             Assert.AreEqual(3.0f, easy.ItemMaxDelay);
             Assert.AreEqual(0.4f, easy.ShortcutChance);
 
             var normal = BotProfile.For(N);
-            Assert.AreEqual(0.85f, normal.Throttle);
+            Assert.AreEqual(0.95f, normal.Throttle);
             Assert.AreEqual(1.5f, normal.LineNoise);
             Assert.AreEqual(0.20f, normal.DecisionInterval);
             Assert.AreEqual(0.95f, normal.CornerSafety);
@@ -119,7 +119,7 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(0.7f, normal.ShortcutChance);
 
             var hard = BotProfile.For(H);
-            Assert.AreEqual(0.93f, hard.Throttle);
+            Assert.AreEqual(1.0f, hard.Throttle);
             Assert.AreEqual(0.6f, hard.LineNoise);
             Assert.AreEqual(0.10f, hard.DecisionInterval);
             Assert.AreEqual(1.0f, hard.CornerSafety);

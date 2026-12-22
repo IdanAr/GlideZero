@@ -45,11 +45,11 @@ namespace Hoverboard.Simulation
         {
             switch (d)
             {
-                // Alone on either track, these ride about bronze, silver and gold pace: the
-                // reference driver's time × 1.20, 1.10 and 1.03 (BotLevelTests).
-                case BotDifficulty.Easy: return new BotProfile(0.79f, 2.5f, 0.35f, 0.80f, 0.35f, 0.5f, 3.0f, 0.4f);
-                case BotDifficulty.Normal: return new BotProfile(0.85f, 1.5f, 0.20f, 0.95f, 0.10f, 0.8f, 1.5f, 0.7f);
-                case BotDifficulty.Hard: return new BotProfile(0.93f, 0.6f, 0.10f, 1.0f, 0.03f, 1.0f, 0.5f, 1.0f);
+                // Alone on either track, these ride at the reference driver's time × about
+                // 1.08, 1.03 and 0.98: Hard a little faster than a gold-medal run (BotLevelTests).
+                case BotDifficulty.Easy: return new BotProfile(0.90f, 2.0f, 0.30f, 0.85f, 0.30f, 0.5f, 3.0f, 0.4f);
+                case BotDifficulty.Normal: return new BotProfile(0.95f, 1.5f, 0.20f, 0.95f, 0.10f, 0.8f, 1.5f, 0.7f);
+                case BotDifficulty.Hard: return new BotProfile(1.0f, 0.6f, 0.10f, 1.0f, 0.03f, 1.0f, 0.5f, 1.0f);
                 default: throw new ArgumentOutOfRangeException(nameof(d));
             }
         }

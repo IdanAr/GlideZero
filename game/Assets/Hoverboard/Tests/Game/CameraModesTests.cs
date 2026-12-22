@@ -158,6 +158,16 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Markers_NotForRidersAlreadyOnScreen()
+        {
+            Assert.IsTrue(RearMarkerMath.OnScreen(new Vector3(0.5f, 0.2f, 12f)));
+            Assert.IsTrue(RearMarkerMath.OnScreen(new Vector3(0f, 1f, 0.5f)));
+            Assert.IsFalse(RearMarkerMath.OnScreen(new Vector3(0.5f, -0.1f, 12f)), "below the screen");
+            Assert.IsFalse(RearMarkerMath.OnScreen(new Vector3(1.2f, 0.5f, 12f)), "off to the side");
+            Assert.IsFalse(RearMarkerMath.OnScreen(new Vector3(0.5f, 0.5f, -3f)), "behind the camera");
+        }
+
+        [Test]
         public void Markers_CloseTogether_StackInRows()
         {
             var xs = new float[4];

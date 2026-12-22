@@ -6,8 +6,8 @@ namespace Hoverboard.Game.Cameras
 {
     /// <summary>
     /// What the camera adds to the screen: the name of a camera just switched to, and with
-    /// camera C, a marker low on the screen for every rider close behind, an arrow in their
-    /// colour over their distance. IMGUI over the race, drawn without allocating.
+    /// camera C, a marker low on the screen for every rider close behind and out of view, an
+    /// arrow in their colour over their distance. IMGUI over the race, drawn without allocating.
     /// </summary>
     [RequireComponent(typeof(ChaseCamera))]
     public sealed class CameraOverlay : MonoBehaviour
@@ -29,6 +29,7 @@ namespace Hoverboard.Game.Cameras
 
         readonly UiKit _ui = new UiKit();
         ChaseCamera _chase;
+        Camera _camera;
         // This frame's markers so far, to stack those that would overlap. Grown, never shrunk.
         float[] _placedX = new float[0];
         int[] _placedRow = new int[0];
@@ -46,6 +47,7 @@ namespace Hoverboard.Game.Cameras
         {
             if (Event.current.type != EventType.Repaint) return;
             if (_chase == null) _chase = GetComponent<ChaseCamera>();
+            if (_camera == null) _camera = GetComponent<Camera>();
             var target = _chase.Target;
             if (target < 0) return;
 
@@ -80,6 +82,8 @@ namespace Hoverboard.Game.Cameras
                 if (!RearMarkerMath.Behind(mine, other.Progress, out var metres)) continue;
 
                 var view = runner.View(i);
+                // A rider the player can already see needs no marker on top of them.
+                if (RearMarkerMath.OnScreen(_camera.WorldToViewportPoint(view.transform.position))) continue;
                 var local = transform.InverseTransformPoint(view.transform.position);
                 var x = Mathf.Lerp(ScreenMargin, _ui.Width - ScreenMargin, RearMarkerMath.ScreenX(local));
                 var row = RearMarkerMath.Row(x, _placedX, _placedRow, placed, MarkerSpacing);

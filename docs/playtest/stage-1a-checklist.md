@@ -48,12 +48,15 @@ isn't finished when you land, you crash. Land it and you earn boost.
 - **Falling off a shortcut puts you back on it**, about 3 m before the spot where you fell, standing still,
   pointing along the shortcut, after the same one-second wait. You no longer start again from its mouth. The
   bots come back the same way.
-- **The bot levels are further apart.** Riding alone on either track, without items, a bot finishes at about:
-  - Easy: bronze-medal pace (around 132 s on Sky Park). It sometimes skips the shortcut and fails more tricks.
-  - Normal: silver-medal pace (around 120 s).
-  - Hard: gold-medal pace (around 111 s). It always takes the shortcut and almost never fails a trick.
+- **The bots are faster, and the levels further apart.** Riding alone on either track, without items, a bot
+  finishes at about:
+  - Easy: around 118 s on Sky Park, a little faster than a silver medal. It sometimes skips the shortcut and
+    fails more tricks.
+  - Normal: around 112 s, about a gold medal.
+  - Hard: around 107 s, about 5 s faster than a gold medal. It always takes the shortcut and almost never
+    fails a trick.
 
-  Each level is about 8–10% slower than the one above it. No bot hits the walls on a normal lap, and Normal and
+  Each level is about 5% slower than the one above it. No bot hits the walls on a normal lap, and Normal and
   Hard bots never fall off a shortcut.
 - **Three cameras.** Press **C** (or d-pad up on a controller) during a race to switch. The camera's name shows
   for two seconds. The game remembers your choice until you close it.
@@ -138,7 +141,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
       pick the track and board, get to the loadout screen or start a race, then open F1.
       First drag the four sliders at the top (Top speed, Acceleration, Cornering, Balance) all the way to the
       right. It then shows how many seconds a fully grown rider saves over 2 minutes. We're aiming for about 3
-      or less. Neon District with the Rocket board measures about +4.5, so it may need tuning. The game
+      or less. Neon District with the Rocket board measures about +4.3, so it may need tuning. The game
       freezes for a moment while it measures.
 - [ ] **When you're done measuring, press "Reset to defaults" in the F1 panel.** The sliders stay as you left
       them for every race after. Maxed stats still count for Time Attack medals, and the bots get them too

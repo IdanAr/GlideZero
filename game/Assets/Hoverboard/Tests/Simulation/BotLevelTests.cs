@@ -7,8 +7,8 @@ namespace Hoverboard.Simulation.Tests
 {
     /// <summary>
     /// Each bot level alone on each real track, no items, with the game's bot loadout: Easy
-    /// rides about bronze pace, Normal about silver and Hard about gold, each clearly slower
-    /// than the level above it.
+    /// rides at about the reference driver's time × 1.08, Normal × 1.03 and Hard × 0.98, a
+    /// little faster than a gold-medal run, each clearly slower than the level above it.
     /// </summary>
     public class BotLevelTests
     {
@@ -22,14 +22,14 @@ namespace Hoverboard.Simulation.Tests
 
         static readonly BotDifficulty[] Levels = { BotDifficulty.Easy, BotDifficulty.Normal, BotDifficulty.Hard };
 
-        /// <summary>The reference driver's time × this: bronze, silver and gold.</summary>
+        /// <summary>The reference driver's time × this. Gold is × 1.03.</summary>
         static float TargetFactor(BotDifficulty d)
         {
             switch (d)
             {
-                case BotDifficulty.Easy: return 1.20f;
-                case BotDifficulty.Normal: return 1.10f;
-                case BotDifficulty.Hard: return 1.03f;
+                case BotDifficulty.Easy: return 1.08f;
+                case BotDifficulty.Normal: return 1.03f;
+                case BotDifficulty.Hard: return 0.98f;
                 default: throw new ArgumentOutOfRangeException(nameof(d));
             }
         }
@@ -114,7 +114,7 @@ namespace Hoverboard.Simulation.Tests
         static float Mean(string id, BotDifficulty d) => Races(id, d).Average(r => r.Seconds);
 
         [TestCaseSource(nameof(TracksAndLevels))]
-        public void RaceTime_IsWithin3PercentOfTheLevelsMedalPace(string id, BotDifficulty d)
+        public void RaceTime_IsWithin3PercentOfTheLevelsTarget(string id, BotDifficulty d)
         {
             var target = Reference(id) * TargetFactor(d);
             var races = Races(id, d);
