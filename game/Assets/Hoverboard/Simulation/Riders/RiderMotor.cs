@@ -304,9 +304,17 @@ namespace Hoverboard.Simulation
         enum Overhang { Off, Placed, Held }
 
         /// <summary>
+        /// How far past the main road's edge the side of a wall-less shortcut toward it still
+        /// holds a rider: near the mouth the two roads all but touch, and the strip between
+        /// them is ridden as a kerb, not a drop.
+        /// </summary>
+        const float MouthSoftGap = 3f;
+
+        /// <summary>
         /// A rider over the edge of a wall-less shortcut, above the main road, is put back on
-        /// it. Where the opening would take them straight back in, at its far end, they are held
-        /// at the shortcut's edge instead, still on the ground. Off: there is no road below.
+        /// it. Where the opening would take them straight back in, at its far end, or where the
+        /// main road is only just beyond the edge, they are held at the shortcut's edge instead,
+        /// still on the ground. Off: there is no road below or close by.
         /// </summary>
         static Overhang BackOntoMain(ref RiderState r, TuningSet t, TrackDefinition track)
         {
@@ -323,10 +331,16 @@ namespace Hoverboard.Simulation
             }
             var offset = world - frame.Position;
             var lateral = Vector3.Dot(offset, frame.Right);
-            if (MathF.Abs(Vector3.Dot(offset, frame.Forward)) > 1f || MathF.Abs(lateral) > frame.HalfWidth)
-                return Overhang.Off;
+            if (MathF.Abs(Vector3.Dot(offset, frame.Forward)) > 1f) return Overhang.Off;
             var limit = frame.HalfWidth - t.RiderHalfWidth;
-            if (OpeningEntered(track, s, Math.Clamp(lateral, -limit, limit), limit) > 0)
+            var shortcut = track.Shortcuts[r.PathId - 1];
+            // The side toward the main road is a soft edge while that road is close by, as near
+            // the mouth: a rider carried over it is held on the shortcut, not dropped in the gap.
+            var overRoad = MathF.Abs(lateral) <= frame.HalfWidth;
+            var mainSide = MathF.Sign(r.Lateral) == -shortcut.Side;
+            var soft = !overRoad && mainSide && MathF.Abs(lateral) <= frame.HalfWidth + MouthSoftGap;
+            if (!overRoad && !soft) return Overhang.Off;
+            if (soft || OpeningEntered(track, s, Math.Clamp(lateral, -limit, limit), limit) > 0)
             {
                 r.Lateral = MathF.Sign(r.Lateral) * leaving.HalfWidth;
                 if (MathF.Sign(r.Heading) * MathF.Sign(r.Speed) == MathF.Sign(r.Lateral)) r.Heading = 0f;

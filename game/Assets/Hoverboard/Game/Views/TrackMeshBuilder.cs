@@ -17,7 +17,6 @@ namespace Hoverboard.Game.Views
         const float GapScan = 0.25f;
         // Around the opening, only the opening decides where the wall stands.
         const float MouthMargin = 1f;
-        const float MouthClearance = Shortcut.MouthClearance;
         const float PadLift = 0.04f;
         const float StartLineLift = 0.03f;
         const float StartLineLength = 1.5f;
@@ -126,7 +125,9 @@ namespace Hoverboard.Game.Views
         /// </summary>
         static bool Blocked(TrackDefinition track, float side, float s)
         {
-            var point = Edge(track.Main, s, side);
+            // In the simulation's own terms, so the wall opens exactly where its road is.
+            var frame = track.Main.Sample(s);
+            var point = frame.Position + frame.Right * (side * frame.HalfWidth);
             foreach (var shortcut in track.Shortcuts)
             {
                 if (side == shortcut.Side)
@@ -134,7 +135,7 @@ namespace Hoverboard.Game.Views
                     if (shortcut.InOpening(s)) return true;
                     if (NearMouth(track, shortcut, s)) continue;
                 }
-                if (OnRoad(shortcut.Path, point)) return true;
+                if (shortcut.OnRoad(point)) return true;
             }
             return false;
         }
@@ -143,32 +144,6 @@ namespace Hoverboard.Game.Views
         {
             var along = Mathf.Repeat(s - shortcut.OpeningStartS + MouthMargin, track.LapLength);
             return along <= shortcut.OpeningLength + 2f * MouthMargin;
-        }
-
-        /// <summary>Whether a point lies on a path's road, seen from above.</summary>
-        static bool OnRoad(TrackPath path, Vector3 point)
-        {
-            // Most of the lap is out of the path's reach, and walking it is slow.
-            var start = path.Sample(0f);
-            var reach = path.Length + start.HalfWidth + MouthClearance;
-            if ((point - SimToUnity.ToUnity(start.Position)).sqrMagnitude > reach * reach) return false;
-
-            var steps = Steps(0f, path.Length, FineSpacing);
-            for (var i = 1; i < steps.Count; i++)
-            {
-                var from = SimToUnity.ToUnity(path.Sample(steps[i - 1]).Position);
-                var frame = path.Sample(steps[i]);
-                var along = SimToUnity.ToUnity(frame.Position) - from;
-                var offset = point - from;
-                along.y = 0f;
-                offset.y = 0f;
-                var t = Vector3.Dot(offset, along) / along.sqrMagnitude;
-                // The road ends square: nothing past either end is on it.
-                if ((t < 0f && i == 1) || (t > 1f && i == steps.Count - 1)) continue;
-                if ((offset - along * Mathf.Clamp01(t)).magnitude < frame.HalfWidth + MouthClearance)
-                    return true;
-            }
-            return false;
         }
 
         static void BuildRamps(Transform parent, GeneratedAssets assets, TrackDefinition track, WorldLook look)

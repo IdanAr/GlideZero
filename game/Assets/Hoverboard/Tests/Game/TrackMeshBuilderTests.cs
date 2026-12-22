@@ -130,11 +130,12 @@ namespace Hoverboard.Game.Tests
             var gateSide = side > 0f ? "Right" : "Left";
             var otherSide = side > 0f ? "Left" : "Right";
             var entry = shortcut.EntryS;
+            var end = shortcut.OpeningStartS + shortcut.OpeningLength;
 
             var gate = EdgeDistancesNear(track, MeshOf(view, "Walls/" + gateSide), side, entry);
-            CollectionAssert.IsEmpty(gate.Where(s => s > entry - 0.9f && s < entry + 6f).ToList());
-            Assert.IsTrue(gate.Any(s => s > entry - 4f && s < entry - 0.9f), "wall up to the opening");
-            Assert.IsTrue(gate.Any(s => s > entry + 6f && s < entry + 16f), "wall again after the mouth");
+            CollectionAssert.IsEmpty(gate.Where(s => s > entry - 0.5f && s < entry + 6f).ToList());
+            Assert.IsTrue(gate.Any(s => s > entry - 4f && s < entry - 0.5f), "wall up to the opening");
+            Assert.IsTrue(gate.Any(s => s > end - 0.1f && s < end + 5f), "wall again after the mouth");
 
             var other = EdgeDistancesNear(track, MeshOf(view, "Walls/" + otherSide), -side, entry);
             Assert.IsTrue(other.Any(s => Mathf.Abs(s - entry) <= 1f), "no gap on the far side");
@@ -162,10 +163,11 @@ namespace Hoverboard.Game.Tests
             var track = Track(id);
             var view = Build(track);
             var path = track.Shortcuts[0].Path;
-            var from = SimToUnity.ToUnity(path.Sample(0f).Position);
-            var along = SimToUnity.ToUnity(path.Sample(path.Length).Position) - from;
-            along.y = 0f;
             var halfWidth = path.Sample(0f).HalfWidth;
+            // The centreline, finely: the shortcut may curve.
+            var centreline = new List<Vector3>();
+            for (var s = 0f; s < path.Length; s += 0.25f) centreline.Add(SimToUnity.ToUnity(path.Sample(s).Position));
+            centreline.Add(SimToUnity.ToUnity(path.Sample(path.Length).Position));
 
             foreach (var side in new[] { "Left", "Right" })
             {
@@ -175,9 +177,14 @@ namespace Hoverboard.Game.Tests
                 for (var i = 0; i < triangles.Length; i += 3)
                 {
                     var centre = (vertices[triangles[i]] + vertices[triangles[i + 1]] + vertices[triangles[i + 2]]) / 3f;
-                    var t = Vector3.Dot(centre - from, along) / along.sqrMagnitude;
-                    if (t < 0f || t > 1f) continue;
-                    Assert.Greater(Flat(centre, from + along * t), halfWidth - 0.1f, $"{side} wall at {centre}");
+                    // Most of the lap is nowhere near it.
+                    if (Flat(centre, centreline[centreline.Count / 2]) > path.Length) continue;
+                    var nearest = 0;
+                    for (var k = 1; k < centreline.Count; k++)
+                        if (Flat(centre, centreline[k]) < Flat(centre, centreline[nearest])) nearest = k;
+                    // Off either end of the road is not on it.
+                    if (nearest == 0 || nearest == centreline.Count - 1) continue;
+                    Assert.Greater(Flat(centre, centreline[nearest]), halfWidth - 0.1f, $"{side} wall at {centre}");
                 }
             }
         }

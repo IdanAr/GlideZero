@@ -48,7 +48,8 @@ namespace Hoverboard.Simulation
     }
 
     /// <summary>
-    /// A straight side path leaving the main path at EntryS and rejoining it at ExitS.
+    /// A side path leaving the main path at EntryS and rejoining it at ExitS: straight, or
+    /// a gentle curve.
     /// Its gate is on one side of the main path. The opening is the stretch of that side
     /// where the shortcut's road crosses the main path's edge: there is no wall there, and a
     /// rider who reaches the inner edge of the opening rides onto the shortcut. The view
@@ -68,13 +69,19 @@ namespace Hoverboard.Simulation
         const float SearchBehind = 10f;
         const float SearchAhead = 60f;
         const float FallbackHalfLength = 1f;
-        const float Parallel = 1e-5f;
+        const int ProjectIterations = 8;
+        /// <summary>Metres between the offsets tried, and the steps that refine one, for the inner edge.</summary>
+        const float EdgeScanStep = 0.05f;
+        const int EdgeRefineSteps = 12;
 
         readonly float _lapLength;
         readonly float[] _innerEdge;
         readonly Vector3 _start;
         readonly Vector3 _forward;
-        readonly Vector3 _right;
+        readonly Vector3 _chord;
+        readonly float _chordLengthSquared;
+        readonly Vector3 _end;
+        readonly Vector3 _endForward;
 
         public TrackPath Path { get; }
         public float EntryS { get; }
@@ -103,9 +110,13 @@ namespace Hoverboard.Simulation
             _lapLength = main.Length;
 
             var start = path.Sample(0f);
+            var end = path.Sample(path.Length);
             _start = start.Position;
             _forward = start.Forward;
-            _right = start.Right;
+            _end = end.Position;
+            _endForward = end.Forward;
+            _chord = _end - _start;
+            _chordLengthSquared = MathF.Max(_chord.LengthSquared(), 1e-6f);
 
             var (from, to) = FindOpening(main);
             OpeningStartS = main.Closed ? main.Wrap(from) : from;
@@ -134,20 +145,43 @@ namespace Hoverboard.Simulation
         /// <summary>A world position as distance along the shortcut and signed offset right of it.</summary>
         public (float s, float lateral) Project(Vector3 world)
         {
-            var offset = world - _start;
-            return (Math.Clamp(Vector3.Dot(offset, _forward), 0f, Path.Length), Vector3.Dot(offset, _right));
+            var (s, lateral, _) = Locate(world);
+            return (s, lateral);
         }
 
         /// <summary>Whether a point lies on the shortcut's road, seen from above, past its edge by up to the clearance.</summary>
         public bool OnRoad(Vector3 point)
         {
-            var end = Path.Sample(Path.Length).Position;
-            var along = Flat(end - _start);
-            var offset = Flat(point - _start);
-            var t = Vector3.Dot(offset, along) / along.LengthSquared();
+            var (s, lateral, beyond) = Locate(point);
             // The road ends square: nothing past either end is on it.
-            if (t < 0f || t > 1f) return false;
-            return (offset - along * t).Length() < Path.Sample(0f).HalfWidth + MouthClearance;
+            if (beyond != 0f) return false;
+            return MathF.Abs(lateral) < Path.Sample(s).HalfWidth + MouthClearance;
+        }
+
+        /// <summary>
+        /// The nearest point of the centreline, as S in [0, Length], the signed offset right of
+        /// it, and how far past an end the point lies along the road there: below zero before
+        /// the start, above zero past the end, else zero. Not for use per tick on many riders:
+        /// a few samples of the path each.
+        /// </summary>
+        (float s, float lateral, float beyond) Locate(Vector3 world)
+        {
+            var t = Vector3.Dot(world - _start, _chord) / _chordLengthSquared;
+            var s = Math.Clamp(t * Path.Length, 0f, Path.Length);
+            var frame = Path.Sample(s);
+            for (var k = 0; k < ProjectIterations; k++)
+            {
+                var step = Vector3.Dot(world - frame.Position, frame.Forward);
+                var next = Math.Clamp(s + step, 0f, Path.Length);
+                if (next == s) break;
+                s = next;
+                frame = Path.Sample(s);
+            }
+
+            var beyond = 0f;
+            if (s <= 0f) beyond = MathF.Min(0f, Vector3.Dot(Flat(world - _start), Flat(_forward)));
+            else if (s >= Path.Length) beyond = MathF.Max(0f, Vector3.Dot(Flat(world - _end), Flat(_endForward)));
+            return (s, Vector3.Dot(world - frame.Position, frame.Right), beyond);
         }
 
         // Distance on from the opening's start, round the lap.
@@ -205,32 +239,33 @@ namespace Hoverboard.Simulation
         {
             var frame = main.Sample(s);
             var toward = frame.Right * Side;
-            var offset = frame.Position - _start;
-            var width = Path.Sample(0f).HalfWidth - OpeningMargin;
             var gateInner = Side > 0f ? GateLateralMin : -GateLateralMax;
             var wall = frame.HalfWidth - OpeningMargin;
+            if (gateInner >= wall) return wall;
 
-            // Each condition is linear in u, the distance toward the gate's side.
-            var lo = float.NegativeInfinity;
-            var hi = float.PositiveInfinity;
-            var possible = AtLeast(Vector3.Dot(offset, _forward), Vector3.Dot(toward, _forward), ref lo, ref hi);
-            var cross = Vector3.Dot(offset, _right);
-            var crossRate = Vector3.Dot(toward, _right);
-            possible &= AtLeast(cross + width, crossRate, ref lo, ref hi);
-            possible &= AtLeast(width - cross, -crossRate, ref lo, ref hi);
+            bool Lands(float u)
+            {
+                var (at, lateral, beyond) = Locate(frame.Position + toward * u);
+                return beyond == 0f && MathF.Abs(lateral) <= Path.Sample(at).HalfWidth - OpeningMargin;
+            }
 
-            var inner = MathF.Max(gateInner, lo);
-            if (!possible || inner > hi) inner = wall;
-            return MathF.Min(inner, wall);
-        }
-
-        /// <summary>Narrows [lo, hi] to where a + b·u is at least 0; false if that is nowhere.</summary>
-        static bool AtLeast(float a, float b, ref float lo, ref float hi)
-        {
-            if (b > Parallel) lo = MathF.Max(lo, -a / b);
-            else if (b < -Parallel) hi = MathF.Min(hi, -a / b);
-            else return a >= 0f;
-            return true;
+            if (Lands(gateInner)) return gateInner;
+            // The first offset that lands, then the boundary between it and the last that doesn't.
+            for (var u = gateInner + EdgeScanStep; u < wall + EdgeScanStep; u += EdgeScanStep)
+            {
+                var at = MathF.Min(u, wall);
+                if (!Lands(at)) continue;
+                var lo = at - EdgeScanStep;
+                var hi = at;
+                for (var k = 0; k < EdgeRefineSteps; k++)
+                {
+                    var mid = (lo + hi) * 0.5f;
+                    if (Lands(mid)) hi = mid;
+                    else lo = mid;
+                }
+                return hi;
+            }
+            return wall;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.X, 0f, v.Z);

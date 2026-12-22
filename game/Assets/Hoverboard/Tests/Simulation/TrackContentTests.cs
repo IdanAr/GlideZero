@@ -55,6 +55,10 @@ namespace Hoverboard.Simulation.Tests
             for (var i = 0; i <= count; i++) yield return i * SampleStep;
         }
 
+        /// <summary>The angle, + to the right, that to's forward is turned from from's.</summary>
+        static float Turn(TrackFrame from, TrackFrame to) =>
+            MathF.Atan2(Vector3.Dot(to.Forward, from.Right), Vector3.Dot(to.Forward, from.Forward));
+
         static float Horizontal(Vector3 a, Vector3 b)
         {
             var dx = a.X - b.X;
@@ -210,7 +214,7 @@ namespace Hoverboard.Simulation.Tests
 
         /// <summary>An open path reports half the curvature at its ends, so shortcuts are straight.</summary>
         [TestCaseSource(nameof(TrackIds))]
-        public void Shortcuts_AreStraight_FromTheGateToTheMainPath(string id)
+        public void Shortcuts_CurveGently_FromTheGateToTheMainPath(string id)
         {
             var t = Track(id);
             foreach (var shortcut in t.Shortcuts)
@@ -218,7 +222,14 @@ namespace Hoverboard.Simulation.Tests
                 var path = shortcut.Path;
                 Assert.IsFalse(path.Closed);
                 foreach (var s in Samples(path).Append(path.Length))
-                    Assert.AreEqual(0f, path.Sample(s).Curvature, 1e-4f, $"curvature at s {s}");
+                    Assert.Less(MathF.Abs(path.Sample(s).Curvature), 1f / 25f, $"curvature at s {s}");
+
+                // It turns off the main path toward its gate's side, and back onto it, by a
+                // little: a rider who slips in along the wall is already nearly lined up.
+                var leaves = Turn(t.Main.Sample(shortcut.EntryS), path.Sample(0f)) * shortcut.Side;
+                var joins = Turn(t.Main.Sample(shortcut.ExitS), path.Sample(path.Length)) * shortcut.Side;
+                Assert.That(leaves * 180f / MathF.PI, Is.InRange(5f, 20f), "leaves at a shallow angle");
+                Assert.That(-joins * 180f / MathF.PI, Is.InRange(5f, 20f), "joins at a shallow angle");
 
                 var entry = t.Main.Sample(shortcut.EntryS);
                 var gate = entry.Position + entry.Right * (shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f;
@@ -275,18 +286,22 @@ namespace Hoverboard.Simulation.Tests
                 Assert.IsTrue(clear, $"s {mainSamples[i]} and s {mainSamples[j]} overlap");
             }
 
+            // A shortcut runs alongside the main path near both its ends, where it leaves and
+            // rejoins at a shallow angle; it must stay clear of the rest of the lap.
             foreach (var shortcut in t.Shortcuts)
             {
                 var path = shortcut.Path;
                 var clearance = maxHalfWidth + path.Sample(0f).HalfWidth;
                 var ends = 2f * clearance;
-                foreach (var s in Samples(path).Where(s => s > ends && s < path.Length - ends))
+                var span = main.Wrap(shortcut.ExitS - shortcut.EntryS);
+                foreach (var s in Samples(path))
                 {
                     var p = path.Sample(s).Position;
                     for (var i = 0; i < points.Count; i++)
-                        Assert.IsTrue(Horizontal(p, points[i]) >= clearance
-                            || MathF.Abs(p.Y - points[i].Y) >= BridgeClearance,
-                            $"shortcut s {s} overlaps main s {mainSamples[i]}");
+                        if (main.Wrap(mainSamples[i] - shortcut.EntryS + ends) > span + 2f * ends)
+                            Assert.IsTrue(Horizontal(p, points[i]) >= clearance
+                                || MathF.Abs(p.Y - points[i].Y) >= BridgeClearance,
+                                $"shortcut s {s} overlaps main s {mainSamples[i]}");
                 }
             }
         }
