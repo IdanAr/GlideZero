@@ -12,6 +12,7 @@ namespace Hoverboard.Editor
     {
         const string ProductName = "Hoverboard (codename)";
         const string CompanyName = "dev";
+        const string BundleId = "com.dev.hoverboard";
         const string ScenePath = "Assets/Scenes/Boot.unity";
 
         [MenuItem("Hoverboard/Build Mac")]
@@ -38,6 +39,8 @@ namespace Hoverboard.Editor
         {
             PlayerSettings.productName = ProductName;
             PlayerSettings.companyName = CompanyName;
+            // Mac and Windows are both Standalone.
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, BundleId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

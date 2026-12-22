@@ -12,18 +12,39 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 # Drive syncs the folder, it adds attributes that codesign refuses, and "name 2"
 # copies of rebuilt files.
 finish_mac_app() {
-  local app="$1" stage copy program
+  local app="$1" stage copy
   stage="$(mktemp -d)" || return 1
   copy="$stage/Hoverboard.app"
-  mv "$app" "$copy" || return 1
+  if ! mv "$app" "$copy"; then
+    rmdir "$stage"
+    return 1
+  fi
+  # On any failure the app goes back where the build put it, or its place is said.
+  if ! sign_staged_app "$copy"; then
+    if mv "$copy" "$app" && rmdir "$stage"; then
+      echo "mac: the app is back at $app, unsigned" >&2
+    else
+      echo "mac: the app is left at $copy" >&2
+    fi
+    return 1
+  fi
+  if ! mv "$copy" "$app"; then
+    echo "mac: the signed app is left at $copy" >&2
+    return 1
+  fi
+  rmdir "$stage"
+}
+
+# Renames the program and signs the app, in the staging folder.
+sign_staged_app() {
+  local copy="$1" program
   find "$copy" -depth -name '* [0-9]*' -exec rm -rf {} +
   program="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$copy/Contents/Info.plist")" || return 1
   if [[ "$program" != "Hoverboard" ]]; then
     mv "$copy/Contents/MacOS/$program" "$copy/Contents/MacOS/Hoverboard" || return 1
     /usr/libexec/PlistBuddy -c 'Set :CFBundleExecutable Hoverboard' "$copy/Contents/Info.plist" || return 1
   fi
-  xattr -cr "$copy" && codesign --force --sign - "$copy" && codesign --verify --deep --strict "$copy" || return 1
-  mv "$copy" "$app" && rmdir "$stage"
+  xattr -cr "$copy" && codesign --force --sign - "$copy" && codesign --verify --deep --strict "$copy"
 }
 
 build() {

@@ -183,7 +183,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.UnityTechnologies.URPBlank
-    Standalone: com.Unity-Technologies.URP-Blank
+    Standalone: com.dev.hoverboard
     iPhone: com.Unity-Technologies.URP-Blank
   buildNumber:
     Standalone: 0
@@ -275,7 +275,7 @@ PlayerSettings:
   shaderPrecisionModel: 0
   clonedFromGUID: 3c72c65a16f0acb438eed22b8b16c24a
   templatePackageId: com.unity.template.urp-blank@17.3.2
-  templateDefaultScene: Assets/Scenes/SampleScene.unity
+  templateDefaultScene: 
   useCustomMainManifest: 0
   useCustomLauncherManifest: 0
   useCustomMainGradleTemplate: 0

@@ -30,8 +30,10 @@ namespace Hoverboard.Game.Race
         /// <summary>Raised once per race, on the first frame it has a result.</summary>
         public event Action<RaceResult> RaceFinished;
 
-        /// <summary>How far the frame is between the last tick and the next, as drawn.</summary>
-        /// <summary>Once the race is over nothing moves, so the last tick is drawn as it is.</summary>
+        /// <summary>
+        /// How far the frame is between the last tick and the next, as drawn. Once the race is
+        /// over nothing moves, so the last tick is drawn as it is.
+        /// </summary>
         public float InterpolationAlpha => Sim == null ? 0f : Sim.Result != null ? 1f : _clock.Alpha;
 
         /// <summary>Where the local player's controls come from: set it to a PlayerInputReader's latch.</summary>

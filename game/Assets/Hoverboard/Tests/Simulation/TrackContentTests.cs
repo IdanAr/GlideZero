@@ -328,6 +328,20 @@ namespace Hoverboard.Simulation.Tests
             }
         }
 
+        /// <summary>The medals are the reference driver's time times 1.03, 1.10 and 1.20.</summary>
+        [TestCaseSource(nameof(TrackIds))]
+        public void MedalSeconds_FollowTheReferenceDriversTime(string id)
+        {
+            var t = Track(id);
+            var reference = Reference(t).Seconds;
+            var factors = new[] { 1.03f, 1.10f, 1.20f };
+            for (var i = 0; i < factors.Length; i++)
+            {
+                TestContext.WriteLine($"{id} medal {i}: set {t.MedalSeconds[i]:F2} s, reference x {factors[i]} = {reference * factors[i]:F2} s");
+                Assert.AreEqual(reference * factors[i], t.MedalSeconds[i], 0.3f, $"medal {i}");
+            }
+        }
+
         [TestCaseSource(nameof(TrackIds))]
         public void MedalSeconds_GoldLessThanSilverLessThanBronze(string id)
         {
