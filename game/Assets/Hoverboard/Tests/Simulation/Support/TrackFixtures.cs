@@ -14,7 +14,7 @@ namespace Hoverboard.Simulation.Tests
         /// Two 200 m straights joined by two right-turning semicircles of radius 40 m.
         /// Starts at the origin heading +Z.
         /// </summary>
-        public static TrackDefinition TestOval(bool withShortcut = false)
+        public static TrackDefinition TestOval(bool withShortcut = false, bool withBoostPad = false)
         {
             var points = new List<Vector3>();
             var straightSteps = (int)(OvalStraight / PointSpacing);
@@ -46,7 +46,7 @@ namespace Hoverboard.Simulation.Tests
             return new TrackDefinition(
                 "test-oval", "Test Oval", false, main, 3,
                 new[] { new Ramp(104f, 110f, 25f) },
-                new BoostPad[0],
+                withBoostPad ? new[] { new BoostPad(30f, 4f, -2f, 2f) } : new BoostPad[0],
                 new ItemBoxSlot[0],
                 shortcuts,
                 new[] { 110f, 125f, 140f });

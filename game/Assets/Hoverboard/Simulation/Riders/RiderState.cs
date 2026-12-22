@@ -6,9 +6,23 @@ namespace Hoverboard.Simulation
         None = 0,
     }
 
-    /// <summary>A trick in progress. Empty until tricks are simulated.</summary>
+    /// <summary>The trick a rider is attempting on the current jump, if any.</summary>
     public struct TrickAttempt
     {
+        public bool WindowOpen;
+        /// <summary>Seconds the window stays open once airborne.</summary>
+        public float WindowAfterLaunchLeft;
+        /// <summary>The trick key pressed, or -1 for none.</summary>
+        public sbyte Slot;
+        public byte Taps;
+        public bool Performing;
+        /// <summary>Index into the trick catalog. Meaningful only when Slot isn't -1.</summary>
+        public int TrickIndex;
+        public bool IsBig;
+        public float Duration;
+        public float Elapsed;
+
+        public static TrickAttempt None => new TrickAttempt { Slot = -1 };
     }
 
     /// <summary>
@@ -64,6 +78,7 @@ namespace Hoverboard.Simulation
                 Progress = -distanceBehindLine,
                 FinishTick = -1,
                 HighestLapIndex = 0,
+                Trick = TrickAttempt.None,
             };
         }
     }

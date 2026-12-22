@@ -12,7 +12,6 @@ namespace Hoverboard.Simulation
         const float WobbleSteerFactor = 0.5f;
         const float HardWallImpact = 10f;
         const float MinArcScale = 0.2f;
-        const float TimerEpsilon = 1e-4f;
 
         public static MotorEvents Step(ref RiderState r, in RiderInput input, in RiderTuning tune,
             TuningSet t, TrackDefinition track, float dt)
@@ -36,9 +35,9 @@ namespace Hoverboard.Simulation
                     events |= Advance(ref r, t, track, curvature, dt);
             }
 
-            r.CrashTimer = MathF.Max(0f, r.CrashTimer - dt);
-            r.WobbleTimer = MathF.Max(0f, r.WobbleTimer - dt);
-            r.SpinTimer = MathF.Max(0f, r.SpinTimer - dt);
+            r.CrashTimer = SimConstants.CountDown(r.CrashTimer, dt);
+            r.WobbleTimer = SimConstants.CountDown(r.WobbleTimer, dt);
+            r.SpinTimer = SimConstants.CountDown(r.SpinTimer, dt);
             return events;
         }
 
@@ -97,6 +96,10 @@ namespace Hoverboard.Simulation
                 r.RespawnTimer = t.FallRespawnSeconds;
                 r.Speed = 0f;
                 r.LateralVelocity = 0f;
+                // A fall ends any jump, and the trick with it.
+                r.Airborne = false;
+                r.VerticalVelocity = 0f;
+                r.Trick = TrickAttempt.None;
                 return MotorEvents.FellOff;
             }
 
@@ -151,6 +154,8 @@ namespace Hoverboard.Simulation
             var before = track.MainEquivalentS(r.PathId, r.S);
             var from = r.S;
             var to = from + Travel(in r, curvature, dt);
+            // Found before the move, which may change path: only a move from the main path counts.
+            var ramp = r.PathId == 0 && !r.Airborne ? LipCrossed(track, from, to) : -1;
 
             if (r.PathId == 0)
             {
@@ -188,17 +193,60 @@ namespace Hoverboard.Simulation
                 }
             }
 
-            // Vertical movement comes with jumps; until then riders follow the ground.
-            r.Height = track.GroundHeight(r.PathId, r.S);
+            events |= MoveVertically(ref r, t, track, ramp, dt);
             AddProgress(ref r, track, before);
             return events;
+        }
+
+        /// <summary>The index of the ramp whose lip this move passes going forward, or -1.</summary>
+        static int LipCrossed(TrackDefinition track, float from, float to)
+        {
+            for (var i = 0; i < track.Ramps.Count; i++)
+            {
+                var lip = track.Ramps[i].SLip;
+                // The move isn't wrapped yet, so a lip just past the line is one lap further on.
+                if (track.Main.Closed && lip <= from) lip += track.LapLength;
+                if (from < lip && lip <= to) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Follows the ground, leaves it at a lip, or flies and lands.</summary>
+        static MotorEvents MoveVertically(ref RiderState r, TuningSet t, TrackDefinition track,
+            int ramp, float dt)
+        {
+            // A move that also goes through a shortcut's gate leaves the ramp behind.
+            if (ramp >= 0 && r.PathId == 0)
+            {
+                var launch = track.Ramps[ramp];
+                r.Airborne = true;
+                r.Height = launch.LipHeight;
+                r.VerticalVelocity = r.Speed * MathF.Sin(launch.LaunchAngleDeg * MathF.PI / 180f);
+                return MotorEvents.Launched;
+            }
+
+            var ground = track.GroundHeight(r.PathId, r.S);
+            if (!r.Airborne)
+            {
+                r.Height = ground;
+                return MotorEvents.None;
+            }
+
+            r.Height += r.VerticalVelocity * dt;
+            r.VerticalVelocity -= t.Gravity * dt;
+            if (r.Height > ground || r.VerticalVelocity >= 0f) return MotorEvents.None;
+
+            r.Airborne = false;
+            r.Height = ground;
+            r.VerticalVelocity = 0f;
+            return MotorEvents.Landed;
         }
 
         static MotorEvents CountDownRespawn(ref RiderState r, TuningSet t, TrackDefinition track,
             float dt)
         {
             r.RespawnTimer -= dt;
-            if (r.RespawnTimer > TimerEpsilon) return MotorEvents.None;
+            if (r.RespawnTimer > SimConstants.TimerEpsilon) return MotorEvents.None;
 
             var shortcut = track.Shortcuts[r.PathId - 1];
             var before = track.MainEquivalentS(r.PathId, r.S);
