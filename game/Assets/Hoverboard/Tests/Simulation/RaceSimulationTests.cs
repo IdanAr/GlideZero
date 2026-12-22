@@ -338,6 +338,57 @@ namespace Hoverboard.Simulation.Tests
             for (var i = 0; i < 3; i++) Assert.AreEqual(0f, sim.Rider(i).Lateral, $"rider {i}");
         }
 
+        /// <summary>Rider 1 runs into the back of rider 0, who is just short of s.</summary>
+        static RaceSimulation RearEnd(TrackDefinition track, float s, float lateral)
+        {
+            var sim = Started(RaceHarness.Config(2, track: track));
+            Place(sim, 0, s - 0.3f, lateral);
+            Place(sim, 1, s - 1f, lateral);
+            sim.EditRider(0).Speed = 10f;
+            sim.EditRider(1).Speed = 10f;
+            return sim;
+        }
+
+        [Test]
+        public void Bump_AtRampLip_DoesNotCancelJump()
+        {
+            var track = TrackFixtures.TestOval();
+            var sim = RearEnd(track, track.Ramps[0].SLip, 0f);
+            var inputs = All(sim, RiderInput.Neutral);
+            inputs[0].TrickSlot = 2;
+            inputs[0].TrickTaps = 1;
+
+            var events = new List<SimEvent>();
+            for (var n = 0; n < 3; n++)
+            {
+                sim.Step(inputs);
+                events.AddRange(sim.EventsThisTick);
+                inputs = All(sim, RiderInput.Neutral);
+            }
+
+            CollectionAssert.Contains(events, new SimEvent(SimEventType.Launched, 0));
+            var trick = sim.Rider(0).Trick;
+            Assert.IsTrue(trick.Performing);
+            Assert.AreEqual(2, trick.TrickIndex);
+        }
+
+        [Test]
+        public void Bump_AtShortcutEntry_DoesNotSkipGate()
+        {
+            var track = TrackFixtures.TestOval(withShortcut: true);
+            var sim = RearEnd(track, track.Shortcuts[0].EntryS, 5f);
+
+            var events = new List<SimEvent>();
+            for (var n = 0; n < 3; n++)
+            {
+                sim.Step(All(sim, RiderInput.Neutral));
+                events.AddRange(sim.EventsThisTick);
+            }
+
+            CollectionAssert.Contains(events, new SimEvent(SimEventType.EnteredShortcut, 0));
+            Assert.AreEqual(1, sim.Rider(0).PathId);
+        }
+
         [Test]
         public void FinishedRider_CoastsAtHalfThrottle_AndIgnoresInput()
         {

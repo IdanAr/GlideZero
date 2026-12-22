@@ -14,6 +14,8 @@ namespace Hoverboard.Simulation
         const float FinishedThrottle = 0.5f;
         const float FinishedSteerDamping = 0.5f;
         const float BumpLateralSpeed = 2f;
+        /// <summary>How far short of a ramp lip or a shortcut mouth a bump leaves a rider.</summary>
+        const float BumpStopShort = 0.01f;
 
         readonly TrackDefinition _track;
         readonly TuningSet _t;
@@ -303,6 +305,7 @@ namespace Hoverboard.Simulation
         void Shove(ref RiderState r, float along, float across)
         {
             r.Lateral += across;
+            if (r.PathId == 0 && !r.Airborne) along = StopShortOfFeatures(r.S, along);
             if (along == 0f) return;
 
             var before = _track.MainEquivalentS(r.PathId, r.S);
@@ -310,6 +313,32 @@ namespace Hoverboard.Simulation
             r.S = r.PathId == 0 ? _track.Main.Wrap(r.S + along) : MathF.Max(0f, r.S + along);
             RiderMotor.AddProgress(ref r, _track, before);
             if (!r.Airborne) r.Height = _track.GroundHeight(r.PathId, r.S);
+        }
+
+        /// <summary>
+        /// The motor only launches a rider, or lets them into a shortcut, when its own move
+        /// crosses the lip or the mouth. So a bump stops short of both and leaves that to it.
+        /// </summary>
+        float StopShortOfFeatures(float s, float along)
+        {
+            for (var i = 0; i < _track.Ramps.Count; i++)
+                along = StopShort(s, along, _track.Ramps[i].SLip);
+            for (var i = 0; i < _track.Shortcuts.Count; i++)
+                along = StopShort(s, along, _track.Shortcuts[i].EntryS);
+            return along;
+        }
+
+        /// <summary>A push along the main path, cut so that it doesn't carry s across the feature.</summary>
+        float StopShort(float s, float along, float feature)
+        {
+            if (along > 0f)
+            {
+                var ahead = _track.Main.Wrap(feature - s);
+                return ahead > 0f && ahead <= along ? MathF.Max(0f, ahead - BumpStopShort) : along;
+            }
+
+            var behind = _track.Main.Wrap(s - feature);
+            return behind < -along ? -MathF.Max(0f, behind - BumpStopShort) : along;
         }
 
         void CountLapsAndFinishes()
