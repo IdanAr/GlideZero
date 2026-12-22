@@ -115,7 +115,8 @@ namespace Hoverboard.Simulation
                     return MotorEvents.None;
                 }
 
-                // Only the hit that starts a contact costs speed; leaning on a wall is free.
+                // The hit that starts a contact costs speed; leaning on the wall costs only
+                // the scrape below.
                 if (!r.WallContact)
                 {
                     events = MotorEvents.WallHit;
@@ -127,6 +128,8 @@ namespace Hoverboard.Simulation
             }
 
             r.WallContact = MathF.Abs(r.Lateral) >= limit;
+            if (r.WallContact && t.WallScrapeDecel > 0f && r.Speed > 0f)
+                r.Speed = MathF.Max(0f, r.Speed - t.WallScrapeDecel * dt);
             return events;
         }
 

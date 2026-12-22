@@ -94,6 +94,7 @@ namespace Hoverboard.Game.UI
             t.CrashSpeedFactor = Slider(ref y, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f);
             t.Gravity = Slider(ref y, "Gravity", t.Gravity, 10f, 40f);
             t.TakeoffWindowBefore = Slider(ref y, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f);
+            t.WallScrapeDecel = Slider(ref y, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f);
             y += 10f;
 
             if (_ui.Button(new Rect(Margin, y, Inner, 56f),

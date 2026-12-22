@@ -26,6 +26,11 @@ namespace Hoverboard.Simulation
 
         // Walls and bumps
         public float WallSpeedLossAtHardHit = 0.15f;
+        /// <summary>
+        /// m/s² taken off a rider's forward speed on every tick of wall contact, on top of
+        /// the hit that starts it; never below 0. 0 makes leaning on a wall free.
+        /// </summary>
+        public float WallScrapeDecel = 0f;
         public float RiderHalfWidth = 0.5f;
         public float BumpRadius = 0.8f;
 

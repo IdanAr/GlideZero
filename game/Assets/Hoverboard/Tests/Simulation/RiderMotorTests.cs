@@ -116,6 +116,43 @@ namespace Hoverboard.Simulation.Tests
             Assert.AreEqual(1, hits);
         }
 
+        [Test]
+        public void LeaningOnWall_WithScrape_EndsSlowerThanWithout()
+        {
+            var free = Rider(speed: 20f);
+            for (var i = 0; i < 120; i++) Step(ref free, _oval, Input(steer: 1f, throttle: 1f));
+
+            _t.WallScrapeDecel = 12f;
+            var scraped = Rider(speed: 20f);
+            var hits = 0;
+            for (var i = 0; i < 120; i++)
+                if ((Step(ref scraped, _oval, Input(steer: 1f, throttle: 1f)) & MotorEvents.WallHit) != 0) hits++;
+
+            TestContext.WriteLine($"after 2 s on the wall: {free.Speed} m/s free, {scraped.Speed} m/s scraping");
+            Assert.IsTrue(scraped.WallContact);
+            Assert.AreEqual(1, hits);
+            Assert.Less(scraped.Speed, free.Speed - 1f);
+        }
+
+        [Test]
+        public void WallScrape_NeverTakesSpeedBelowZero()
+        {
+            _t.WallScrapeDecel = 20f;
+            var r = Rider(lateral: 7.5f, speed: 3f);
+
+            for (var i = 0; i < 120; i++)
+            {
+                Step(ref r, _oval, Input(steer: 1f));
+                Assert.GreaterOrEqual(r.Speed, 0f);
+            }
+
+            Assert.IsTrue(r.WallContact);
+            Assert.AreEqual(0f, r.Speed);
+        }
+
+        [Test]
+        public void WallScrape_IsOffByDefault() => Assert.AreEqual(0f, new TuningSet().WallScrapeDecel);
+
         [TestCase(10f, 0.85f)]
         [TestCase(2f, 0.97f)]
         public void HardWallImpact_Loses15Percent_GentleLosesLess(float impact, float factor)
