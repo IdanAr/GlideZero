@@ -200,6 +200,45 @@ namespace Hoverboard.Game.Tests
         }
 
         [TestCaseSource(nameof(TrackIds))]
+        public void RampWedge_FacesPointOutward(string id)
+        {
+            var track = Track(id);
+            var view = Build(track);
+
+            for (var i = 0; i < track.Ramps.Count; i++)
+            {
+                var ramp = track.Ramps[i];
+                var lip = MainPoint(track, ramp.SLip, 0f);
+                var forward = SimToUnity.ToUnity(track.Main.Sample(ramp.SLip).Forward);
+                var mesh = Child(view, "Ramps").GetChild(i).GetComponent<MeshFilter>().sharedMesh;
+                var vertices = mesh.vertices;
+                var triangles = mesh.triangles;
+                var centroid = vertices.Aggregate(Vector3.zero, (sum, v) => sum + v) / vertices.Length;
+                var lipTriangles = 0;
+
+                for (var t = 0; t < triangles.Length; t += 3)
+                {
+                    var a = vertices[triangles[t]];
+                    var b = vertices[triangles[t + 1]];
+                    var c = vertices[triangles[t + 2]];
+                    var area = Vector3.Cross(b - a, c - a);
+                    // The sides taper to nothing at the foot of the ramp.
+                    if (area.magnitude < 0.001f) continue;
+
+                    var normal = area.normalized;
+                    Assert.Greater(Vector3.Dot(normal, (a + b + c) / 3f - centroid), 0f,
+                        $"ramp {i}, triangle {t / 3} faces inward");
+
+                    if (new[] { a, b, c }.Any(v => Mathf.Abs(Vector3.Dot(v - lip, forward)) > 0.1f)) continue;
+                    lipTriangles++;
+                    Assert.Greater(Vector3.Dot(normal, forward), 0.9f, $"ramp {i} lip face");
+                }
+
+                Assert.AreEqual(2, lipTriangles, $"ramp {i} lip face");
+            }
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
         public void SetBoxActive_TogglesOnlyThatSlot(string id)
         {
             var track = Track(id);

@@ -187,7 +187,8 @@ namespace Hoverboard.Game.Views
 
                     var (footLeft, footRight) = Across(track.Main, ramp.SLip, 0f);
                     var (topLeft, topRight) = Top(ramp.SLip);
-                    mesh.Quad(footLeft, footRight, topLeft, topRight);
+                    // The lip face looks down the track, at the landing side.
+                    mesh.Quad(topLeft, topRight, footLeft, footRight);
                 });
             }
         }

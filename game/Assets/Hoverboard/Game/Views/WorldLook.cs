@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -92,29 +93,28 @@ namespace Hoverboard.Game.Views
         void ApplyBloom()
         {
             var existing = GameObject.Find(VolumeName);
-            var volume = existing != null
-                ? existing.GetComponent<Volume>()
-                : new GameObject(VolumeName).AddComponent<Volume>();
-            volume.isGlobal = true;
-
-            if (volume.sharedProfile == null)
-                volume.sharedProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            var volume = existing != null ? existing.GetComponent<Volume>() : CreateVolume();
             if (!volume.sharedProfile.TryGet<Bloom>(out var bloom))
-                bloom = volume.sharedProfile.Add<Bloom>();
+                throw new InvalidOperationException($"{VolumeName} has no Bloom.");
             bloom.threshold.Override(BloomThreshold);
             bloom.intensity.Override(BloomIntensity);
         }
 
-        static void RemoveBloom()
+        /// <summary>The object owns its profile and Bloom, so they go when it does.</summary>
+        static Volume CreateVolume()
         {
-            var existing = GameObject.Find(VolumeName);
-            if (existing == null) return;
+            var go = new GameObject(VolumeName);
+            var assets = go.AddComponent<GeneratedAssets>();
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            assets.Own(profile.Add<Bloom>());
+            assets.Own(profile);
 
-            var profile = existing.GetComponent<Volume>().sharedProfile;
-            ViewMaterials.Destroy(existing);
-            if (profile == null) return;
-            foreach (var component in profile.components) ViewMaterials.Destroy(component);
-            ViewMaterials.Destroy(profile);
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+            return volume;
         }
+
+        static void RemoveBloom() => ViewMaterials.Destroy(GameObject.Find(VolumeName));
     }
 }

@@ -74,6 +74,23 @@ namespace Hoverboard.Game.Tests
             Assert.IsFalse(cam.GetUniversalAdditionalCameraData().renderPostProcessing);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void BloomAssets_GoWithTheirVolume(bool byApplyingDay)
+        {
+            var (cam, sun) = Scene();
+            _made.Add(WorldLook.Night()).ApplyToScene(cam, sun);
+            var volume = GameObject.Find(VolumeName);
+            var profile = volume.GetComponent<Volume>().sharedProfile;
+            Assert.IsTrue(profile.TryGet<Bloom>(out var bloom));
+
+            if (byApplyingDay) _made.Add(WorldLook.Day()).ApplyToScene(cam, sun);
+            else Object.DestroyImmediate(volume);
+
+            Assert.IsTrue(profile == null, "the profile outlived its volume");
+            Assert.IsTrue(bloom == null, "the bloom outlived its volume");
+        }
+
         [Test]
         public void ApplyToScene_PaintsTheSkyAndSetsTheSun()
         {
