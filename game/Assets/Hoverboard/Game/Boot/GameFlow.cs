@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using Hoverboard.Game.Persistence;
+using Hoverboard.Simulation;
+
+namespace Hoverboard.Game.Boot
+{
+    public enum GameScreen
+    {
+        MainMenu,
+        Loadout,
+        Racing,
+        Paused,
+        Results,
+    }
+
+    /// <summary>
+    /// Which screen the game is on, what was chosen, and the race config those choices
+    /// make. It touches no scene, and no files but through the medal store it is given.
+    /// </summary>
+    public sealed class GameFlow
+    {
+        const int LoadoutSize = 4;
+        const int BotCount = 5;
+        const int PlayerRider = 0;
+
+        static readonly int[] DefaultLoadout = { 0, 1, 2, 4 };
+
+        readonly MedalStore _medals;
+        readonly List<int> _picks = new List<int>(DefaultLoadout);
+
+        /// <param name="medals">Where Time Attack records go; null to keep none.</param>
+        public GameFlow(MedalStore medals = null) => _medals = medals;
+
+        public GameScreen Current { get; private set; } = GameScreen.MainMenu;
+        public TrackDefinition Track { get; private set; }
+        public RaceMode Mode { get; private set; }
+        public BotDifficulty BotLevel { get; private set; } = BotDifficulty.Normal;
+
+        public TrickCatalog Tricks { get; } = TrickCatalog.Default;
+
+        /// <summary>A copy of the picked tricks, in trick key order.</summary>
+        public int[] Loadout => _picks.ToArray();
+        public BoardDefinition Board { get; set; } = Boards.Allround;
+        /// <summary>0 to 2.</summary>
+        public int Outfit { get; set; }
+        public bool CanConfirmLoadout => Tricks.ValidateLoadout(Loadout);
+
+        // The debug panel's inputs. Each applies to the next config built.
+        public RiderStats PlayerStats { get; set; }
+        public bool BotsUseMyStats { get; set; }
+        public TuningSet Tuning { get; set; } = new TuningSet();
+
+        /// <summary>How the last race ended; null while one is on.</summary>
+        public RaceResult Result { get; private set; }
+        /// <summary>The medal the last race earned: Time Attack only.</summary>
+        public Medal EarnedMedal { get; private set; }
+        /// <summary>The last race set a new best time.</summary>
+        public bool NewBest { get; private set; }
+
+        public void ChooseRace(TrackDefinition t, RaceMode m, BotDifficulty level)
+        {
+            Require(GameScreen.MainMenu);
+            Track = t ?? throw new ArgumentNullException(nameof(t));
+            Mode = m;
+            BotLevel = level;
+            Current = GameScreen.Loadout;
+        }
+
+        /// <summary>Drops a picked trick, or picks it for the next free key.</summary>
+        public void ToggleTrick(int catalogIndex)
+        {
+            Require(GameScreen.Loadout);
+            if (catalogIndex < 0 || catalogIndex >= Tricks.All.Count)
+                throw new ArgumentOutOfRangeException(nameof(catalogIndex));
+            if (!_picks.Remove(catalogIndex) && _picks.Count < LoadoutSize) _picks.Add(catalogIndex);
+        }
+
+        public RaceConfig ConfirmLoadout(uint seed)
+        {
+            Require(GameScreen.Loadout);
+            if (!CanConfirmLoadout)
+                throw new InvalidOperationException("Pick four different tricks first.");
+            return StartRace(seed);
+        }
+
+        /// <summary>Does nothing outside a race.</summary>
+        public void TogglePause()
+        {
+            if (Current == GameScreen.Racing) Current = GameScreen.Paused;
+            else if (Current == GameScreen.Paused) Current = GameScreen.Racing;
+        }
+
+        public void RaceEnded(RaceResult r)
+        {
+            if (r == null) throw new ArgumentNullException(nameof(r));
+            // Paused too: the race can end in the very frame the pause was pressed.
+            Require(GameScreen.Racing, GameScreen.Paused);
+            Result = r;
+            Current = GameScreen.Results;
+            if (Mode == RaceMode.TimeAttack) Record(r);
+        }
+
+        /// <summary>The chosen race again, from any screen of a race.</summary>
+        public RaceConfig Restart(uint seed)
+        {
+            if (Current == GameScreen.MainMenu || Current == GameScreen.Loadout)
+                throw new InvalidOperationException($"No race to restart on the {Current} screen.");
+            return StartRace(seed);
+        }
+
+        public void BackToMenu() => Current = GameScreen.MainMenu;
+
+        void Record(RaceResult result)
+        {
+            foreach (var row in result.Order)
+            {
+                if (row.Rider != PlayerRider || row.Dnf) continue;
+                EarnedMedal = MedalRules.Evaluate(row.Seconds, Track.MedalSeconds);
+                NewBest = _medals != null && _medals.Record(Track.Id, row.Seconds, EarnedMedal);
+            }
+        }
+
+        RaceConfig StartRace(uint seed)
+        {
+            var riders = new List<RiderEntry>
+            {
+                new RiderEntry
+                {
+                    Name = "You",
+                    Stats = PlayerStats,
+                    Board = Board,
+                    Loadout = Loadout,
+                    Outfit = Outfit,
+                },
+            };
+            if (Mode == RaceMode.Solo)
+                for (var i = 1; i <= BotCount; i++)
+                    riders.Add(new RiderEntry
+                    {
+                        Name = $"Bot {i}",
+                        Stats = BotsUseMyStats ? PlayerStats : default,
+                        Board = Boards.Allround,
+                        Loadout = (int[])DefaultLoadout.Clone(),
+                        IsBot = true,
+                        Difficulty = BotLevel,
+                        Outfit = i % 3,
+                    });
+
+            Result = null;
+            EarnedMedal = Medal.None;
+            NewBest = false;
+            Current = GameScreen.Racing;
+            return new RaceConfig
+            {
+                Track = Track,
+                Mode = Mode,
+                Riders = riders,
+                Seed = seed,
+                Tuning = Tuning.Clone(),
+                Tricks = Tricks,
+            };
+        }
+
+        void Require(GameScreen screen, GameScreen? or = null)
+        {
+            if (Current != screen && Current != or)
+                throw new InvalidOperationException($"Not possible on the {Current} screen.");
+        }
+    }
+}

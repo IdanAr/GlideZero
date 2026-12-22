@@ -89,6 +89,9 @@ namespace Hoverboard.Game.Race
             Render(0f);
         }
 
+        /// <summary>Takes the race off the track, leaving no Sim until the next Begin.</summary>
+        public void End() => TearDown();
+
         /// <summary>The rider's state before the last tick.</summary>
         public RiderState PreviousState(int i) => _previous[i];
 

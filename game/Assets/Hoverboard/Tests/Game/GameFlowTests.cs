@@ -1,0 +1,200 @@
+using System;
+using System.IO;
+using System.Linq;
+using Hoverboard.Game.Boot;
+using Hoverboard.Game.Persistence;
+using Hoverboard.Simulation;
+using NUnit.Framework;
+
+namespace Hoverboard.Game.Tests
+{
+    public class GameFlowTests
+    {
+        static GameFlow AtLoadout(RaceMode mode = RaceMode.Solo, BotDifficulty level = BotDifficulty.Normal,
+            GameFlow flow = null)
+        {
+            flow = flow ?? new GameFlow();
+            flow.ChooseRace(TrackLibrary.SkyPark(), mode, level);
+            return flow;
+        }
+
+        static RaceResult Finish(float seconds, bool dnf = false) =>
+            new RaceResult(new[] { new RiderResult(0, dnf, dnf ? 0f : seconds, 100f) });
+
+        [Test]
+        public void Flow_MenuToLoadoutToRacingToResultsToMenu()
+        {
+            var flow = new GameFlow();
+            Assert.AreEqual(GameScreen.MainMenu, flow.Current);
+
+            var track = TrackLibrary.NeonDistrict();
+            flow.ChooseRace(track, RaceMode.TimeAttack, BotDifficulty.Hard);
+            Assert.AreEqual(GameScreen.Loadout, flow.Current);
+            Assert.AreSame(track, flow.Track);
+            Assert.AreEqual(RaceMode.TimeAttack, flow.Mode);
+            Assert.AreEqual(BotDifficulty.Hard, flow.BotLevel);
+
+            flow.ConfirmLoadout(1);
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+
+            flow.TogglePause();
+            Assert.AreEqual(GameScreen.Paused, flow.Current);
+            flow.TogglePause();
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+
+            flow.RaceEnded(Finish(100f));
+            Assert.AreEqual(GameScreen.Results, flow.Current);
+            flow.TogglePause();
+            Assert.AreEqual(GameScreen.Results, flow.Current, "only a race pauses");
+
+            flow.BackToMenu();
+            Assert.AreEqual(GameScreen.MainMenu, flow.Current);
+        }
+
+        [Test]
+        public void Loadout_ConfirmDisabledUnlessFourDistinct()
+        {
+            var flow = AtLoadout();
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 4 }, flow.Loadout);
+            Assert.IsTrue(flow.CanConfirmLoadout);
+
+            flow.ToggleTrick(1);
+            CollectionAssert.AreEqual(new[] { 0, 2, 4 }, flow.Loadout);
+            Assert.IsFalse(flow.CanConfirmLoadout);
+            Assert.Throws<InvalidOperationException>(() => flow.ConfirmLoadout(1));
+            Assert.AreEqual(GameScreen.Loadout, flow.Current);
+
+            // Keys go in the order picked, and a fifth pick is ignored.
+            flow.ToggleTrick(7);
+            flow.ToggleTrick(6);
+            CollectionAssert.AreEqual(new[] { 0, 2, 4, 7 }, flow.Loadout);
+            Assert.IsTrue(flow.CanConfirmLoadout);
+        }
+
+        [Test]
+        public void Solo_ConfigHasPlayerPlusFiveBotsAtChosenLevel()
+        {
+            var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Hard);
+            flow.Board = Boards.Rocket;
+            flow.Outfit = 2;
+            var config = flow.ConfirmLoadout(9);
+
+            config.Validate();
+            Assert.AreEqual(9u, config.Seed);
+            Assert.AreEqual(6, config.Riders.Count);
+            var player = config.Riders[0];
+            Assert.IsFalse(player.IsBot);
+            Assert.AreSame(Boards.Rocket, player.Board);
+            Assert.AreEqual(2, player.Outfit);
+
+            for (var i = 1; i < 6; i++)
+            {
+                var bot = config.Riders[i];
+                Assert.IsTrue(bot.IsBot);
+                Assert.AreEqual($"Bot {i}", bot.Name);
+                Assert.AreEqual(BotDifficulty.Hard, bot.Difficulty);
+                Assert.AreSame(Boards.Allround, bot.Board);
+                CollectionAssert.AreEqual(new[] { 0, 1, 2, 4 }, bot.Loadout);
+                Assert.AreEqual(default(RiderStats), bot.Stats);
+            }
+        }
+
+        [Test]
+        public void TimeAttack_ConfigHasSinglePlayer()
+        {
+            var config = AtLoadout(RaceMode.TimeAttack).ConfirmLoadout(1);
+            config.Validate();
+            Assert.AreEqual(RaceMode.TimeAttack, config.Mode);
+            Assert.AreEqual(1, config.Riders.Count);
+            Assert.IsFalse(config.Riders[0].IsBot);
+        }
+
+        [Test]
+        public void Restart_SameTrackModeLoadout_NewSeed()
+        {
+            var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Easy);
+            flow.ToggleTrick(0);
+            flow.ToggleTrick(3);
+            var first = flow.ConfirmLoadout(1);
+            flow.TogglePause();
+
+            var second = flow.Restart(2);
+
+            Assert.AreEqual(GameScreen.Racing, flow.Current);
+            Assert.AreSame(first.Track, second.Track);
+            Assert.AreEqual(first.Mode, second.Mode);
+            Assert.AreEqual(BotDifficulty.Easy, second.Riders[1].Difficulty);
+            CollectionAssert.AreEqual(new[] { 1, 2, 4, 3 }, second.Riders[0].Loadout);
+            Assert.AreEqual(2u, second.Seed);
+        }
+
+        [Test]
+        public void PlayerStats_ApplyToNextConfigOnly()
+        {
+            var flow = AtLoadout(RaceMode.TimeAttack);
+            var first = flow.ConfirmLoadout(1);
+            var gravity = first.Tuning.Gravity;
+
+            flow.PlayerStats = RiderStats.Full;
+            flow.Tuning.Gravity = gravity + 5f;
+
+            Assert.AreEqual(default(RiderStats), first.Riders[0].Stats);
+            Assert.AreEqual(gravity, first.Tuning.Gravity);
+
+            var second = flow.Restart(2);
+            Assert.AreEqual(RiderStats.Full, second.Riders[0].Stats);
+            Assert.AreEqual(gravity + 5f, second.Tuning.Gravity);
+            Assert.AreNotSame(flow.Tuning, second.Tuning);
+        }
+
+        [Test]
+        public void BotsUseMyStats_CopiesPlayerStatsToBots()
+        {
+            var flow = AtLoadout();
+            flow.PlayerStats = RiderStats.Full;
+            flow.BotsUseMyStats = true;
+            var config = flow.ConfirmLoadout(1);
+            Assert.IsTrue(config.Riders.All(r => r.Stats.Equals(RiderStats.Full)));
+        }
+
+        [Test]
+        public void RaceEnded_TimeAttack_RecordsMedal_SoloAndDnfDoNot()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "hoverboard-flow-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var store = new MedalStore(Path.Combine(directory, "medals.json"));
+
+                var solo = AtLoadout(RaceMode.Solo, flow: new GameFlow(store));
+                solo.ConfirmLoadout(1);
+                solo.RaceEnded(Finish(100f));
+                Assert.IsNull(store.BestTime("skypark"));
+
+                var flow = AtLoadout(RaceMode.TimeAttack, flow: new GameFlow(store));
+                flow.ConfirmLoadout(1);
+                flow.RaceEnded(Finish(0f, dnf: true));
+                Assert.IsNull(store.BestTime("skypark"));
+                Assert.IsFalse(flow.NewBest);
+                Assert.AreEqual(Medal.None, flow.EarnedMedal);
+
+                flow.Restart(2);
+                flow.RaceEnded(Finish(100f));
+                Assert.IsTrue(flow.NewBest);
+                Assert.AreEqual(Medal.Gold, flow.EarnedMedal);
+                Assert.AreEqual(100f, store.BestTime("skypark"));
+                Assert.AreEqual(Medal.Gold, store.BestMedal("skypark"));
+
+                flow.Restart(3);
+                Assert.IsFalse(flow.NewBest);
+                flow.RaceEnded(Finish(125f));
+                Assert.IsFalse(flow.NewBest);
+                Assert.AreEqual(Medal.Bronze, flow.EarnedMedal);
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+    }
+}

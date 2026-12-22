@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Hoverboard.Game.Cameras;
+using Hoverboard.Game.Inputs;
+using Hoverboard.Game.Persistence;
+using Hoverboard.Game.Race;
+using Hoverboard.Game.UI;
+using Hoverboard.Game.Views;
+using Hoverboard.Simulation;
+using UnityEngine;
+
+namespace Hoverboard.Game.Boot
+{
+    /// <summary>
+    /// The one object of the Boot scene. It makes everything else, moves between the
+    /// screens and puts each race on the track.
+    /// </summary>
+    // After the input reader, so that a frame's presses are all in before they are acted
+    // on; before the race runner, so that a new or paused race starts from this frame.
+    [DefaultExecutionOrder(-50)]
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        const int LocalRider = 0;
+        // South is trick 1 and Confirm, so a press meant as a trick mustn't restart.
+        const float ResultsConfirmDelay = 0.75f;
+        static readonly Color MenuSky = new Color(0.08f, 0.1f, 0.2f);
+
+        string _medalPath;
+
+        Camera _camera;
+        Light _sun;
+        PlayerInputReader _reader;
+        RaceRunner _runner;
+        WorldLook _look;
+        TrackView _trackView;
+        RaceConfig _config;
+        UiKit _ui;
+        MainMenuScreen _menu;
+        LoadoutScreen _loadout;
+        Hud _hud;
+        PauseScreen _pause;
+        ResultsScreen _results;
+        Action _pending;
+        bool _confirmPressed;
+        bool _pausePressed;
+        float _resultsAt;
+        uint _seed;
+
+        public GameFlow Flow { get; private set; }
+        public RaceRunner Runner => _runner;
+
+        /// <summary>
+        /// Where records are kept. Set it before the object is first active to keep a
+        /// test away from the player's own file.
+        /// </summary>
+        public string MedalPath
+        {
+            get => _medalPath ?? Path.Combine(Application.persistentDataPath, "medals.json");
+            set => _medalPath = value;
+        }
+
+        void Awake()
+        {
+            var cameraObject = Child("Camera");
+            cameraObject.tag = "MainCamera";
+            _camera = cameraObject.AddComponent<Camera>();
+            _camera.clearFlags = CameraClearFlags.SolidColor;
+            _camera.backgroundColor = MenuSky;
+
+            _sun = Child("Sun").AddComponent<Light>();
+            _sun.type = LightType.Directional;
+            _sun.shadows = LightShadows.Soft;
+
+            _reader = Child("Input").AddComponent<PlayerInputReader>();
+            _runner = Child("Race").AddComponent<RaceRunner>();
+            _runner.Latch = _reader.Latch;
+            cameraObject.AddComponent<ChaseCamera>().Runner = _runner;
+
+            var medals = new MedalStore(MedalPath);
+            Flow = new GameFlow(medals);
+            _seed = unchecked((uint)Environment.TickCount);
+
+            _ui = new UiKit();
+            _menu = new MainMenuScreen(TrackLibrary.All, medals);
+            _menu.StartPressed += () => _pending = StartFromMenu;
+            _menu.QuitPressed += Application.Quit;
+            _loadout = new LoadoutScreen(Flow);
+            _loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
+            _loadout.BackPressed += () => _pending = BackToMenu;
+            _hud = new Hud(_runner, medals);
+            _pause = new PauseScreen();
+            _pause.ResumePressed += () => _pending = TogglePause;
+            _pause.RestartPressed += () => _pending = Restart;
+            _pause.MenuPressed += () => _pending = BackToMenu;
+            _results = new ResultsScreen();
+            _results.RestartPressed += () => _pending = Restart;
+            _results.MenuPressed += () => _pending = BackToMenu;
+
+            _runner.RaceFinished += OnRaceFinished;
+            _reader.ConfirmPressed += OnConfirm;
+            _reader.PausePressed += OnPause;
+        }
+
+        void OnDestroy()
+        {
+            Time.timeScale = 1f;
+            ClearTrack();
+            _ui?.Destroy();
+        }
+
+        void Update()
+        {
+            // Button clicks come from OnGUI and presses from input callbacks; both are
+            // acted on here, where objects can safely come and go.
+            var action = _pending;
+            _pending = null;
+            if (_pausePressed) action = TogglePause;
+            else if (_confirmPressed && action == null) action = DefaultAction();
+            _pausePressed = _confirmPressed = false;
+            action?.Invoke();
+
+            if (Flow.Current == GameScreen.Racing) _hud.Tick(Time.deltaTime);
+        }
+
+        void OnGUI()
+        {
+            if (Flow == null) return;
+            _ui.Begin();
+            switch (Flow.Current)
+            {
+                case GameScreen.MainMenu:
+                    _menu.Draw(_ui);
+                    break;
+                case GameScreen.Loadout:
+                    _loadout.Draw(_ui);
+                    break;
+                case GameScreen.Racing:
+                    _hud.Draw(_ui);
+                    break;
+                case GameScreen.Paused:
+                    _hud.Draw(_ui);
+                    _pause.Draw(_ui);
+                    break;
+                case GameScreen.Results:
+                    _results.Draw(_ui);
+                    break;
+            }
+        }
+
+        void OnConfirm()
+        {
+            // Judged by the screen at the time of the press: in a race it is a trick.
+            if (Flow.Current != GameScreen.Racing) _confirmPressed = true;
+        }
+
+        void OnPause() => _pausePressed = true;
+
+        Action DefaultAction()
+        {
+            switch (Flow.Current)
+            {
+                case GameScreen.MainMenu: return StartFromMenu;
+                case GameScreen.Loadout: return Flow.CanConfirmLoadout ? ConfirmLoadout : (Action)null;
+                case GameScreen.Paused: return TogglePause;
+                case GameScreen.Results:
+                    return Time.unscaledTime - _resultsAt >= ResultsConfirmDelay ? Restart : (Action)null;
+                default: return null;
+            }
+        }
+
+        void StartFromMenu() => Flow.ChooseRace(_menu.Track, _menu.Mode, _menu.BotLevel);
+
+        /// <summary>From the loadout screen onto the track.</summary>
+        public void ConfirmLoadout() => Race(Flow.ConfirmLoadout(NextSeed()));
+
+        /// <summary>The same race again, from the pause or results screen.</summary>
+        public void Restart() => Race(Flow.Restart(NextSeed()));
+
+        /// <summary>Pauses a race or resumes it; does nothing on other screens.</summary>
+        public void TogglePause()
+        {
+            var wasPaused = Flow.Current == GameScreen.Paused;
+            Flow.TogglePause();
+            Time.timeScale = Flow.Current == GameScreen.Paused ? 0f : 1f;
+            // What was pressed to get back isn't for the race.
+            if (wasPaused) _reader.Latch.Consume();
+        }
+
+        public void BackToMenu()
+        {
+            Flow.BackToMenu();
+            Time.timeScale = 1f;
+            _runner.End();
+            ClearTrack();
+            _camera.backgroundColor = MenuSky;
+            _menu.Refresh();
+        }
+
+        uint NextSeed() => unchecked(++_seed);
+
+        void Race(RaceConfig config)
+        {
+            Time.timeScale = 1f;
+            _config = config;
+            _runner.End();
+            ClearTrack();
+
+            _look = config.Track.IsNight ? WorldLook.Night() : WorldLook.Day();
+            _trackView = TrackMeshBuilder.Build(config.Track, _look);
+            _trackView.transform.SetParent(transform, false);
+            _look.ApplyToScene(_camera, _sun);
+
+            _runner.Begin(config, LocalRider, _trackView);
+            _reader.Latch.Consume();
+            _hud.Begin(config);
+        }
+
+        void ClearTrack()
+        {
+            // At once, as everywhere in the views, so nothing doomed is drawn or found.
+            if (_trackView != null) DestroyImmediate(_trackView.gameObject);
+            _trackView = null;
+            _look?.DestroyMaterials();
+            _look = null;
+        }
+
+        void OnRaceFinished(RaceResult result)
+        {
+            if (Flow.Current != GameScreen.Racing && Flow.Current != GameScreen.Paused) return;
+            Flow.RaceEnded(result);
+            Time.timeScale = 1f;
+            _results.Show(Flow, _config.Riders);
+            _resultsAt = Time.unscaledTime;
+        }
+
+        GameObject Child(string childName)
+        {
+            var child = new GameObject(childName);
+            child.transform.SetParent(transform, false);
+            return child;
+        }
+    }
+}
