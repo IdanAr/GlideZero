@@ -86,8 +86,8 @@ Common to every engine option, and therefore decided:
 ### 5.2 How the art gets made (proposal, within "AI plus Claude")
 
 1. **Style guide first:** one page covering body proportions, palette, outline thickness, level of detail and polygon budgets. Approved by the owner on a few test characters before anything is mass-produced.
-2. **Generate** riders, boards, clothing and props from text or reference images with AI 3D generators (Meshy, Tripo, or the owner's existing Higgsfield connector; the builder picks per asset after a test).
-3. **Clean up in Blender** through Blender MCP: retopology to budget, UVs, consistent scale. Riders get one shared humanoid skeleton so all animations (e.g. from Mixamo) work on every rider.
+2. **Generate** riders, boards, clothing and props from text or reference images with **Meshy, on the Premium plan (user, 2026-12-23)**. Its paid plans give private, customer-owned models with full commercial use. Claude drives it through Meshy's official MCP connector.
+3. **Clean up in Blender** with scripts run from the command line, so every step can be repeated and tested **(Claude's call; replaces Blender MCP)**: polygon budget, consistent scale, pivots and export. Riders get one shared humanoid skeleton, so every animation works on every rider.
 4. **One shared toon shader in Unity URP**, used by every model, so assets from different sources look like one game.
 5. **Clothing fits one body shape** and is swappable, because gear chasing is core.
 
@@ -183,7 +183,10 @@ Each later stage gets its own short design pass before it is planned.
 - **1a, feel:** riding, tricks, items, bots, camera and both track layouts built with simple stand-in shapes. Checkpoint: the owner plays it and judges whether riding is fun. Rework happens here, before any art time is spent.
 - **1b, art:** the style guide, the art pipeline (section 5.2), and real art replacing the stand-ins. Checkpoints: the owner approves the style guide's test characters, then the finished tracks.
 
-**Spending (open, decided at the start of 1b):** whether to pay for an AI 3D generator plan (Meshy or Tripo; check commercial-use terms first, including Higgsfield's) and the Apple Developer Program (US$99 a year, for a Mac build that opens with a double-click). Until it's bought, the Mac build opens with right-click → Open. How Windows builds get tested (a PC the owner has, a VM or a cloud machine) is settled when the first Windows build is due.
+**Spending (decided 2026-12-23):**
+- **Meshy Premium: yes (user).** The owner buys it. Credits reset every month and don't roll over, so it starts only when the first pictures are due, not while the tools are being built.
+- **Apple Developer Program: later (user).** Until then the Mac build opens with right-click → Open.
+- How Windows builds get tested (a PC the owner has, a VM or a cloud machine) is settled when the first Windows build is due.
 
 **Done when:**
 - A Windows build and a macOS build run (the Mac build from a double-click only if the Apple Developer Program has been bought; see Spending).
@@ -211,6 +214,33 @@ Each later stage gets its own short design pass before it is planned.
 - Which netcode library is used (Netcode for GameObjects, Netcode for Entities, FishNet or Mirror) is decided in stage 2's design pass. Stage 1 must not depend on any of them.
 
 **Left to the builder:** project and folder structure, Unity render settings within URP, audio and music (placeholder is fine), menus' look, test strategy (at least automated tests for the simulation), and how AI-generated assets are versioned (Git LFS or similar).
+
+### 7.1 Phase 1b in detail
+
+Decisions here are Claude's proposals unless marked **(user)**. The build plan is `docs/superpowers/plans/2026-12-23-stage-1b-art.md`.
+
+**What camera B means for the art.** The camera looks down at about 50°. At 1080p a rider is roughly 40-60 pixels tall, the horizon is never in view, and the road is visible for only about 40 m ahead of the rider. So:
+- Riders need big, simple shapes, strong colours on the head, shoulders and board, and a dark outline. Fine detail shows only in the menus, where the same models appear close up.
+- The ground beside the road, and the tops of things, matter more than sky or distant scenery.
+- Nothing tall may stand between camera B and the road, including when looking back.
+
+**Riders.** One body and one skeleton. An outfit is four separate pieces (head, top, legs, shoes), so pieces can be mixed when gear arrives in stage 3. In 1b the player still picks a whole outfit out of three. The three boards get clearly different shapes as well as colours. Each of the 8 tricks gets its own pose.
+
+**The world.** Both tracks belong to one theme park:
+- **Sky Park** is the park by day: rides, tents, balloons, gardens and a lake.
+- **Neon District** is the park's night quarter: arcades, food stalls, canals and lit rides. The layouts and names don't change.
+- Both shortcuts run over water on open planks. That shows at a glance why their edges have no walls and why a rider can fall.
+
+**Screens.** The stand-in menus and race display are replaced by a real, themed interface that works with mouse, keyboard and controller. The outfit and board screen shows the rider in 3D.
+
+**Sound.** Simple placeholder effects and one music loop per track, with volume settings. Final audio comes later.
+
+**Owner checkpoints**
+1. **Pictures:** the owner picks the art direction from drawn options, before any 3D is made.
+2. **Test characters:** two riders, a board and two props, shown inside the game by day and by night. Nothing is mass-produced until the owner approves them.
+3. **Finished tracks:** a playtest, including the question 1a could not answer: is it fun?
+
+**Steam.** AI-made art that ships must be declared on the store page, so the tool, prompt and licence behind every asset are recorded from the start.
 
 ## 8. Open questions to settle later
 
