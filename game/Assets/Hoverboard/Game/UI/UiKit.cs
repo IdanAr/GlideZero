@@ -13,7 +13,7 @@ namespace Hoverboard.Game.UI
         const float ReferenceHeight = 1080f;
 
         public static readonly Color Accent = new Color(0.1f, 0.85f, 1f);
-        static readonly Color PanelColor = new Color(0.03f, 0.02f, 0.08f, 0.82f);
+        static readonly Color PanelColor = new Color(0.03f, 0.02f, 0.08f, 0.99f);
 
         Texture2D _white;
         GUIStyle _text;
@@ -47,6 +47,15 @@ namespace Hoverboard.Game.UI
             GUI.color = previous;
         }
 
+        void Frame(Rect area, float width, Color color)
+        {
+            var across = area.width + 2f * width;
+            Fill(new Rect(area.x - width, area.y - width, across, width), color);
+            Fill(new Rect(area.x - width, area.yMax, across, width), color);
+            Fill(new Rect(area.x - width, area.y, width, area.height), color);
+            Fill(new Rect(area.xMax, area.y, width, area.height), color);
+        }
+
         public void Panel(Rect area) => Fill(area, PanelColor);
 
         public void Label(Rect area, string text, int size, TextAnchor anchor = TextAnchor.MiddleLeft,
@@ -60,9 +69,11 @@ namespace Hoverboard.Game.UI
 
         public bool Button(Rect area, string text, bool selected = false, int size = 30)
         {
-            if (selected) Fill(new Rect(area.x - 5f, area.y - 5f, area.width + 10f, area.height + 10f), Accent);
             _button.fontSize = size;
-            return GUI.Button(area, text, _button);
+            var pressed = GUI.Button(area, text, _button);
+            // A frame rather than a fill, which would wash out the button's own text.
+            if (selected) Frame(area, 5f, Accent);
+            return pressed;
         }
 
         public void Destroy()

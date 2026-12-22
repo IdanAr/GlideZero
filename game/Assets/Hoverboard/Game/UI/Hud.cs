@@ -73,7 +73,7 @@ namespace Hoverboard.Game.UI
             var countdown = HudMath.CountdownText(sim.Tick,
                 Mathf.RoundToInt(config.Tuning.CountdownSeconds * SimConstants.TickRate));
             if (countdown != null)
-                ui.Label(new Rect(centre - 400f, ui.Height * 0.22f, 800f, 200f), countdown, 160,
+                ui.Label(new Rect(centre - 400f, ui.Height * 0.08f, 800f, 200f), countdown, 160,
                     TextAnchor.MiddleCenter);
             else if (rider.FinishTick >= 0)
                 ui.Label(new Rect(centre - 400f, ui.Height * 0.22f, 800f, 120f), "FINISHED", 90,
