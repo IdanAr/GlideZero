@@ -34,6 +34,9 @@ namespace Hoverboard.Game.Cameras
         float[] _placedX = new float[0];
         int[] _placedRow = new int[0];
 
+        /// <summary>Whether the race screen is up. Unset, the overlay always draws (a smoke run).</summary>
+        public System.Func<bool> Visible { get; set; }
+
         static string[] MakeMetres()
         {
             var metres = new string[(int)RearMarkerMath.Range + 1];
@@ -50,6 +53,8 @@ namespace Hoverboard.Game.Cameras
             if (_camera == null) _camera = GetComponent<Camera>();
             var target = _chase.Target;
             if (target < 0) return;
+            // Menus, pause and results draw their own buttons here: stay off them.
+            if (Visible != null && !Visible()) return;
 
             // Over the race screen, under the tuning panel.
             GUI.depth = -5;

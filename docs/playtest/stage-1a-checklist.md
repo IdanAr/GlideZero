@@ -67,8 +67,8 @@ isn't finished when you land, you crash. Land it and you earn boost.
     you in the middle of the screen. You see about 15 m of road behind you, so riders catching up are on
     screen. **This is the camera the game starts with.**
   - **Camera C, chase:** the camera from the last playtest, low and behind you, the best view of the road
-    ahead. Riders up to 40 m behind you show as small arrows in their colour along the bottom of the screen,
-    with how many metres back they are. Hold **B** (or press the right stick in) to look backwards.
+    ahead. Riders up to 40 m behind you who are out of view show as small arrows in their colour along the
+    bottom of the screen, with how many metres back they are. A rider you can already see gets no arrow. Hold **B** (or press the right stick in) to look backwards.
 - **New medal times**, because the reference rider uses the steering assist too: gold is now **111.8 s** on Sky
   Park and **110.3 s** on Neon District (silver 119.4 s and 117.8 s, bronze 130.2 s and 128.5 s).
 - The race screen shows the camera and look-back keys above the trick list.
@@ -134,7 +134,7 @@ isn't finished when you land, you crash. Land it and you earn boost.
       at 0 and one near 1. Which is least tiring while still feeling like you steer?
 - [ ] Tap and hold the arrow keys on a straight. Is the steering smoother? Too slow to respond?
 - [ ] Ride a full race in each camera, A, B and C (press C to switch). On camera C, watch for the arrows at the
-      bottom when someone is right behind you, and hold B to look back.
+      bottom when someone is behind you but out of view, and hold B to look back.
 - [ ] Boost on a straight. Does it feel fast now? Is the camera's widening too much, or not enough?
 - [ ] "Measure edge" in the F1 panel, for each board on each track. It measures the track you last started
       from the menu (Sky Park if you haven't started one yet) and the board picked on the loadout screen. So

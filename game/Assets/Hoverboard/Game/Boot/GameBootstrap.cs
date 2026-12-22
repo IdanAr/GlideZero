@@ -82,7 +82,8 @@ namespace Hoverboard.Game.Boot
             _runner.Latch = _reader.Latch;
             _chase = cameraObject.AddComponent<ChaseCamera>();
             _chase.Runner = _runner;
-            cameraObject.AddComponent<CameraOverlay>();
+            cameraObject.AddComponent<CameraOverlay>().Visible =
+                () => Flow == null || Flow.Current == GameScreen.Racing;
 
             // A smoke run has no screens, and so never touches the player's records.
             _smoke = SmokeRun.Requested(Environment.GetCommandLineArgs());
