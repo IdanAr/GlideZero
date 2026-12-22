@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+
+namespace Hoverboard.Simulation
+{
+    /// <summary>
+    /// Everything about one race track. Path id 0 is the main path and id k is
+    /// Shortcuts[k-1].
+    /// </summary>
+    public sealed class TrackDefinition
+    {
+        const float GridColumnOffset = 2.5f;
+        const float GridFirstRow = 6f;
+        const float GridRowSpacing = 5f;
+
+        public string Id { get; }
+        public string DisplayName { get; }
+        public bool IsNight { get; }
+        public TrackPath Main { get; }
+        public int Laps { get; }
+        public float LapLength => Main.Length;
+
+        public IReadOnlyList<Ramp> Ramps { get; }
+        public IReadOnlyList<BoostPad> BoostPads { get; }
+        public IReadOnlyList<ItemBoxSlot> ItemBoxes { get; }
+        public IReadOnlyList<Shortcut> Shortcuts { get; }
+
+        /// <summary>Gold, silver and bronze times, in that order.</summary>
+        public float[] MedalSeconds { get; }
+
+        public TrackDefinition(string id, string displayName, bool isNight, TrackPath main, int laps,
+            IReadOnlyList<Ramp> ramps, IReadOnlyList<BoostPad> boostPads,
+            IReadOnlyList<ItemBoxSlot> itemBoxes, IReadOnlyList<Shortcut> shortcuts,
+            float[] medalSeconds)
+        {
+            Id = id;
+            DisplayName = displayName;
+            IsNight = isNight;
+            Main = main;
+            Laps = laps;
+            Ramps = ramps;
+            BoostPads = boostPads;
+            ItemBoxes = itemBoxes;
+            Shortcuts = shortcuts;
+            MedalSeconds = medalSeconds;
+        }
+
+        public TrackFrame SampleRider(int pathId, float s)
+        {
+            return pathId == 0 ? Main.Sample(s) : Shortcuts[pathId - 1].Path.Sample(s);
+        }
+
+        /// <summary>Height of the ramp wedge under a rider. Shortcuts have no ramps.</summary>
+        public float GroundHeight(int pathId, float s)
+        {
+            if (pathId != 0) return 0f;
+
+            s = Main.Wrap(s);
+            for (var i = 0; i < Ramps.Count; i++)
+            {
+                var ramp = Ramps[i];
+                if (s < ramp.SStart || s > ramp.SLip) continue;
+                return ramp.LipHeight * ((s - ramp.SStart) / (ramp.SLip - ramp.SStart));
+            }
+            return 0f;
+        }
+
+        /// <summary>The main-path distance, within one lap, that matches s on the given path.</summary>
+        public float MainEquivalentS(int pathId, float s)
+        {
+            if (pathId == 0) return Main.Wrap(s);
+
+            var shortcut = Shortcuts[pathId - 1];
+            var span = Main.Wrap(shortcut.ExitS - shortcut.EntryS);
+            return Main.Wrap(shortcut.EntryS + s / shortcut.Path.Length * span);
+        }
+
+        /// <summary>Starting slot for a rider: two columns, filling rows back from the line.</summary>
+        public (float s, float lateral, float distanceBehindLine) GridSlot(int index)
+        {
+            var lateral = index % 2 == 0 ? -GridColumnOffset : GridColumnOffset;
+            var behind = GridFirstRow + GridRowSpacing * (index / 2);
+            return (LapLength - behind, lateral, behind);
+        }
+
+        public TrackDefinition WithLaps(int laps)
+        {
+            return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,
+                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds);
+        }
+    }
+}
