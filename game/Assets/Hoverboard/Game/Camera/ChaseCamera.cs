@@ -13,10 +13,16 @@ namespace Hoverboard.Game.Cameras
     {
         Camera _camera;
         float _headingDeg;
+        float _boostBlend;
         RaceSimulation _following;
+        BoostStreaks _streaks;
 
         public RaceRunner Runner { get; set; }
         public ChaseSettings Settings { get; set; } = ChaseSettings.Default;
+        public BoostLook Boost { get; set; } = BoostLook.Default;
+
+        /// <summary>0 to 1: how far into the boost look the camera is.</summary>
+        public float BoostBlend => _boostBlend;
 
         /// <summary>The rider followed, or -1 with no race.</summary>
         public int Target
@@ -34,19 +40,29 @@ namespace Hoverboard.Game.Cameras
             if (target < 0) return;
 
             var view = Runner.View(target);
-            var settings = Settings;
             // A new race, so start behind the rider rather than swinging round.
             if (_following != Runner.Sim)
             {
                 _following = Runner.Sim;
                 _headingDeg = ChaseCameraMath.HeadingOf(view.TrackForward);
+                _boostBlend = 0f;
             }
+
+            var boost = Boost;
+            var boosting = Runner.Sim.Rider(target).BoostActiveTimer > 0f;
+            _boostBlend = ChaseCameraMath.BoostBlend(_boostBlend, boosting, Time.deltaTime, in boost);
+            var settings = ChaseCameraMath.WithBoost(Settings, _boostBlend, in boost);
 
             var (position, rotation) = ChaseCameraMath.Compute(view.transform.position, view.TrackForward,
                 ref _headingDeg, Time.deltaTime, in settings);
             transform.SetPositionAndRotation(position, rotation);
             if (_camera == null) _camera = GetComponent<Camera>();
             _camera.fieldOfView = settings.FovDeg;
+
+            // Speed streaks are the player's own: none while watching a bot.
+            if (_streaks == null) _streaks = BoostStreaks.Attach(transform);
+            var local = Runner.LocalRider >= 0 && target == Runner.LocalRider;
+            _streaks.Show(local ? ChaseCameraMath.Ease(_boostBlend) : 0f, Time.deltaTime);
         }
     }
 }

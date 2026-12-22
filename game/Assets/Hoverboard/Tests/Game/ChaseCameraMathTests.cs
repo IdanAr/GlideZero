@@ -80,6 +80,61 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Boost_EasesInOverAbout0_15s_AndOutOverAbout0_4s()
+        {
+            var b = BoostLook.Default;
+            const float dt = 1f / 60f;
+            var blend = 0f;
+
+            for (var i = 0; i < 4; i++) blend = ChaseCameraMath.BoostBlend(blend, true, dt, in b);
+            Assert.That(blend, Is.InRange(0.2f, 0.8f), "partway in after 1/15 s");
+            for (var i = 0; i < 5; i++) blend = ChaseCameraMath.BoostBlend(blend, true, dt, in b);
+            Assert.AreEqual(1f, blend, "all the way in after 0.15 s");
+
+            for (var i = 0; i < 12; i++) blend = ChaseCameraMath.BoostBlend(blend, false, dt, in b);
+            Assert.That(blend, Is.InRange(0.3f, 0.7f), "halfway out after 0.2 s");
+            for (var i = 0; i < 12; i++) blend = ChaseCameraMath.BoostBlend(blend, false, dt, in b);
+            Assert.AreEqual(0f, blend, 1e-5f, "all the way out after 0.4 s");
+        }
+
+        [Test]
+        public void Boost_IsFrameRateIndependent()
+        {
+            var b = BoostLook.Default;
+            var once = ChaseCameraMath.BoostBlend(0f, true, 1f / 30f, in b);
+            var twice = ChaseCameraMath.BoostBlend(ChaseCameraMath.BoostBlend(0f, true, 1f / 60f, in b), true, 1f / 60f, in b);
+            Assert.AreEqual(twice, once, 1e-5f);
+        }
+
+        [Test]
+        public void Boost_FullyIn_Widens12Degrees_AndPullsBack()
+        {
+            var s = ChaseSettings.Default;
+            var b = BoostLook.Default;
+
+            var full = ChaseCameraMath.WithBoost(in s, 1f, in b);
+            var none = ChaseCameraMath.WithBoost(in s, 0f, in b);
+            var half = ChaseCameraMath.WithBoost(in s, 0.5f, in b);
+
+            Assert.AreEqual(s.FovDeg + 12f, full.FovDeg, 1e-4f);
+            Assert.Greater(full.Back, s.Back);
+            Assert.Greater(full.Up, s.Up);
+            Assert.AreEqual(s.LookAhead, full.LookAhead);
+            Assert.AreEqual(s.FovDeg, none.FovDeg);
+            Assert.AreEqual(s.Back, none.Back);
+            Assert.AreEqual(s.FovDeg + 6f, half.FovDeg, 1e-4f, "eased symmetrically about halfway");
+        }
+
+        [Test]
+        public void Boost_Ease_StartsAndEndsFlat()
+        {
+            Assert.Less(ChaseCameraMath.Ease(0.1f), 0.1f);
+            Assert.Greater(ChaseCameraMath.Ease(0.9f), 0.9f);
+            Assert.AreEqual(0f, ChaseCameraMath.Ease(-1f));
+            Assert.AreEqual(1f, ChaseCameraMath.Ease(2f));
+        }
+
+        [Test]
         public void ZeroDt_HeadingHolds()
         {
             var s = ChaseSettings.Default;

@@ -13,6 +13,12 @@ namespace Hoverboard.Game.Views
         const float RideHeight = 0.5f;
         const float NightGlow = 2f;
         const float TrailSeconds = 0.6f;
+        const float ExhaustSeconds = 0.35f;
+        const float ExhaustWidth = 0.6f;
+        /// <summary>How bright the boost exhaust is; above 1 it blooms at night.</summary>
+        const float ExhaustGlowDay = 1.3f;
+        const float ExhaustGlowNight = 4f;
+        const float ExhaustAlpha = 0.85f;
         const float LightRange = 6f;
         const float LightIntensity = 2f;
         // A jump this far between frames is a respawn, not riding: the trail starts again.
@@ -40,6 +46,7 @@ namespace Hoverboard.Game.Views
         TrickCatalog _tricks;
         Transform _pose;
         TrailRenderer _trail;
+        TrailRenderer _exhaust;
         GameObject _shield;
         bool _placed;
 
@@ -52,6 +59,9 @@ namespace Hoverboard.Game.Views
         public Color BoardColor { get; private set; }
 
         internal Transform Pose => _pose;
+
+        /// <summary>The boost exhaust, emitting while the rider boosts.</summary>
+        internal TrailRenderer Exhaust => _exhaust;
 
         /// <summary>The bubble shown while the rider's shield is up.</summary>
         internal GameObject Shield => _shield;
@@ -104,7 +114,27 @@ namespace Hoverboard.Game.Views
             shieldRenderer.receiveShadows = false;
             _shield.SetActive(false);
 
+            AddExhaust(assets, night);
             if (night) AddNightExtras(assets, board.transform);
+        }
+
+        void AddExhaust(GeneratedAssets assets, bool night)
+        {
+            // Off the tail of the board, on the root so tricks don't fling it about.
+            var exhaustObject = new GameObject("Exhaust");
+            exhaustObject.transform.SetParent(transform, false);
+            exhaustObject.transform.localPosition = new Vector3(0f, -0.3f, -0.95f);
+            _exhaust = exhaustObject.AddComponent<TrailRenderer>();
+            _exhaust.time = ExhaustSeconds;
+            _exhaust.startWidth = ExhaustWidth;
+            _exhaust.endWidth = 0.05f;
+            _exhaust.minVertexDistance = 0.2f;
+            _exhaust.shadowCastingMode = ShadowCastingMode.Off;
+            _exhaust.receiveShadows = false;
+            _exhaust.emitting = false;
+            var hot = Color.Lerp(BoardColor, Color.white, 0.4f) * (night ? ExhaustGlowNight : ExhaustGlowDay);
+            hot.a = ExhaustAlpha;
+            _exhaust.sharedMaterial = assets.Own(ViewMaterials.Translucent("Exhaust", hot));
         }
 
         void AddNightExtras(GeneratedAssets assets, Transform board)
@@ -166,6 +196,8 @@ namespace Hoverboard.Game.Views
             var jumped = !_placed || Vector3.Distance(transform.position, position) > TrailBreakDistance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, up));
             if (jumped && _trail != null) _trail.Clear();
+            if (jumped) _exhaust.Clear();
+            _exhaust.emitting = cur.BoostActiveTimer > 0f;
             _placed = true;
 
             _pose.localRotation = PoseRotation(in prev, in cur, t);

@@ -113,6 +113,27 @@ namespace Hoverboard.Game.Tests
             AreClose(SimToUnity.ToUnity(frame.Forward), view.TrackForward);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Render_Exhaust_EmitsExactlyWhileBoosting(bool night)
+        {
+            var track = TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), night);
+            var r = At(0, 10f);
+            r.Speed = 30f;
+
+            view.Render(in r, in r, 1f);
+            Assert.IsFalse(view.Exhaust.emitting, "not boosting");
+
+            r.BoostActiveTimer = 1f;
+            view.Render(in r, in r, 1f);
+            Assert.IsTrue(view.Exhaust.emitting, "boosting");
+
+            r.BoostActiveTimer = 0f;
+            view.Render(in r, in r, 1f);
+            Assert.IsFalse(view.Exhaust.emitting, "the boost ran out");
+        }
+
         [Test]
         public void Render_Reversing_StillFacesItsHeading()
         {
@@ -160,7 +181,7 @@ namespace Hoverboard.Game.Tests
             var track = TrackLibrary.NeonDistrict();
             var view = Make(track, Entry(), true);
 
-            var trail = view.GetComponentInChildren<TrailRenderer>();
+            var trail = view.transform.Find("Trail")?.GetComponent<TrailRenderer>();
             Assert.IsNotNull(trail);
             Assert.AreEqual(0.6f, trail.time, 1e-5f);
 
@@ -180,8 +201,11 @@ namespace Hoverboard.Game.Tests
         public void Day_HasNoNightExtras()
         {
             var view = Make(TrackLibrary.SkyPark(), Entry(), false);
-            Assert.IsNull(view.GetComponentInChildren<TrailRenderer>());
+            Assert.IsNull(view.transform.Find("Trail"));
             Assert.IsNull(view.GetComponentInChildren<Light>());
+            // Only the boost exhaust, which every rider has.
+            Assert.AreEqual(1, view.GetComponentsInChildren<TrailRenderer>().Length);
+            Assert.AreSame(view.Exhaust, view.GetComponentInChildren<TrailRenderer>());
             Assert.IsNull(view.transform.Find("Pose/Board/Strip"));
         }
 
