@@ -392,16 +392,26 @@ namespace Hoverboard.Simulation.Tests
         [Test]
         public void AddToHash_CoversBoxTimersAndHazards()
         {
-            var empty = Hash();
+            var untouched = Hash();
             Riders(At(BoxS));
             Step();
-            var boxTaken = Hash();
-            Step(0);
-            _riders[0] = At(80f, held: ItemType.Slick);
-            Step(0);
+            Assert.AreNotEqual(untouched, Hash(), "a taken box");
 
-            Assert.AreNotEqual(empty, boxTaken);
-            Assert.AreNotEqual(boxTaken, Hash());
+            // No box is in reach of these, so only the hazards can tell the hashes apart.
+            var none = HashAfterDrop(ItemType.None, 0f);
+            var one = HashAfterDrop(ItemType.Slick, 0f);
+            var aside = HashAfterDrop(ItemType.Slick, 2f);
+
+            Assert.AreNotEqual(none, one, "hazard count");
+            Assert.AreNotEqual(one, aside, "hazard lateral");
+        }
+
+        ulong HashAfterDrop(ItemType held, float lateral)
+        {
+            _items = new ItemSystem(_oval, _t, enabled: true);
+            Riders(At(80f, lateral, held));
+            Step(0);
+            return Hash();
         }
 
         ulong Hash()
