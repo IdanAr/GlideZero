@@ -1,3 +1,184 @@
 {
-  "assets": []
+  "assets": [
+    {
+      "id": "concept-a-board",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Fat rounded pill-shaped deck like an inflated toy, a soft bumper around the edge, two big round glowing hover discs underneath. Main colour pale ice white #E8F1FF, support colour teal, accent orange. Chunky toy-like cartoon style, soft rounded inflated shapes, smooth flat colours in two tones, clean dark outline, cheerful and simple. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a1f1-86df-732b-9f4f-6048b7452b79",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/a-board.png"
+      ]
+    },
+    {
+      "id": "concept-a-day",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a racing track through a sunny theme park, the whole slab visible as one object on a plain white background, seen from high above looking steeply down at about 50 degrees. A wide smooth empty calm grey-blue road with low rounded edge walls runs up the middle of the slab from the bottom edge to the top edge, bending gently right. On the road, three small riders glued to the model, seen from behind: in the centre one with an orange bobble hat and puffy orange jacket on a pale pill-shaped floating board without wheels, further up one in blue and one in green. On the slab beside the road: bright grass, round flower beds, striped tent tops, a balloon cart, a small teacup ride, round trees, a turquoise lake corner. Nothing crosses above the road. Chunky toy-like cartoon style, soft rounded inflated shapes, smooth flat colours in two tones, clean dark outline, cheerful and simple. No text, no logos.",
+      "taskId": "01a2a1f3-316b-7696-bf4e-21133e3c8a0c",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/a-day.png"
+      ]
+    },
+    {
+      "id": "concept-a-night",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "The same single solid tabletop diorama slab, same camera angle, same road shape, same three riders and same chunky toy-like cartoon style with soft rounded shapes and clean dark outline, now at night. The ground and grass are deep indigo and teal, the road is solid dark blue-violet with glowing cyan and pink neon tubes along both edge walls. The tents, teacup ride and cart are outlined with round glowing light bulbs and soft neon tubes, the pond is dark with coloured reflections. The three riders are lit a little brighter than everything around them, each with a softly glowing board and a short light trail in their own colour: orange, blue, green. Nothing crosses above the road. Plain white background around the slab. No text, no signs with letters, no logos.",
+      "taskId": "01a2a1f4-2713-7042-9eda-92e67efb2e2a",
+      "date": "2026-12-23",
+      "credits": 12,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/a-night.png"
+      ]
+    },
+    {
+      "id": "concept-a-rider",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Character design sheet of one original hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose with arms away from the body. Proportions 3.5 heads tall, large hands and large shoes, simple friendly face. A young adult with a big round puffy bobble hat, puffy rounded short jacket with oversized round shoulder pads, baggy shorts, huge soft sneakers. Main colour vivid orange #FF7A1A, support colour cream, accent teal. Chunky toy-like cartoon style, soft rounded inflated shapes, smooth flat colours in two tones, clean dark outline, cheerful and simple. Plain light grey background, no text, no logos, no fingernails, no fine folds.",
+      "taskId": "01a2a1f1-6de4-705c-bca7-2e2e4ffb3d53",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/a-rider.png"
+      ]
+    },
+    {
+      "id": "concept-b-board",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Angular arrowhead-shaped deck with a sharp split tail and a kicked-up nose, faceted wedge-shaped hover thrusters underneath with a hard-edged glow. Main colour pale ice white #E8F1FF, support colour dark plum, accent acid yellow. Bold street cartoon style, sharp angular shapes with exaggerated tapers, flat colours in two hard-edged tones, thick uneven ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a1f1-8eda-7584-a0cf-212f668a77c4",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/b-board.png"
+      ]
+    },
+    {
+      "id": "concept-b-day",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a racing track through a sunny theme park, the whole slab visible as one object on a plain white background, seen from high above looking steeply down at about 50 degrees. A wide smooth empty calm dark plum-violet road with low angular edge walls in acid yellow runs up the middle of the slab from the bottom edge to the top edge, bending gently right. On the road, three small riders glued to the model, seen from behind: in the centre one with tall swept-back plum hair and an angular orange jacket with pointed shoulders on a pale arrowhead-shaped floating board without wheels, further up one in blue and one in green. On the slab beside the road: angular tent tops with bold stripes, zigzag paving, painted ground patterns, wedge-shaped trees, slanted food stalls, a spinning ride with pointed arms, a teal canal corner. Nothing crosses above the road. Bold street cartoon style, sharp angular shapes with exaggerated tapers, flat colours in two hard-edged tones, thick uneven ink outline, energetic and cheeky. No text, no letters, no logos.",
+      "taskId": "01a2a1f4-1688-700a-bcbd-5853cfd9e789",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/b-day.png"
+      ]
+    },
+    {
+      "id": "concept-b-night",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "The same single solid tabletop diorama slab, same camera angle, same road shape, same three riders and same bold street cartoon style with sharp angular shapes and thick uneven ink outline, now at night. The ground is deep plum and midnight blue, the road is solid very dark violet with glowing acid yellow and hot pink neon tubes along both edge walls. The food stalls, tents and spinning ride are outlined with hard-edged zigzag neon tubes, the canal is dark with sharp coloured reflections. The three riders are lit a little brighter than everything around them, each with a glowing board and a short light trail in their own colour: orange, blue, green. Nothing crosses above the road. Plain white background around the slab. No text, no signs with letters, no logos.",
+      "taskId": "01a2a1f5-00fb-74a6-8452-ed1a656717da",
+      "date": "2026-12-23",
+      "credits": 12,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/b-night.png"
+      ]
+    },
+    {
+      "id": "concept-b-rider",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Character design sheet of one original hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose with arms away from the body. Proportions 3.5 heads tall, large hands and large shoes, simple confident face. A young adult with a tall swept-back asymmetrical wedge of dark plum hair and a wide sweatband, cropped angular windbreaker with sharp pointed shoulder panels, tapered cargo trousers, big wedge-shaped high-top sneakers. Main colour vivid orange #FF7A1A, support colour dark plum, accent acid yellow. Bold street cartoon style, sharp angular shapes with exaggerated tapers, flat colours in two hard-edged tones, thick uneven ink outline, energetic and cheeky. Plain light grey background, no text, no logos, no headphones, no fingernails, no fine folds.",
+      "taskId": "01a2a1f1-7649-70ba-bc08-731bc7e06896",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/b-rider.png"
+      ]
+    },
+    {
+      "id": "concept-c-board",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Curved leaf-shaped wooden deck with a scrolled nose like a small boat, short canvas side fins, two round brass hover lanterns glowing underneath. Main colour pale ice white #E8F1FF, support colour deep navy, accent brass gold. Storybook adventure cartoon style, sweeping curved shapes with crafted wood, canvas and brass details, warm flat colours in two tones, fine dark outline, wondrous and handmade. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a1f1-9551-71b7-b83c-583be7ff52cc",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/c-board.png"
+      ]
+    },
+    {
+      "id": "concept-c-day",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a racing track through a sunny handmade carnival park, the whole slab visible as one object on a plain white background, seen from high above looking steeply down at about 50 degrees. A wide smooth empty calm slate-blue road with low carved wooden edge walls runs up the middle of the slab from the bottom edge to the top edge, bending gently right. On the road, three small riders glued to the model, seen from behind: in the centre one with a curled two-pointed orange cap and orange caped coat on a pale leaf-shaped wooden floating board without wheels, further up one in blue and one in green. On the slab beside the road: patched canvas tents, a wooden carousel, a small tethered hot-air balloon, spiral topiary trees, winding garden paths, a pond corner with small wooden boats. Nothing crosses above the road. Storybook adventure cartoon style, sweeping curved shapes with crafted wood, canvas and brass details, warm flat colours in two tones, fine dark outline, wondrous and handmade. No text, no logos.",
+      "taskId": "01a2a1f4-1f5c-71a6-9ac5-9d9175edf12c",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/c-day.png"
+      ]
+    },
+    {
+      "id": "concept-c-night",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "The same single solid tabletop diorama slab, same camera angle, same road shape, same three riders and same storybook adventure cartoon style with crafted wood, canvas and brass details and fine dark outline, now at night. The gardens are deep midnight blue and green, the road is solid dark navy blue with glowing amber and turquoise light tubes along both edge walls. The tents glow warmly from inside, the carousel and balloon are outlined with strings of golden lanterns and curling neon tubes, the pond is dark with golden reflections. The three riders are lit a little brighter than everything around them, each with a glowing board and a short light trail in their own colour: orange, blue, green. Nothing crosses above the road. Plain white background around the slab. No text, no signs with letters, no logos.",
+      "taskId": "01a2a1f5-0ca2-75d4-a26e-76718a1e1c03",
+      "date": "2026-12-23",
+      "credits": 12,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/c-night.png"
+      ]
+    },
+    {
+      "id": "concept-c-rider",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Character design sheet of one original hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose with arms away from the body. Proportions 3.5 heads tall, large gloved hands and large boots, simple warm face. A young adult acrobat-pilot with a wide curled two-pointed fabric cap, short flared coat with big scalloped shoulder capes, striped trousers, large curled-cuff boots, a few round brass buttons. Main colour vivid orange #FF7A1A, support colour deep navy, accent brass gold. Storybook adventure cartoon style, sweeping curved shapes with crafted canvas, leather and brass details, warm flat colours in two tones, fine dark outline, wondrous and handmade. Plain light grey background, no text, no logos, no fingernails, no fine folds.",
+      "taskId": "01a2a1f1-7f9c-7756-ab4e-2d9e297d15e6",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/c-rider.png"
+      ]
+    },
+    {
+      "id": "concept-dropped",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Four park scenes whose background Meshy cut away. Not kept.",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 31,
+      "licence": "Meshy paid plan",
+      "files": []
+    }
+  ]
 }
