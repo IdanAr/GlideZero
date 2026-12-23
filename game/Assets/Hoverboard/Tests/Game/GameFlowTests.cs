@@ -244,7 +244,8 @@ namespace Hoverboard.Game.Tests
             foreach (var field in fields)
             {
                 var tuned = new TuningSet();
-                field.SetValue(tuned, (float)field.GetValue(tuned) + 0.5f);
+                var value = field.GetValue(tuned);
+                field.SetValue(tuned, value is bool on ? !on : (object)((float)value + 0.5f));
                 Assert.IsFalse(tuned.EqualsDefaults(), field.Name);
             }
         }

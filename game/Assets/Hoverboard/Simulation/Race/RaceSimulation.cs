@@ -169,6 +169,7 @@ namespace Hoverboard.Simulation
             h.Add(r.Lateral);
             h.Add(r.LateralVelocity);
             h.Add(r.Heading);
+            h.Add(r.Slip);
             h.Add(r.YawRate);
             h.Add(r.Speed);
             h.Add(r.Height);

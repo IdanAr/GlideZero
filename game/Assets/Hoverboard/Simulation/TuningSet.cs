@@ -40,6 +40,20 @@ namespace Hoverboard.Simulation
         /// </summary>
         public float SteerAssist = 0.15f;
 
+        // Sliding (street rules)
+        /// <summary>The nose turns at once and the travel follows it; off, the board goes where it points.</summary>
+        public bool Slides = false;
+        /// <summary>Seconds the travel takes to catch up with the nose.</summary>
+        public float SlipCatchUpSeconds = 0.25f;
+        public float SlipperyCatchUpSeconds = 0.6f;
+        /// <summary>The nose never leads the travel by more than this.</summary>
+        public float MaxSlipDegrees = 30f;
+        public float MaxSlipperySlipDegrees = 50f;
+        /// <summary>The share of top speed a board sliding fully sideways loses; at a smaller angle, by its sine.</summary>
+        public float SlideSpeedLoss = 0.47f;
+        /// <summary>m/s² at which a sliding board falls to that lower top speed.</summary>
+        public float SlideDecel = 6f;
+
         // Walls and bumps
         /// <summary>
         /// The fraction of speed a hit takes is WallHitLossHeadOn × (1 − cos(90° × angle / MaxHeadingDegrees))^WallHitLossExponent,
@@ -92,6 +106,23 @@ namespace Hoverboard.Simulation
         public float SpinSpeedFactor = 0.5f;
         public float ShieldSeconds = 15f;
         public float BoostItemSeconds = 1.5f;
+
+        /// <summary>
+        /// The street rules: slower than the classic ones, sharper to steer, and sliding.
+        /// Riders are twice as big, so they need more room.
+        /// </summary>
+        public static TuningSet Street() => new TuningSet
+        {
+            BaseMaxSpeed = 24f,
+            BoostSpeedMultiplier = 1.25f,
+            SteerTurnRate = 1.6f,
+            BaseMaxLateralAccel = 38f,
+            BaseGrip = 10f,
+            CrashSeconds = 1f,
+            RiderHalfWidth = 1f,
+            BumpRadius = 1.6f,
+            Slides = true,
+        };
 
         /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>
         public TuningSet Clone() => (TuningSet)MemberwiseClone();

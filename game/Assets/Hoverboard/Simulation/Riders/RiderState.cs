@@ -43,6 +43,11 @@ namespace Hoverboard.Simulation
         public float LateralVelocity;
         /// <summary>Radians the board points right of the path's tangent; the track turns under it.</summary>
         public float Heading;
+        /// <summary>
+        /// Radians the nose points right of the direction of travel, which Heading is. Always 0
+        /// by the classic rules.
+        /// </summary>
+        public float Slip;
         /// <summary>Radians per second the steering turns the board at, which follows the input at the grip's pace.</summary>
         public float YawRate;
         public float Speed;
@@ -74,6 +79,9 @@ namespace Hoverboard.Simulation
 
         public float StuckTimer;
         public int HighestLapIndex;
+
+        /// <summary>Radians the nose points right of the path's tangent.</summary>
+        public float NoseHeading => Heading + Slip;
 
         /// <summary>Crashed, spun out or respawning: the rider's presses are ignored.</summary>
         public bool IsIncapacitated => CrashTimer > 0f || SpinTimer > 0f || RespawnTimer > 0f;

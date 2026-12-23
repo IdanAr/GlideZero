@@ -65,11 +65,17 @@ namespace Hoverboard.Simulation
                 accel *= t.BoostAccelMultiplier;
             }
             if (r.WobbleTimer > 0f) maxSpeed *= t.WobbleSpeedFactor;
+            var slowing = t.CoastDecel;
+            if (t.Slides)
+            {
+                maxSpeed *= SlideRules.SpeedShare(in r, t);
+                slowing = SlideRules.Slowing(in r, t);
+            }
 
             if (input.Throttle > 0f && r.Speed < maxSpeed)
                 r.Speed = MathF.Min(r.Speed + accel * input.Throttle * dt, maxSpeed);
             if (r.Speed > maxSpeed)
-                r.Speed = MathF.Max(r.Speed - t.CoastDecel * dt, maxSpeed);
+                r.Speed = MathF.Max(r.Speed - slowing * dt, maxSpeed);
             if (input.Brake > 0f)
                 r.Speed = MathF.Max(r.Speed - t.BrakeDecel * input.Brake * dt, -t.ReverseMaxSpeed);
             if (input.Throttle == 0f && input.Brake == 0f)
@@ -89,10 +95,20 @@ namespace Hoverboard.Simulation
             var command = input.Steer * FullSteerRate(in r, in tune, t);
             r.YawRate += (command - r.YawRate) * MathF.Min(1f, tune.Grip * dt);
             var trackTurn = curvature * Travel(in r, curvature, dt);
-            var heading = r.Heading + r.YawRate * dt - trackTurn;
             var assist = AssistRate(in r, t);
-            if (assist > 0f) heading -= heading * MathF.Min(1f, assist * dt);
-            r.Heading = ClampHeading(heading, t);
+            if (t.Slides)
+            {
+                // The assist lets go as the rider steers, or it would fight a held turn.
+                assist *= 1f - MathF.Abs(input.Steer);
+                SlideRules.Turn(ref r, trackTurn, assist, false, t, dt);
+                r.Heading = ClampHeading(r.Heading, t);
+            }
+            else
+            {
+                var heading = r.Heading + r.YawRate * dt - trackTurn;
+                if (assist > 0f) heading -= heading * MathF.Min(1f, assist * dt);
+                r.Heading = ClampHeading(heading, t);
+            }
             r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
             r.Lateral += r.LateralVelocity * dt;
         }
@@ -169,6 +185,7 @@ namespace Hoverboard.Simulation
                 r.Speed = 0f;
                 r.LateralVelocity = 0f;
                 r.Heading = 0f;
+                r.Slip = 0f;
                 r.YawRate = 0f;
                 // A fall ends any jump, and the trick with it.
                 r.Airborne = false;
@@ -201,6 +218,7 @@ namespace Hoverboard.Simulation
                 if (into)
                 {
                     r.Heading = 0f;
+                    r.Slip = 0f;
                     r.YawRate = 0f;
                 }
                 r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
@@ -445,6 +463,7 @@ namespace Hoverboard.Simulation
             r.Lateral = 0f;
             r.LateralVelocity = 0f;
             r.Heading = 0f;
+            r.Slip = 0f;
             r.YawRate = 0f;
             r.Speed = 0f;
             r.VerticalVelocity = 0f;

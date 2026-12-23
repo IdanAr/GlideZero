@@ -63,7 +63,7 @@
 - [x] **Step 3:** Open each picture. Reject any with fewer than 6.5 heads, a childish face, hidden hands or feet, letters, or front and back that don't match.
 - [x] **Step 4:** Make the sheet `art/concepts/street-rider.png`, record every picture in the manifest, run `tools/art/run.sh check` (expected: `0 problems`) and commit `art: the anime rider, for approval`.
 - [x] **Step 5:** Send the owner the sheet, the credits used and an honest list of flaws. **Stop until the owner approves.**
-- [ ] **Step 6:** The owner likes the characters, and wants the riders and boards themselves bigger in the race. **The camera does not move** (they turned a closer camera down). Measured in the video, rider plus board take about 13% of the screen's height, and ours about 6%, so on Street tracks riders and boards are drawn and collide at **twice** their size: `TrackDefinition.RiderScale` (Street 2, Classic 1), read by `RiderView`; `TuningSet.Street()` has `RiderHalfWidth` 1.0 and `BumpRadius` 1.6. The shield bubble does not double, or it covers the road. Before and after: `art/concepts/rider-size.png`. **Stop until the owner confirms the size.**
+- [x] **Step 6:** The owner likes the characters, and wants the riders and boards themselves bigger in the race. **The camera does not move** (they turned a closer camera down). Measured in the video, rider plus board take about 13% of the screen's height, and ours about 6%, so on Street tracks riders and boards are drawn and collide at **twice** their size: `TrackDefinition.RiderScale` (Street 2, Classic 1), read by `RiderView`; `TuningSet.Street()` has `RiderHalfWidth` 1.0 and `BumpRadius` 1.6. The shield bubble does not double, or it covers the road. Before and after: `art/concepts/rider-size.png`. **Stop until the owner confirms the size.**
 
 ---
 
@@ -77,7 +77,7 @@
 - `static TuningSet TuningSet.Street()`: `Slides` and the switches of Tasks 3 and 4 on, `BaseMaxSpeed 24`, `BoostSpeedMultiplier 1.25`, `SteerTurnRate 1.6`, `BaseMaxLateralAccel 38`, `BaseGrip 10`, `CrashSeconds 1`.
 - `static void SlideRules.Turn(ref RiderState r, float trackTurn, bool slippery, TuningSet t, float dt)`, called by `RiderMotor.UpdateHeading` when `t.Slides`.
 
-- [ ] **Step 1:** Write failing tests, all with `TuningSet.Street()` at 24 m/s on a straight unless said otherwise:
+- [x] **Step 1:** Write failing tests, all with `TuningSet.Street()` at 24 m/s on a straight unless said otherwise:
 
 ```csharp
 Defaults_NeverSlip()            // default tuning, full steer 2 s: Slip == 0 on every tick
@@ -90,9 +90,9 @@ Reversing_DoesNotSlip()         // Speed < 0: Slip == 0
 Hash_ChangesWithSlip()
 ```
 
-- [ ] **Step 2:** Run `tools/test.sh editmode -testFilter SlideTests`. Expected: they fail to compile, then fail.
-- [ ] **Step 3:** Implement. Each tick `caught = Slip * min(1, dt / catchUp)`; `Heading += caught - trackTurn`; `Slip += YawRate * dt - caught`, clamped to the maximum. While sliding, top speed is multiplied by `1 - SlideSpeedLoss * sin|Slip|`, reached at `SlideDecel`. In the air `Slip` closes as on the road.
-- [ ] **Step 4:** Run the same filter (PASS), then `tools/test.sh all` (PASS, no old test edited). Commit `feat(sim): the board slides`.
+- [x] **Step 2:** Run `tools/test.sh editmode -testFilter SlideTests`. Expected: they fail to compile, then fail.
+- [x] **Step 3:** Implement. Each tick `caught = Slip * min(1, dt / catchUp)`; `Heading += caught - trackTurn`; `Slip += YawRate * dt - caught`, clamped to the maximum. While sliding, top speed is multiplied by `1 - SlideSpeedLoss * sin|Slip|`, reached at `SlideDecel`. In the air `Slip` closes as on the road.
+- [x] **Step 4:** Run the same filter (PASS), then `tools/test.sh all` (PASS, no old test edited). Commit `feat(sim): the board slides`.
 
 ---
 
