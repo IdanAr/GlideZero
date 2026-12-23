@@ -2056,6 +2056,118 @@
       "files": [
         "game/Assets/Hoverboard/Art/Sounds/music-neon.wav"
       ]
+    },
+    {
+      "id": "concept-anime-1-street",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Screenshot-like key art of an original 3D anime hoverboard racing game, seen from behind and above the lead rider on a wide city street circuit. The lead rider is an athletic teenager about 17 with realistic long-legged anime proportions, seven heads tall, windswept spiky dark hair, orange cropped street jacket, loose trousers, sneakers, standing sideways on a sleek wheel-less floating hoverboard, leaning hard into a drifting turn with one hand almost touching the ground, sparks and wind streaks trailing. A blue-jacketed rival rider slams shoulder to shoulder with them. Tyre stacks, concrete barriers and barrels on the road, steep hillside town with overhead shop fronts and sunset light beside the road. Sharp cel shading, thin confident ink lines, detailed eyes and clothing folds, dramatic shadows, intense sports-anime mood. No text, no logos, no interface.",
+      "taskId": "01a2a457-488b-7199-b1b8-e99c1d9c4d15",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-1-street.png"
+      ]
+    },
+    {
+      "id": "concept-anime-2-neon",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Screenshot-like key art of an original 3D anime hoverboard racing game, seen from behind and above the lead rider on a high-speed futuristic elevated circuit at night. The lead rider is a lean young adult with realistic anime proportions, seven and a half heads tall, short silver hair, a fitted black and orange racing suit with armoured shoulders and thin glowing lines, crouched low sideways on a long blade-like wheel-less floating hoverboard with thruster light. A blue-suited rival scrapes along the metal wall in a shower of sparks. Moving laser gates and metal barriers on the road, vast megacity with towers and holographic colours below. Sharp cel shading, thin ink lines, hard reflections, motion streaks, cold dangerous science-fiction anime mood. No text, no logos, no interface.",
+      "taskId": "01a2a457-4fef-719e-a6f4-381a0371522f",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-2-neon.png"
+      ]
+    },
+    {
+      "id": "concept-anime-3-sky",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Screenshot-like key art of an original 3D anime hoverboard racing game, seen from behind and above the lead rider on a stone road that winds between floating islands in the sky. The lead rider is a teenager with natural anime proportions, six and a half heads tall, long wind-blown auburn hair, orange scarf, light travelling clothes and boots, sideways on a carved wooden and metal wheel-less floating hoverboard, just taking off from a broken edge in a huge jump, swirls of wind around the board. A blue-cloaked rival is close behind. Fallen pillars, wind gusts and gaps in the road, ancient towers, waterfalls and towering white clouds. Painted anime backgrounds, soft cel shading, thin lines, warm daylight, epic adventure-film mood. No text, no logos, no interface.",
+      "taskId": "01a2a457-570e-717b-8b5a-da086e7becf6",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-3-sky.png"
+      ]
+    },
+    {
+      "id": "concept-anime-4-retro",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Screenshot-like key art of an original 3D anime hoverboard racing game in the spirit of early 2000s East Asian online games, seen from high above at a diagonal angle. Stylish teenage riders with anime faces and slim compact proportions, five and a half heads tall, big layered hair, oversized hip-hop fashion, headphones, goggles, baggy trousers, chunky sneakers, one in orange and one in blue, riding wheel-less floating hoverboards and colliding in a tight corner, one of them thrown off balance. Winding back-alley street course with graffiti-coloured walls without letters, barrels, tyres, puddles, ice patches and jump ramps. Clean bright cel shading, crisp lines, saturated but not childish colours, cool cheeky street mood. No text, no logos, no interface.",
+      "taskId": "01a2a457-5de0-708d-9237-ff44759ad684",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-4-retro.png"
+      ]
+    },
+    {
+      "id": "concept-anime-1-street-track",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a street racing circuit through a steep hillside town at sunset, the whole slab visible as one object on a plain white background, filling the picture, seen from high above looking steeply down at about 50 degrees. A wide grey asphalt road with concrete barriers winds from the bottom edge to the top edge through a sharp bend. On the road, obstacles to dodge: stacked tyres, striped concrete blocks, barrels, a wooden jump ramp, skid marks. Three athletic long-legged anime riders seen from behind on wheel-less floating hoverboards, one in an orange jacket drifting sideways through the bend, one in blue, one in green, leaning hard. Beside the road: small shops, tiled roofs, stairs, power poles, vending machines, trees. Nothing crosses above the road. Sharp anime cel shading, thin confident ink lines, dramatic long shadows, warm sunset light, serious sports-anime mood, detailed, not cute, not toy-like. No text, no logos.",
+      "taskId": "01a2a458-8261-72e2-b3f6-4fa766e69374",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-1-street-track.png"
+      ]
+    },
+    {
+      "id": "concept-anime-2-neon-track",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a futuristic elevated racing circuit in a megacity at night, the whole slab visible as one object on a plain white background, filling the picture, seen from high above looking steeply down at about 50 degrees. A wide dark metal road with glowing edge walls winds from the bottom edge to the top edge through a banked bend. On the road, obstacles to dodge: red laser gates between short posts, sliding metal barriers, a gap with a launch ramp. Three lean anime riders in fitted racing suits seen from behind on long blade-like wheel-less floating hoverboards, one orange, one blue, one green, one scraping the wall in sparks. Beside the road: dark towers, cyan and magenta light strips, machinery, steam. Nothing crosses above the road. Sharp anime cel shading, thin ink lines, hard reflections, cold dangerous science-fiction anime mood, detailed, not cute, not toy-like. No text, no logos.",
+      "taskId": "01a2a458-8b54-703e-98ed-da7d9c1b2c38",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-2-neon-track.png"
+      ]
+    },
+    {
+      "id": "concept-anime-3-sky-track",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid diorama model: a cluster of floating rock islands joined by one winding ancient stone racing road, the whole cluster visible as one object on a plain white background, filling the picture, seen from high above looking steeply down at about 50 degrees. The wide pale stone road winds from the bottom to the top, with a broken gap that must be jumped. On the road, obstacles to dodge: fallen pillars, rubble, swirling wind columns, a stone ramp. Three anime adventurers with natural proportions seen from behind on carved wood and metal wheel-less floating hoverboards, one with an orange scarf in mid-air over the gap, one in a blue cloak, one in green. Beside the road: grass, old towers, wind-bent trees, a waterfall falling off the edge. Nothing crosses above the road. Painted anime background style, soft cel shading, thin lines, warm daylight, epic adventure mood, detailed, not cute, not toy-like. No text, no logos.",
+      "taskId": "01a2a458-94cd-73f6-a2c4-ed3f78a346e9",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-3-sky-track.png"
+      ]
+    },
+    {
+      "id": "concept-anime-4-retro-track",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a back-alley hoverboard racing course, the whole slab visible as one object on a plain white background, filling the picture, seen from high above at a diagonal angle of about 50 degrees. A winding asphalt road with low striped walls runs from the bottom edge to the top edge through two tight bends. On the road, obstacles to dodge: rusty barrels, tyre stacks, puddles, an ice patch, two jump ramps. Three stylish slim anime teenagers with big layered hair, baggy hip-hop clothes and headphones on wheel-less floating hoverboards, one orange, one blue, one green, two of them colliding and one thrown off balance. Beside the road: walls with colourful abstract graffiti without letters, rooftops, pipes, chain fences, stacked crates. Nothing crosses above the road. Clean bright anime cel shading, crisp lines, saturated colours, bright daylight, cool cheeky street mood, detailed, not cute, not toy-like. No text, no logos.",
+      "taskId": "01a2a458-9b66-776b-8097-fa4c5bf00b06",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/anime-4-retro-track.png"
+      ]
     }
   ]
 }
