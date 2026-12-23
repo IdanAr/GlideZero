@@ -235,6 +235,127 @@
       "files": [
         "art/concepts/ab-night.png"
       ]
+    },
+    {
+      "id": "rider-base",
+      "kind": "rider",
+      "heightMetres": 1.8,
+      "triangles": 15000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 15,000 triangles",
+      "prompt": "The same character sheet with the same two views, front on the left and back on the right, exactly the same A-pose, body proportions, head size, hand size, foot size and position in the picture, but as a plain mannequin for clothes: smooth bald head with a simple neutral face, wearing one plain close-fitting light grey full-body suit from neck to ankles, simple plain rounded light grey shoes of the same large size, bare hands. No hair, no headband, no jacket, no shoulder pads, no stripes. Bold chunky cartoon style, big simple shapes, flat colours in two hard-edged tones, thick clean dark ink outline. Plain light background, no text, no logos.",
+      "taskId": "01a2a206-1c23-7486-8624-7929568fbf96, 01a2a207-84cd-7606-aec3-c9326da41c73, 01a2a209-21d6-71c7-b148-5231c0287609, 01a2a209-5778-740d-b204-ecf4a94cdc48",
+      "date": "2026-12-23",
+      "credits": 48,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/rider-base/sheet.png",
+        "art/source/rider-base/front.png",
+        "art/source/rider-base/back.png",
+        "art/source/rider-base/raw.glb",
+        "art/source/rider-base/rigged.glb"
+      ]
+    },
+    {
+      "id": "outfit-orange",
+      "kind": "outfit",
+      "displayName": "Spark",
+      "mainColor": "#FF7A1A",
+      "heightMetres": 1.8,
+      "triangles": 15000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 15,000 triangles",
+      "prompt": "Character design sheet of one original hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose with arms away from the body. Proportions 3.5 heads tall, large hands and very large shoes, simple face with a confident cheeky grin and strong eyebrows. A young adult with a big chunky swept-back wedge of teal hair held by a wide cream sweatband, a cropped puffy jacket with a high collar and big bold wedge-shaped shoulder pads, one zigzag stripe across the chest and back, loose cream shorts with angular side panels, huge chunky high-top sneakers with wedge soles. Main colour vivid orange #FF7A1A, support colour cream, accent teal, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light grey background, no text, no logos, no headphones, no fingernails, no fine folds.",
+      "taskId": "01a2a207-924f-77a4-9ce0-35164f0cb244",
+      "date": "2026-12-23",
+      "credits": 30,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-orange/front.png",
+        "art/source/outfit-orange/back.png",
+        "art/source/outfit-orange/raw.glb"
+      ]
+    },
+    {
+      "id": "outfit-blue",
+      "kind": "outfit",
+      "displayName": "Splash",
+      "mainColor": "#2E8BFF",
+      "heightMetres": 1.8,
+      "triangles": 15000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 15,000 triangles",
+      "prompt": "The same character sheet with the same two views, front on the left and back on the right, exactly the same A-pose, body proportions, head size, hand size, shoe size and position in the picture, but a different young adult rider in different clothes: warm dark brown skin, a calm sly smile, a big chunky angular cap with a wide wedge-shaped peak and two short thick dark plum hair buns showing at the sides, a high-collared puffy sleeveless vest with big rounded-square shoulder guards over long loose cream sleeves, a wide cream belt, chunky angular knee-length shorts, huge chunky high-top sneakers with wedge soles. One bold zigzag on the back of the vest. Main colour vivid blue #2E8BFF on cap, vest and shoes, support colour cream, accent hot pink. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. No text, no logos, no letters on the cap.",
+      "taskId": "01a2a206-2c86-7166-b0b3-eef86d235cf9, 01a2a207-9a3e-7346-bcab-6cfe59283066",
+      "date": "2026-12-23",
+      "credits": 42,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-blue/sheet.png",
+        "art/source/outfit-blue/front.png",
+        "art/source/outfit-blue/back.png",
+        "art/source/outfit-blue/raw.glb"
+      ]
+    },
+    {
+      "id": "board-allround",
+      "kind": "board",
+      "lengthMetres": 1.8,
+      "widthMetres": 0.7,
+      "thicknessMetres": 0.26,
+      "triangles": 3000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Thick chunky deck with a blunt wedge-shaped nose, a short notched tail and rounded corners, a fat bumper around the edge, one bold zigzag stripe along the deck, two big chunky hover thrusters underneath with a bright cyan glow. Main colour pale ice white #E8F1FF, support colour teal, accent orange, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a206-478b-7786-9cd6-c8bfe2d9635a",
+      "date": "2026-12-23",
+      "credits": 20,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/board-allround/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-balloon-cart",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.2,
+      "triangles": 6000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park balloon cart as a single object, three-quarter view from slightly above. A chunky two-wheeled cart with a slanted striped awning in pink and cream, a simple counter in turquoise, and one tight bunch of seven big round balloons in orange, yellow, blue and pink attached to a thick pole at the back. Balloons touch each other in one solid cluster, no thin strings. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no logos, no person.",
+      "taskId": "01a2a206-3853-7679-9ec2-7ff2e442bfdb, 01a2a207-a2b9-749b-a314-37031559fd5e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-balloon-cart/picture.png",
+        "art/source/prop-balloon-cart/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-arcade-sign",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.6,
+      "triangles": 4000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One free-standing night arcade sign as a single object, front three-quarter view. A big blank dark indigo panel, completely empty, shaped like a wide angular arrow-topped shield, surrounded by one thick chunky hot pink neon tube frame with a second cyan zigzag tube along the top, standing on two short thick posts on a wedge-shaped base. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, the panel is blank, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a206-3fbd-72b1-aeaf-0e44a0762057, 01a2a207-a95f-7755-84fd-e1867e7f64d0",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-arcade-sign/picture.png",
+        "art/source/prop-arcade-sign/raw.glb"
+      ]
     }
   ]
 }

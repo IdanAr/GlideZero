@@ -12,9 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4112d96828a04044bd71001fbcdc7bd, type: 3}
   m_Name: ArtLibrary
   m_EditorClassIdentifier: Hoverboard.Game::Hoverboard.Game.Art.ArtLibrary
-  _riderBase: {fileID: 0}
-  _outfits: []
-  _boards: []
-  _props: []
+  _riderBase: {fileID: 919132149155446097, guid: 8780e8f47ade04d49881a3fc28a10d50, type: 3}
+  _outfits:
+  - Id: outfit-orange
+    DisplayName: Spark
+    MainColor: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
+    Model: {fileID: 919132149155446097, guid: 30b7cd9db85354401a1e2192d2550d4e, type: 3}
+  - Id: outfit-blue
+    DisplayName: Splash
+    MainColor: {r: 0.18039216, g: 0.54509807, b: 1, a: 1}
+    Model: {fileID: 919132149155446097, guid: d4970183b2309433ebe55b4ffbb3b72c, type: 3}
+  _boards:
+  - Id: board-allround
+    Model: {fileID: 919132149155446097, guid: 279d88f7c63d74e53ab6f077b0251873, type: 3}
+  _props:
+  - Id: prop-balloon-cart
+    Model: {fileID: 919132149155446097, guid: 348029686bb874420936c61466628bae, type: 3}
+    Radius: 1.6394527
+    Height: 3.2
+  - Id: prop-arcade-sign
+    Model: {fileID: 919132149155446097, guid: 240d7a94e6742479394406a9f46edc06, type: 3}
+    Radius: 2.0508277
+    Height: 3.6
   _clips: []
   _sounds: []

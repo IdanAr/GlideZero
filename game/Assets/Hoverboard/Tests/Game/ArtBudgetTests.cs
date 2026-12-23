@@ -22,6 +22,17 @@ namespace Hoverboard.Game.Tests
             foreach (var prop in library.Props) yield return (prop.Id, prop.Model);
         }
 
+        /// <summary>A skinned renderer's own bounds follow a tilted bone, and so are too large.</summary>
+        static Bounds BoundsOf(Renderer renderer)
+        {
+            if (!(renderer is SkinnedMeshRenderer skin)) return renderer.bounds;
+            var toWorld = skin.bones[0].localToWorldMatrix * skin.sharedMesh.bindposes[0];
+            var vertices = skin.sharedMesh.vertices;
+            var bounds = new Bounds(toWorld.MultiplyPoint(vertices[0]), Vector3.zero);
+            foreach (var vertex in vertices) bounds.Encapsulate(toWorld.MultiplyPoint(vertex));
+            return bounds;
+        }
+
         [Test]
         public void EveryModel_IsWithinItsBudget()
         {
@@ -38,10 +49,10 @@ namespace Hoverboard.Game.Tests
                 Assert.LessOrEqual(triangles, entry.triangles, id);
 
                 var renderers = model.GetComponentsInChildren<Renderer>();
-                var bounds = renderers[0].bounds;
+                var bounds = BoundsOf(renderers[0]);
                 foreach (var renderer in renderers)
                 {
-                    bounds.Encapsulate(renderer.bounds);
+                    bounds.Encapsulate(BoundsOf(renderer));
                     Assert.AreEqual(1, renderer.sharedMaterials.Length, $"{id}: materials of {renderer.name}");
                     var material = renderer.sharedMaterial;
                     Assert.AreEqual("Hoverboard/Toon", material.shader.name, id);

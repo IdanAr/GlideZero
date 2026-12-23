@@ -3,6 +3,7 @@
 blender -b --factory-startup -P blender_probe.py -- make <out.glb>
 blender -b --factory-startup -P blender_probe.py -- make_board <out.glb>
 blender -b --factory-startup -P blender_probe.py -- measure <model.fbx> <out.json>
+blender -b --factory-startup -P blender_probe.py -- skins <rider.fbx> <out.json>
 """
 import json
 import math
@@ -68,5 +69,27 @@ def measure(path, out):
                        materials=len(materials), low=low, high=high), f)
 
 
+def skins(path, out):
+    """The skeleton of a rider or outfit, and how each of its meshes hangs on it."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    bones = {b.name: [round(x, 4) for x in rig.matrix_world @ b.head_local] for b in rig.data.bones}
+    meshes = {}
+    for item in bpy.context.scene.objects:
+        if item.type != "MESH":
+            continue
+        names = [group.name for group in item.vertex_groups]
+        weights = [{names[g.group]: g.weight for g in v.groups if g.weight > 0} for v in item.data.vertices]
+        points = [item.matrix_world @ v.co for v in item.data.vertices]
+        meshes[item.name] = dict(
+            most=max(map(len, weights)), least_sum=min(sum(w.values()) for w in weights),
+            most_sum=max(sum(w.values()) for w in weights), bones=sorted({b for w in weights for b in w}),
+            low=[min(p[i] for p in points) for i in range(3)], high=[max(p[i] for p in points) for i in range(3)],
+            rig=next((m.object.name for m in item.modifiers if m.type == "ARMATURE"), None))
+    with open(out, "w") as f:
+        json.dump(dict(rig=rig.name, bones=bones, meshes=meshes), f)
+
+
 arguments = sys.argv[sys.argv.index("--") + 1:]
-{"make": make, "make_board": make_board, "measure": measure}[arguments[0]](*arguments[1:])
+{"make": make, "make_board": make_board, "measure": measure, "skins": skins}[arguments[0]](*arguments[1:])

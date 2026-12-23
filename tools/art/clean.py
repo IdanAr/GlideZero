@@ -92,9 +92,14 @@ def place(model, item):
             low, high = bounds(model)
             size = high - low
         scale = item["lengthMetres"] / size.y
+        # A board drawn too narrow or too deep can be given its own width and thickness.
+        model.data.transform(Matrix.Diagonal((
+            item["widthMetres"] / size.x if "widthMetres" in item else scale,
+            scale,
+            item["thicknessMetres"] / size.z if "thicknessMetres" in item else scale,
+            1)))
     else:
-        scale = item["heightMetres"] / size.z
-    model.data.transform(Matrix.Scale(scale, 4))
+        model.data.transform(Matrix.Scale(item["heightMetres"] / size.z, 4))
     low, high = bounds(model)
     centre = (low + high) / 2
     base = deck_height(model, centre, high) if item["kind"] == "board" else low.z
@@ -205,6 +210,7 @@ def flat_colour(material):
 
 
 def export(model, path):
+    """Writes one mesh without a skeleton."""
     for item in bpy.context.scene.objects:
         item.select_set(item == model)
     bpy.context.view_layer.objects.active = model
@@ -215,4 +221,5 @@ def export(model, path):
                              bake_anim=False, path_mode="STRIP")
 
 
-main(Path(os.environ["ART_ROOT"]), sys.argv[sys.argv.index("--") + 1])
+if __name__ == "__main__":
+    main(Path(os.environ["ART_ROOT"]), sys.argv[sys.argv.index("--") + 1])

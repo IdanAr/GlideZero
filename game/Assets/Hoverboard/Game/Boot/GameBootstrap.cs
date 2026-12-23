@@ -48,7 +48,7 @@ namespace Hoverboard.Game.Boot
         bool _pausePressed;
         float _resultsAt;
         uint _seed;
-        bool _smoke;
+        bool _unattended;
         bool _listeningForDevices;
 
         public GameFlow Flow { get; private set; }
@@ -85,13 +85,14 @@ namespace Hoverboard.Game.Boot
             cameraObject.AddComponent<CameraOverlay>().Visible =
                 () => Flow == null || Flow.Current == GameScreen.Racing;
 
-            // A smoke run has no screens, and so never touches the player's records.
-            _smoke = SmokeRun.Requested(Environment.GetCommandLineArgs());
-            if (_smoke)
-            {
-                gameObject.AddComponent<SmokeRun>().Boot = this;
-                return;
-            }
+            // Smoke and showcase runs have no screens, and so never touch the player's records.
+            var args = Environment.GetCommandLineArgs();
+            var smoke = SmokeRun.Requested(args);
+            var showcase = !smoke && Showcase.Folder(args, "/") != null;
+            _unattended = smoke || showcase;
+            if (smoke) gameObject.AddComponent<SmokeRun>().Boot = this;
+            if (showcase) gameObject.AddComponent<Showcase>().Boot = this;
+            if (_unattended) return;
 
             var medals = new MedalStore(MedalPath);
             Flow = new GameFlow(medals);
@@ -138,7 +139,7 @@ namespace Hoverboard.Game.Boot
 
         void Update()
         {
-            if (_smoke) return;
+            if (_unattended) return;
 
             // Button clicks come from OnGUI and presses from input callbacks; both are
             // acted on here, where objects can safely come and go.
@@ -203,10 +204,10 @@ namespace Hoverboard.Game.Boot
             if (change == InputDeviceChange.Removed && device is Gamepad) AutoPause();
         }
 
-        /// <summary>Pauses a race that is running; does nothing anywhere else, nor in a smoke run.</summary>
+        /// <summary>Pauses a race that is running; does nothing anywhere else, nor in a smoke or showcase run.</summary>
         public void AutoPause()
         {
-            if (_smoke || Flow == null || Flow.Current != GameScreen.Racing) return;
+            if (_unattended || Flow == null || Flow.Current != GameScreen.Racing) return;
             TogglePause();
         }
 
@@ -261,7 +262,7 @@ namespace Hoverboard.Game.Boot
             _hud.Begin(config);
         }
 
-        /// <summary>A race nobody rides, for the smoke run.</summary>
+        /// <summary>A race nobody rides, for the smoke and showcase runs.</summary>
         internal void Spectate(RaceConfig config) => Stage(config, -1);
 
         void Stage(RaceConfig config, int localRider)

@@ -106,10 +106,11 @@ namespace Hoverboard.Game.Art
             return count == 0 ? null : _outfits[(index % count + count) % count];
         }
 
+        /// <summary>By the simulation's id: "allround" is the model board-allround.</summary>
         public GameObject Board(string boardId)
         {
             foreach (var board in _boards)
-                if (board.Id == boardId) return OrNull(board.Model);
+                if (board.Id == "board-" + boardId) return OrNull(board.Model);
             return null;
         }
 

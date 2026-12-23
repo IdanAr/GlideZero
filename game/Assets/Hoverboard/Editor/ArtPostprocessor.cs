@@ -22,7 +22,7 @@ namespace Hoverboard.Editor
         bool IsIn(string folder) => assetPath.Contains($"/{folder}/");
 
         // Raise it whenever the code below changes, so models are imported again.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessModel()
         {
@@ -35,7 +35,12 @@ namespace Hoverboard.Editor
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.None;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
-            if (IsIn("Riders")) return;
+            if (IsIn("Riders"))
+            {
+                // Blender can't turn a skeleton to Unity's axes itself.
+                importer.bakeAxisConversion = true;
+                return;
+            }
 
             importer.animationType = ModelImporterAnimationType.None;
             importer.importAnimation = false;

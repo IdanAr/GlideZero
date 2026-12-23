@@ -103,6 +103,21 @@ class CleanBoardTests(unittest.TestCase):
         self.assertAlmostEqual(-0.12, low[2], places=3)
         self.assertAlmostEqual(0.30, high[2], places=3)
 
+    def test_a_board_can_be_given_its_width_and_thickness(self):
+        entry = dict(ENTRY, id="test-board", kind="board", lengthMetres=1.8, widthMetres=0.7, thicknessMetres=0.26,
+                     triangles=3000, files=["art/source/test-board/raw.glb"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw = root / entry["files"][0]
+            raw.parent.mkdir(parents=True)
+            (root / "art/manifest.json").write_text(json.dumps({"assets": [entry]}))
+            finish(probe("make_board", raw))
+            finish(start(TOOLS / "run.sh", "clean", "test-board", root=root))
+            finish(probe("measure", root / "game/Assets/Hoverboard/Art/Boards/test-board.fbx", root / "out.json"))
+            model = json.loads((root / "out.json").read_text())
+        for expected, low, high in zip((0.7, 1.8, 0.26), model["low"], model["high"]):
+            self.assertAlmostEqual(expected, high - low, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

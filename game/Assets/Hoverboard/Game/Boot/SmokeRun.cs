@@ -36,9 +36,13 @@ namespace Hoverboard.Game.Boot
         public static bool Requested(string[] args) => Array.IndexOf(args, Flag) >= 0;
 
         /// <summary>The folder for the camera screenshots, or null when they weren't asked for.</summary>
-        public static string ScreenshotFolder(string[] args, string workingDirectory)
+        public static string ScreenshotFolder(string[] args, string workingDirectory) =>
+            FolderAfter(ScreenshotsFlag, args, workingDirectory);
+
+        /// <summary>The folder given after a flag, ./artifacts if none is, or null without the flag.</summary>
+        internal static string FolderAfter(string flag, string[] args, string workingDirectory)
         {
-            var at = Array.IndexOf(args, ScreenshotsFlag);
+            var at = Array.IndexOf(args, flag);
             if (at < 0) return null;
             var given = at + 1 < args.Length && !args[at + 1].StartsWith("-", StringComparison.Ordinal)
                 ? args[at + 1]
@@ -46,10 +50,10 @@ namespace Hoverboard.Game.Boot
             return Path.GetFullPath(Path.Combine(workingDirectory, given));
         }
 
-        public static RaceConfig Config(TrackDefinition track)
+        public static RaceConfig Config(TrackDefinition track, int count = Riders)
         {
             var riders = new List<RiderEntry>();
-            for (var i = 0; i < Riders; i++)
+            for (var i = 0; i < count; i++)
                 riders.Add(new RiderEntry
                 {
                     Name = $"Bot {i + 1}",
