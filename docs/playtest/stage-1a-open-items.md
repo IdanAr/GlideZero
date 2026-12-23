@@ -11,6 +11,7 @@ Small issues put off during stages 1a and 1b. The 1a items were copied from the 
 - Props get little of the coloured light on the ground at night.
 - The shockwave ring passes through barriers and slopes instead of following them.
 - The sounds and the music are placeholders.
+- `PC_Renderer` computes ambient occlusion, but the toon shader never uses it. Turning it off would save some graphics work on weaker PCs. Compare pictures before and after.
 
 ## Balance and feel
 
@@ -38,6 +39,7 @@ Small issues put off during stages 1a and 1b. The 1a items were copied from the 
 
 ## Missing tests
 
+- `Plan_NeverBlocksCameraB` checks the scenery with the planner's own rule, so it can't catch a mistake in that rule. It should follow the real camera along the track. The rule's 3 m allowance for the camera's lag is also too small, since the lag reaches about 9 m. The review of stage 1b simulated both tracks this way and found the rider never hidden.
 - Known values for `SimRandom` and `StateHash`, to protect replays.
 - Replays that include a crash, wall, shortcut or fall.
 - Allocation checks during pickups, slick hits, tricks, bumps and laps.

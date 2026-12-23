@@ -17,7 +17,11 @@ namespace Hoverboard.Game.UI
         {
             var button = Add(parent, new Button(pressed) { text = text }, classes);
             button.AddToClassList("button");
-            button.RegisterCallback<PointerEnterEvent>(_ => button.Focus());
+            // Not on enter, which a mouse at rest also causes when a screen comes up under it.
+            button.RegisterCallback<PointerMoveEvent>(moved =>
+            {
+                if (moved.deltaPosition != UnityEngine.Vector3.zero) button.Focus();
+            });
             return button;
         }
 

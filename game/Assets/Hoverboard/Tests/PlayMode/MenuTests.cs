@@ -417,10 +417,46 @@ namespace Hoverboard.Game.PlayTests
             }
         }
 
-        IEnumerator Click(Mouse mouse, Vector2 onPanel)
+        [UnityTest]
+        public IEnumerator RestingMouse_DoesNotTakeTheSelection()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                Submit(_boot.Screens.Menu.StartButton);
+                yield return Frames(3);
+                var trick = _boot.Screens.Loadout.TrickButton(0);
+                var place = trick.worldBound.center;
+                yield return Press(GamepadButton.East);
+                yield return Frames(2);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place) });
+                yield return Frames(3);
+
+                _boot.Screens.Menu.StartButton.Focus();
+                yield return Press(GamepadButton.South);
+                yield return Frames(6);
+                Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
+                Assert.AreSame(_boot.Screens.Loadout.ConfirmButton, _boot.Screens.Focused);
+
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place + Vector2.one * 5f) });
+                yield return Frames(3);
+                Assert.AreSame(trick, _boot.Screens.Focused, "until it moves");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        Vector2 OnScreen(Vector2 onPanel)
         {
             var panel = _boot.Screens.Root.panel.visualTree.worldBound;
-            var at = new Vector2(onPanel.x / panel.width * Screen.width, (1f - onPanel.y / panel.height) * Screen.height);
+            return new Vector2(onPanel.x / panel.width * Screen.width, (1f - onPanel.y / panel.height) * Screen.height);
+        }
+
+        IEnumerator Click(Mouse mouse, Vector2 onPanel)
+        {
+            var at = OnScreen(onPanel);
             InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
             yield return Frames(2);
             InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Left));
@@ -456,6 +492,25 @@ namespace Hoverboard.Game.PlayTests
             yield return Frames(3);
             if (controller) yield return Press(GamepadButton.East);
             else yield return Press(Key.Escape);
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Cancel_WithTheController_LeavesPauseAndResults()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            yield return Press(GamepadButton.Start);
+            Assert.AreEqual(GameScreen.Paused, _boot.Flow.Current);
+            yield return Press(GamepadButton.East);
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+            Assert.AreEqual(1f, Time.timeScale);
+
+            EndRace();
+            yield return new WaitForSecondsRealtime(0.85f);
+            yield return Press(GamepadButton.East);
             yield return Frames(2);
             Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current);
         }

@@ -93,11 +93,16 @@ namespace Hoverboard.Game.UI
             Pause = new Pause(sound);
             Results = new Results(_preview);
             foreach (var screen in new[] { Menu.Root, Loadout.Root, Hud.Root, Pause.Root, Results.Root }) Root.Add(screen);
-            Root.RegisterCallback<NavigationCancelEvent>(_ =>
-            {
-                if (_shown == Loadout.Root) Loadout.GoBack();
-            });
+            Root.RegisterCallback<NavigationCancelEvent>(_ => GoBack());
             Show(flow.Current);
+        }
+
+        void GoBack()
+        {
+            if (_shown == Loadout.Root) Loadout.GoBack();
+            else if (_shown == Results.Root) Results.GoBack();
+            // Esc is the pause key too, and would pause again at once.
+            else if (_shown == Pause.Root && _input.cancel.action.activeControl?.device is Gamepad) Pause.GoBack();
         }
 
         /// <summary>Arrows, stick or d-pad to move; Enter, Space or A to press; Esc or B to go back.</summary>

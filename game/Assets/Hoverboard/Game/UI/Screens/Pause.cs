@@ -29,5 +29,7 @@ namespace Hoverboard.Game.UI
             MenuButton = ScreenParts.Button(panel, "Main menu", () => MenuPressed?.Invoke(), "choice");
             Volume = new VolumeControls(panel, sound);
         }
+
+        internal void GoBack() => ResumePressed?.Invoke();
     }
 }

@@ -17,6 +17,8 @@ namespace Hoverboard.Game.UI
         public event Action RestartPressed;
         public event Action MenuPressed;
 
+        internal void GoBack() => MenuPressed?.Invoke();
+
         internal VisualElement Root { get; }
         internal Button AgainButton { get; }
         internal RiderPreview Preview { get; }
