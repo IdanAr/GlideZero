@@ -38,10 +38,17 @@ namespace Hoverboard.Game.Views
         const float RoadClearance = 1.5f;
         const float Gap = 0.3f;
         const int Tries = 24;
+        // At most this many alike in any stretch this long, counting what stands this close to the road.
+        const int MostAlike = 3;
+        const float VarietyStretch = 52f;
+        const float VarietyReach = 26f;
         const float LeastScale = 0.9f;
         const float MostScale = 1.15f;
         // How far out the water has to be deep enough for what floats.
         const float Afloat = 0.8f;
+        // What stands on land keeps this far from the shore, and this far above the water.
+        const float ShoreGap = 1f;
+        const float ShoreHeight = 0.3f;
 
         public static IReadOnlyList<PropPlacement> Plan(TrackDefinition track, SceneryTheme theme,
             Func<string, (float radius, float height)> sizeOf, uint seed)
@@ -60,17 +67,20 @@ namespace Hoverboard.Game.Views
                 taken.Add((new Vector2(at.x, at.z), sizeOf(mark.PropId).radius));
             }
 
-            foreach (var band in theme.Bands)
+            var along = new Dictionary<string, List<float>>();
+            for (var b = 0; b < SceneryTheme.Bands.Count; b++)
             {
+                var band = SceneryTheme.Bands[b];
                 var count = Mathf.RoundToInt(band.Per100Metres * track.LapLength / 100f);
                 var last = "";
                 for (var i = 0; i < count; i++)
                     for (var attempt = 0; attempt < Tries; attempt++)
                     {
-                        var id = band.Props[random.Range(0, band.Props.Length)];
-                        var scale = random.Range(LeastScale, MostScale);
                         // Spread evenly along the road, by turns left and right, never quite in step.
-                        var s = track.LapLength * (i + random.Range(-0.5f, 1.5f)) / count;
+                        var s = Mathf.Repeat(track.LapLength * (i + random.Range(-0.5f, 1.5f)) / count, track.LapLength);
+                        var choice = theme.ZoneAt(s, track.LapLength).Props[b];
+                        var id = choice[random.Range(0, choice.Length)];
+                        var scale = random.Range(LeastScale, MostScale);
                         var side = i % 2 == 0 ? -1f : 1f;
                         var (radius, height) = sizeOf(id);
                         radius *= scale;
@@ -83,9 +93,18 @@ namespace Hoverboard.Game.Views
                         if (Overlaps(taken, at, radius)) continue;
                         var ground = GroundBuilder.HeightAt(track, at.x, at.z);
                         var floats = theme.Prop(id).Floats;
-                        if (floats ? ground > water - Afloat : ground < water + 0.3f) continue;
+                        if (floats ? ground > water - Afloat : !Dry(track, at, radius + ShoreGap, water)) continue;
                         at.y = floats ? water : ground;
                         if (SightLine.Blocks(track, at, radius, height)) continue;
+
+                        // On the inside of a bend it can stand beside another part of the road.
+                        var place = map.Main.Nearest(at.x, at.z);
+                        if (!along.TryGetValue(id, out var same)) along.Add(id, same = new List<float>());
+                        if (place.Beyond <= VarietyReach)
+                        {
+                            if (TooMany(same, place.S, track.LapLength)) continue;
+                            same.Add(place.S);
+                        }
 
                         plan.Add(new PropPlacement(id, at, FacingRoad(track, s, lateral) + random.Range(-20f, 20f), scale));
                         taken.Add((new Vector2(at.x, at.z), radius));
@@ -94,6 +113,29 @@ namespace Hoverboard.Game.Views
                     }
             }
             return plan;
+        }
+
+        static bool Dry(TrackDefinition track, Vector3 at, float reach, float water)
+        {
+            for (var x = -1; x <= 1; x++)
+                for (var z = -1; z <= 1; z++)
+                    if (GroundBuilder.HeightAt(track, at.x + x * reach, at.z + z * reach) < water + ShoreHeight) return false;
+            return true;
+        }
+
+        /// <summary>Whether one more here would make four of the same within any one stretch.</summary>
+        static bool TooMany(List<float> same, float s, float lapLength)
+        {
+            var near = new List<float> { 0f };
+            foreach (var other in same)
+            {
+                var away = Mathf.Repeat(other - s + lapLength * 0.5f, lapLength) - lapLength * 0.5f;
+                if (Mathf.Abs(away) < VarietyStretch) near.Add(away);
+            }
+            near.Sort();
+            for (var i = MostAlike; i < near.Count; i++)
+                if (near[i] - near[i - MostAlike] < VarietyStretch) return true;
+            return false;
         }
 
         static bool Overlaps(List<(Vector2 at, float radius)> taken, Vector3 at, float radius)

@@ -42,6 +42,98 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: 240d7a94e6742479394406a9f46edc06, type: 3}
     Radius: 2.0508277
     Height: 3.6
+  - Id: prop-carousel
+    Model: {fileID: 919132149155446097, guid: 7642b31aec07c49caafb1f429b860d00, type: 3}
+    Radius: 4.161965
+    Height: 7.5
+  - Id: prop-coaster-hill
+    Model: {fileID: 919132149155446097, guid: 07316ac23158e4a0f8d26c413c3e1e0f, type: 3}
+    Radius: 9.059066
+    Height: 11.999999
+  - Id: prop-giant-balloon
+    Model: {fileID: 919132149155446097, guid: 4b35b87381e5046ab894acf6b3fcfafa, type: 3}
+    Radius: 4.8453226
+    Height: 14
+  - Id: prop-lakeside-pavilion
+    Model: {fileID: 919132149155446097, guid: 059f1bb0db4c747e196efe269b0c1840, type: 3}
+    Radius: 3.2500834
+    Height: 6.5
+  - Id: prop-striped-tent
+    Model: {fileID: 919132149155446097, guid: 0ecc9f003fe1c4bc78f0f859b11e9fea, type: 3}
+    Radius: 2.3591669
+    Height: 4.5999994
+  - Id: prop-snack-stall
+    Model: {fileID: 919132149155446097, guid: b71aa88ab501e4ad0bf73db4341ebddf, type: 3}
+    Radius: 1.8159578
+    Height: 4.2000003
+  - Id: prop-ticket-booth
+    Model: {fileID: 919132149155446097, guid: 2742e7f3f93074033808b1490bfc6b8f, type: 3}
+    Radius: 1.1408511
+    Height: 3.9
+  - Id: prop-teacup-ride
+    Model: {fileID: 919132149155446097, guid: ddc6a3dc7390d4c21803adbd65a1c034, type: 3}
+    Radius: 2.5270095
+    Height: 2.6
+  - Id: prop-fountain
+    Model: {fileID: 919132149155446097, guid: 03199a5ed4b494393af781292ef036a9, type: 3}
+    Radius: 1.729517
+    Height: 2.8
+  - Id: prop-flower-tower
+    Model: {fileID: 919132149155446097, guid: 545d8349e037749579ef656a5d3d845c, type: 3}
+    Radius: 1.6469694
+    Height: 3.6000001
+  - Id: prop-bandstand
+    Model: {fileID: 919132149155446097, guid: 8b6db36ad015b443aae2f42e9092dd72, type: 3}
+    Radius: 2.3369303
+    Height: 4.7999997
+  - Id: prop-tree-round
+    Model: {fileID: 919132149155446097, guid: 0762a31c06fd943d2b76017a9e3cc2c7, type: 3}
+    Radius: 2.3249416
+    Height: 3.8000002
+  - Id: prop-tree-cone
+    Model: {fileID: 919132149155446097, guid: cad0bdaff606242dcb9c7746cde39453, type: 3}
+    Radius: 1.4396737
+    Height: 4.3999996
+  - Id: prop-tree-twin
+    Model: {fileID: 919132149155446097, guid: a7be99a01a230454888a72e674ffe4a2, type: 3}
+    Radius: 2.0837336
+    Height: 4
+  - Id: prop-hedge-long
+    Model: {fileID: 919132149155446097, guid: 13617a3b91dd841e1aa516cd134280ce, type: 3}
+    Radius: 1.4539915
+    Height: 1.1
+  - Id: prop-hedge-ball
+    Model: {fileID: 919132149155446097, guid: 65e98086e5a2f4ba99ee6301f0e54e15, type: 3}
+    Radius: 0.6430002
+    Height: 1.6
+  - Id: prop-flower-bed
+    Model: {fileID: 919132149155446097, guid: 3c2d13682d3c24014b75d42c3861c368, type: 3}
+    Radius: 0.6676234
+    Height: 0.70000005
+  - Id: prop-bench
+    Model: {fileID: 919132149155446097, guid: bf6b869c9d8244306b873d4214ddfe6f, type: 3}
+    Radius: 0.9131802
+    Height: 1.1
+  - Id: prop-lamp
+    Model: {fileID: 919132149155446097, guid: 78263b920561747dea34ce5988f2247c, type: 3}
+    Radius: 0.80451846
+    Height: 3.4
+  - Id: prop-bunting-pole
+    Model: {fileID: 919132149155446097, guid: f4653aac8b194465480ced1710d6e0a2, type: 3}
+    Radius: 0.84135157
+    Height: 3.4
+  - Id: prop-barrel
+    Model: {fileID: 919132149155446097, guid: 33abb960d4f674d4da127fb981417d52, type: 3}
+    Radius: 0.33536872
+    Height: 0.99999994
+  - Id: prop-signpost
+    Model: {fileID: 919132149155446097, guid: fbf22bba43cc8411dbd2de73552630dc, type: 3}
+    Radius: 0.9102107
+    Height: 2.3999999
+  - Id: prop-duck-boat
+    Model: {fileID: 919132149155446097, guid: 84a3cdc91ca5446adac32fc58172351d, type: 3}
+    Radius: 1.5437412
+    Height: 2
   _clips:
   - Clip: 0
     Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}

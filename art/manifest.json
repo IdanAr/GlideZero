@@ -925,6 +925,443 @@
         "tools/art/textures.py",
         "game/Assets/Hoverboard/Art/Textures/checker.png"
       ]
+    },
+    {
+      "id": "prop-carousel",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 7.5,
+      "triangles": 16000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park carousel as a single object, three-quarter view from slightly above. A round turquoise base, a big pointed roof with wide pink and cream wedge stripes and a yellow ball on top, a thick yellow centre pole, and six chunky simple toy horses in white, orange and blue on thick poles. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-94fd-7595-b78c-c700de0bde6b, 01a2a263-4c75-77a7-98be-9aa08aa7e58e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-carousel/picture.png",
+        "art/source/prop-carousel/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-coaster-hill",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 12,
+      "triangles": 10000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One short toy roller coaster hill as a single object, three-quarter view from slightly above. One wide smooth thick orange track that rises over a single tall hump and comes back down to the ground at both ends. Directly under the track stands a straight row of five very thick vertical posts in turquoise with white bands, short at the ends and tall in the middle, each post firmly joined to the underside of the track. One chunky pink three-seat coaster car sits at the top. No base plate. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-9cd3-7234-87d0-d8ad5f8e7040, 01a2a263-55b3-76f5-a31a-4aa4eb1366e4, 01a2a266-1eda-710d-aee3-8da5336614b2, 01a2a267-d2b7-75f3-8a02-50c17112851b",
+      "date": "2026-12-23",
+      "credits": 58,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-coaster-hill/picture.png",
+        "art/source/prop-coaster-hill/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-giant-balloon",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 14,
+      "triangles": 14000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One giant tethered hot-air balloon as a single object, three-quarter view from slightly above. A huge round balloon with wide vertical stripes in orange, yellow and cream and a bold pink zigzag band around the middle, joined by four thick short struts to a chunky turquoise basket that rests on a low round striped platform. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-a32d-72e9-8b16-214a08847c9c, 01a2a263-5c97-7034-b05e-9545c31a4507",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-giant-balloon/picture.png",
+        "art/source/prop-giant-balloon/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-lakeside-pavilion",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 6.5,
+      "triangles": 14000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One lakeside pavilion as a single object, three-quarter view from slightly above. An open eight-sided wooden pavilion on a round warm timber deck, chunky white posts, low turquoise railings, and a layered pointed roof in bright blue and cream wedge stripes with a yellow star shape on top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-a935-7002-8bc4-ae2477658646, 01a2a263-6398-7333-b30f-3642d1f46e8b",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-lakeside-pavilion/picture.png",
+        "art/source/prop-lakeside-pavilion/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-striped-tent",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 4.6,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One small circus tent as a single object, three-quarter view from slightly above. A round tent with a tall pointed top, wide bold pink and cream vertical stripes, a zigzag orange trim around the roof edge, an open dark doorway flap and one chunky yellow flag on top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-b1fe-7509-a41a-b42fa5a27deb, 01a2a263-69c0-706c-b068-617d72183b71",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-striped-tent/picture.png",
+        "art/source/prop-striped-tent/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-snack-stall",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 4.2,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park snack stall as a single object, three-quarter view from slightly above. A boxy orange stall with a slanted blue and cream striped awning, a wide cream counter, and one giant chunky ice-cream cone model standing on its roof. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-3e97-7757-b92b-112157bcf4d8, 01a2a263-7861-721a-9f93-98ded64a8ea9",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-snack-stall/picture.png",
+        "art/source/prop-snack-stall/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-ticket-booth",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.9,
+      "triangles": 4500,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park ticket booth as a single object, three-quarter view from slightly above. A narrow six-sided booth in turquoise with cream corners, a dark round window, a small counter, and a tall pointed pink roof with a yellow ball on top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-4ddf-77f7-9cea-76b57360de9c, 01a2a263-7f16-70f9-9934-5aaeffcb85f3",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-ticket-booth/picture.png",
+        "art/source/prop-ticket-booth/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-teacup-ride",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 2.6,
+      "triangles": 6000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park teacup ride as a single object, three-quarter view from slightly above. A low round platform with a bold orange and cream zigzag pattern, carrying four big chunky round cups in pink, blue, yellow and turquoise around one large yellow teapot in the centre. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-5443-777d-bedb-13ea847b6e5c, 01a2a263-85d4-7090-9eb3-36705fd0533a",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-teacup-ride/picture.png",
+        "art/source/prop-teacup-ride/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-fountain",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 2.8,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One park fountain as a single object, three-quarter view from slightly above. A wide low round cream stone basin full of flat bright turquoise water, a thick middle column with a smaller upper bowl, and one chunky solid splash of light blue water shaped like a crown on top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-5d13-7150-80ba-46cda2703630, 01a2a263-8c81-74b8-84ac-03408b4ab22c",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-fountain/picture.png",
+        "art/source/prop-fountain/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-flower-tower",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.6,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One tall flower tower as a single object, three-quarter view from slightly above. Three round white planters stacked from large to small like a cake, each overflowing with big chunky round flowers in pink, yellow and orange with a few deep green leaves. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-663a-7064-be1d-f284dc743c3d, 01a2a263-9324-7329-8dab-93cf79a7589e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-flower-tower/picture.png",
+        "art/source/prop-flower-tower/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-bandstand",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 4.8,
+      "triangles": 6000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One small park bandstand as a single object, three-quarter view from slightly above. A raised round stage with a cream side and a pink zigzag trim, six thick white posts, and a wide domed yellow and orange striped roof. Two big chunky blue drums stand on the stage. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-6d86-76bb-987b-ebb931612530, 01a2a263-9a34-737e-8f95-7fd0c585f538, 01a2a266-1b73-7796-b53c-c784bdbc5f36",
+      "date": "2026-12-23",
+      "credits": 49,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-bandstand/picture.png",
+        "art/source/prop-bandstand/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-tree-round",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 3.8,
+      "triangles": 1800,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One cartoon park tree as a single object, three-quarter view from slightly above. A thick short brown trunk and one big round ball of leaves with two smaller balls attached, in deep teal green with a lighter teal top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a260-c089-7257-90a6-87729409fec9, 01a2a263-7162-70ce-b21f-112696ab0f9f",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-tree-round/picture.png",
+        "art/source/prop-tree-round/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-tree-cone",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 4.4,
+      "triangles": 1500,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One cartoon wedge-shaped tree as a single object, three-quarter view from slightly above. A thick short brown trunk and three stacked angular cone layers of leaves, in deep blue-green with lighter mint edges. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-741e-75d2-8ff6-9ab46cc605a6, 01a2a263-a04e-7556-a694-0d0bade12e11",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-tree-cone/picture.png",
+        "art/source/prop-tree-cone/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-tree-twin",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 4.0,
+      "triangles": 1800,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One cartoon blossom tree as a single object, three-quarter view from slightly above. A thick brown trunk splitting into two, each branch carrying a big puffy round cloud of hot pink blossom with a lighter pink top. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-7b86-7488-a94f-e0dacabe6371, 01a2a263-a601-733f-b735-d53704e955e9",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-tree-twin/picture.png",
+        "art/source/prop-tree-twin/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-hedge-long",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.1,
+      "triangles": 1500,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One long low garden hedge as a single object, three-quarter view from slightly above. A straight chunky hedge block with a rounded top and angular ends, deep teal green with a lighter top, dotted with a few big round white and pink flowers, in a low cream planter box. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-83db-777a-86cd-0c891423b736, 01a2a263-ad69-7211-b02c-f197a122bf1e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-hedge-long/picture.png",
+        "art/source/prop-hedge-long/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-hedge-ball",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.6,
+      "triangles": 1400,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One round clipped garden bush as a single object, three-quarter view from slightly above. A big round ball bush in deep teal green with a lighter top, growing from a chunky square orange planter with a cream zigzag. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-8b02-724b-bf9a-d55d5d917969, 01a2a263-b4a8-771b-81ce-ee80147a6841",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-hedge-ball/picture.png",
+        "art/source/prop-hedge-ball/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-flower-bed",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 0.7,
+      "triangles": 1800,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One round flower bed as a single object, three-quarter view from slightly above. A low round ring of chunky cream stones filled with a tight mound of very large simple round flowers in pink, yellow and white over deep green leaves. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-9172-72b4-8b9d-a248a8727a8c, 01a2a263-bbb4-72ae-9c01-5cabed9f8512",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-flower-bed/picture.png",
+        "art/source/prop-flower-bed/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-bench",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.1,
+      "triangles": 1400,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One park bench as a single object, three-quarter view from slightly above. A chunky bench with two thick yellow seat planks, two thick yellow back planks and wide angular turquoise legs. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-9a1a-733f-894f-1a90010b96ec, 01a2a263-c1ca-710f-aa1d-e420a1920f26",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-bench/picture.png",
+        "art/source/prop-bench/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-lamp",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 3.4,
+      "triangles": 1400,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One park lamp post as a single object, three-quarter view from slightly above. A thick blue post on a wide angular base, carrying one large round pale yellow globe with a small pointed pink cap. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-a85a-74df-b186-f7c54008a483, 01a2a263-c7c4-7454-b5ba-427ce9623ca1",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-lamp/picture.png",
+        "art/source/prop-lamp/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-bunting-pole",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 3.4,
+      "triangles": 1600,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One festive park flag pole as a single object, three-quarter view from slightly above. A thick white and pink spiral striped pole on a heavy round yellow base, with three big chunky triangular pennants in orange, blue and yellow, one above the other, pointing the same way. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-afd7-70bd-ab03-1ed61e6ef1ec, 01a2a263-ce77-70d1-a8e0-43ca17bfe4e5",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-bunting-pole/picture.png",
+        "art/source/prop-bunting-pole/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-barrel",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.0,
+      "triangles": 1200,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One park litter barrel as a single object, three-quarter view from slightly above. A chunky round barrel in orange with two wide cream bands and a domed blue lid with a round opening. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-b7c2-701e-b921-c49bdf8096dd, 01a2a263-d4d4-70e3-8194-56d630ac499f",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-barrel/picture.png",
+        "art/source/prop-barrel/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-signpost",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.4,
+      "triangles": 1400,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One park signpost as a single object, three-quarter view from slightly above. A thick brown wooden post with three big blank chunky arrow boards in yellow, pink and turquoise pointing in different directions. The arrows are completely empty. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-beb7-7150-8604-e7684f94231e, 01a2a263-dbb5-7509-9162-071d04fe1199",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-signpost/picture.png",
+        "art/source/prop-signpost/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-duck-boat",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.0,
+      "triangles": 2000,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One duck-shaped pedal boat as a single object, three-quarter view from slightly above. A big chunky round yellow duck body with an orange beak, a simple eye, and an open seat in its back with two blue seats. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a261-c60e-725d-a40f-27b5a9cfd587, 01a2a263-e189-76fb-bc83-f365ccd74bc2",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-duck-boat/picture.png",
+        "art/source/prop-duck-boat/raw.glb"
+      ]
     }
   ]
 }

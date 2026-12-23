@@ -15,7 +15,7 @@ namespace Hoverboard.Game.Views
         const float AreaMetres = 70f;
         const int MostAtOnce = 500;
         // The same on every visit: a player learns a track by its landmarks.
-        const uint Seed = 1;
+        public const uint Seed = 1;
 
         sealed class Batch
         {
@@ -44,13 +44,7 @@ namespace Hoverboard.Game.Views
             var library = ArtLibrary.Load();
             var theme = look.IsNight ? SceneryThemes.NeonDistrict : SceneryThemes.SkyPark;
 
-            (float, float) SizeOf(string id)
-            {
-                var made = library != null ? library.Prop(id) : null;
-                return made != null ? (made.Radius, made.Height) : (theme.Prop(id).Radius, theme.Prop(id).Height);
-            }
-
-            var plan = SceneryPlanner.Plan(track, theme, SizeOf, Seed);
+            var plan = SceneryPlanner.Plan(track, theme, id => SizeOf(library, theme, id), Seed);
             Planned = plan.Count;
             var batches = new Dictionary<(Mesh, Material, int, int), Batch>();
             var materials = new Dictionary<Material, Material>();
@@ -68,7 +62,7 @@ namespace Hoverboard.Game.Views
                 }
                 else
                 {
-                    var (radius, height) = SizeOf(prop.PropId);
+                    var (radius, height) = SizeOf(library, theme, prop.PropId);
                     // The largest square inside the circle the prop needs.
                     var size = new Vector3(radius * 1.41f, height, radius * 1.41f);
                     Add(box, Instanced(look.StandIn),
@@ -109,6 +103,13 @@ namespace Hoverboard.Game.Views
                 foreach (var place in batch.Matrices) bounds.Encapsulate(Around(batch.Mesh.bounds, place));
                 batch.Params.worldBounds = bounds;
             }
+        }
+
+        /// <summary>The model's own size, or the theme's guess until it is made.</summary>
+        public static (float radius, float height) SizeOf(ArtLibrary library, SceneryTheme theme, string id)
+        {
+            var made = library != null ? library.Prop(id) : null;
+            return made != null ? (made.Radius, made.Height) : (theme.Prop(id).Radius, theme.Prop(id).Height);
         }
 
         static Bounds Around(Bounds mesh, Matrix4x4 place) =>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Hoverboard.Game.Views
 {
@@ -19,7 +20,15 @@ namespace Hoverboard.Game.Views
         public float To;
         /// <summary>Props for each 100 metres of road, both sides together.</summary>
         public float Per100Metres;
-        public string[] Props;
+    }
+
+    /// <summary>A part of the track with a character of its own, up to where the next one starts.</summary>
+    sealed class SceneryZone
+    {
+        /// <summary>Metres along the track. Below zero counts back from the line.</summary>
+        public float From;
+        /// <summary>What stands in each of the theme's bands, nearest first.</summary>
+        public string[][] Props;
     }
 
     /// <summary>One large thing placed by hand: metres along the track and right of its middle.</summary>
@@ -34,14 +43,38 @@ namespace Hoverboard.Game.Views
     {
         readonly Dictionary<string, ThemeProp> _props = new Dictionary<string, ThemeProp>();
 
-        public IReadOnlyList<SceneryBand> Bands { get; }
+        /// <summary>Nearest first, the same all the way round.</summary>
+        public static readonly IReadOnlyList<SceneryBand> Bands = new[]
+        {
+            new SceneryBand { From = 2f, To = 8f, Per100Metres = 26f },
+            new SceneryBand { From = 8f, To = 25f, Per100Metres = 32f },
+            new SceneryBand { From = 25f, To = 60f, Per100Metres = 26f }
+        };
+
+        /// <summary>In the order they come along the track; the last one runs over the line to the first.</summary>
+        public IReadOnlyList<SceneryZone> Zones { get; }
         public IReadOnlyList<Landmark> Landmarks { get; }
 
-        public SceneryTheme(ThemeProp[] props, SceneryBand[] bands, Landmark[] landmarks)
+        public SceneryTheme(ThemeProp[] props, SceneryZone[] zones, Landmark[] landmarks)
         {
             foreach (var prop in props) _props.Add(prop.Id, prop);
-            Bands = bands;
+            Zones = zones;
             Landmarks = landmarks;
+        }
+
+        public IEnumerable<string> PropIds => _props.Keys;
+
+        public SceneryZone ZoneAt(float s, float lapLength)
+        {
+            SceneryZone here = null, last = null;
+            float hereFrom = -1f, lastFrom = -1f;
+            foreach (var zone in Zones)
+            {
+                var from = Mathf.Repeat(zone.From, lapLength);
+                if (from <= s && from > hereFrom) (here, hereFrom) = (zone, from);
+                if (from > lastFrom) (last, lastFrom) = (zone, from);
+            }
+            return here ?? last;
         }
 
         public ThemeProp Prop(string id) => _props.TryGetValue(id, out var prop) ? prop : null;
@@ -64,35 +97,31 @@ namespace Hoverboard.Game.Views
             },
             new[]
             {
-                new SceneryBand
-                {
-                    From = 2f, To = 8f, Per100Metres = 22f, Props = new[]
-                    {
-                        "prop-hedge-long", "prop-hedge-ball", "prop-flower-bed", "prop-bench", "prop-lamp",
-                        "prop-bunting-pole", "prop-barrel", "prop-signpost", "prop-balloon-cart"
-                    }
-                },
-                new SceneryBand
-                {
-                    From = 8f, To = 25f, Per100Metres = 24f, Props = new[]
-                    {
-                        "prop-tree-round", "prop-tree-cone", "prop-tree-twin", "prop-striped-tent", "prop-snack-stall",
-                        "prop-ticket-booth", "prop-teacup-ride", "prop-fountain", "prop-flower-tower",
-                        "prop-bandstand", "prop-duck-boat"
-                    }
-                },
-                new SceneryBand
-                {
-                    From = 25f, To = 60f, Per100Metres = 18f, Props = new[]
-                    {
-                        "prop-tree-round", "prop-tree-cone", "prop-tree-twin", "prop-striped-tent"
-                    }
-                }
+                // The start plaza: a crowd's worth of stalls round the line.
+                Z(-70f, new[] { "bunting-pole", "balloon-cart", "bench", "flower-bed", "barrel", "hedge-ball", "lamp" },
+                    new[] { "ticket-booth", "snack-stall", "striped-tent", "fountain", "flower-tower", "tree-round", "bandstand" },
+                    new[] { "striped-tent", "tree-round", "tree-twin", "bandstand" }),
+                // The gardens, through the bends.
+                Z(120f, new[] { "hedge-long", "hedge-ball", "flower-bed", "bench", "signpost", "lamp" },
+                    new[] { "tree-twin", "tree-round", "tree-cone", "flower-tower", "fountain", "flower-bed", "hedge-long" },
+                    new[] { "tree-twin", "tree-round", "tree-cone" }),
+                // The avenue: tents and rides in rows.
+                Z(290f, new[] { "lamp", "bunting-pole", "balloon-cart", "bench", "hedge-ball", "barrel", "signpost" },
+                    new[] { "striped-tent", "snack-stall", "ticket-booth", "teacup-ride", "tree-round", "bandstand", "flower-tower" },
+                    new[] { "tree-round", "tree-cone", "striped-tent" }),
+                // The hairpin, in the pines below the coaster.
+                Z(530f, new[] { "barrel", "bunting-pole", "signpost", "lamp", "flower-bed", "bench", "hedge-ball" },
+                    new[] { "tree-cone", "striped-tent", "ticket-booth", "teacup-ride", "snack-stall", "tree-round" },
+                    new[] { "tree-cone", "tree-cone", "tree-round" }),
+                // The long way down to the lake.
+                Z(690f, new[] { "bench", "flower-bed", "lamp", "hedge-long", "signpost", "hedge-ball", "barrel" },
+                    new[] { "tree-round", "tree-twin", "tree-cone", "duck-boat", "flower-tower", "duck-boat", "snack-stall", "fountain" },
+                    new[] { "tree-round", "tree-twin", "tree-cone", "duck-boat" })
             },
             new[]
             {
-                L("prop-carousel", 30f, -34f), L("prop-giant-balloon", 170f, -34f),
-                L("prop-coaster-hill", 420f, -40f), L("prop-lakeside-pavilion", 640f, -34f)
+                L("prop-carousel", 34f, -18f), L("prop-giant-balloon", 200f, -21f), L("prop-giant-balloon", 420f, 19f),
+                L("prop-coaster-hill", 590f, -23f), L("prop-lakeside-pavilion", 885f, 27f)
             });
 
         public static readonly SceneryTheme NeonDistrict = new SceneryTheme(
@@ -108,37 +137,33 @@ namespace Hoverboard.Game.Views
             },
             new[]
             {
-                new SceneryBand
-                {
-                    From = 2f, To = 8f, Per100Metres = 22f, Props = new[]
+                Z(0f, new[]
                     {
-                        "prop-crate-stack", "prop-barrier-light", "prop-stool-set", "prop-vent-box", "prop-bench",
-                        "prop-lantern-string", "prop-vending-wall", "prop-photo-booth", "prop-arcade-sign"
-                    }
-                },
-                new SceneryBand
-                {
-                    From = 8f, To = 25f, Per100Metres = 24f, Props = new[]
+                        "crate-stack", "barrier-light", "stool-set", "vent-box", "bench", "lantern-string", "vending-wall",
+                        "photo-booth", "arcade-sign"
+                    },
+                    new[]
                     {
-                        "prop-neon-palm", "prop-food-stall", "prop-claw-kiosk", "prop-sign-tower", "prop-tree-round",
-                        "prop-tree-cone", "prop-canal-jetty", "prop-canal-boat", "prop-vending-wall"
-                    }
-                },
-                new SceneryBand
-                {
-                    From = 25f, To = 60f, Per100Metres = 18f, Props = new[]
-                    {
-                        "prop-neon-palm", "prop-tree-round", "prop-tree-cone", "prop-sign-tower"
-                    }
-                }
+                        "neon-palm", "food-stall", "claw-kiosk", "sign-tower", "tree-round", "tree-cone", "canal-jetty",
+                        "canal-boat", "vending-wall"
+                    },
+                    new[] { "neon-palm", "tree-round", "tree-cone", "sign-tower" })
             },
             new[]
             {
-                L("prop-arcade-hall", 30f, -34f), L("prop-lit-wheel", 170f, -34f), L("prop-drop-tower", 420f, -34f)
+                L("prop-arcade-hall", 30f, -19f), L("prop-lit-wheel", 170f, -19f), L("prop-drop-tower", 420f, -17f)
             });
 
         static ThemeProp P(string id, float radius, float height, bool floats = false) =>
             new ThemeProp { Id = id, Radius = radius, Height = height, Floats = floats };
+
+        /// <summary>The ids come without their "prop-".</summary>
+        static SceneryZone Z(float from, params string[][] props)
+        {
+            foreach (var band in props)
+                for (var i = 0; i < band.Length; i++) band[i] = "prop-" + band[i];
+            return new SceneryZone { From = from, Props = props };
+        }
 
         static Landmark L(string id, float s, float lateral) => new Landmark { PropId = id, S = s, Lateral = lateral };
     }

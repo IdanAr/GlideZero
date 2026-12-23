@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Hoverboard.Game.Art;
 using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
 using NUnit.Framework;
@@ -22,11 +23,8 @@ namespace Hoverboard.Game.Tests
 
         static SceneryTheme Theme(string id) => id == "neon" ? SceneryThemes.NeonDistrict : SceneryThemes.SkyPark;
 
-        static (float radius, float height) Size(SceneryTheme theme, string id)
-        {
-            var prop = theme.Prop(id);
-            return (prop.Radius, prop.Height);
-        }
+        static (float radius, float height) Size(SceneryTheme theme, string id) =>
+            SceneryView.SizeOf(ArtLibrary.Load(), theme, id);
 
         static IReadOnlyList<PropPlacement> Plan(string id, uint seed = 1) =>
             SceneryPlanner.Plan(Track(id), Theme(id), prop => Size(Theme(id), prop), seed);
@@ -93,8 +91,8 @@ namespace Hoverboard.Game.Tests
         public void Plan_StillFillsTheRoadside(string id)
         {
             var track = Track(id);
-            var near = Theme(id).Bands[0];
-            var nearProps = new HashSet<string>(near.Props);
+            var near = SceneryTheme.Bands[0];
+            var nearProps = new HashSet<string>(Theme(id).Zones.SelectMany(zone => zone.Props[0]));
             var plan = SceneryPlanner.Plan(track, Theme(id), _ => (0.5f, 2f), 1);
             var placed = plan.Count(prop => nearProps.Contains(prop.PropId)
                 && DistanceToRoads(track, prop.Position) < near.To + SceneryPlanner.WallThickness + 0.5f);
@@ -125,7 +123,13 @@ namespace Hoverboard.Game.Tests
                 else
                 {
                     Assert.AreEqual(ground, prop.Position.y, 0.5f, prop.PropId);
-                    Assert.Greater(ground, GroundBuilder.WaterLevel(track), $"{prop.PropId} stands in the water");
+                    var radius = Size(theme, prop.PropId).radius * prop.Scale;
+                    foreach (var way in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+                    {
+                        var foot = prop.Position + way * (radius + 1f);
+                        Assert.Greater(GroundBuilder.HeightAt(track, foot.x, foot.z), GroundBuilder.WaterLevel(track),
+                            $"{prop.PropId} stands in the water");
+                    }
                 }
             }
             for (var i = 0; i < plan.Count; i++)
@@ -150,9 +154,46 @@ namespace Hoverboard.Game.Tests
         public void Theme_KnowsEveryPropItUses(string id)
         {
             var theme = Theme(id);
-            foreach (var prop in theme.Bands.SelectMany(band => band.Props).Concat(theme.Landmarks.Select(mark => mark.PropId)))
+            foreach (var prop in theme.Zones.SelectMany(zone => zone.Props).SelectMany(band => band).Concat(theme.Landmarks.Select(mark => mark.PropId)))
                 Assert.IsNotNull(theme.Prop(prop), prop);
             Assert.AreEqual(theme.Landmarks.Count, Plan(id).Count(prop => theme.Landmarks.Any(mark => mark.PropId == prop.PropId)));
+        }
+
+        [Test]
+        public void SkyPark_IsDressed() => IsDressed("skypark");
+
+        /// <summary>Every prop has its model, and the roadside is full and varied all the way round.</summary>
+        static void IsDressed(string id)
+        {
+            var track = Track(id);
+            var theme = Theme(id);
+            var library = ArtLibrary.Load();
+            var bare = theme.PropIds.Where(prop => library.Prop(prop)?.Model == null).ToArray();
+            Assert.IsEmpty(bare, "without a model: " + string.Join(", ", bare));
+
+            var plan = SceneryPlanner.Plan(track, theme,
+                prop => (library.Prop(prop).Radius, library.Prop(prop).Height), SceneryView.Seed);
+            var places = plan.Select(prop => (prop.PropId, Place: NearestOnMain(track, prop.Position))).ToArray();
+            for (var from = 0f; from < track.LapLength; from += 10f)
+            {
+                var here = places.Where(prop => prop.Place.beyond <= 25f
+                    && Mathf.Repeat(prop.Place.s - from, track.LapLength) < 50f).ToArray();
+                Assert.GreaterOrEqual(here.Length, 8, $"from {from} m");
+                foreach (var same in here.GroupBy(prop => prop.PropId))
+                    Assert.LessOrEqual(same.Count(), 3, $"{same.Key} from {from} m");
+            }
+        }
+
+        static (float s, float beyond) NearestOnMain(TrackDefinition track, Vector3 point)
+        {
+            var best = (s: 0f, beyond: float.MaxValue);
+            for (var s = 0f; s < track.LapLength; s += 1f)
+            {
+                var away = point - At(track.Main, s, 0f);
+                var beyond = new Vector2(away.x, away.z).magnitude - track.Main.Sample(s).HalfWidth;
+                if (beyond < best.beyond) best = (s, beyond);
+            }
+            return best;
         }
 
         /// <summary>A build drops the drawing of many at once unless a saved material uses it: then no prop shows.</summary>
