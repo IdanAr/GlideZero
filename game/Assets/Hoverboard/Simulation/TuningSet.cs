@@ -186,13 +186,16 @@ namespace Hoverboard.Simulation
             HeavyHits = true,
         };
 
+        /// <summary>The shipped numbers of a kind of track.</summary>
+        public static TuningSet For(RidingRules rules) => rules == RidingRules.Street ? Street() : new TuningSet();
+
         /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>
         public TuningSet Clone() => (TuningSet)MemberwiseClone();
 
-        /// <summary>True when every number is the shipped one.</summary>
-        public bool EqualsDefaults()
+        /// <summary>True when every number is the one shipped for these rules.</summary>
+        public bool EqualsDefaults(RidingRules rules = RidingRules.Classic)
         {
-            var defaults = new TuningSet();
+            var defaults = For(rules);
             foreach (var field in typeof(TuningSet).GetFields())
                 if (!field.GetValue(this).Equals(field.GetValue(defaults))) return false;
             return true;

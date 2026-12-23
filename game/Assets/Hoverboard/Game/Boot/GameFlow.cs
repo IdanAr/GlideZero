@@ -23,6 +23,9 @@ namespace Hoverboard.Game.Boot
         const int LoadoutSize = 4;
         const int BotCount = 5;
         const int PlayerRider = 0;
+        // On a street track: the player in the first colour, the rival in the second.
+        const int StreetPlayerOutfit = 0;
+        const int StreetRivalOutfit = 1;
 
         static readonly int[] DefaultLoadout = { 0, 1, 2, 4 };
 
@@ -33,6 +36,9 @@ namespace Hoverboard.Game.Boot
         public static readonly IReadOnlyList<int> BotLoadout = Array.AsReadOnly(new[] { 1, 4, 6, 7 });
 
         readonly MedalStore _medals;
+        /// <summary>One set of numbers for each kind of rules, in the order of RidingRules.</summary>
+        readonly TuningSet[] _tunings =
+            { TuningSet.For(RidingRules.Classic), TuningSet.For(RidingRules.Street) };
         readonly List<int> _picks = new List<int>(DefaultLoadout);
 
         /// <param name="medals">Where Time Attack records go; null to keep none.</param>
@@ -48,14 +54,21 @@ namespace Hoverboard.Game.Boot
         /// <summary>A copy of the picked tricks, in trick key order.</summary>
         public int[] Loadout => _picks.ToArray();
         public BoardDefinition Board { get; set; } = Boards.Allround;
-        /// <summary>0 to 2.</summary>
+        /// <summary>0 to 2. Street tracks have colours of their own.</summary>
         public int Outfit { get; set; }
         public bool CanConfirmLoadout => Tricks.ValidateLoadout(Loadout);
 
         // The debug panel's inputs. Each applies to the next config built.
         public RiderStats PlayerStats { get; set; }
         public bool BotsUseMyStats { get; set; }
-        public TuningSet Tuning { get; set; } = new TuningSet();
+        /// <summary>The numbers of the chosen track's rules; the classic ones before a choice.</summary>
+        public TuningSet Tuning
+        {
+            get => _tunings[(int)Rules];
+            set => _tunings[(int)Rules] = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        public RidingRules Rules => Track?.Rules ?? RidingRules.Classic;
 
         /// <summary>How the last race ended; null while one is on.</summary>
         public RaceResult Result { get; private set; }
@@ -73,6 +86,12 @@ namespace Hoverboard.Game.Boot
             Mode = m;
             BotLevel = level;
             Current = GameScreen.Loadout;
+        }
+
+        /// <summary>The shipped numbers again, for every kind of rules.</summary>
+        public void ResetTuning()
+        {
+            for (var i = 0; i < _tunings.Length; i++) _tunings[i] = TuningSet.For((RidingRules)i);
         }
 
         /// <summary>Drops a picked trick, or picks it for the next free key.</summary>
@@ -131,6 +150,7 @@ namespace Hoverboard.Game.Boot
 
         RaceConfig StartRace(uint seed)
         {
+            var street = Rules == RidingRules.Street;
             var riders = new List<RiderEntry>
             {
                 new RiderEntry
@@ -139,20 +159,20 @@ namespace Hoverboard.Game.Boot
                     Stats = PlayerStats,
                     Board = Board,
                     Loadout = Loadout,
-                    Outfit = Outfit,
+                    Outfit = street ? StreetPlayerOutfit : Outfit,
                 },
             };
             if (Mode == RaceMode.Solo)
-                for (var i = 1; i <= BotCount; i++)
+                for (var i = 1; i <= (street ? 1 : BotCount); i++)
                     riders.Add(new RiderEntry
                     {
-                        Name = $"Bot {i}",
+                        Name = street ? "Rival" : $"Bot {i}",
                         Stats = BotsUseMyStats ? PlayerStats : default,
                         Board = Boards.Allround,
                         Loadout = ToArray(BotLoadout),
                         IsBot = true,
                         Difficulty = BotLevel,
-                        Outfit = i % 3,
+                        Outfit = street ? StreetRivalOutfit : i % 3,
                     });
 
             Result = null;
@@ -161,7 +181,7 @@ namespace Hoverboard.Game.Boot
             Current = GameScreen.Racing;
             // Settled now: the panel can change Tuning while this race runs.
             var tuning = Tuning.Clone();
-            MedalNotSaved = !tuning.EqualsDefaults();
+            MedalNotSaved = !tuning.EqualsDefaults(Rules);
             return new RaceConfig
             {
                 Track = Track,

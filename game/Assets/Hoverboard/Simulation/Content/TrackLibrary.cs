@@ -125,6 +125,9 @@ namespace Hoverboard.Simulation
         public static IReadOnlyList<TrackDefinition> All =>
             Array.AsReadOnly(new[] { SkyPark(), NeonDistrict() });
 
+        /// <summary>The street track. It isn't among All until it is dressed.</summary>
+        public static TrackDefinition BackAlleys() => Simulation.BackAlleys.Build();
+
         static Ramp RampAt(float sStart, float run, float angle) => new Ramp(sStart, sStart + run, angle);
 
         static BoostPad Pad(float s) => new BoostPad(s, 4f, -3f, 3f);

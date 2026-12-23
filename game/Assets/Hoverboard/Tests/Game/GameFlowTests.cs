@@ -101,6 +101,47 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Street_IsADuel_InTheTwoColours()
+        {
+            var flow = new GameFlow { Outfit = 2 };
+            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Hard);
+            var config = flow.ConfirmLoadout(1);
+
+            config.Validate();
+            Assert.AreEqual(2, config.Riders.Count);
+            Assert.AreEqual(0, config.Riders[0].Outfit);
+            Assert.AreEqual(1, config.Riders[1].Outfit);
+            Assert.AreEqual("Rival", config.Riders[1].Name);
+            Assert.AreEqual(BotDifficulty.Hard, config.Riders[1].Difficulty);
+            Assert.AreEqual(2, flow.Outfit, "the choice for the other tracks is kept");
+        }
+
+        [Test]
+        public void Tuning_IsItsOwn_ForEachKindOfRules()
+        {
+            var flow = new GameFlow();
+            flow.Tuning.Gravity += 5f;
+            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            Assert.IsTrue(flow.Tuning.EqualsDefaults(RidingRules.Street));
+            var street = flow.ConfirmLoadout(1);
+            Assert.IsTrue(street.Tuning.EqualsDefaults(RidingRules.Street));
+            Assert.IsFalse(flow.MedalNotSaved);
+
+            flow.Tuning.DriftSpeedLoss += 0.1f;
+            flow.Restart(2);
+            Assert.IsTrue(flow.MedalNotSaved);
+
+            flow.BackToMenu();
+            AtLoadout(RaceMode.TimeAttack, flow: flow).ConfirmLoadout(1);
+            Assert.IsTrue(flow.MedalNotSaved, "the classic numbers are still changed");
+            flow.ResetTuning();
+            Assert.IsTrue(flow.Tuning.EqualsDefaults());
+            flow.BackToMenu();
+            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            Assert.IsTrue(flow.Tuning.EqualsDefaults(RidingRules.Street));
+        }
+
+        [Test]
         public void TimeAttack_ConfigHasSinglePlayer()
         {
             var config = AtLoadout(RaceMode.TimeAttack).ConfirmLoadout(1);

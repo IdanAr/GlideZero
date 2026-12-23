@@ -40,7 +40,7 @@ namespace Hoverboard.Game.UI
         public static void ResetToDefaults(GameFlow flow, PlayerInputReader reader = null)
         {
             if (reader != null) reader.KeyRiseSeconds = KeySteerRamp.DefaultRiseSeconds;
-            flow.Tuning = new TuningSet();
+            flow.ResetTuning();
             flow.PlayerStats = default;
             flow.BotsUseMyStats = false;
         }
@@ -75,7 +75,8 @@ namespace Hoverboard.Game.UI
         void DrawWindow(int id)
         {
             _ui.Panel(new Rect(0f, 0f, PanelWidth, PanelHeight));
-            _ui.Label(new Rect(Margin, 10f, Inner, 40f), "Tuning  (F1 / Select)", 32);
+            var street = Flow.Rules == RidingRules.Street;
+            _ui.Label(new Rect(Margin, 10f, Inner, 40f), $"{(street ? "Street tuning" : "Tuning")}  (F1 / Select)", 32);
             _ui.Label(new Rect(Margin, 50f, Inner, 30f), "Changes apply to the next race", 24,
                 color: UiKit.Accent);
 
@@ -97,25 +98,9 @@ namespace Hoverboard.Game.UI
                 $"MaxLateralAccel {derived.MaxLateralAccel:0.00}   LandingTolerance {derived.LandingTolerance:0.000}"));
             y += 10f;
 
-            var t = Flow.Tuning;
             var p = 90f;
-            t.BaseMaxSpeed = Slider(ref p, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 56f, Physics);
-            t.BoostSpeedMultiplier = Slider(ref p, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f, Physics);
-            t.CrashSeconds = Slider(ref p, "CrashSeconds", t.CrashSeconds, 0.3f, 1.2f, Physics);
-            t.CrashSpeedFactor = Slider(ref p, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f, Physics);
-            t.Gravity = Slider(ref p, "Gravity", t.Gravity, 10f, 40f, Physics);
-            t.TakeoffWindowBefore = Slider(ref p, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f, Physics);
-            p += 10f;
-            t.WallHitLossHeadOn = Slider(ref p, "Wall hit loss head-on", t.WallHitLossHeadOn, 0f, 1f, Physics);
-            t.WallHitLossExponent = Slider(ref p, "Wall graze curve", t.WallHitLossExponent, 0.3f, 3f, Physics);
-            t.WallScrapeDecel = Slider(ref p, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f, Physics);
-            p += 10f;
-            t.SteerTurnRate = Slider(ref p, "Steer turn rate (rad/s)", t.SteerTurnRate, 0.5f, 5f, Physics);
-            t.BaseMaxLateralAccel = Slider(ref p, "Grip limit (m/s²)", t.BaseMaxLateralAccel, 10f, 60f, Physics);
-            t.BaseGrip = Slider(ref p, "Turn response (1/s)", t.BaseGrip, 1f, 20f, Physics);
-            t.MaxHeadingDegrees = Slider(ref p, "Max heading (°)", t.MaxHeadingDegrees, 20f, 89f, Physics);
-            t.AirControl = Slider(ref p, "Air control", t.AirControl, 0f, 1f, Physics);
-            t.SteerAssist = Slider(ref p, "Steer assist", t.SteerAssist, 0f, 1f, Physics);
+            if (street) StreetSliders(ref p, Flow.Tuning);
+            else ClassicSliders(ref p, Flow.Tuning);
             // Not physics: it shapes the arrow keys' input, so it applies at once.
             if (Reader != null)
                 Reader.KeyRiseSeconds = Slider(ref p, "Key rise (s), now", Reader.KeyRiseSeconds, 0f,
@@ -138,6 +123,55 @@ namespace Hoverboard.Game.UI
             }
             y += 70f;
             if (_edge != null) _ui.Label(new Rect(Margin, y, Inner, 70f), _edge, 26);
+        }
+
+        void ClassicSliders(ref float p, TuningSet t)
+        {
+            t.BaseMaxSpeed = Slider(ref p, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 56f, Physics);
+            t.BoostSpeedMultiplier = Slider(ref p, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f, Physics);
+            t.CrashSeconds = Slider(ref p, "CrashSeconds", t.CrashSeconds, 0.3f, 1.2f, Physics);
+            t.CrashSpeedFactor = Slider(ref p, "CrashSpeedFactor", t.CrashSpeedFactor, 0.2f, 0.8f, Physics);
+            t.Gravity = Slider(ref p, "Gravity", t.Gravity, 10f, 40f, Physics);
+            t.TakeoffWindowBefore = Slider(ref p, "TakeoffWindowBefore", t.TakeoffWindowBefore, 0.15f, 0.7f, Physics);
+            p += 10f;
+            t.WallHitLossHeadOn = Slider(ref p, "Wall hit loss head-on", t.WallHitLossHeadOn, 0f, 1f, Physics);
+            t.WallHitLossExponent = Slider(ref p, "Wall graze curve", t.WallHitLossExponent, 0.3f, 3f, Physics);
+            t.WallScrapeDecel = Slider(ref p, "Wall scrape (m/s²)", t.WallScrapeDecel, 0f, 20f, Physics);
+            p += 10f;
+            t.SteerTurnRate = Slider(ref p, "Steer turn rate (rad/s)", t.SteerTurnRate, 0.5f, 5f, Physics);
+            t.BaseMaxLateralAccel = Slider(ref p, "Grip limit (m/s²)", t.BaseMaxLateralAccel, 10f, 60f, Physics);
+            t.BaseGrip = Slider(ref p, "Turn response (1/s)", t.BaseGrip, 1f, 20f, Physics);
+            t.MaxHeadingDegrees = Slider(ref p, "Max heading (°)", t.MaxHeadingDegrees, 20f, 89f, Physics);
+            t.AirControl = Slider(ref p, "Air control", t.AirControl, 0f, 1f, Physics);
+            t.SteerAssist = Slider(ref p, "Steer assist", t.SteerAssist, 0f, 1f, Physics);
+        }
+
+        void StreetSliders(ref float p, TuningSet t)
+        {
+            t.BaseMaxSpeed = Slider(ref p, "BaseMaxSpeed", t.BaseMaxSpeed, 14f, 40f, Physics);
+            t.BoostSpeedMultiplier = Slider(ref p, "BoostSpeedMultiplier", t.BoostSpeedMultiplier, 1f, 2f, Physics);
+            t.SteerTurnRate = Slider(ref p, "Steer turn rate (rad/s)", t.SteerTurnRate, 0.5f, 5f, Physics);
+            t.BaseMaxLateralAccel = Slider(ref p, "Grip limit (m/s²)", t.BaseMaxLateralAccel, 10f, 60f, Physics);
+            t.BaseGrip = Slider(ref p, "Turn response (1/s)", t.BaseGrip, 1f, 20f, Physics);
+            t.SteerAssist = Slider(ref p, "Steer assist", t.SteerAssist, 0f, 1f, Physics);
+            p += 6f;
+            t.SlipCatchUpSeconds = Slider(ref p, "Slide catch-up (s)", t.SlipCatchUpSeconds, 0.05f, 1f, Physics);
+            t.MaxSlipDegrees = Slider(ref p, "Slide angle (°)", t.MaxSlipDegrees, 0f, 60f, Physics);
+            t.SlideSpeedLoss = Slider(ref p, "Slide speed loss", t.SlideSpeedLoss, 0f, 1f, Physics);
+            p += 6f;
+            t.DriftMinSlipDegrees = Slider(ref p, "Drift angle, wide (°)", t.DriftMinSlipDegrees, 10f, 60f, Physics);
+            t.DriftMaxSlipDegrees = Slider(ref p, "Drift angle, tight (°)", t.DriftMaxSlipDegrees, 20f, 80f, Physics);
+            t.DriftWideTurnDegrees = Slider(ref p, "Drift turn, wide (°/s)", t.DriftWideTurnDegrees, 20f, 120f, Physics);
+            t.DriftTightTurnDegrees = Slider(ref p, "Drift turn, tight (°/s)", t.DriftTightTurnDegrees, 60f, 240f, Physics);
+            t.DriftSpeedLoss = Slider(ref p, "Drift speed loss", t.DriftSpeedLoss, 0f, 1f, Physics);
+            t.DriftFirstSeconds = Slider(ref p, "Drift, 1st boost (s)", t.DriftFirstSeconds, 0.2f, 2f, Physics);
+            t.DriftSecondSeconds = Slider(ref p, "Drift, 2nd boost (s)", t.DriftSecondSeconds, 0.4f, 4f, Physics);
+            p += 6f;
+            t.ScrapeDegrees = Slider(ref p, "Scrape below (°)", t.ScrapeDegrees, 0f, 45f, Physics);
+            t.FallDegrees = Slider(ref p, "Fall from (°)", t.FallDegrees, 20f, 90f, Physics);
+            t.StumbleSeconds = Slider(ref p, "Stumble (s)", t.StumbleSeconds, 0.1f, 1.5f, Physics);
+            t.ShoveLeastSpeed = Slider(ref p, "Shove at (m/s)", t.ShoveLeastSpeed, 0.5f, 8f, Physics);
+            t.CrashSeconds = Slider(ref p, "Time on the ground (s)", t.CrashSeconds, 0.3f, 2f, Physics);
         }
 
         void MeasureEdge()

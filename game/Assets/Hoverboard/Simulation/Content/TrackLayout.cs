@@ -12,6 +12,8 @@ namespace Hoverboard.Simulation
     internal sealed class TrackLayout
     {
         const float PointSpacing = 4f;
+        /// <summary>Metres over which the road changes width.</summary>
+        const float WidthEase = 12f;
         const float ClosureTolerance = 0.01f;
 
         struct Piece
@@ -23,6 +25,8 @@ namespace Hoverboard.Simulation
             public float Radians;
             public float EndHeight;
             public bool Stretches;
+            /// <summary>0 keeps the width of the piece before.</summary>
+            public float HalfWidth;
         }
 
         readonly List<Piece> _pieces = new List<Piece>();
@@ -51,6 +55,14 @@ namespace Hoverboard.Simulation
             });
         }
 
+        /// <summary>From this piece on the road is that wide, easing to it over the piece's first metres.</summary>
+        public void HalfWidth(int index, float halfWidth)
+        {
+            var piece = _pieces[index];
+            piece.HalfWidth = halfWidth;
+            _pieces[index] = piece;
+        }
+
         /// <summary>
         /// Distance along the lap at the start of a piece, plus an offset into it, as laid out
         /// in plan. Height changes make the built path slightly longer, by well under 1%.
@@ -72,12 +84,16 @@ namespace Hoverboard.Simulation
         {
             Solve();
             var points = new List<Vector3>();
+            var widths = new List<float>();
+            var width = halfWidth;
+            foreach (var piece in _pieces) if (piece.HalfWidth > 0f) width = piece.HalfWidth;
             var heading = 0f;
             var position = Vector2.Zero;
             var height = _pieces[_pieces.Count - 1].EndHeight;
 
             foreach (var piece in _pieces)
             {
+                var endWidth = piece.HalfWidth > 0f ? piece.HalfWidth : width;
                 var steps = Math.Max(1, (int)MathF.Ceiling(piece.Length / PointSpacing));
                 // Each piece leaves out its end point, which the next one starts with.
                 for (var k = 0; k < steps; k++)
@@ -86,17 +102,17 @@ namespace Hoverboard.Simulation
                     var p = position + Displacement(piece, heading, f);
                     var eased = (1f - MathF.Cos(MathF.PI * f)) * 0.5f;
                     points.Add(new Vector3(p.X, height + (piece.EndHeight - height) * eased, p.Y));
+                    widths.Add(width + (endWidth - width) * MathF.Min(1f, f * piece.Length / WidthEase));
                 }
                 position += Displacement(piece, heading, 1f);
                 heading += piece.Radians;
                 height = piece.EndHeight;
+                width = endWidth;
             }
 
             if (position.Length() > ClosureTolerance)
                 throw new InvalidOperationException($"The lap ends {position.Length()} m from its start.");
 
-            var widths = new float[points.Count];
-            for (var i = 0; i < widths.Length; i++) widths[i] = halfWidth;
             return new TrackPath(points, widths, closed: true);
         }
 

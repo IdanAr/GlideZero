@@ -27,13 +27,16 @@ namespace Hoverboard.Simulation
         /// <summary>On the main path. Empty when there are none.</summary>
         public IReadOnlyList<TrackObstacle> Obstacles { get; }
 
+        public RidingRules Rules { get; }
+
         /// <summary>Gold, silver and bronze times, in that order.</summary>
         public float[] MedalSeconds { get; }
 
         public TrackDefinition(string id, string displayName, bool isNight, TrackPath main, int laps,
             IReadOnlyList<Ramp> ramps, IReadOnlyList<BoostPad> boostPads,
             IReadOnlyList<ItemBoxSlot> itemBoxes, IReadOnlyList<Shortcut> shortcuts,
-            float[] medalSeconds, IReadOnlyList<TrackObstacle> obstacles = null)
+            float[] medalSeconds, IReadOnlyList<TrackObstacle> obstacles = null,
+            RidingRules rules = RidingRules.Classic)
         {
             Id = id;
             DisplayName = displayName;
@@ -46,6 +49,7 @@ namespace Hoverboard.Simulation
             Shortcuts = shortcuts;
             MedalSeconds = medalSeconds;
             Obstacles = obstacles ?? Array.Empty<TrackObstacle>();
+            Rules = rules;
         }
 
         public TrackFrame SampleRider(int pathId, float s)
@@ -113,7 +117,7 @@ namespace Hoverboard.Simulation
         public TrackDefinition WithLaps(int laps)
         {
             return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,
-                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles);
+                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles, Rules);
         }
     }
 }

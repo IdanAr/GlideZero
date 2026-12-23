@@ -1,5 +1,7 @@
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.UI;
+using Hoverboard.Game.Views;
+using Hoverboard.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -30,6 +32,41 @@ namespace Hoverboard.Game.Tests
             StringAssert.StartsWith("Camera B", CameraModes.Name(CameraMode.RaisedChase));
             StringAssert.StartsWith("Camera C", CameraModes.Name(CameraMode.Chase));
             Assert.AreEqual(ChaseSettings.Default.Back, CameraModes.Settings(CameraMode.Chase).Back, "C is the first chase camera");
+        }
+
+        /// <summary>From 1.5 s earlier at the street top speed, wherever across the road the rider is.</summary>
+        [Test]
+        public void B_ShowsEveryObstacle_InGoodTime()
+        {
+            const float seconds = 1.5f;
+            const float aspect = 16f / 9f;
+            var track = TrackLibrary.BackAlleys();
+            var speed = TuningSet.Street().BaseMaxSpeed;
+            var s = CameraModes.RaisedChase;
+            var tan = Mathf.Tan(s.FovDeg / 2f * Mathf.Deg2Rad);
+            foreach (var o in track.Obstacles)
+            {
+                var there = track.Main.Sample(o.S);
+                var point = SimToUnity.ToUnity(there.Position + there.Right * o.Lateral);
+                foreach (var lateral in new[] { -6f, 0f, 6f })
+                {
+                    // Four seconds of riding up to there turn the camera as in a race.
+                    var from = o.S - (seconds + 4f) * speed;
+                    var heading = ChaseCameraMath.HeadingOf(SimToUnity.ToUnity(track.Main.Sample(from).Forward));
+                    var pose = (position: Vector3.zero, rotation: Quaternion.identity);
+                    for (var t = 0f; t <= 4f; t += Dt)
+                    {
+                        var frame = track.Main.Sample(from + t * speed);
+                        pose = ChaseCameraMath.Compute(SimToUnity.ToUnity(frame.Position + frame.Right * lateral),
+                            SimToUnity.ToUnity(frame.Forward), ref heading, Dt, in s);
+                    }
+                    var local = Quaternion.Inverse(pose.rotation) * (point - pose.position);
+                    var x = local.x / (local.z * tan * aspect);
+                    var y = local.y / (local.z * tan);
+                    Assert.IsTrue(local.z > 0f && Mathf.Abs(x) <= 1f && Mathf.Abs(y) <= 1f,
+                        $"{o.Kind} at {o.S:F0} m from {lateral} m across: {x:F2}, {y:F2}");
+                }
+            }
         }
 
         [Test]

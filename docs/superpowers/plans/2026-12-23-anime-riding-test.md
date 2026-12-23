@@ -211,12 +211,12 @@ NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obst
 - `RivalProfile.For(BotDifficulty)`: `ReactionSeconds` 0.30 / 0.18 / 0.08, `LineNoise` 1.2 / 0.6 / 0.2 m, `CornerShare` 0.80 / 0.92 / 1.0, `DriftChance` 0.4 / 0.8 / 1.0, `ShoveChance` 0.1 / 0.5 / 0.9 (Easy / Normal / Hard).
 - `GameFlow`: one tuning set for each kind of rules; on a Street track, one bot, and outfits 0 for the player and 1 for the bot.
 
-- [ ] **Step 1:** Write failing track tests: lap 650-750 m; half width 8-10 m everywhere; an ice patch inside the first bend; two consecutive turns of at least 150° with a centre radius of at most 14 m; one ramp; no item boxes and no shortcuts; a gap of at least 6 m in every obstacle row (obstacles within 3 m of each other along the lap); every obstacle in camera B's view at least 1.5 s ahead at 24 m/s; no row within 60 m after a pad or the ramp; nothing within 25 m of the grid.
-- [ ] **Step 2:** Write failing rival tests, each over seeds 1-8: Hard finishes three laps in 105-120 s and Hard beats Normal beats Easy, by at least 2 s each; on Hard it drifts through both hairpins on most laps, falls at most once a race and never gets stuck; with drifting switched off it is at least 1 s a lap slower; beside a rider next to a wall it shoves on Hard; its top speed never exceeds the player's; the same seed gives the same hash.
-- [ ] **Step 3:** Run `-testFilter "BackAlleysTests|RivalTests"`. Expected: FAIL.
-- [ ] **Step 4:** Build the track, then the brain. It aims the nose at a line sampled 0.5-1.2 s ahead, moves that line to the widest gap in the next obstacle row, brakes for what the steering can't take, and taps brake when the coming turn is over 70°.
-- [ ] **Step 5:** Fit the lap to 35-40 s by lengths, not by speed. Add sliders for the new tuning values to the debug panel. A track must carry medal times, so give it the Hard rival's time × 1.03, 1.10 and 1.20; nothing else is done about medals.
-- [ ] **Step 6:** Run `tools/test.sh all` (PASS). Commit `feat: Back Alleys and its rival`.
+- [x] **Step 1:** Write failing track tests: lap 650-750 m; half width 8-10 m everywhere; an ice patch inside the first bend; two consecutive turns of at least 150° with a centre radius of at most 14 m; one ramp; no item boxes and no shortcuts; a gap of at least 6 m in every obstacle row (obstacles within 3 m of each other along the lap); every obstacle in camera B's view at least 1.5 s ahead at 24 m/s; no row within 60 m after a pad or the ramp; nothing within 25 m of the grid.
+- [x] **Step 2:** Write failing rival tests, each over seeds 1-8: Hard finishes three laps in 105-120 s and Hard beats Normal beats Easy, by at least 2 s each; on Hard it drifts through both hairpins on most laps, falls at most once a race and never gets stuck; with drifting switched off it is at least 1 s a lap slower; beside a rider next to a wall it shoves on Hard; its top speed never exceeds the player's; the same seed gives the same hash.
+- [x] **Step 3:** Run `-testFilter "BackAlleysTests|RivalTests"`. Expected: FAIL.
+- [x] **Step 4:** Build the track, then the brain. It aims the nose at a line sampled 0.5-1.2 s ahead, moves that line to the widest gap in the next obstacle row, brakes for what the steering can't take, and taps brake when the coming turn is over 70°.
+- [x] **Step 5:** Fit the lap to 35-40 s by lengths, not by speed. Add sliders for the new tuning values to the debug panel. A track must carry medal times, so give it the Hard rival's time × 1.03, 1.10 and 1.20; nothing else is done about medals.
+- [x] **Step 6:** Run `tools/test.sh all` (PASS). Commit `feat: Back Alleys and its rival`.
 
 ---
 

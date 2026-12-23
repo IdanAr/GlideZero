@@ -7,7 +7,7 @@ namespace Hoverboard.Simulation
     /// One computer rider. It reads the race through the public API, never changes it, and
     /// keeps all of its own state. Think runs once per tick and allocates nothing.
     /// </summary>
-    public sealed class BotBrain
+    public sealed class BotBrain : IBrain
     {
         // Racing line
         const float LineAheadFrom = 10f;
@@ -61,10 +61,6 @@ namespace Hoverboard.Simulation
         const float ShockwaveReach = 12f;
         const float SlickReach = 20f;
 
-        // Tricks
-        const float TrickMargin = 0.05f;
-        const int TrickOptions = 8;
-
         // Stuck recovery
         const float StuckSpeed = 2f;
         const float StuckSeconds = 1.5f;
@@ -81,11 +77,7 @@ namespace Hoverboard.Simulation
         readonly float _wanderPeriod;
         readonly float _wanderPhase;
 
-        // The loadout's tricks, shortest first. Filled on the first Think.
-        readonly sbyte[] _optionSlot = new sbyte[TrickOptions];
-        readonly bool[] _optionBig = new bool[TrickOptions];
-        readonly float[] _optionSeconds = new float[TrickOptions];
-        bool _optionsReady;
+        readonly BotTricks _tricks;
 
         SimRandom _rng;
 
@@ -99,14 +91,9 @@ namespace Hoverboard.Simulation
         /// <summary>The shortcut being ridden into from the main path, or -1.</summary>
         int _pursuit = -1;
 
-
         // Stuck recovery
         int _stuckTicks;
         int _recoveryTicks;
-
-        // Tricks
-        bool _windowHandled;
-        sbyte _secondTapSlot = -1;
 
         // Items
         ItemType _lastHeld;
@@ -121,6 +108,7 @@ namespace Hoverboard.Simulation
         {
             _index = riderIndex;
             _profile = profile;
+            _tricks = new BotTricks(riderIndex, profile.TrickErrorChance);
             _rng = new SimRandom(seed);
             // Seeds of neighbouring bots differ in a few low bits, and xorshift's first
             // outputs from such seeds nearly match: skip them, or bots would wander alike.
@@ -143,15 +131,14 @@ namespace Hoverboard.Simulation
             // The race coasts finished riders on its own.
             if (r.FinishTick >= 0) return RiderInput.Neutral;
 
-            if (!_optionsReady) BuildTrickOptions(sim);
+            _tricks.Prepare(sim);
             TrackLap(sim);
             TrackItem(in r);
 
             // Presses are ignored now anyway; the stuck timer waits.
             if (r.IsIncapacitated)
             {
-                // A big trick's second tap would be too late after this.
-                _secondTapSlot = -1;
+                _tricks.Forget();
                 return RiderInput.Neutral;
             }
 
@@ -161,7 +148,7 @@ namespace Hoverboard.Simulation
             if (Drive(sim, in r, track, ref input))
             {
                 Boost(sim, in r, track, ref input);
-                Trick(sim, in r, track, ref input);
+                _tricks.Think(sim, in r, track, ref _rng, ref input);
             }
             Item(sim, in r, track, ref input);
             return input;
@@ -189,7 +176,7 @@ namespace Hoverboard.Simulation
                 input.Steer = Math.Clamp(-r.Lateral * RecoverySteerGain, -1f, 1f);
                 // Decide afresh once recovered.
                 if (_recoveryTicks == 0) _ticksToDecision = 0;
-                _secondTapSlot = -1;
+                _tricks.Forget();
                 return false;
             }
 
@@ -513,43 +500,6 @@ namespace Hoverboard.Simulation
                 input.Boost = true;
         }
 
-        void Trick(RaceSimulation sim, in RiderState r, TrackDefinition track, ref RiderInput input)
-        {
-            if (_secondTapSlot >= 0)
-            {
-                // The second tap of a big trick, on the tick after the first.
-                input.TrickSlot = _secondTapSlot;
-                input.TrickTaps = 1;
-                _secondTapSlot = -1;
-                return;
-            }
-
-            if (!r.Trick.WindowOpen)
-            {
-                _windowHandled = false;
-                return;
-            }
-            if (_windowHandled || r.Airborne || r.Trick.Slot >= 0) return;
-            _windowHandled = true;
-
-            var ramp = UpcomingRamp(track, r.S);
-            if (ramp < 0) return;
-
-            var air = RampMath.Airtime(r.Speed, track.Ramps[ramp], sim.Config.Tuning.Gravity);
-            var fits = air + sim.Tuning(_index).LandingTolerance - TrickMargin;
-            var choice = -1;
-            for (var k = 0; k < TrickOptions; k++)
-                if (_optionSeconds[k] <= fits) choice = k;
-
-            var error = _rng.NextFloat() < _profile.TrickErrorChance;
-            if (error) choice = Math.Min(choice + 1, TrickOptions - 1);
-            if (choice < 0) return;
-
-            input.TrickSlot = _optionSlot[choice];
-            input.TrickTaps = 1;
-            if (_optionBig[choice]) _secondTapSlot = _optionSlot[choice];
-        }
-
         void Item(RaceSimulation sim, in RiderState r, TrackDefinition track, ref RiderInput input)
         {
             if (r.HeldItem == ItemType.None || !_useItem) return;
@@ -593,37 +543,6 @@ namespace Hoverboard.Simulation
 
         bool DrawShortcut() => _rng.NextFloat() < _profile.ShortcutChance;
 
-        /// <summary>The eight (slot, size) choices of the loadout, sorted by duration, ties in slot order.</summary>
-        void BuildTrickOptions(RaceSimulation sim)
-        {
-            var loadout = sim.Config.Riders[_index].Loadout;
-            var catalog = sim.Config.Tricks;
-            var n = 0;
-            for (var slot = 0; slot < loadout.Length; slot++)
-            {
-                var trick = catalog[loadout[slot]];
-                Insert(ref n, (sbyte)slot, false, trick.SmallSeconds);
-                Insert(ref n, (sbyte)slot, true, trick.BigSeconds);
-            }
-            _optionsReady = true;
-        }
-
-        void Insert(ref int n, sbyte slot, bool big, float seconds)
-        {
-            var at = n;
-            while (at > 0 && _optionSeconds[at - 1] > seconds)
-            {
-                _optionSlot[at] = _optionSlot[at - 1];
-                _optionBig[at] = _optionBig[at - 1];
-                _optionSeconds[at] = _optionSeconds[at - 1];
-                at--;
-            }
-            _optionSlot[at] = slot;
-            _optionBig[at] = big;
-            _optionSeconds[at] = seconds;
-            n++;
-        }
-
         bool AnyoneWithin(RaceSimulation sim, in RiderState r, TrackDefinition track, float reach)
         {
             var from = track.MainEquivalentS(r.PathId, r.S);
@@ -664,24 +583,6 @@ namespace Hoverboard.Simulation
                 if (toEnd > 0f && toEnd <= ShortcutApproach + shortcut.OpeningLength) return i;
             }
             return -1;
-        }
-
-        /// <summary>The ramp whose lip comes next along the main path, or -1.</summary>
-        static int UpcomingRamp(TrackDefinition track, float s)
-        {
-            var best = -1;
-            var bestAhead = float.MaxValue;
-            for (var i = 0; i < track.Ramps.Count; i++)
-            {
-                var ahead = track.Ramps[i].SLip - s;
-                if (track.Main.Closed) ahead = track.Main.Wrap(ahead);
-                if (ahead > 0f && ahead < bestAhead)
-                {
-                    best = i;
-                    bestAhead = ahead;
-                }
-            }
-            return best;
         }
 
         static bool IsStraight(TrackDefinition track, int pathId, float s) =>
