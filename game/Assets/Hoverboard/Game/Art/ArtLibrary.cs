@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace Hoverboard.Game.Art
+{
+    /// <summary>The rider's animations. The file of each is ArtLibrary.ClipId.</summary>
+    public enum RiderClip
+    {
+        Ride, Crouch, Boost, Brake, LeanLeft, LeanRight, Air, Grab, Spin, Kickflip, Tailwhip,
+        Backflip, Superman, Corkscrew, DoubleBack, Wobble, SpinOut, Crash, Cheer, MenuIdle
+    }
+
+    [Serializable]
+    public sealed class OutfitArt
+    {
+        public string Id;
+        public string DisplayName;
+        public Color MainColor;
+        public GameObject Model;
+    }
+
+    [Serializable]
+    public sealed class BoardArt
+    {
+        public string Id;
+        public GameObject Model;
+    }
+
+    [Serializable]
+    public sealed class PropArt
+    {
+        public string Id;
+        public GameObject Model;
+
+        /// <summary>Metres from the pivot to the farthest point, seen from above.</summary>
+        public float Radius;
+        public float Height;
+    }
+
+    [Serializable]
+    public sealed class ClipArt
+    {
+        public RiderClip Clip;
+        public AnimationClip Animation;
+    }
+
+    [Serializable]
+    public sealed class SoundArt
+    {
+        public string Id;
+        public AudioClip Sound;
+    }
+
+    /// <summary>
+    /// Finds the game's art by id. ArtSetup fills it. Every lookup returns null for what
+    /// isn't there, so the game runs with stand-ins until the art is made.
+    /// </summary>
+    public sealed class ArtLibrary : ScriptableObject
+    {
+        internal const string ResourceName = "ArtLibrary";
+
+        [SerializeField] GameObject _riderBase;
+        [SerializeField] OutfitArt[] _outfits = Array.Empty<OutfitArt>();
+        [SerializeField] BoardArt[] _boards = Array.Empty<BoardArt>();
+        [SerializeField] PropArt[] _props = Array.Empty<PropArt>();
+        [SerializeField] ClipArt[] _clips = Array.Empty<ClipArt>();
+        [SerializeField] SoundArt[] _sounds = Array.Empty<SoundArt>();
+
+        public static ArtLibrary Load() => Resources.Load<ArtLibrary>(ResourceName);
+
+        public GameObject RiderBase
+        {
+            get => OrNull(_riderBase);
+            internal set => _riderBase = value;
+        }
+
+        public IReadOnlyList<OutfitArt> Outfits
+        {
+            get => _outfits;
+            internal set => _outfits = value.ToArray();
+        }
+
+        public IReadOnlyList<BoardArt> Boards
+        {
+            get => _boards;
+            internal set => _boards = value.ToArray();
+        }
+
+        public IReadOnlyList<PropArt> Props
+        {
+            get => _props;
+            internal set => _props = value.ToArray();
+        }
+
+        internal IReadOnlyList<ClipArt> Clips { set => _clips = value.ToArray(); }
+
+        internal IReadOnlyList<SoundArt> Sounds { set => _sounds = value.ToArray(); }
+
+        /// <summary>Any index is fine: past the last outfit it starts again at the first.</summary>
+        public OutfitArt Outfit(int index)
+        {
+            var count = _outfits.Length;
+            return count == 0 ? null : _outfits[(index % count + count) % count];
+        }
+
+        public GameObject Board(string boardId)
+        {
+            foreach (var board in _boards)
+                if (board.Id == boardId) return OrNull(board.Model);
+            return null;
+        }
+
+        public PropArt Prop(string id)
+        {
+            foreach (var prop in _props)
+                if (prop.Id == id) return prop;
+            return null;
+        }
+
+        public AnimationClip Clip(RiderClip clip)
+        {
+            foreach (var item in _clips)
+                if (item.Clip == clip) return OrNull(item.Animation);
+            return null;
+        }
+
+        public AudioClip Sound(string id)
+        {
+            foreach (var sound in _sounds)
+                if (sound.Id == id) return OrNull(sound.Sound);
+            return null;
+        }
+
+        /// <summary>
+        /// LeanLeft is clip-lean-left. The prefix keeps a clip's id apart from the sound's
+        /// of the same name, since ids are unique in the manifest.
+        /// </summary>
+        public static string ClipId(RiderClip clip)
+        {
+            var id = new StringBuilder("clip");
+            foreach (var letter in clip.ToString())
+            {
+                if (char.IsUpper(letter)) id.Append('-');
+                id.Append(char.ToLowerInvariant(letter));
+            }
+            return id.ToString();
+        }
+
+        // The editor puts a stand-in object in empty fields, which ?. and ?? take for a real one.
+        static T OrNull<T>(T item) where T : UnityEngine.Object => item != null ? item : null;
+    }
+}

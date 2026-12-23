@@ -1,0 +1,80 @@
+using System.IO;
+using System.Linq;
+using Hoverboard.Game.Views;
+using UnityEditor;
+using UnityEngine;
+
+namespace Hoverboard.Editor
+{
+    /// <summary>
+    /// Imports the models that tools/art makes: at their own size, in the toon material with
+    /// the PNG of the same name, and ready for the outline.
+    /// </summary>
+    sealed class ArtPostprocessor : AssetPostprocessor
+    {
+        const string ArtFolder = "Assets/Hoverboard/Art/";
+        const string FixtureFolder = "Assets/Hoverboard/Tests/Game/ArtFixtures/";
+        const string ToonPath = ArtFolder + "Shaders/Toon.shader";
+        const int LargestTexture = 2048;
+
+        bool IsArt => assetPath.StartsWith(ArtFolder) || assetPath.StartsWith(FixtureFolder);
+
+        bool IsIn(string folder) => assetPath.Contains($"/{folder}/");
+
+        // Raise it whenever the code below changes, so models are imported again.
+        public override uint GetVersion() => 2;
+
+        void OnPreprocessModel()
+        {
+            if (!IsArt) return;
+            var importer = (ModelImporter)assetImporter;
+            importer.globalScale = 1f;
+            importer.useFileScale = true;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importNormals = ModelImporterNormals.Import;
+            importer.importTangents = ModelImporterTangents.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            if (IsIn("Riders")) return;
+
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.importAnimation = false;
+            importer.importBlendShapes = false;
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!IsArt) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.maxTextureSize = LargestTexture;
+            importer.mipmapEnabled = true;
+        }
+
+        void OnPostprocessModel(GameObject model)
+        {
+            if (!IsArt) return;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+                OutlineMesh.WriteSmoothNormals(filter.sharedMesh);
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+                OutlineMesh.WriteSmoothNormals(skin.sharedMesh);
+
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+
+            // On a fresh checkout these may not be imported yet. Then Unity imports the model
+            // again once they are, because it depends on them.
+            var texturePath = Path.ChangeExtension(assetPath, ".png");
+            context.DependsOnArtifact(ToonPath);
+            context.DependsOnArtifact(texturePath);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(ToonPath);
+            if (shader == null) return;
+
+            var material = ViewMaterials.Toon(Path.GetFileNameWithoutExtension(assetPath), Color.white,
+                outlinePixels: IsIn("Riders") || IsIn("Boards") ? 2f : 1f,
+                map: AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath), shader: shader);
+            context.AddObjectToAsset("Toon", material);
+            foreach (var renderer in renderers)
+                renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+        }
+    }
+}

@@ -34,12 +34,13 @@ namespace Hoverboard.Game.Views
 
         /// <summary>
         /// The game's own look. An emission above zero makes it glow in its own colour. The
-        /// outline is in pixels at 1080p, on a mesh prepared by OutlineMesh.
+        /// outline is in pixels at 1080p, on a mesh prepared by OutlineMesh. An importer passes
+        /// the shader in, since Shader.Find can't see it yet while a project is first imported.
         /// </summary>
         public static Material Toon(string name, Color color, float emission = 0f, float outlinePixels = 0f,
-            Texture2D map = null)
+            Texture2D map = null, Shader shader = null)
         {
-            var material = Create(ToonShader, name, color);
+            var material = shader != null ? Create(shader, name, color) : Create(ToonShader, name, color);
             if (map != null) material.mainTexture = map;
             if (emission > 0f)
             {
@@ -109,6 +110,11 @@ namespace Hoverboard.Game.Views
         {
             var shader = Shader.Find(shaderName);
             if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' is missing.");
+            return Create(shader, name, color);
+        }
+
+        static Material Create(Shader shader, string name, Color color)
+        {
             var material = new Material(shader) { name = name };
             material.color = color;
             return material;

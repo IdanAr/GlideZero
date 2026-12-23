@@ -1,0 +1,76 @@
+import copy
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import manifest  # noqa: E402
+
+GOOD = {
+    "id": "snack-stall", "kind": "prop", "size": "medium", "tool": "Meshy", "model": "meshy-7",
+    "prompt": "a striped snack stall", "taskId": "abc", "date": "2026-12-23", "credits": 30,
+    "licence": "Meshy paid plan", "heightMetres": 3.0, "triangles": 6000, "texturePixels": 1024,
+    "files": ["art/source/snack-stall/raw.glb"],
+}
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        raw = self.root / GOOD["files"][0]
+        raw.parent.mkdir(parents=True)
+        raw.write_bytes(b"x")
+
+    def problems(self, *entries):
+        return manifest.problems({"assets": list(entries)}, self.root)
+
+    def changed(self, **values):
+        entry = copy.deepcopy(GOOD)
+        for key, value in values.items():
+            if value is None:
+                del entry[key]
+            else:
+                entry[key] = value
+        return entry
+
+    def assert_rejected(self, about, *entries):
+        found = self.problems(*entries)
+        self.assertTrue(any("snack-stall" in p and about in p for p in found), found)
+
+    def test_check_accepts_a_good_entry(self):
+        self.assertEqual([], self.problems(GOOD))
+
+    def test_check_rejects_missing_licence(self):
+        self.assert_rejected("licence", self.changed(licence=None))
+
+    def test_check_rejects_duplicate_id(self):
+        self.assert_rejected("twice", GOOD, GOOD)
+
+    def test_check_rejects_missing_file(self):
+        self.assert_rejected("nowhere.glb", self.changed(files=["art/nowhere.glb"]))
+
+    def test_check_rejects_free_plan_licence(self):
+        for licence in ("Meshy free plan", "CC BY 4.0"):
+            self.assert_rejected("licence", self.changed(licence=licence))
+
+    def test_check_rejects_a_budget_over_the_limit(self):
+        self.assert_rejected("triangles", self.changed(triangles=6001))
+        self.assert_rejected("texturePixels", self.changed(texturePixels=2048))
+
+    def test_check_rejects_a_prop_without_a_size(self):
+        self.assert_rejected("size", self.changed(size=None))
+
+    def test_check_rejects_a_bad_id(self):
+        self.assertTrue(any("Snack Stall" in p for p in self.problems(self.changed(id="Snack Stall"))))
+
+    def test_a_board_is_measured_by_length(self):
+        board = self.changed(kind="board", size=None, heightMetres=None, lengthMetres=1.8, triangles=3000)
+        self.assertEqual([], self.problems(board))
+        self.assert_rejected("lengthMetres", self.changed(kind="board", size=None, triangles=3000))
+
+
+if __name__ == "__main__":
+    unittest.main()

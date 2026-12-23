@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Usage: tools/test.sh editmode|playmode|all [extra Unity args, e.g. -testFilter Name]
-# Runs Unity tests in batch mode. Exits 0 only when Unity exits 0, at least one
+#        tools/test.sh art
+# art runs the Python tests of tools/art and checks art/manifest.json, without Unity.
+# The others run Unity tests in batch mode. Exits 0 only when Unity exits 0, at least one
 # test ran and none failed.
 set -uo pipefail
 
@@ -76,6 +78,12 @@ fi
 case "${1:-}" in
   editmode) shift; run EditMode "$@" ;;
   playmode) shift; run PlayMode "$@" ;;
+  art)
+    status=0
+    python3 -m unittest discover -s "$root/tools/art/tests" || status=1
+    "$root/tools/art/run.sh" check || status=1
+    exit "$status"
+    ;;
   all)
     shift
     status=0
@@ -84,7 +92,7 @@ case "${1:-}" in
     exit "$status"
     ;;
   *)
-    echo "Usage: tools/test.sh editmode|playmode|all" >&2
+    echo "Usage: tools/test.sh editmode|playmode|all|art" >&2
     exit 2
     ;;
 esac

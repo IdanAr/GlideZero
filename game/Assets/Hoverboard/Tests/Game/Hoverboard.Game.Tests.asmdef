@@ -4,6 +4,7 @@
     "references": [
         "Hoverboard.Simulation",
         "Hoverboard.Game",
+        "Hoverboard.Editor",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
