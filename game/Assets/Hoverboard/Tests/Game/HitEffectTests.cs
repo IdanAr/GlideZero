@@ -106,6 +106,7 @@ namespace Hoverboard.Game.Tests
         [TestCase(SimEventType.Stumbled)]
         [TestCase(SimEventType.ObstacleHit)]
         [TestCase(SimEventType.BoostStarted)]
+        [TestCase(SimEventType.SlidOnIce)]
         public void Bursts_OnTheStreet_AreSmallChips(SimEventType type)
         {
             var (effects, items) = MakeEffects();
@@ -148,6 +149,35 @@ namespace Hoverboard.Game.Tests
             chase.ClearEffects();
             chase.OnEvents(new[] { Of(SimEventType.Fell, 1) });
             Assert.IsTrue(chase.Flash.Showing, "right beside the player");
+        }
+
+        [Test]
+        public void Water_SplashesWhereTheRiderIs()
+        {
+            var (effects, items) = MakeEffects();
+            var track = TrackLibrary.BackAlleys();
+            var rider = RiderState.AtGrid(track, 0);
+            effects.ViewAt(0).Render(in rider, in rider, 1f);
+            var at = effects.ViewAt(0).RoadPoint;
+            effects.OnEvents(new[] { Of(SimEventType.HitWater) });
+            effects.Render(items, Frame);
+            Assert.AreEqual(1, effects.LiveBursts);
+            var burst = effects.GetComponentsInChildren<MeshRenderer>().First(r => r.name == "Burst");
+            Assert.Less(Vector3.Distance(at, burst.transform.position), 0.5f);
+            var color = burst.sharedMaterial.GetColor("_SecondColor");
+            Assert.Greater(color.b, color.r, "water, not dust");
+        }
+
+        [TestCase(SimEventType.SlidOnIce)]
+        [TestCase(SimEventType.HitWater)]
+        public void IceAndWater_AreFeltByTheCamera_WithoutAFlash(SimEventType type)
+        {
+            var (chase, _) = MakeCamera(TrackLibrary.BackAlleys());
+            chase.OnEvents(new[] { Of(type, 1) });
+            Assert.AreEqual(Vector3.zero, chase.Shake.Offset(0f), "another rider's");
+            chase.OnEvents(new[] { Of(type) });
+            Assert.Greater(chase.Shake.Offset(0f).magnitude, 0.02f);
+            Assert.IsFalse(chase.Flash.Showing);
         }
 
         [Test]
@@ -256,6 +286,7 @@ namespace Hoverboard.Game.Tests
                 GameSounds.SoundFor(SimEventType.DriftEnded, 1), GameSounds.SoundFor(SimEventType.Stumbled, 0),
                 GameSounds.SoundFor(SimEventType.Fell, 0), GameSounds.SoundFor(SimEventType.Shoved, 0),
                 GameSounds.Slide, GameSounds.Scrape,
+                GameSounds.SoundFor(SimEventType.SlidOnIce, 0), GameSounds.SoundFor(SimEventType.HitWater, 0),
             };
             foreach (var kind in new[] { ObstacleKind.Barrel, ObstacleKind.TyreStack, ObstacleKind.ConcreteBlock })
                 ids.Add(GameSounds.SoundFor(SimEventType.ObstacleHit,

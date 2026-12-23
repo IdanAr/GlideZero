@@ -53,6 +53,9 @@ namespace Hoverboard.Game.Views
         /// <summary>The end of a street rider's fall, spent getting back on the board.</summary>
         public const float GetUpSeconds = 0.45f;
         static readonly float StreetFallSeconds = TuningSet.Street().CrashSeconds - GetUpSeconds;
+        static readonly float StreetIceSeconds = TuningSet.Street().IceSeconds;
+        /// <summary>Where in a stumble the arms are out, as they stay on ice.</summary>
+        const float ArmsOut = 0.35f;
         static readonly float StreetStumbleSeconds = TuningSet.Street().StumbleSeconds;
 
         /// <summary>
@@ -81,6 +84,10 @@ namespace Hoverboard.Game.Views
 
             var crouch = Crouch(in cur, track);
             if (crouch > 0f) return new RiderPose(RiderClip.Crouch, crouch, 0f, false);
+
+            if (cur.IceTimer > 0f)
+                return new RiderPose(cur.IceSide > 0 ? RiderClip.StumbleRight : RiderClip.StumbleLeft,
+                    Mathf.Lerp(1f, ArmsOut, cur.IceTimer / StreetIceSeconds), 0f, false);
 
             var turn = Mathf.Abs(cur.YawRate);
             if (turn > LeastTurn)

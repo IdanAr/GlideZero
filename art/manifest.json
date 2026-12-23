@@ -2707,6 +2707,34 @@
       ]
     },
     {
+      "id": "sound-puddle",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A board ploughing into water",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-puddle.wav"
+      ]
+    },
+    {
+      "id": "sound-ice",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A crack and a glassy hiss as a board skates over ice",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-ice.wav"
+      ]
+    },
+    {
       "id": "music-skypark",
       "kind": "sound",
       "tool": "tools/art/sounds.py",

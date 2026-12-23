@@ -39,6 +39,16 @@ namespace Hoverboard.Game.Tests
 
         static Bounds Drawn(Renderer renderer) => renderer.bounds;
 
+        [TestCase(1, RiderClip.StumbleRight)]
+        [TestCase(-1, RiderClip.StumbleLeft)]
+        public void Ice_ThrowsTheRidersArmsOut(int side, RiderClip expected)
+        {
+            var r = new RiderState { Speed = 24f, IceTimer = Street.IceSeconds, IceSide = (sbyte)side, Trick = TrickAttempt.None };
+            var pose = RiderPoseMath.Pick(in r, in r, 1f, TrickCatalog.Default, TrackLibrary.BackAlleys());
+            Assert.AreEqual(expected, pose.Clip);
+            Assert.That(pose.Time01, Is.InRange(0.2f, 0.6f));
+        }
+
         [Test]
         public void Library_HasTwoStreetRiders_BesideTheOthers()
         {

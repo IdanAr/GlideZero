@@ -121,6 +121,8 @@ namespace Hoverboard.Game.Audio
                 case SimEventType.DriftCharged: return value > 1 ? "sound-charge-2" : "sound-charge-1";
                 case SimEventType.DriftEnded: return value > 0 ? "sound-drift-boost" : null;
                 case SimEventType.FellOff: return "sound-splash";
+                case SimEventType.HitWater: return "sound-puddle";
+                case SimEventType.SlidOnIce: return "sound-ice";
                 case SimEventType.Respawned: return "sound-respawn";
                 case SimEventType.BoostStarted: return "sound-boost";
                 case SimEventType.ItemPicked: return "sound-pickup";

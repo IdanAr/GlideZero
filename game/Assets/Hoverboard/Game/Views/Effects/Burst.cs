@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace Hoverboard.Game.Views
 {
-    enum BurstKind { Boost, Pickup, Use, Shockwave, Block, Wobble, Spin, Crash, SmallTrick, BigTrick, Wall, Splash }
+    enum BurstKind { Boost, Pickup, Use, Shockwave, Block, Wobble, Spin, Crash, SmallTrick, BigTrick, Wall, Splash, Puddle, Ice }
 
     /// <summary>
     /// One burst of cartoon shards with a ring round it: a landing, a crash, a shockwave, a
@@ -85,7 +85,7 @@ namespace Hoverboard.Game.Views
 
         static Style[] MakeStyles()
         {
-            var styles = new Style[12];
+            var styles = new Style[14];
             void Set(BurstKind kind, Style style, float reach, float seconds, float shards, float shardSize, float rise,
                 float ringWidth, float ringLift, bool follows)
             {
@@ -113,6 +113,9 @@ namespace Hoverboard.Game.Views
             Set(BurstKind.BigTrick, Of("#FFD21F", "#FF4FA8", "#FFE98A"), 6.5f, 0.75f, 1f, 0.15f, 0.45f, 0.22f, 0.08f, false);
             Set(BurstKind.Wall, Of("#FFF6C8", "#FFB52E", "#FFFFFF"), 1.8f, 0.3f, 0.7f, 0.2f, 0.6f, 0f, 0f, true);
             Set(BurstKind.Splash, Of("#E8FBFF", "#5CCBF5", "#FFFFFF"), 4.5f, 0.9f, 1f, 0.17f, 1f, 0.2f, 0.06f, false);
+            // Sizes for a street rider, who is twice as big: only the street has them on the road.
+            Set(BurstKind.Puddle, Of("#E8FBFF", "#5CCBF5", "#FFFFFF"), 2.6f, 0.6f, 1f, 0.12f, 1f, 0.12f, 0.05f, true);
+            Set(BurstKind.Ice, Of("#FFFFFF", "#DDF6F2", "#FFFFFF"), 2f, 0.45f, 1f, 0.12f, 0.5f, 0f, 0f, true);
             return styles;
         }
 

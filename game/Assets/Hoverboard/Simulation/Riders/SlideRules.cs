@@ -34,7 +34,7 @@ namespace Hoverboard.Simulation
             }
             else
             {
-                var catchUp = slippery ? t.SlipperyCatchUpSeconds : t.SlipCatchUpSeconds;
+                var catchUp = r.IceTimer > 0f ? t.IceCatchUpSeconds : slippery ? t.SlipperyCatchUpSeconds : t.SlipCatchUpSeconds;
                 var caught = catchUp > dt ? r.Slip * dt / catchUp : r.Slip;
                 var max = (slippery ? t.MaxSlipperySlipDegrees : t.MaxSlipDegrees) * Radians;
                 // The nose comes back from a drift; it doesn't jump.
@@ -111,6 +111,7 @@ namespace Hoverboard.Simulation
 
             var into = goal > 0f ? Math.Clamp(slip / goal, 0f, 1f) : 1f;
             var rate = Between(t.DriftWideTurnDegrees, t.DriftTightTurnDegrees, steer) * Radians * into;
+            if (SlickRules.HasLittleGrip(in r)) rate *= t.SlickDriftTurn;
             r.YawRate = rate * r.DriftSide;
             r.Heading += r.YawRate * dt - trackTurn;
         }

@@ -85,6 +85,12 @@ namespace Hoverboard.Simulation
         public float FallProtection;
         /// <summary>Just shoved by another rider: whatever is hit now is a fall.</summary>
         public float ShovedTimer;
+        /// <summary>Seconds the board still slides after ice; full while on it.</summary>
+        public float IceTimer;
+        /// <summary>The way ice swings the board: 1 right, -1 left.</summary>
+        public sbyte IceSide;
+        /// <summary>Seconds the board still has little grip after water; full while in it.</summary>
+        public float WetTimer;
         public float ShieldTimer;
 
         // Boost and items

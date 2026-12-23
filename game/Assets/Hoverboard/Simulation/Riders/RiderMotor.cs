@@ -51,8 +51,8 @@ namespace Hoverboard.Simulation
                 }
 
                 UpdateSpeed(ref r, in control, in tune, t, dt);
-                UpdateHeading(ref r, in control, in tune, t, curvature,
-                    t.Slides && !r.Airborne && track.IsSlippery(r.PathId, r.S, r.Lateral), dt);
+                if (t.Slides) drift |= SlickRules.Touch(ref r, control.Steer, track, t, dt);
+                UpdateHeading(ref r, in control, in tune, t, curvature, SlickRules.HasLittleGrip(in r), dt);
                 if (r.DriftSide != 0)
                     drift |= SlideRules.Charge(ref r, curvature, track, t, dt);
                 events = ApplyEdges(ref r, t, track, dt) | drift;

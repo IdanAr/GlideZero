@@ -85,10 +85,13 @@ namespace Hoverboard.Game.Views
                 case SimEventType.Stumbled: return BurstKind.Wobble;
                 case SimEventType.Fell: return BurstKind.Crash;
                 case SimEventType.FellOff: return BurstKind.Splash;
+                case SimEventType.HitWater: return BurstKind.Puddle;
+                case SimEventType.SlidOnIce: return BurstKind.Ice;
                 default: return null;
             }
         }
 
+        internal RiderView ViewAt(int rider) => _views[rider];
         internal DriftSparks Sparks(int rider) => _sparks[rider];
 
         /// <summary>Reacts to one tick's events. It reads them now and keeps nothing of the list.</summary>

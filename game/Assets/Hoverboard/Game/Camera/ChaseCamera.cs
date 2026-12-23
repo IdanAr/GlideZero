@@ -24,6 +24,8 @@ namespace Hoverboard.Game.Cameras
         const float StumbleShake = 0.55f;
         const float ObstacleShake = 0.45f;
         const float ScrapeShake = 0.22f;
+        const float WaterShake = 0.4f;
+        const float IceShake = 0.25f;
 
         Camera _camera;
         RaceRunner _runner;
@@ -134,6 +136,12 @@ namespace Hoverboard.Game.Cameras
                         break;
                     case SimEventType.ObstacleHit:
                         if (own) Shake.Add(ObstacleShake);
+                        break;
+                    case SimEventType.HitWater:
+                        if (own) Shake.Add(WaterShake);
+                        break;
+                    case SimEventType.SlidOnIce:
+                        if (own) Shake.Add(IceShake);
                         break;
                     case SimEventType.WallHit:
                         if (own && HitEvents.IsScrape(events, i)) Shake.Add(ScrapeShake);

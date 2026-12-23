@@ -32,6 +32,10 @@ namespace Hoverboard.Simulation
         Shoved,
         /// <summary>Value is the obstacle's index on the track.</summary>
         ObstacleHit,
+        /// <summary>Came onto ice.</summary>
+        SlidOnIce,
+        /// <summary>Came into a puddle.</summary>
+        HitWater,
     }
 
     /// <summary>Something that happened during one tick, for sound, effects and the screen.</summary>

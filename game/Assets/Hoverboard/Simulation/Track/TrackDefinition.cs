@@ -84,19 +84,19 @@ namespace Hoverboard.Simulation
             return along > LapLength / 2f ? along - LapLength : along;
         }
 
-        /// <summary>Whether a board here is on a puddle or on ice.</summary>
-        public bool IsSlippery(int pathId, float s, float lateral)
+        /// <summary>The index of the puddle or ice a board here is on, or -1.</summary>
+        public int FlatAt(int pathId, float s, float lateral)
         {
-            if (pathId != 0) return false;
+            if (pathId != 0) return -1;
             for (var i = 0; i < Obstacles.Count; i++)
             {
                 var o = Obstacles[i];
                 if (!o.IsFlat) continue;
                 var along = AlongFrom(o.S, s) / o.HalfLength;
                 var across = (lateral - o.Lateral) / o.HalfWidth;
-                if (along * along + across * across <= 1f) return true;
+                if (along * along + across * across <= 1f) return i;
             }
-            return false;
+            return -1;
         }
 
         /// <summary>The main-path distance, within one lap, that matches s on the given path.</summary>

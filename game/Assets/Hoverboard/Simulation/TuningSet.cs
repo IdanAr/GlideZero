@@ -46,6 +46,7 @@ namespace Hoverboard.Simulation
         /// <summary>Seconds the travel takes to catch up with the nose.</summary>
         public float SlipCatchUpSeconds = 0.25f;
         public float SlipperyCatchUpSeconds = 0.6f;
+        public float IceCatchUpSeconds = 1.8f;
         /// <summary>The nose never leads the travel by more than this.</summary>
         public float MaxSlipDegrees = 30f;
         public float MaxSlipperySlipDegrees = 50f;
@@ -128,6 +129,18 @@ namespace Hoverboard.Simulation
 
         // Obstacles
         public float BarrelTippedSeconds = 10f;
+        /// <summary>How long the board skates on after ice, and has little grip after water.</summary>
+        public float IceSeconds = 1f;
+        public float WetSeconds = 0.6f;
+        /// <summary>Degrees per second at which ice swings the nose out, how far, and how long after leaving it.</summary>
+        public float IceSwingRate = 110f;
+        public float IceSwingDegrees = 40f;
+        public float IceSwingSeconds = 0.2f;
+        /// <summary>m/s² water takes off a rider, down to WaterLeastSpeed.</summary>
+        public float WaterDecel = 24f;
+        public float WaterLeastSpeed = 8f;
+        /// <summary>The share of a drift's turn left on ice and after water.</summary>
+        public float SlickDriftTurn = 0.45f;
         /// <summary>The share of speed left after bouncing off a stack of tyres.</summary>
         public float TyreBounceSpeedFactor = 0.7f;
 

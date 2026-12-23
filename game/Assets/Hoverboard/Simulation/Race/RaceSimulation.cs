@@ -199,6 +199,9 @@ namespace Hoverboard.Simulation
             h.Add(r.StumbleTimer);
             h.Add(r.FallProtection);
             h.Add(r.ShovedTimer);
+            h.Add(r.IceTimer);
+            h.Add((int)r.IceSide);
+            h.Add(r.WetTimer);
             h.Add(r.ShieldTimer);
             h.Add(r.BoostStored);
             h.Add(r.BoostActiveTimer);
@@ -251,6 +254,9 @@ namespace Hoverboard.Simulation
             AddIf(motor, MotorEvents.EnteredShortcut, SimEventType.EnteredShortcut, i);
             AddIf(motor, MotorEvents.FellOff, SimEventType.FellOff, i);
             AddIf(motor, MotorEvents.Respawned, SimEventType.Respawned, i);
+
+            AddIf(motor, MotorEvents.SlidOnIce, SimEventType.SlidOnIce, i);
+            AddIf(motor, MotorEvents.HitWater, SimEventType.HitWater, i);
 
             AddIf(motor, MotorEvents.DriftStarted, SimEventType.DriftStarted, i);
             if ((motor & MotorEvents.DriftCharged) != 0)

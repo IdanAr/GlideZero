@@ -241,11 +241,11 @@ namespace Hoverboard.Simulation.Tests
         {
             var track = With(new TrackObstacle(ObstacleKind.Puddle, At, 1f, 3f, 2f, 0f));
 
-            Assert.IsTrue(track.IsSlippery(0, At + 2.9f, 1f));
-            Assert.IsTrue(track.IsSlippery(0, At, 2.9f));
-            Assert.IsFalse(track.IsSlippery(0, At + 2.9f, 2.9f));
-            Assert.IsFalse(track.IsSlippery(1, At, 1f));
-            Assert.IsTrue(track.IsSlippery(0, At + track.LapLength, 1f), "round the lap");
+            Assert.AreEqual(0, track.FlatAt(0, At + 2.9f, 1f));
+            Assert.AreEqual(0, track.FlatAt(0, At, 2.9f));
+            Assert.AreEqual(-1, track.FlatAt(0, At + 2.9f, 2.9f));
+            Assert.AreEqual(-1, track.FlatAt(1, At, 1f));
+            Assert.AreEqual(0, track.FlatAt(0, At + track.LapLength, 1f), "round the lap");
         }
 
         [Test]

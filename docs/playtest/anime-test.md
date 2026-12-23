@@ -36,8 +36,9 @@ the old riding.
 - **Walls hurt.** A light touch only scrapes. A harder hit makes you stumble. Head-on, you fall.
 - **Shoving.** Steer into the rival hard and they stumble, and if there is a wall beside them, they go into it.
   They can do the same to you.
-- **Things on the road.** Barrels tip over, tyres throw you back, concrete blocks stop you. Puddles and ice take away
-  your grip but don't knock you down.
+- **Things on the road.** Barrels tip over, tyres throw you back, concrete blocks stop you. Ice swings
+  the board out sideways and you skate on for a second: steer gently against it. Water grabs the board and takes
+  about a quarter of your speed. Neither knocks you down.
 
 Give it three or four races. The sliding feels strange in the first one.
 

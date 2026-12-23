@@ -24,5 +24,8 @@ namespace Hoverboard.Simulation
         /// <summary>With WallHit: how hard it was.</summary>
         Stumbled = 4096,
         Fell = 8192,
+        /// <summary>Came onto ice, or into water.</summary>
+        SlidOnIce = 16384,
+        HitWater = 32768,
     }
 }

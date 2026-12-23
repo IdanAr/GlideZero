@@ -279,6 +279,36 @@ namespace Hoverboard.Game.Boot
             Boot.Runner.Ticked -= Watch;
             chase.OnEvents(new[] { new SimEvent(SimEventType.Fell, chase.Target) });
             yield return Shoot(name + "-flash.png");
+            yield return Slick(ObstacleKind.Ice, SimEventType.SlidOnIce, name);
+            yield return Slick(ObstacleKind.Puddle, SimEventType.HitWater, name);
+        }
+
+        /// <summary>What ice and water do to a rider, on a patch right across the road, which the rival can't go round.</summary>
+        IEnumerator Slick(ObstacleKind kind, SimEventType told, string name)
+        {
+            var alleys = TrackLibrary.BackAlleys();
+            var config = Config(alleys, 2);
+            config.Track = new TrackDefinition(alleys.Id, alleys.DisplayName, false, alleys.Main, alleys.Laps, new Ramp[0],
+                new BoostPad[0], new ItemBoxSlot[0], new Shortcut[0], new[] { 1f, 2f, 3f },
+                new[] { new TrackObstacle(kind, 120f, 0f, 7f, 8f, 0f) }, alleys.Rules);
+            Boot.Spectate(config);
+            Boot.Chase.SetMode(CameraMode.RaisedChase);
+            var felt = false;
+            void Watch(IReadOnlyList<SimEvent> events)
+            {
+                foreach (var e in events)
+                    if (e.Type == told && e.Rider == Boot.Chase.Target) felt = true;
+            }
+            Boot.Runner.Ticked += Watch;
+            Time.timeScale = 1f;
+            var from = Time.realtimeSinceStartup;
+            while (!felt && Time.realtimeSinceStartup - from < TimeoutSeconds / 2f) yield return null;
+            Boot.Runner.Ticked -= Watch;
+            for (var part = 1; part <= 5; part++)
+            {
+                yield return new WaitForSeconds(0.08f);
+                yield return Shoot($"{name}-{kind}-{part}.png");
+            }
         }
 
         /// <summary>The menus at the sizes they must fit, with records that aren't the player's.</summary>

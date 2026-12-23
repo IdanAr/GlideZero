@@ -217,6 +217,20 @@ def barrel():
                          (0.42, burst("barrel 2", 0.1, 500, 4000, 35), 0.35)))
 
 
+def puddle():
+    """A board ploughing into water: a slap, then spray falling back."""
+    return effect(layers(0.8, (0, burst("puddle", 0.6, 250, 3800, 7), 1.2), (0, sweep(260, 70, 0.22) * shape(0.22, 0.002, 12), 0.9),
+                         (0.14, burst("puddle spray", 0.6, 1800, 8000, 6), 0.5)))
+
+
+def ice():
+    """A crack, and a thin glassy hiss as the board skates away."""
+    t = times(0.9)
+    hiss = band(noise("ice", len(t)), 4200, 9500) * np.minimum(1, t / 0.05) * np.exp(-t * 4) * 2.2
+    return effect(layers(0.9, (0, burst("ice crack", 0.07, 2000, 9000, 50), 1.0), (0, tone(2350, 0.3, "bell", decay=16), 0.5),
+                         (0.05, burst("ice crack 2", 0.05, 2500, 9000, 60), 0.6), (0, hiss, 0.8)))
+
+
 def tyres():
     """Rubber: a low boing with no edge to it."""
     t = times(0.5)
@@ -392,6 +406,8 @@ SOUNDS = {
     "sound-shove": shove,
     "sound-barrel": barrel,
     "sound-tyres": tyres,
+    "sound-puddle": puddle,
+    "sound-ice": ice,
     "music-skypark": skypark,
     "music-neon": neon,
     "music-alleys": alleys,
