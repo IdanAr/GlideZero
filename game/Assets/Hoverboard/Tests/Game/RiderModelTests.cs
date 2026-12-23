@@ -51,10 +51,11 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void Create_WithoutTheArt_IsNull()
+        public void Create_WithoutTheArt_NamesWhatIsMissing()
         {
-            Assert.IsNull(Make("no-such-board"));
-            Assert.IsNull(Make(art: _made.Add(ScriptableObject.CreateInstance<ArtLibrary>())));
+            var error = Assert.Throws<InvalidOperationException>(() => Make("no-such-board"));
+            StringAssert.Contains("board-no-such-board", error.Message);
+            Assert.Throws<InvalidOperationException>(() => Make(art: _made.Add(ScriptableObject.CreateInstance<ArtLibrary>())));
         }
 
         [Test]

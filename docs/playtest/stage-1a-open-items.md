@@ -1,19 +1,16 @@
-# Stage 1a: open items
+# Open items
 
-Small issues put off during stage 1a, copied from the build ledger on 2026-12-23 after stage 1a was merged (`main` at 41c6789). They are listed as recorded and were not re-checked against the code, so confirm each one before fixing it.
+Small issues put off during stages 1a and 1b. The 1a items were copied from the build ledger on 2026-12-23. At the end of stage 1b the art and build items were checked against the code, and the fixed ones were removed. The items under "Balance and feel" and "Missing tests" were not checked again, because stage 1b didn't change the simulation.
 
-## Take up in stage 1b (art)
+## Look and sound
 
-- Signs seen from behind show mirrored text (`SignFactory`; UI/Default draws both sides).
-- Shortcut edges are soft but nothing shows it. They need a visual cue.
-- Light-trail brightness may be about 4.6 instead of the intended 2 (`RiderView`, linear colour space).
-- The walled-shortcut branch in `TrackMeshBuilder` is untested and would put walls across the main road. No track uses it: trim it or make it throw.
-- The `OnRoad` wall scan allocates and resamples the shortcut for every point.
-- `TrackMeshBuilder.cs` is long (388 lines when recorded). The wall-opening logic could be its own file.
-- No test that sign text fits its panel.
-- `.gitattributes` has `*.asset text eol=lf`, which can corrupt binary `.asset` files such as lighting data. Fix before baking any lighting.
-- Item box, race effect and hazard marker wiring in the views is untested.
 - The spectator camera snaps when the lead changes.
+- Superman: the hands hover a little above the board.
+- Mixed outfit pieces can have different skin colours, since the hands, belly and calves belong to the pieces. It matters once pieces can be mixed (stage 3).
+- The zigzags on the boards are a little wavy, some of the balloon cart's stripes are smudged, and the vent box's glowing fan faces sideways.
+- Props get little of the coloured light on the ground at night.
+- The shockwave ring passes through barriers and slopes instead of following them.
+- The sounds and the music are placeholders.
 
 ## Balance and feel
 
@@ -30,10 +27,8 @@ Small issues put off during stage 1a, copied from the build ledger on 2026-12-23
 ## Builds and tools
 
 - **Windows build:** blocked until "Windows Build Support (Mono)" is added in Unity Hub.
-- `tools/build.sh`: if the PlistBuddy step fails after the rename, the app is kept but won't start (the script does exit with an error). The duplicate cleanup pattern `* [0-9]*` is too broad.
-- `SmokeRun` has no overall time limit.
-- `tools/test.sh`: with `lsof` missing, a stale lock file blocks runs with a misleading message. The usage text is out of date. The assembly list is fixed by hand.
-- **iCloud copies:** the project sits on an iCloud-synced Desktop, which keeps creating " 2" copies of source files. Copies of `.cs` files define every class twice and stop the project compiling.
+- `tools/build.sh`: if the PlistBuddy step fails after the rename, the app is kept but won't start (the script does exit with an error).
+- `tools/test.sh`: with `lsof` missing, a stale lock file blocks runs with a misleading message. The assembly list is fixed by hand.
 
 ## Track rules to respect when changing layouts
 

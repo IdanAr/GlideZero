@@ -4,12 +4,10 @@ using UnityEngine;
 
 namespace Hoverboard.Game.Views
 {
-    /// <summary>A prop a theme uses. The sizes hold until its model is made: then the model's own count.</summary>
+    /// <summary>A prop a theme uses.</summary>
     sealed class ThemeProp
     {
         public string Id;
-        public float Radius;
-        public float Height;
         /// <summary>It belongs on the water, and nowhere else.</summary>
         public bool Floats;
         /// <summary>Borrowed from a day track, so it stands dark at night while the others are lit.</summary>
@@ -101,15 +99,15 @@ namespace Hoverboard.Game.Views
         public static readonly SceneryTheme SkyPark = new SceneryTheme(
             new[]
             {
-                P("prop-carousel", 6f, 7f), P("prop-coaster-hill", 10f, 12f), P("prop-giant-balloon", 6f, 14f),
-                P("prop-lakeside-pavilion", 6f, 6f),
-                P("prop-striped-tent", 3f, 4f), P("prop-snack-stall", 1.8f, 3f), P("prop-ticket-booth", 1.4f, 3f),
-                P("prop-teacup-ride", 3.5f, 2.5f), P("prop-fountain", 2.5f, 2.5f), P("prop-balloon-cart", 1.3f, 2.8f),
-                P("prop-flower-tower", 1.5f, 3.5f), P("prop-bandstand", 3.5f, 4.5f),
-                P("prop-tree-round", 1.5f, 3.6f), P("prop-tree-cone", 1.2f, 4.2f), P("prop-tree-twin", 1.8f, 4f),
-                P("prop-hedge-long", 1.3f, 1f), P("prop-hedge-ball", 0.8f, 1.2f), P("prop-flower-bed", 1.2f, 0.6f),
-                P("prop-bench", 0.9f, 0.9f), P("prop-lamp", 0.4f, 3f), P("prop-bunting-pole", 0.5f, 3f),
-                P("prop-barrel", 0.5f, 0.9f), P("prop-signpost", 0.6f, 2f), P("prop-duck-boat", 1.2f, 1.8f, true)
+                P("prop-carousel"), P("prop-coaster-hill"), P("prop-giant-balloon"),
+                P("prop-lakeside-pavilion"),
+                P("prop-striped-tent"), P("prop-snack-stall"), P("prop-ticket-booth"),
+                P("prop-teacup-ride"), P("prop-fountain"), P("prop-balloon-cart"),
+                P("prop-flower-tower"), P("prop-bandstand"),
+                P("prop-tree-round"), P("prop-tree-cone"), P("prop-tree-twin"),
+                P("prop-hedge-long"), P("prop-hedge-ball"), P("prop-flower-bed"),
+                P("prop-bench"), P("prop-lamp"), P("prop-bunting-pole"),
+                P("prop-barrel"), P("prop-signpost"), P("prop-duck-boat", true)
             },
             new[]
             {
@@ -143,14 +141,14 @@ namespace Hoverboard.Game.Views
         public static readonly SceneryTheme NeonDistrict = new SceneryTheme(
             new[]
             {
-                P("prop-arcade-hall", 8f, 9f), P("prop-lit-wheel", 7f, 14f), P("prop-drop-tower", 4f, 16f),
-                P("prop-food-stall", 1.8f, 3f), P("prop-claw-kiosk", 1.4f, 2.8f), P("prop-canal-jetty", 2.5f, 1.2f, true),
-                P("prop-vending-wall", 1.6f, 2.4f), P("prop-photo-booth", 1.2f, 2.4f), P("prop-sign-tower", 1.5f, 5f),
-                P("prop-neon-palm", 1.4f, 4f), P("prop-lantern-string", 1.5f, 3f), P("prop-crate-stack", 0.9f, 1.6f),
-                P("prop-barrier-light", 0.6f, 1f), P("prop-stool-set", 0.9f, 1f), P("prop-canal-boat", 1.5f, 1.4f, true),
-                P("prop-vent-box", 0.8f, 1.2f), P("prop-arcade-sign", 1.5f, 3f),
-                FromTheDay("prop-tree-round", 1.5f, 3.6f), FromTheDay("prop-tree-cone", 1.2f, 4.2f),
-                FromTheDay("prop-bench", 0.9f, 0.9f)
+                P("prop-arcade-hall"), P("prop-lit-wheel"), P("prop-drop-tower"),
+                P("prop-food-stall"), P("prop-claw-kiosk"), P("prop-canal-jetty", true),
+                P("prop-vending-wall"), P("prop-photo-booth"), P("prop-sign-tower"),
+                P("prop-neon-palm"), P("prop-lantern-string"), P("prop-crate-stack"),
+                P("prop-barrier-light"), P("prop-stool-set"), P("prop-canal-boat", true),
+                P("prop-vent-box"), P("prop-arcade-sign"),
+                FromTheDay("prop-tree-round"), FromTheDay("prop-tree-cone"),
+                FromTheDay("prop-bench")
             },
             new[]
             {
@@ -185,11 +183,11 @@ namespace Hoverboard.Game.Views
 
         public static SceneryTheme Of(TrackDefinition track) => track.IsNight ? NeonDistrict : SkyPark;
 
-        static ThemeProp P(string id, float radius, float height, bool floats = false) =>
-            new ThemeProp { Id = id, Radius = radius, Height = height, Floats = floats };
+        static ThemeProp P(string id, bool floats = false) =>
+            new ThemeProp { Id = id, Floats = floats };
 
-        static ThemeProp FromTheDay(string id, float radius, float height) =>
-            new ThemeProp { Id = id, Radius = radius, Height = height, FromTheDay = true };
+        static ThemeProp FromTheDay(string id) =>
+            new ThemeProp { Id = id, FromTheDay = true };
 
         static ThemeSign Sign(string text, float s, float side, string colour) =>
             new ThemeSign { Text = text, S = s, Side = side, Colour = colour };

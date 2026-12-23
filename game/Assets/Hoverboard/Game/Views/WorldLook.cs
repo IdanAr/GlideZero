@@ -19,7 +19,6 @@ namespace Hoverboard.Game.Views
         const float PadGlow = 1.5f;
         // Its arrows show up in the dark and stay under the bloom.
         const float RampGlow = 0.6f;
-        const float BoxOutline = 1.5f;
         static readonly int HazeColor = Shader.PropertyToID("_HazeColor");
         static readonly int HazeRange = Shader.PropertyToID("_HazeRange");
         /// <summary>Repeats a second. The picture moves on when the point it is read from moves back.</summary>
@@ -34,7 +33,6 @@ namespace Hoverboard.Game.Views
         public Material Wall { get; private set; }
         public Material Ramp { get; private set; }
         public Material Pad { get; private set; }
-        public Material Box { get; private set; }
         public Material StartLine { get; private set; }
 
         /// <summary>What holds up signs and start towers.</summary>
@@ -49,9 +47,6 @@ namespace Hoverboard.Game.Views
         public Material Ground { get; private set; }
         public Material Water { get; private set; }
         public Material SkyBox { get; private set; }
-
-        /// <summary>For props whose models aren't made yet.</summary>
-        public Material StandIn { get; private set; }
 
         /// <summary>The light that falls on the ground along the left and the right of the road.</summary>
         public Color LampLeft { get; private set; }
@@ -78,23 +73,21 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Day() => new WorldLook
         {
-            Road = Painted("Road", "road-day", "#67748F"),
-            Planks = Painted("Planks", "planks-day", "#D39A5F"),
+            Road = Painted("Road", "road-day"),
+            Planks = Painted("Planks", "planks-day"),
             PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#FFF3DF")),
-            Wall = Painted("Wall", "barrier-day", "#FF6FB0"),
-            Ramp = Painted("Ramp", "ramp-day", "#FFB81C"),
-            Pad = Scrolling(Painted("Pad", "pad", "#19E0C0")),
-            Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#B04CFF"), outlinePixels: BoxOutline),
-            StartLine = Painted("StartLine", "checker", "#FFFFFF"),
+            Wall = Painted("Wall", "barrier-day"),
+            Ramp = Painted("Ramp", "ramp-day"),
+            Pad = Scrolling(Painted("Pad", "pad")),
+            StartLine = Painted("StartLine", "checker"),
             Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#7A4A86")),
             NeonEdge = ViewMaterials.Toon("NeonEdge", ViewMaterials.Hex("#FFFFFF")),
             NeonLeft = ViewMaterials.Toon("NeonLeft", ViewMaterials.Hex("#FFFFFF")),
-            Ground = Land("grass-day", "#6CBF3C", "paving-day", "#FFF3DF", "#FFE2A8"),
+            Ground = Land("grass-day", "paving-day", "#FFF3DF", "#FFE2A8"),
             Water = ViewMaterials.Custom(ViewMaterials.WaterShader, "Water", ("_BaseColor", "#2CC4EC"),
                 ("_DeepColor", "#22B4E2"), ("_GlintColor", "#C8F4FF"), ("_GlintColorB", "#C8F4FF"),
                 ("_FoamColor", "#F2FDFF")),
             SkyBox = SkyOf("#BFEAFF", "#3FA4FF", "#FFFFFF", clouds: 1f, stars: 0f),
-            StandIn = ViewMaterials.Toon("StandIn", ViewMaterials.Hex("#C9CDD8")),
             Sky = ViewMaterials.Hex("#BFEAFF"),
             _haze = 0.85f,
             _hazeFrom = 90f,
@@ -108,24 +101,22 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Night() => new WorldLook
         {
-            Road = Painted("Road", "road-night", "#2F2B58"),
-            Planks = Painted("Planks", "planks-night", "#4A3458"),
+            Road = Painted("Road", "road-night"),
+            Planks = Painted("Planks", "planks-night"),
             PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#FFC24A"), PlankEdgeGlow),
-            Wall = Painted("Wall", "barrier-night", "#2A2350"),
-            Ramp = ViewMaterials.LightUp(Painted("Ramp", "ramp-night", "#34246E"), RampGlow),
-            Pad = ViewMaterials.LightUp(Scrolling(Painted("Pad", "pad", "#19E0C0")), PadGlow),
-            Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#FF2BD6"), 1.5f, BoxOutline),
+            Wall = Painted("Wall", "barrier-night"),
+            Ramp = ViewMaterials.LightUp(Painted("Ramp", "ramp-night"), RampGlow),
+            Pad = ViewMaterials.LightUp(Scrolling(Painted("Pad", "pad")), PadGlow),
             // Dim enough to stay out of the bloom.
-            StartLine = Painted("StartLine", "checker", "#FFFFFF", tint: "#C8C8E0"),
+            StartLine = Painted("StartLine", "checker", tint: "#C8C8E0"),
             Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#3A2F66")),
             NeonEdge = ViewMaterials.Toon("NeonEdge", ViewMaterials.Hex("#00F0FF"), NeonIntensity),
             NeonLeft = ViewMaterials.Toon("NeonLeft", ViewMaterials.Hex("#FF2BD6"), PinkNeonIntensity),
-            Ground = Land("grass-night", "#12343A", "paving-night", "#8A5BB0", "#3E3A66"),
+            Ground = Land("grass-night", "paving-night", "#8A5BB0", "#3E3A66"),
             Water = ViewMaterials.Custom(ViewMaterials.WaterShader, "Water", ("_BaseColor", "#101A52"),
                 ("_DeepColor", "#0C1444"), ("_GlintColor", "#1FB6E0"), ("_GlintColorB", "#E03AB8"),
                 ("_FoamColor", "#2F7FA8")),
             SkyBox = SkyOf("#2A1B5C", "#070512", "#2A1B5C", clouds: 0f, stars: 0.8f),
-            StandIn = ViewMaterials.Toon("StandIn", ViewMaterials.Hex("#4A4A66")),
             LampLeft = ViewMaterials.Hex("#FF2BD6"),
             LampRight = ViewMaterials.Hex("#00C8FF"),
             Sky = ViewMaterials.Hex("#2A1B5C"),
@@ -139,20 +130,15 @@ namespace Hoverboard.Game.Views
             _ambient = ViewMaterials.Hex("#4A4670"),
         };
 
-        /// <summary>A surface with a picture from the library, or in the plain colour without it.</summary>
-        static Material Painted(string name, string texture, string plain, string tint = "#FFFFFF")
-        {
-            var library = ArtLibrary.Load();
-            var map = library != null ? library.Texture(texture) : null;
-            return ViewMaterials.Toon(name, ViewMaterials.Hex(map != null ? tint : plain), map: map);
-        }
+        /// <summary>A surface with a picture from the library.</summary>
+        static Material Painted(string name, string texture, string tint = "#FFFFFF") =>
+            ViewMaterials.Toon(name, ViewMaterials.Hex(tint), map: ArtLibrary.Load().Texture(texture));
 
-        static Material Land(string texture, string plain, string patch, string rim, string shore)
+        static Material Land(string texture, string patch, string rim, string shore)
         {
-            var library = ArtLibrary.Load();
-            var material = Painted("Ground", texture, plain);
+            var material = Painted("Ground", texture);
             material.SetFloat("_Ground", 1f);
-            material.SetTexture("_PatchMap", library != null ? library.Texture(patch) : null);
+            material.SetTexture("_PatchMap", ArtLibrary.Load().Texture(patch));
             material.SetColor("_PatchRim", ViewMaterials.Hex(rim));
             material.SetColor("_ShoreColor", ViewMaterials.Hex(shore));
             return material;
@@ -221,8 +207,8 @@ namespace Hoverboard.Game.Views
         public void DestroyMaterials()
         {
             foreach (var material in new[]
-                { Road, Planks, PlankEdge, Wall, Ramp, Pad, Box, StartLine, Post, NeonEdge, NeonLeft,
-                    Ground, Water, SkyBox, StandIn })
+                { Road, Planks, PlankEdge, Wall, Ramp, Pad, StartLine, Post, NeonEdge, NeonLeft,
+                    Ground, Water, SkyBox })
                 ViewMaterials.Destroy(material);
         }
 

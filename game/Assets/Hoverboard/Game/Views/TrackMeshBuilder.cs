@@ -11,7 +11,6 @@ namespace Hoverboard.Game.Views
     public static class TrackMeshBuilder
     {
         const float BoxHeight = 1f;
-        const float BoxSize = 1f;
 
         public static TrackView Build(TrackDefinition track, WorldLook look)
         {
@@ -28,7 +27,7 @@ namespace Hoverboard.Game.Views
             TrackWalls.Build(Group(parent, "Walls"), assets, track, look);
             TrackSurface.Ramps(Group(parent, "Ramps"), assets, track, look);
             TrackSurface.Pads(Group(parent, "BoostPads"), assets, track, look);
-            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track, look));
+            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track));
             TrackSurface.StartLine(parent, assets, track, look);
             TrackSurface.Shortcuts(Group(parent, "Shortcuts"), assets, track, look);
             TrackSigns.Towers(Group(parent, "StartTowers"), assets, track, look);
@@ -36,14 +35,11 @@ namespace Hoverboard.Game.Views
             return view;
         }
 
-        static GameObject[] BuildBoxes(Transform parent, GeneratedAssets assets, TrackDefinition track,
-            WorldLook look)
+        static GameObject[] BuildBoxes(Transform parent, GeneratedAssets assets, TrackDefinition track)
         {
             var boxes = new GameObject[track.ItemBoxes.Count];
-            var library = ArtLibrary.Load();
-            var art = library != null ? library.Prop(ItemBoxView.ArtId) : null;
+            var art = ArtLibrary.Load().Prop(ItemBoxView.ArtId);
             var paints = new Dictionary<Material, Material>();
-            Mesh cube = null;
             for (var i = 0; i < boxes.Length; i++)
             {
                 var slot = track.ItemBoxes[i];
@@ -52,12 +48,7 @@ namespace Hoverboard.Game.Views
                 box.transform.position = Point(track.Main, slot.S, slot.Lateral) + Vector3.up * BoxHeight;
                 box.transform.rotation = Facing(track.Main, slot.S);
                 boxes[i] = box;
-                if (ItemBoxView.TryFill(box, art, paints, assets, track.IsNight, i)) continue;
-
-                if (cube == null) cube = assets.Own(OutlineMesh.Smooth(Resources.GetBuiltinResource<Mesh>("Cube.fbx")));
-                box.transform.localScale = Vector3.one * BoxSize;
-                box.AddComponent<MeshFilter>().sharedMesh = cube;
-                box.AddComponent<MeshRenderer>().sharedMaterial = look.Box;
+                ItemBoxView.Fill(box, art, paints, assets, track.IsNight, i);
             }
             return boxes;
         }

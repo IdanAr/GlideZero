@@ -30,22 +30,19 @@ namespace Hoverboard.Game.Views
         /// <summary>The board's model, its deck at the transform. Tricks move it apart from the rider.</summary>
         public Transform Board { get; private set; }
 
-        /// <summary>Null when the library lacks the outfit, the board or any of the clips.</summary>
         public static RiderModel Create(Transform pose, ArtLibrary art, int outfit, string boardId)
         {
-            var worn = art != null ? art.Outfit(outfit) : null;
-            var board = art != null ? art.Board(boardId) : null;
-            if (worn == null || worn.Model == null || board == null || Moves.Any(move => art.Clip(move) == null))
-                return null;
-
-            var made = Instantiate(worn.Model, pose, false);
+            // All of it is found before anything is made.
+            var board = art.Board(boardId);
+            var clips = Array.ConvertAll(Moves, art.Clip);
+            var made = Instantiate(art.Outfit(outfit).Model, pose, false);
             made.name = "Model";
             var model = made.AddComponent<RiderModel>();
-            model.Build(art, board);
+            model.Build(clips, board);
             return model;
         }
 
-        void Build(ArtLibrary art, GameObject board)
+        void Build(AnimationClip[] clips, GameObject board)
         {
             // Hung on the bone from where the model has it, whichever way the bone itself points.
             Board = Instantiate(board, transform, false).transform;
@@ -63,9 +60,8 @@ namespace Hoverboard.Game.Views
             _mixer = AnimationMixerPlayable.Create(_graph, Moves.Length);
             for (var i = 0; i < Moves.Length; i++)
             {
-                var clip = art.Clip(Moves[i]);
-                _lengths[i] = clip.length;
-                _clips[i] = AnimationClipPlayable.Create(_graph, clip);
+                _lengths[i] = clips[i].length;
+                _clips[i] = AnimationClipPlayable.Create(_graph, clips[i]);
                 _clips[i].SetApplyFootIK(false);
                 _graph.Connect(_clips[i], 0, _mixer, i);
             }

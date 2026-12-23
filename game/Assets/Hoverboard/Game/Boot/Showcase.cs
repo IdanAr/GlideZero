@@ -60,13 +60,6 @@ namespace Hoverboard.Game.Boot
             var folder = Folder(Environment.GetCommandLineArgs(), Directory.GetCurrentDirectory());
             Directory.CreateDirectory(folder);
             var art = ArtLibrary.Load();
-            if (art == null || art.Outfits.Count == 0)
-            {
-                Debug.LogError("SHOWCASE there are no outfits to show");
-                Application.Quit(1);
-                yield break;
-            }
-
             // Pictures of the art, so without the race's markers.
             Camera.main.GetComponent<CameraOverlay>().enabled = false;
             var view = Camera.main.fieldOfView;

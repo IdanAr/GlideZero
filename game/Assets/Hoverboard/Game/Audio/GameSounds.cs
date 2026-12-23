@@ -49,7 +49,7 @@ namespace Hoverboard.Game.Audio
         internal AudioSource Last { get; private set; }
         internal bool Humming { get; private set; }
 
-        /// <summary>The art and the runner may be null: then what needs them isn't heard.</summary>
+        /// <summary>The runner may be null: then what needs it isn't heard.</summary>
         internal static GameSounds Create(Transform parent, RaceRunner runner, SoundSettings settings, ArtLibrary art)
         {
             var holder = new GameObject("Sounds");
@@ -150,7 +150,7 @@ namespace Hoverboard.Game.Audio
         {
             var clip = Clip(id);
             var volume = loudness * Settings.Effects;
-            if (clip == null || volume <= 0f) return;
+            if (volume <= 0f) return;
             // In turn, so the one cut short is the one that has played longest.
             Last = _voices[_next];
             _next = (_next + 1) % Voices;
@@ -162,7 +162,7 @@ namespace Hoverboard.Game.Audio
         AudioClip Clip(string id)
         {
             if (_clips.TryGetValue(id, out var clip)) return clip;
-            clip = _art != null ? _art.Sound(id) : null;
+            clip = _art.Sound(id);
             _clips.Add(id, clip);
             return clip;
         }

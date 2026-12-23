@@ -69,8 +69,8 @@ namespace Hoverboard.Game.Art
     }
 
     /// <summary>
-    /// Finds the game's art by id. ArtSetup fills it. Every lookup returns null for what
-    /// isn't there, so the game runs with stand-ins until the art is made.
+    /// Finds the game's art by id. ArtSetup fills it. A lookup for what isn't there is an
+    /// error that names the id.
     /// </summary>
     public sealed class ArtLibrary : ScriptableObject
     {
@@ -86,11 +86,11 @@ namespace Hoverboard.Game.Art
         [SerializeField] TextureArt[] _pictures = Array.Empty<TextureArt>();
         [SerializeField] FontArt[] _fonts = Array.Empty<FontArt>();
 
-        public static ArtLibrary Load() => Resources.Load<ArtLibrary>(ResourceName);
+        public static ArtLibrary Load() => Found(Resources.Load<ArtLibrary>(ResourceName), ResourceName);
 
         public GameObject RiderBase
         {
-            get => OrNull(_riderBase);
+            get => Found(_riderBase, "rider-base");
             internal set => _riderBase = value;
         }
 
@@ -126,36 +126,44 @@ namespace Hoverboard.Game.Art
         public OutfitArt Outfit(int index)
         {
             var count = _outfits.Length;
-            return count == 0 ? null : _outfits[(index % count + count) % count];
+            if (count == 0) throw Missing("outfit " + index);
+            var outfit = _outfits[(index % count + count) % count];
+            Found(outfit.Model, outfit.Id);
+            return outfit;
         }
 
         /// <summary>By the simulation's id: "allround" is the model board-allround.</summary>
         public GameObject Board(string boardId)
         {
+            var id = "board-" + boardId;
             foreach (var board in _boards)
-                if (board.Id == "board-" + boardId) return OrNull(board.Model);
-            return null;
+                if (board.Id == id) return Found(board.Model, id);
+            throw Missing(id);
         }
 
         public PropArt Prop(string id)
         {
             foreach (var prop in _props)
-                if (prop.Id == id) return prop;
-            return null;
+            {
+                if (prop.Id != id) continue;
+                Found(prop.Model, id);
+                return prop;
+            }
+            throw Missing(id);
         }
 
         public AnimationClip Clip(RiderClip clip)
         {
             foreach (var item in _clips)
-                if (item.Clip == clip) return OrNull(item.Animation);
-            return null;
+                if (item.Clip == clip) return Found(item.Animation, ClipId(clip));
+            throw Missing(ClipId(clip));
         }
 
         public AudioClip Sound(string id)
         {
             foreach (var sound in _sounds)
-                if (sound.Id == id) return OrNull(sound.Sound);
-            return null;
+                if (sound.Id == id) return Found(sound.Sound, id);
+            throw Missing(id);
         }
 
         /// <summary>A tile for the ground, the road or a wall.</summary>
@@ -167,15 +175,15 @@ namespace Hoverboard.Game.Art
         public Font Font(string id)
         {
             foreach (var font in _fonts)
-                if (font.Id == id) return OrNull(font.Font);
-            return null;
+                if (font.Id == id) return Found(font.Font, id);
+            throw Missing(id);
         }
 
         static Texture2D Find(TextureArt[] list, string id)
         {
             foreach (var texture in list)
-                if (texture.Id == id) return OrNull(texture.Picture);
-            return null;
+                if (texture.Id == id) return Found(texture.Picture, id);
+            throw Missing(id);
         }
 
         /// <summary>
@@ -193,7 +201,10 @@ namespace Hoverboard.Game.Art
             return id.ToString();
         }
 
-        // The editor puts a stand-in object in empty fields, which ?. and ?? take for a real one.
-        static T OrNull<T>(T item) where T : UnityEngine.Object => item != null ? item : null;
+        // Unity's own ==, since the editor puts an object that isn't one in empty fields.
+        static T Found<T>(T item, string id) where T : UnityEngine.Object => item != null ? item : throw Missing(id);
+
+        static InvalidOperationException Missing(string id) =>
+            new InvalidOperationException($"{id} is not in the art library. Run Hoverboard > Rebuild Art Library.");
     }
 }

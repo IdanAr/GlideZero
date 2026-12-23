@@ -44,6 +44,13 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void OutOfTime_AfterSixMinutes()
+        {
+            Assert.IsFalse(SmokeRun.OutOfTime(359f));
+            Assert.IsTrue(SmokeRun.OutOfTime(361f));
+        }
+
+        [Test]
         public void ResultLine_HasTheLogFormat()
         {
             var stats = new FrameStats { Fps = 240.04f, OnePercentLowFps = 101.26f };

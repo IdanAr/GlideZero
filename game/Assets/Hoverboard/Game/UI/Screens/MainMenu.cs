@@ -148,10 +148,6 @@ namespace Hoverboard.Game.UI
             SetPicture(Root, Backdrop(Track));
         }
 
-        void SetPicture(VisualElement part, string id)
-        {
-            var picture = _art != null ? _art.Picture(id) : null;
-            if (picture != null) part.style.backgroundImage = picture;
-        }
+        void SetPicture(VisualElement part, string id) => part.style.backgroundImage = _art.Picture(id);
     }
 }

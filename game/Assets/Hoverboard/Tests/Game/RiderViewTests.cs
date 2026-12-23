@@ -228,18 +228,16 @@ namespace Hoverboard.Game.Tests
             var view = Make(track, Entry(), night);
             Assert.IsNotNull(view.Model);
             Assert.AreEqual(4, view.Pose.GetComponentsInChildren<SkinnedMeshRenderer>().Length);
-            Assert.IsNull(view.Pose.Find("Body"), "no stand-in as well");
             if (night) Assert.AreSame(view.Model.Board, view.Strip.parent);
         }
 
         [Test]
-        public void Rider_WithoutItsArt_IsAStandIn()
+        public void Rider_WithoutItsArt_IsAnErrorThatNamesIt()
         {
             var board = new BoardDefinition("not-made-yet", "None", 1f, 1f, 1f, 1f);
-            var view = Make(TrackLibrary.NeonDistrict(), Entry(0, board), true);
-            Assert.IsNull(view.Model);
-            Assert.IsNotNull(view.Pose.Find("Body"));
-            Assert.IsNotNull(view.Strip);
+            var error = Assert.Throws<System.InvalidOperationException>(() =>
+                Make(TrackLibrary.NeonDistrict(), Entry(0, board), true));
+            StringAssert.Contains("board-not-made-yet", error.Message);
         }
 
         [Test]

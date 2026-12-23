@@ -1,8 +1,11 @@
 using System;
+using System.IO;
 using System.Linq;
 using Hoverboard.Editor;
 using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Views;
+using Hoverboard.Simulation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -21,7 +24,7 @@ namespace Hoverboard.Game.Tests
         ArtLibrary Library(params string[] outfits)
         {
             var library = _made.Add(ScriptableObject.CreateInstance<ArtLibrary>());
-            library.Outfits = outfits.Select(id => new OutfitArt { Id = id }).ToArray();
+            library.Outfits = outfits.Select(id => new OutfitArt { Id = id, Model = _made.Add(new GameObject(id)) }).ToArray();
             return library;
         }
 
@@ -36,16 +39,59 @@ namespace Hoverboard.Game.Tests
             Assert.AreEqual(expected, Library("a", "b", "c").Outfit(index).Id);
 
         [Test]
-        public void Missing_ReturnsNull()
+        public void Missing_IsAnErrorThatNamesTheId()
         {
             var library = Library();
-            Assert.IsNull(library.RiderBase);
-            Assert.IsNull(library.Outfit(0));
-            Assert.IsNull(library.Board("allround"));
-            Assert.IsNull(library.Clip(RiderClip.Ride));
-            Assert.IsNull(library.Prop("bench"));
-            Assert.IsNull(library.Sound("boost"));
-            Assert.IsNull(library.Texture("road-day"));
+            void Names(string id, TestDelegate find) =>
+                StringAssert.Contains(id, Assert.Throws<InvalidOperationException>(find, id).Message);
+            Names("rider-base", () => _ = library.RiderBase);
+            Names("outfit", () => library.Outfit(0));
+            Names("board-allround", () => library.Board("allround"));
+            Names("clip-lean-left", () => library.Clip(RiderClip.LeanLeft));
+            Names("prop-bench", () => library.Prop("prop-bench"));
+            Names("sound-boost", () => library.Sound("sound-boost"));
+            Names("road-day", () => library.Texture("road-day"));
+            Names("picture-neon", () => library.Picture("picture-neon"));
+            Names("font-body", () => library.Font("font-body"));
+
+            // Listed, but its file is gone.
+            library.Props = new[] { new PropArt { Id = "prop-bench" } };
+            Names("prop-bench", () => library.Prop("prop-bench"));
+            library.Outfits = new[] { new OutfitArt { Id = "outfit-red" } };
+            Names("outfit-red", () => library.Outfit(0));
+        }
+
+        [Test]
+        public void Library_IsComplete()
+        {
+            var library = ArtLibrary.Load();
+            Assert.IsNotNull(library.RiderBase);
+            Assert.AreEqual(3, library.Outfits.Count);
+            for (var i = 0; i < library.Outfits.Count; i++) Assert.IsNotNull(library.Outfit(i).Model);
+            foreach (var board in Boards.All) Assert.IsNotNull(library.Board(board.Id));
+            foreach (RiderClip clip in Enum.GetValues(typeof(RiderClip))) Assert.IsNotNull(library.Clip(clip));
+            foreach (var track in TrackLibrary.All)
+            {
+                foreach (var id in SceneryThemes.Of(track).PropIds) Assert.IsNotNull(library.Prop(id).Model);
+                Assert.IsNotNull(library.Sound(GameSounds.MusicFor(track.Id)));
+            }
+            Assert.IsNotNull(library.Prop(ItemBoxView.ArtId).Model);
+            foreach (SimEventType type in Enum.GetValues(typeof(SimEventType)))
+                if (!GameSounds.Silent.Contains(type)) Assert.IsNotNull(library.Sound(GameSounds.SoundFor(type, 0)));
+        }
+
+        [Test]
+        public void EveryShippedFile_IsInTheManifest()
+        {
+            var ids = ArtManifest.Load().assets.Select(entry => entry.id).ToArray();
+            // Written for this project, not made by a tool. The licence belongs to the fonts.
+            var ours = new[] { ".meta", ".shader", ".hlsl", ".asset", ".txt" };
+            var art = Path.Combine(Application.dataPath, "Hoverboard/Art");
+            var files = Directory.GetFiles(art, "*", SearchOption.AllDirectories)
+                .Where(file => !Path.GetFileName(file).StartsWith(".") && !ours.Contains(Path.GetExtension(file)))
+                .ToArray();
+            Assert.Greater(files.Length, 100);
+            foreach (var file in files) CollectionAssert.Contains(ids, Path.GetFileNameWithoutExtension(file), file);
         }
 
         [Test]

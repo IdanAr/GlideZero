@@ -67,12 +67,7 @@ namespace Hoverboard.Game.Views
         internal static float HalfWidth(string text) =>
             (TextWidth(SignFont(), text) + Padding) * 0.5f + Bar;
 
-        static Font SignFont()
-        {
-            var library = ArtLibrary.Load();
-            var font = library != null ? library.Font(FontId) : null;
-            return font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
+        static Font SignFont() => ArtLibrary.Load().Font(FontId);
 
         static float TextWidth(Font font, string text)
         {

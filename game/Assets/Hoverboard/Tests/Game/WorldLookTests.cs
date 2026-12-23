@@ -135,7 +135,7 @@ namespace Hoverboard.Game.Tests
             var day = _made.Add(WorldLook.Day());
             var night = _made.Add(WorldLook.Night());
 
-            foreach (var material in new[] { day.Road, day.Wall, day.Ramp, day.Pad, day.Box, day.NeonEdge })
+            foreach (var material in new[] { day.Road, day.Wall, day.Ramp, day.Pad, day.NeonEdge })
                 Assert.IsFalse(material.IsKeywordEnabled("_EMISSION"), material.name);
             Assert.AreEqual("road-night", night.Road.mainTexture.name);
             Assert.AreEqual("road-day", day.Road.mainTexture.name);
@@ -192,8 +192,8 @@ namespace Hoverboard.Game.Tests
         {
             foreach (var look in new[] { WorldLook.Day(), WorldLook.Night() })
             {
-                var all = new[] { look.Road, look.Planks, look.PlankEdge, look.Wall, look.Ramp, look.Pad, look.Box,
-                    look.NeonEdge, look.NeonLeft, look.StartLine, look.Post, look.Ground, look.Water, look.SkyBox, look.StandIn };
+                var all = new[] { look.Road, look.Planks, look.PlankEdge, look.Wall, look.Ramp, look.Pad,
+                    look.NeonEdge, look.NeonLeft, look.StartLine, look.Post, look.Ground, look.Water, look.SkyBox };
                 foreach (var material in all) Assert.IsTrue(material != null);
                 look.DestroyMaterials();
                 foreach (var material in all) Assert.IsTrue(material == null);

@@ -77,11 +77,11 @@ namespace Hoverboard.Game.UI
             for (var i = 0; i < _outfits.Length; i++)
             {
                 var outfit = i;
-                var worn = art != null ? art.Outfit(i) : null;
+                var worn = art.Outfit(i);
                 _outfits[i] = ScreenParts.Button(row, "", () => Choose(outfit), "choice", "third", "outfit");
                 var colour = ScreenParts.Box(_outfits[i], "swatch");
-                if (worn != null) colour.style.backgroundColor = worn.MainColor;
-                ScreenParts.Text(_outfits[i], worn != null ? worn.DisplayName : $"Outfit {i + 1}", "outfit-name");
+                colour.style.backgroundColor = worn.MainColor;
+                ScreenParts.Text(_outfits[i], worn.DisplayName, "outfit-name");
             }
 
             var foot = ScreenParts.Box(page, "foot");

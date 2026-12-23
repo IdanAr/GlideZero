@@ -92,9 +92,9 @@ namespace Hoverboard.Game.Tests
         public void Smooth_GivesEveryCornerOfACubeOneDirection()
         {
             var source = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            var smooth = _made.Add(OutlineMesh.Smooth(source));
+            var smooth = _made.Add(Object.Instantiate(source));
+            OutlineMesh.WriteSmoothNormals(smooth);
 
-            Assert.AreNotSame(source, smooth);
             var vertices = smooth.vertices;
             var tangents = smooth.tangents;
             Assert.AreEqual(source.vertexCount, tangents.Length);
@@ -103,7 +103,7 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void RiderAndItemBox_AreToonWithOutlines_RoadHasNone()
+        public void Riders_AreToonWithOutlines_RoadHasNone()
         {
             var track = TrackLibrary.SkyPark();
             var rider = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
@@ -113,7 +113,6 @@ namespace Hoverboard.Game.Tests
 
             foreach (var look in new[] { _made.Add(WorldLook.Day()), _made.Add(WorldLook.Night()) })
             {
-                AssertOutline(look.Box, 1.5f);
                 foreach (var plain in new[] { look.Road, look.Wall, look.Ramp, look.Pad })
                 {
                     Assert.AreEqual(ShaderName, plain.shader.name, plain.name);

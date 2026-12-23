@@ -23,11 +23,10 @@ namespace Hoverboard.Game.Tests
 
         static SceneryTheme Theme(string id) => id == "neon" ? SceneryThemes.NeonDistrict : SceneryThemes.SkyPark;
 
-        static (float radius, float height) Size(SceneryTheme theme, string id) =>
-            SceneryView.SizeOf(ArtLibrary.Load(), theme, id);
+        static (float radius, float height) Size(string id) => SceneryView.SizeOf(ArtLibrary.Load(), id);
 
         static IReadOnlyList<PropPlacement> Plan(string id, uint seed = 1) =>
-            SceneryPlanner.Plan(Track(id), Theme(id), prop => Size(Theme(id), prop), seed);
+            SceneryPlanner.Plan(Track(id), Theme(id), Size, seed);
 
         static Vector3 At(TrackPath path, float s, float lateral)
         {
@@ -81,7 +80,7 @@ namespace Hoverboard.Game.Tests
             for (uint seed = 1; seed <= 20; seed++)
                 foreach (var prop in Plan(id, seed))
                 {
-                    var (radius, height) = Size(Theme(id), prop.PropId);
+                    var (radius, height) = Size(prop.PropId);
                     Assert.IsFalse(SightLine.Blocks(track, prop.Position, radius * prop.Scale, height * prop.Scale),
                         $"seed {seed}: {prop.PropId} at {prop.Position}");
                 }
@@ -105,7 +104,7 @@ namespace Hoverboard.Game.Tests
             var track = Track(id);
             foreach (var prop in Plan(id))
             {
-                var radius = Size(Theme(id), prop.PropId).radius * prop.Scale;
+                var radius = Size(prop.PropId).radius * prop.Scale;
                 Assert.GreaterOrEqual(DistanceToRoads(track, prop.Position), radius + 1.5f - 0.05f, prop.PropId);
             }
         }
@@ -123,7 +122,7 @@ namespace Hoverboard.Game.Tests
                 else
                 {
                     Assert.AreEqual(ground, prop.Position.y, 0.5f, prop.PropId);
-                    var radius = Size(theme, prop.PropId).radius * prop.Scale;
+                    var radius = Size(prop.PropId).radius * prop.Scale;
                     foreach (var way in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
                     {
                         var foot = prop.Position + way * (radius + 1f);
@@ -136,8 +135,8 @@ namespace Hoverboard.Game.Tests
                 for (var j = 0; j < i; j++)
                 {
                     var away = plan[i].Position - plan[j].Position;
-                    var room = Size(theme, plan[i].PropId).radius * plan[i].Scale
-                        + Size(theme, plan[j].PropId).radius * plan[j].Scale;
+                    var room = Size(plan[i].PropId).radius * plan[i].Scale
+                        + Size(plan[j].PropId).radius * plan[j].Scale;
                     Assert.GreaterOrEqual(new Vector2(away.x, away.z).magnitude, room - 0.01f,
                         $"{plan[i].PropId} in {plan[j].PropId}");
                 }
@@ -224,15 +223,12 @@ namespace Hoverboard.Game.Tests
             }
         }
 
-        /// <summary>Every prop has its model, and the roadside is full and varied all the way round.</summary>
+        /// <summary>The roadside is full and varied all the way round.</summary>
         static void IsDressed(string id)
         {
             var track = Track(id);
             var theme = Theme(id);
             var library = ArtLibrary.Load();
-            var bare = theme.PropIds.Where(prop => library.Prop(prop)?.Model == null).ToArray();
-            Assert.IsEmpty(bare, "without a model: " + string.Join(", ", bare));
-
             var plan = SceneryPlanner.Plan(track, theme,
                 prop => (library.Prop(prop).Radius, library.Prop(prop).Height), SceneryView.Seed);
             var places = plan.Select(prop => (prop.PropId, Place: NearestOnMain(track, prop.Position))).ToArray();

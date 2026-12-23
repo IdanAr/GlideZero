@@ -18,11 +18,10 @@ namespace Hoverboard.Game.Views
         float _phase;
         float _shown;
 
-        /// <summary>The model's meshes under one that turns, or false while it isn't made.</summary>
-        public static bool TryFill(GameObject slot, PropArt art, Dictionary<Material, Material> paints,
+        /// <summary>The model's meshes under one that turns.</summary>
+        public static void Fill(GameObject slot, PropArt art, Dictionary<Material, Material> paints,
             GeneratedAssets assets, bool night, int index)
         {
-            if (art == null || art.Model == null) return false;
             var view = slot.AddComponent<ItemBoxView>();
             view._box = new GameObject("Turning").transform;
             view._box.SetParent(slot.transform, false);
@@ -39,7 +38,6 @@ namespace Hoverboard.Game.Views
                         paints.Add(source, lit = assets.Own(ViewMaterials.Glowing(source, NightGlow)));
                     renderer.sharedMaterial = lit;
                 }
-            return true;
         }
 
         void OnEnable() => _shown = 0f;

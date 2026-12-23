@@ -127,7 +127,7 @@ namespace Hoverboard.Game.UI
             Wearing = (board, outfit);
             if (Model != null) DestroyImmediate(Model.gameObject);
             Model = RiderModel.Create(_turntable, _art, outfit, board);
-            if (Model != null) Pose(0f);
+            Pose(0f);
         }
 
         void OnEnable()

@@ -31,6 +31,7 @@ namespace Hoverboard.Game.Boot
         const int Riders = 6;
         const uint Seed = 1;
         const float TimeoutSeconds = 180f;
+        const float OverallSeconds = 360f;
         // More than a race that runs to the timeout at 5000 frames a second.
         const int FrameCapacity = 1 << 20;
 
@@ -77,11 +78,22 @@ namespace Hoverboard.Game.Boot
             };
         }
 
+        internal static bool OutOfTime(float seconds) => seconds > OverallSeconds;
+
         public static string ResultLine(string trackId, FrameStats stats, bool finished) =>
             string.Format(CultureInfo.InvariantCulture, "SMOKE track={0} avg_fps={1:0.0} low1_fps={2:0.0} finished={3}",
                 trackId, stats.Fps, stats.OnePercentLowFps, Text(finished));
 
         static string Text(bool value) => value ? "true" : "false";
+
+        // Apart from the races, which stop silently if anything in them throws.
+        void Update()
+        {
+            if (!OutOfTime(Time.realtimeSinceStartup)) return;
+            Debug.LogError("SMOKE out of time");
+            Application.Quit(1);
+            enabled = false;
+        }
 
         IEnumerator Start()
         {

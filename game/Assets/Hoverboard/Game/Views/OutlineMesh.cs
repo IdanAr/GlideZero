@@ -9,15 +9,6 @@ namespace Hoverboard.Game.Views
     /// </summary>
     public static class OutlineMesh
     {
-        /// <summary>A copy of the mesh with smoothed normals for tangents. The caller owns it.</summary>
-        public static Mesh Smooth(Mesh source)
-        {
-            var mesh = Object.Instantiate(source);
-            mesh.name = source.name;
-            WriteSmoothNormals(mesh);
-            return mesh;
-        }
-
         /// <summary>
         /// Gives all vertices at one place the same tangent: the sum of the directions their
         /// faces look in, each direction counted once however many triangles share it.

@@ -6,9 +6,8 @@ using UnityEngine.Rendering;
 namespace Hoverboard.Game.Views
 {
     /// <summary>
-    /// A rider placed between two simulation states: a RiderModel, or a capsule on a board while
-    /// any of its art is missing. Its Pose child carries the turning of tricks, crashes and
-    /// wobbles, so the root keeps the facing.
+    /// A RiderModel placed between two simulation states. Its Pose child carries the turning of
+    /// tricks, crashes and wobbles, so the root keeps the facing.
     /// </summary>
     public sealed class RiderView : MonoBehaviour
     {
@@ -22,7 +21,6 @@ namespace Hoverboard.Game.Views
         const float NightGlow = 2f;
         /// <summary>Only just past the bloom threshold, or a pack's trails hide the riders.</summary>
         const float TrailGlow = 1.2f;
-        const float OutlinePixels = 2f;
         const float TrailSeconds = 0.6f;
         const float ExhaustSeconds = 0.35f;
         const float ExhaustWidth = 0.6f;
@@ -41,14 +39,6 @@ namespace Hoverboard.Game.Views
         const float GrabTiltDeg = 30f;
         const float BigGrabTiltDeg = 45f;
         const float BlinkRate = 10f;
-
-        /// <summary>Body and visor, by RiderEntry.Outfit mod 3.</summary>
-        static readonly (string body, string visor)[] Outfits =
-        {
-            ("#FF7A1A", "#1C1C28"),
-            ("#2E8BFF", "#FFFFFF"),
-            ("#3DDC5A", "#2A1640"),
-        };
 
         TrackDefinition _track;
         TrickCatalog _tricks;
@@ -71,7 +61,6 @@ namespace Hoverboard.Game.Views
 
         internal Transform Pose => _pose;
 
-        /// <summary>Null while the rider is a stand-in.</summary>
         internal RiderModel Model => _model;
 
         /// <summary>The glow under the board and the trail behind it, both only at night.</summary>
@@ -107,7 +96,7 @@ namespace Hoverboard.Game.Views
             }
         }
 
-        /// <summary>Builds the shapes. Tricks defaults to TrickCatalog.Default.</summary>
+        /// <summary>Tricks defaults to TrickCatalog.Default.</summary>
         public void Init(TrackDefinition track, RiderEntry entry, int index, bool night, TrickCatalog tricks = null)
         {
             if (_pose != null) throw new System.InvalidOperationException("A rider view is initialised once.");
@@ -117,50 +106,23 @@ namespace Hoverboard.Game.Views
             name = $"Rider {index} ({entry.Name})";
 
             var assets = gameObject.AddComponent<GeneratedAssets>();
-            var wearing = ((entry.Outfit % Outfits.Length) + Outfits.Length) % Outfits.Length;
-            var outfit = Outfits[wearing];
-            BodyColor = ViewMaterials.Hex(outfit.body);
+            var art = ArtLibrary.Load();
+            BodyColor = art.Outfit(entry.Outfit).MainColor;
             BoardColor = BoardColorOf(entry.Board);
 
             _pose = new GameObject("Pose").transform;
             _pose.SetParent(transform, false);
 
-            // An outfit not made yet mustn't show as another one, or its colour would be wrong.
-            var art = ArtLibrary.Load();
-            if (art != null && wearing < art.Outfits.Count)
-                _model = RiderModel.Create(_pose, art, wearing, entry.Board?.Id);
-            Transform board;
-            if (_model != null)
-            {
-                _model.transform.localPosition = new Vector3(0f, DeckHeight - RideHeight, 0f);
-                if (night) _model.Glow(ModelNightGlow, assets);
-                board = _model.Board;
-            }
-            else board = StandIn(assets, outfit.visor);
+            _model = RiderModel.Create(_pose, art, entry.Outfit, entry.Board?.Id);
+            _model.transform.localPosition = new Vector3(0f, DeckHeight - RideHeight, 0f);
+            if (night) _model.Glow(ModelNightGlow, assets);
 
             // On the root, not the pose, so the bubble stays still through tricks and crashes.
             _shield = new ShieldBubble(transform, assets, night);
             _flame = new BoostFlame(transform, assets, night);
 
             AddExhaust(assets, night);
-            if (night) AddNightExtras(assets, board);
-        }
-
-        /// <summary>Returns the board.</summary>
-        Transform StandIn(GeneratedAssets assets, string visorColor)
-        {
-            var body = Shape(PrimitiveType.Capsule, "Body", _pose, new Vector3(0f, 0.45f, 0f),
-                new Vector3(0.6f, 0.6f, 0.6f));
-            Outline(body, assets, "Body", BodyColor);
-
-            var visor = Shape(PrimitiveType.Cube, "Visor", _pose, new Vector3(0f, 0.8f, 0.24f),
-                new Vector3(0.4f, 0.14f, 0.16f));
-            Outline(visor, assets, "Visor", ViewMaterials.Hex(visorColor));
-
-            var board = Shape(PrimitiveType.Cube, "Board", _pose, new Vector3(0f, -0.38f, 0f),
-                new Vector3(0.7f, 0.12f, 1.8f));
-            Outline(board, assets, "Board", BoardColor);
-            return board.transform;
+            if (night) AddNightExtras(assets);
         }
 
         void AddExhaust(GeneratedAssets assets, bool night)
@@ -183,14 +145,19 @@ namespace Hoverboard.Game.Views
             _exhaust.sharedMaterial = assets.Own(ViewMaterials.Translucent("Exhaust", hot));
         }
 
-        void AddNightExtras(GeneratedAssets assets, Transform board)
+        void AddNightExtras(GeneratedAssets assets)
         {
-            // Under the board, so it reads as the board glowing. The stand-in is a scaled cube.
-            var strip = _model != null
-                ? Shape(PrimitiveType.Cube, "Strip", board, new Vector3(0f, -0.13f, 0f), new Vector3(0.16f, 0.05f, 1.1f))
-                : Shape(PrimitiveType.Cube, "Strip", board, new Vector3(0f, -0.6f, 0f), new Vector3(0.85f, 0.4f, 0.92f));
+            // Under the board, so it reads as the board glowing.
+            var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            strip.name = "Strip";
+            // The simulation does all of the colliding.
+            ViewMaterials.Destroy(strip.GetComponent<Collider>());
             _strip = strip.transform;
-            Paint(strip, assets.Own(ViewMaterials.Lit("Strip", BodyColor, NightGlow)));
+            _strip.SetParent(_model.Board, false);
+            _strip.localPosition = new Vector3(0f, -0.13f, 0f);
+            _strip.localScale = new Vector3(0.16f, 0.05f, 1.1f);
+            strip.GetComponent<MeshRenderer>().sharedMaterial =
+                assets.Own(ViewMaterials.Lit("Strip", BodyColor, NightGlow));
 
             // On the root, not the pose, so a spin doesn't whip the trail around.
             var trailObject = new GameObject("Trail");
@@ -260,11 +227,8 @@ namespace Hoverboard.Game.Views
             _pose.localRotation = turn;
             var middle = new Vector3(0f, MiddleHeight, 0f);
             _pose.localPosition = tumbling ? middle - turn * middle : Vector3.zero;
-            if (_model != null)
-            {
-                var move = RiderPoseMath.Pick(in prev, in cur, t, _tricks, _track);
-                _model.Show(in move, deltaTime);
-            }
+            var move = RiderPoseMath.Pick(in prev, in cur, t, _tricks, _track);
+            _model.Show(in move, deltaTime);
             var visible = cur.RespawnTimer <= 0f || ((int)(cur.RespawnTimer * BlinkRate) & 1) == 0;
             if (_pose.gameObject.activeSelf != visible) _pose.gameObject.SetActive(visible);
             _shield.Show(cur.ShieldUp, deltaTime);
@@ -312,32 +276,6 @@ namespace Hoverboard.Game.Views
                 return Quaternion.AngleAxis(Mathf.Sin(cur.WobbleTimer * WobbleRate) * WobbleDeg, Vector3.forward);
 
             return Quaternion.identity;
-        }
-
-        static GameObject Shape(PrimitiveType type, string name, Transform parent, Vector3 position, Vector3 scale)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            // Stand-ins don't collide: the simulation does all of that.
-            ViewMaterials.Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            return go;
-        }
-
-        static void Outline(GameObject go, GeneratedAssets assets, string name, Color color)
-        {
-            var filter = go.GetComponent<MeshFilter>();
-            filter.sharedMesh = assets.Own(OutlineMesh.Smooth(filter.sharedMesh));
-            Paint(go, assets.Own(ViewMaterials.Toon(name, color, outlinePixels: OutlinePixels)));
-        }
-
-        static void Paint(GameObject go, Material material)
-        {
-            var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.On;
         }
     }
 }

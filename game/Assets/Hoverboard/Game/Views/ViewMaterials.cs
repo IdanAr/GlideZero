@@ -25,7 +25,7 @@ namespace Hoverboard.Game.Views
         // In linear light: over the lightest purple of the bodies, under every colour of the tubes.
         const float NeonGlowFrom = 0.7f;
 
-        /// <summary>A lit stand-in material. An intensity above zero makes it glow in its own colour.</summary>
+        /// <summary>A lit material. An intensity above zero makes it glow in its own colour.</summary>
         public static Material Lit(string name, Color color, float emission = 0f)
         {
             var material = Create(LitShader, name, color);

@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace Hoverboard.Game.Views
 {
-    /// <summary>
-    /// Draws a track's props, all of one model in an area at a time. A prop whose model isn't
-    /// made yet is a grey box of its size.
-    /// </summary>
+    /// <summary>Draws a track's props, all of one model in an area at a time.</summary>
     sealed class SceneryView : MonoBehaviour
     {
         // Small enough that what is behind the camera isn't drawn.
@@ -46,37 +43,25 @@ namespace Hoverboard.Game.Views
             var library = ArtLibrary.Load();
             var theme = SceneryThemes.Of(track);
 
-            var plan = SceneryPlanner.Plan(track, theme, id => SizeOf(library, theme, id), Seed);
+            var plan = SceneryPlanner.Plan(track, theme, id => SizeOf(library, id), Seed);
             Planned = plan.Count;
             var batches = new Dictionary<(Mesh, Material, int, int), Batch>();
             var materials = new Dictionary<Material, Material>();
-            var box = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             foreach (var prop in plan)
             {
                 var place = Matrix4x4.TRS(prop.Position, Quaternion.Euler(0f, prop.YawDeg, 0f), Vector3.one * prop.Scale);
-                var made = library != null ? library.Prop(prop.PropId) : null;
-                if (made != null && made.Model != null)
-                {
-                    var root = made.Model.transform.worldToLocalMatrix;
-                    foreach (var filter in made.Model.GetComponentsInChildren<MeshFilter>())
-                        Add(filter.sharedMesh, Instanced(filter.GetComponent<MeshRenderer>().sharedMaterial, theme.Prop(prop.PropId)),
-                            place * root * filter.transform.localToWorldMatrix, prop.Position);
-                }
-                else
-                {
-                    var (radius, height) = SizeOf(library, theme, prop.PropId);
-                    // The largest square inside the circle the prop needs.
-                    var size = new Vector3(radius * 1.41f, height, radius * 1.41f);
-                    Add(box, Instanced(look.StandIn, null),
-                        place * Matrix4x4.TRS(Vector3.up * (height * 0.5f), Quaternion.identity, size), prop.Position);
-                }
+                var model = library.Prop(prop.PropId).Model;
+                var root = model.transform.worldToLocalMatrix;
+                foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+                    Add(filter.sharedMesh, Instanced(filter.GetComponent<MeshRenderer>().sharedMaterial, theme.Prop(prop.PropId)),
+                        place * root * filter.transform.localToWorldMatrix, prop.Position);
                 Drawn++;
             }
 
             Material Instanced(Material source, ThemeProp of)
             {
                 if (materials.TryGetValue(source, out var copy)) return copy;
-                copy = assets.Own(look.IsNight && of != null ? AtNight(source, of) : new Material(source));
+                copy = assets.Own(look.IsNight ? AtNight(source, of) : new Material(source));
                 copy.enableInstancing = true;
                 materials.Add(source, copy);
                 return copy;
@@ -108,11 +93,10 @@ namespace Hoverboard.Game.Views
             }
         }
 
-        /// <summary>The model's own size, or the theme's guess until it is made.</summary>
-        public static (float radius, float height) SizeOf(ArtLibrary library, SceneryTheme theme, string id)
+        public static (float radius, float height) SizeOf(ArtLibrary library, string id)
         {
-            var made = library != null ? library.Prop(id) : null;
-            return made != null ? (made.Radius, made.Height) : (theme.Prop(id).Radius, theme.Prop(id).Height);
+            var made = library.Prop(id);
+            return (made.Radius, made.Height);
         }
 
         /// <summary>What was made for the night lights up. What comes from the day turns blue and dark.</summary>
