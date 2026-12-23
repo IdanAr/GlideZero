@@ -22,5 +22,10 @@ namespace Hoverboard.Game.Tests
             Assert.AreEqual(1, config.Riders[1].Outfit);
             Assert.IsTrue(config.Riders[0].IsBot && config.Riders[1].IsBot);
         }
+    
+        [Test]
+        public void Riders_ShowEveryBoard() =>
+            CollectionAssert.AreEquivalent(Boards.All,
+                System.Linq.Enumerable.Select(Showcase.Config(TrackLibrary.SkyPark(), 3).Riders, rider => rider.Board));
     }
 }

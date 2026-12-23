@@ -39,7 +39,15 @@ namespace Hoverboard.Game.Boot
         public static string Folder(string[] args, string workingDirectory) =>
             SmokeRun.FolderAfter(Flag, args, workingDirectory);
 
-        public static RaceConfig Config(TrackDefinition track, int riders) => SmokeRun.Config(track, riders);
+        /// <summary>Like the smoke run's race, with every board in it.</summary>
+        public static RaceConfig Config(TrackDefinition track, int riders)
+        {
+            var config = SmokeRun.Config(track, riders);
+            for (var i = 0; i < riders; i++) config.Riders[i].Board = BoardOf(i);
+            return config;
+        }
+
+        static BoardDefinition BoardOf(int rider) => Boards.All[rider % Boards.All.Count];
 
         IEnumerator Start()
         {
@@ -76,9 +84,7 @@ namespace Hoverboard.Game.Boot
             Boot.Chase.enabled = true;
             Boot.Chase.SetMode(CameraMode.RaisedChase);
             for (var i = 0; i < art.Outfits.Count; i++)
-            {
                 Boot.Runner.View(i).Shield.GetComponent<Renderer>().enabled = false;
-            }
 
             var from = Time.realtimeSinceStartup;
             var sim = Boot.Runner.Sim;
@@ -104,6 +110,7 @@ namespace Hoverboard.Game.Boot
                 ahead += 5f;
             }
             yield return Shoot(name + "-road.png");
+            yield return SideBySide(art, track, assets, name);
 
             Boot.Chase.enabled = false;
             var rider = Boot.Runner.View(Boot.Chase.Target).transform;
@@ -134,6 +141,28 @@ namespace Hoverboard.Game.Boot
             cam.position = rider.position + rider.rotation * new Vector3(3.6f, 2.4f, -5.6f);
             cam.LookAt(rider.position + Vector3.up * 0.4f);
             yield return Shoot(name + "-trick-close.png");
+        }
+
+        /// <summary>The riders next to each other, as far away and as steep as the race camera has them.</summary>
+        IEnumerator SideBySide(ArtLibrary art, TrackDefinition track, GeneratedAssets assets, string name)
+        {
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            var target = Boot.Runner.View(Boot.Chase.Target).transform.position;
+            var back = Vector3.ProjectOnPlane(cam.position - target, Vector3.up).magnitude;
+            var up = cam.position.y - target.y;
+            var stand = Holder(Stand);
+            var lawn = Lawn(assets, track.IsNight);
+            lawn.SetParent(stand, false);
+            for (var i = 0; i < art.Outfits.Count; i++)
+                Rider(art, i, Child(stand, new Vector3((i - 1) * 1.8f, 0f, 0f), 0f),
+                    new RiderPose(RiderClip.Ride, 0f, 0f, true), track.IsNight, assets);
+            var pose = (cam.position, cam.rotation);
+            cam.position = Stand + new Vector3(0f, up, -back);
+            cam.LookAt(Stand);
+            yield return Shoot(name + "-boards.png");
+            (cam.position, cam.rotation) = pose;
+            ViewMaterials.Destroy(stand.gameObject);
         }
 
         IEnumerator Close(ArtLibrary art, bool night, GeneratedAssets assets, string name)
@@ -201,7 +230,7 @@ namespace Hoverboard.Game.Boot
         /// <summary>A rider held still in a move, the board where it is over a road.</summary>
         static void Rider(ArtLibrary art, int outfit, Transform parent, RiderPose move, bool night, GeneratedAssets assets)
         {
-            var rider = RiderModel.Create(parent, art, outfit, Boards.Allround.Id);
+            var rider = RiderModel.Create(parent, art, outfit, BoardOf(outfit).Id);
             rider.transform.localPosition = new Vector3(0f, RiderView.DeckHeight, 0f);
             if (night) rider.Glow(RiderView.ModelNightGlow, assets);
             rider.Show(in move, 0f);

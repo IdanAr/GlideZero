@@ -317,6 +317,28 @@
       }
     },
     {
+      "id": "outfit-green",
+      "kind": "outfit",
+      "displayName": "Bolt",
+      "mainColor": "#3DDC5A",
+      "heightMetres": 1.8,
+      "triangles": 15000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 15,000 triangles",
+      "prompt": "The same character sheet with the same two views, front on the left and back on the right, exactly the same A-pose, body proportions, head size, hand size, shoe size and position in the picture, but a different young adult rider in different clothes: light olive skin, a cheerful wide grin, a big smooth rounded vivid green helmet with one chunky angular fin along the top and a wide dark violet visor band pushed up above the eyes, a vivid green pullover hoodie with a thick rolled collar, big rounded shoulder pads and a wide cream chest panel, vivid green baggy trousers gathered at the calf with chunky dark violet knee pads, huge chunky high-top sneakers in green and cream with wedge soles. One bold cream zigzag on the back of the hoodie. Main colour vivid green #3DDC5A covering most of helmet, hoodie, trousers and shoes, support colour cream, accent dark violet, tiny touches of hot pink. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. No text, no logos, no letters.",
+      "taskId": "01a2a23a-bbd6-779b-8d14-7ddbf3d4cae5, 01a2a23c-1606-759a-b71e-38aeffb16d16",
+      "date": "2026-12-23",
+      "credits": 42,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-green/sheet.png",
+        "art/source/outfit-green/front.png",
+        "art/source/outfit-green/back.png",
+        "art/source/outfit-green/raw.glb"
+      ]
+    },
+    {
       "id": "board-allround",
       "kind": "board",
       "lengthMetres": 1.8,
@@ -651,6 +673,47 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "board-rocket",
+      "kind": "board",
+      "lengthMetres": 2.25,
+      "widthMetres": 0.6,
+      "thicknessMetres": 0.26,
+      "triangles": 3000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, the whole board in the picture. A very long, narrow, flat arrow-shaped deck about four times as long as wide: a long sharply pointed spear nose at the front, straight sides, and a twin tail at the back, two long separate pointed prongs with a deep V-shaped gap between them like a swallow's tail. Thick chunky deck with a fat bumper around the edge, one bold lightning zigzag stripe along the deck, two big chunky hover thrusters underneath with a bright cyan glow. The top of the deck is flat and empty so a rider can stand on it. Main colour pale ice white #E8F1FF, support colour hot pink, accent dark violet, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a23a-cf35-7616-8a33-228af2f0150b, 01a2a23b-cea3-724b-861d-2d3c1c43bff6",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/board-rocket/picture.png",
+        "art/source/board-rocket/raw.glb"
+      ]
+    },
+    {
+      "id": "board-carver",
+      "kind": "board",
+      "lengthMetres": 1.6,
+      "widthMetres": 0.95,
+      "thicknessMetres": 0.26,
+      "triangles": 3000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, the whole board in the picture. A short, very wide, flat deck only about one and a half times as long as wide: a broad blunt shovel-shaped nose, sides that flare out into two rounded side wings at the middle, and a wide square tail. Thick chunky deck with a fat bumper around the edge, one bold wide zigzag stripe across the deck, two big chunky hover thrusters underneath with a bright cyan glow. The top of the deck is flat and empty so a rider can stand on it. Main colour pale ice white #E8F1FF, support colour acid yellow, accent deep navy blue, tiny touches of orange. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a23a-d63c-745b-8e32-b5bf3fc9e667, 01a2a23c-34c9-77b7-9459-843756a32d71",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/board-carver/picture.png",
+        "art/source/board-carver/deck.png",
+        "art/source/board-carver/raw.glb"
       ]
     }
   ]

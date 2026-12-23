@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Hoverboard.Game.Art;
+using Hoverboard.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -20,7 +21,14 @@ namespace Hoverboard.Game.Tests
             model.GetComponentsInChildren<Transform>().Single(bone => bone.name.EndsWith(name));
 
         [Test]
-        public void ThereAreOutfits() => Assert.GreaterOrEqual(Outfits().Count(), 2);
+        public void ThreeOutfits_HaveNamesAndDifferentColours()
+        {
+            CollectionAssert.AreEqual(new[] { "outfit-orange", "outfit-blue", "outfit-green" },
+                Outfits().Select(outfit => outfit.Id));
+            foreach (var outfit in Outfits()) Assert.IsNotEmpty(outfit.DisplayName, outfit.Id);
+            CollectionAssert.AllItemsAreUnique(Outfits().Select(outfit => outfit.DisplayName));
+            CollectionAssert.AllItemsAreUnique(Outfits().Select(outfit => outfit.MainColor));
+        }
 
         [Test]
         public void Outfit_HasFourPieces()
@@ -53,6 +61,25 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void AnyMixOfPieces_Binds()
+        {
+            var outfits = Outfits().ToArray();
+            var mixes = 0;
+            for (var mix = 0; mix < outfits.Length * outfits.Length * outfits.Length * outfits.Length; mix++, mixes++)
+            {
+                var bones = outfits[mix % outfits.Length].Model.GetComponentsInChildren<Transform>()
+                    .Select(bone => bone.name).ToHashSet();
+                for (int piece = 0, rest = mix; piece < Pieces.Length; piece++, rest /= outfits.Length)
+                {
+                    var skin = Piece(outfits[rest % outfits.Length], Pieces[piece]);
+                    Assert.AreEqual(skin.sharedMesh.bindposes.Length, skin.bones.Length, $"mix {mix}");
+                    foreach (var bone in skin.bones) Assert.IsTrue(bones.Contains(bone.name), $"mix {mix} {bone.name}");
+                }
+            }
+            Assert.AreEqual(81, mixes);
+        }
+
+        [Test]
         public void Rider_StandsUprightFacingForward()
         {
             var library = ArtLibrary.Load();
@@ -67,7 +94,33 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void Board_IsFoundByTheSimulationsId() =>
-            Assert.AreEqual("board-allround", ArtLibrary.Load().Board("allround").name);
+        public void EveryBoard_HasAModel()
+        {
+            foreach (var board in Boards.All)
+                Assert.AreEqual("board-" + board.Id, ArtLibrary.Load().Board(board.Id)?.name, board.Id);
+        }
+
+        [Test]
+        public void Rocket_PointsForward()
+        {
+            var board = ArtLibrary.Load().Board(Boards.Rocket.Id).GetComponentInChildren<MeshFilter>();
+            var points = board.sharedMesh.vertices.Select(board.transform.TransformPoint).ToArray();
+            var nose = points.OrderByDescending(point => point.z).First();
+            var tail = points.OrderBy(point => point.z).First();
+            Assert.Less(Mathf.Abs(nose.x), 0.05f, "one point in the middle at the front");
+            Assert.Greater(Mathf.Abs(tail.x), 0.08f, "two prongs at the back");
+        }
+
+        [Test]
+        public void Boards_DifferInOutline()
+        {
+            float LengthToWidth(BoardDefinition board)
+            {
+                var size = ArtLibrary.Load().Board(board.Id).GetComponentInChildren<Renderer>().bounds.size;
+                return size.z / size.x;
+            }
+            Assert.Greater(LengthToWidth(Boards.Rocket), 1.25f * LengthToWidth(Boards.Allround));
+            Assert.Less(LengthToWidth(Boards.Carver), 0.8f * LengthToWidth(Boards.Allround));
+        }
     }
 }

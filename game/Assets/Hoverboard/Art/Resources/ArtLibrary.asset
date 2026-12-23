@@ -22,9 +22,17 @@ MonoBehaviour:
     DisplayName: Splash
     MainColor: {r: 0.18039216, g: 0.54509807, b: 1, a: 1}
     Model: {fileID: 919132149155446097, guid: d4970183b2309433ebe55b4ffbb3b72c, type: 3}
+  - Id: outfit-green
+    DisplayName: Bolt
+    MainColor: {r: 0.23921569, g: 0.8627451, b: 0.3529412, a: 1}
+    Model: {fileID: 919132149155446097, guid: b0e66844676a844b8b8b8a2fef168fd3, type: 3}
   _boards:
   - Id: board-allround
     Model: {fileID: 919132149155446097, guid: 279d88f7c63d74e53ab6f077b0251873, type: 3}
+  - Id: board-rocket
+    Model: {fileID: 919132149155446097, guid: 6589046b63a174a0298b9f0caa586a94, type: 3}
+  - Id: board-carver
+    Model: {fileID: 919132149155446097, guid: b952b3099b0fc4884803ebd688fc4b4c, type: 3}
   _props:
   - Id: prop-balloon-cart
     Model: {fileID: 919132149155446097, guid: 348029686bb874420936c61466628bae, type: 3}
