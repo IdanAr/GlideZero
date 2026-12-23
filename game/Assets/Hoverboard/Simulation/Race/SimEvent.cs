@@ -30,6 +30,8 @@ namespace Hoverboard.Simulation
         Fell,
         /// <summary>Pushed aside by Other.</summary>
         Shoved,
+        /// <summary>Value is the obstacle's index on the track.</summary>
+        ObstacleHit,
     }
 
     /// <summary>Something that happened during one tick, for sound, effects and the screen.</summary>

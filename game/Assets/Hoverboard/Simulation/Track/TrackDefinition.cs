@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Hoverboard.Simulation
@@ -23,6 +24,8 @@ namespace Hoverboard.Simulation
         public IReadOnlyList<BoostPad> BoostPads { get; }
         public IReadOnlyList<ItemBoxSlot> ItemBoxes { get; }
         public IReadOnlyList<Shortcut> Shortcuts { get; }
+        /// <summary>On the main path. Empty when there are none.</summary>
+        public IReadOnlyList<TrackObstacle> Obstacles { get; }
 
         /// <summary>Gold, silver and bronze times, in that order.</summary>
         public float[] MedalSeconds { get; }
@@ -30,7 +33,7 @@ namespace Hoverboard.Simulation
         public TrackDefinition(string id, string displayName, bool isNight, TrackPath main, int laps,
             IReadOnlyList<Ramp> ramps, IReadOnlyList<BoostPad> boostPads,
             IReadOnlyList<ItemBoxSlot> itemBoxes, IReadOnlyList<Shortcut> shortcuts,
-            float[] medalSeconds)
+            float[] medalSeconds, IReadOnlyList<TrackObstacle> obstacles = null)
         {
             Id = id;
             DisplayName = displayName;
@@ -42,6 +45,7 @@ namespace Hoverboard.Simulation
             ItemBoxes = itemBoxes;
             Shortcuts = shortcuts;
             MedalSeconds = medalSeconds;
+            Obstacles = obstacles ?? Array.Empty<TrackObstacle>();
         }
 
         public TrackFrame SampleRider(int pathId, float s)
@@ -62,6 +66,30 @@ namespace Hoverboard.Simulation
                 return ramp.LipHeight * ((s - ramp.SStart) / (ramp.SLip - ramp.SStart));
             }
             return 0f;
+        }
+
+        /// <summary>Metres along the main path from one distance to another, the short way round the lap.</summary>
+        public float AlongFrom(float from, float to)
+        {
+            var along = to - from;
+            if (!Main.Closed) return along;
+            along = Main.Wrap(along);
+            return along > LapLength / 2f ? along - LapLength : along;
+        }
+
+        /// <summary>Whether a board here is on a puddle or on ice.</summary>
+        public bool IsSlippery(int pathId, float s, float lateral)
+        {
+            if (pathId != 0) return false;
+            for (var i = 0; i < Obstacles.Count; i++)
+            {
+                var o = Obstacles[i];
+                if (!o.IsFlat) continue;
+                var along = AlongFrom(o.S, s) / o.HalfLength;
+                var across = (lateral - o.Lateral) / o.HalfWidth;
+                if (along * along + across * across <= 1f) return true;
+            }
+            return false;
         }
 
         /// <summary>The main-path distance, within one lap, that matches s on the given path.</summary>
@@ -85,7 +113,7 @@ namespace Hoverboard.Simulation
         public TrackDefinition WithLaps(int laps)
         {
             return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,
-                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds);
+                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles);
         }
     }
 }

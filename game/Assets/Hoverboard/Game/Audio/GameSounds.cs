@@ -104,6 +104,7 @@ namespace Hoverboard.Game.Audio
                 case SimEventType.TrickLanded: return "sound-land";
                 case SimEventType.Crashed: return "sound-crash";
                 case SimEventType.WallHit: return "sound-wall";
+                case SimEventType.ObstacleHit: return "sound-wall";
                 case SimEventType.Stumbled: return "sound-wobble";
                 case SimEventType.Fell: return "sound-crash";
                 case SimEventType.FellOff: return "sound-splash";

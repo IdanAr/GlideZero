@@ -61,6 +61,7 @@ namespace Hoverboard.Simulation
             Items = new ItemSystem(_track, _t, config.Mode == RaceMode.Solo);
 
             var count = config.Riders.Count;
+            Obstacles = new ObstacleSystem(_track, _t, count);
             _riders = new RiderState[count];
             _tunings = new RiderTuning[count];
             _loadouts = new int[count][];
@@ -102,6 +103,7 @@ namespace Hoverboard.Simulation
         /// <summary>Rider indices, leader first.</summary>
         public IReadOnlyList<int> Standings => _standingsView;
         public ItemSystem Items { get; }
+        public ObstacleSystem Obstacles { get; }
         /// <summary>What the last step did. The next step clears it.</summary>
         public IReadOnlyList<SimEvent> EventsThisTick => _eventsView;
         /// <summary>Null until the race has finished.</summary>
@@ -139,6 +141,7 @@ namespace Hoverboard.Simulation
                 StepRider(i);
             }
 
+            Obstacles.Step(_riders, _events);
             StepItems();
 
             // After the items, so that the Boost item counts too.
@@ -163,6 +166,7 @@ namespace Hoverboard.Simulation
             h.Add(_firstFinishTick);
             for (var i = 0; i < _riders.Length; i++) AddToHash(ref h, in _riders[i]);
             Items.AddToHash(ref h);
+            Obstacles.AddToHash(ref h);
             return h.Value;
         }
 

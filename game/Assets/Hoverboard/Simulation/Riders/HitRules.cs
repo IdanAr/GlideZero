@@ -48,11 +48,15 @@ namespace Hoverboard.Simulation
             // Down already, or too slow to be hurt.
             if (r.CrashTimer > 0f || MathF.Abs(r.Speed) < t.HitLeastSpeed) return HitResult.Scrape;
 
-            var falls = degrees >= t.FallDegrees || r.ShovedTimer > 0f && r.Speed >= t.ShoveFallSpeed;
+            var falls = degrees >= t.FallDegrees || FallsFromAShove(in r, t);
             if (falls && r.FallProtection <= 0f) return HitResult.Fall;
             if (r.StumbleTimer > 0f) return HitResult.Scrape;
             return falls || degrees >= t.ScrapeDegrees ? HitResult.Stumble : HitResult.Scrape;
         }
+
+        /// <summary>Whether a rider was shoved so lately, and is so fast, that hitting anything is a fall.</summary>
+        internal static bool FallsFromAShove(in RiderState r, TuningSet t) =>
+            r.ShovedTimer > 0f && r.Speed >= t.ShoveFallSpeed;
 
         /// <summary>Off balance: the steering hardly answers for a moment.</summary>
         public static void Stumble(ref RiderState r, TuningSet t)
@@ -71,7 +75,8 @@ namespace Hoverboard.Simulation
             r.FallProtection = t.FallProtectionSeconds;
         }
 
-        static void LoseTheLine(ref RiderState r, TuningSet t)
+        /// <summary>Ends whatever the board was in the middle of.</summary>
+        internal static void LoseTheLine(ref RiderState r, TuningSet t)
         {
             if (r.DriftSide != 0) SlideRules.EndDrift(ref r, t, paid: false);
             r.Slip = 0f;

@@ -175,7 +175,7 @@ Defaults_BumpAsBefore()
 - `ObstacleSystem.Step(RiderState[] riders, List<SimEvent> events)`, `bool IsTipped(int obstacle)`, `AddToHash`; `RaceSimulation.Obstacles`.
 - `TuningSet.BarrelTippedSeconds 10`, `TyreBounceSpeedFactor 0.7`. Event `ObstacleHit` (Value = obstacle index).
 
-- [ ] **Step 1:** Write failing tests:
+- [x] **Step 1:** Write failing tests:
 
 ```csharp
 Barrel_TipsAndStumbles()        // IsTipped, Stumbled; the next rider rides through
@@ -193,9 +193,9 @@ Hash_ChangesWithATippedBarrel()
 NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obstacles
 ```
 
-- [ ] **Step 2:** Run `-testFilter ObstacleTests`. Expected: FAIL.
-- [ ] **Step 3:** Implement, on the main path only, after the riders have moved and before `Bump`. A block uses `HitRules.Hit` with the angle to the face that was crossed.
-- [ ] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): obstacles`.
+- [x] **Step 2:** Run `-testFilter ObstacleTests`. Expected: FAIL.
+- [x] **Step 3:** Implement, on the main path only, after the riders have moved and before `Bump`. A block uses `HitRules.Hit` with the angle to the face that was crossed.
+- [x] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): obstacles`.
 
 ---
 

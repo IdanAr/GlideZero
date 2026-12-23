@@ -126,6 +126,11 @@ namespace Hoverboard.Simulation
         /// <summary>Riders touch when closer than twice this side by side; one behind the other, twice BumpRadius.</summary>
         public float BumpHalfWidth = 0.95f;
 
+        // Obstacles
+        public float BarrelTippedSeconds = 10f;
+        /// <summary>The share of speed left after bouncing off a stack of tyres.</summary>
+        public float TyreBounceSpeedFactor = 0.7f;
+
         // Jumps and tricks
         public float Gravity = 20f;
         public float TakeoffWindowBefore = 0.35f;

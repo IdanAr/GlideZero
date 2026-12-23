@@ -51,7 +51,8 @@ namespace Hoverboard.Simulation
                 }
 
                 UpdateSpeed(ref r, in control, in tune, t, dt);
-                UpdateHeading(ref r, in control, in tune, t, curvature, dt);
+                UpdateHeading(ref r, in control, in tune, t, curvature,
+                    t.Slides && !r.Airborne && track.IsSlippery(r.PathId, r.S, r.Lateral), dt);
                 if (r.DriftSide != 0)
                     drift |= SlideRules.Charge(ref r, curvature, track, t, dt);
                 events = ApplyEdges(ref r, t, track, dt) | drift;
@@ -107,7 +108,7 @@ namespace Hoverboard.Simulation
         /// its world heading and drifts toward the outside of a bend.
         /// </summary>
         static void UpdateHeading(ref RiderState r, in RiderInput input, in RiderTuning tune,
-            TuningSet t, float curvature, float dt)
+            TuningSet t, float curvature, bool slippery, float dt)
         {
             var command = input.Steer * FullSteerRate(in r, in tune, t);
             r.YawRate += (command - r.YawRate) * MathF.Min(1f, tune.Grip * dt);
@@ -118,7 +119,7 @@ namespace Hoverboard.Simulation
                 // The assist lets go as the rider steers, or it would fight a held turn.
                 assist *= 1f - MathF.Abs(input.Steer);
                 if (r.DriftSide != 0) SlideRules.DriftTurn(ref r, MathF.Abs(input.Steer), trackTurn, t, dt);
-                else SlideRules.Turn(ref r, trackTurn, assist, false, t, dt);
+                else SlideRules.Turn(ref r, trackTurn, assist, slippery, t, dt);
                 r.Heading = ClampHeading(r.Heading, t);
             }
             else
@@ -184,6 +185,8 @@ namespace Hoverboard.Simulation
         /// </summary>
         public static float KnockSideways(in RiderState r) =>
             MathF.Max(MathF.Abs(r.Speed), MinNudgeSpeed) * MathF.Sin(r.Heading) * (r.Speed < 0f ? -1f : 1f);
+
+        internal static void LimitHeading(ref RiderState r, TuningSet t) => r.Heading = ClampHeading(r.Heading, t);
 
         static float ClampHeading(float heading, TuningSet t)
         {
