@@ -14,7 +14,7 @@ One page that every model, texture and picture follows. **Approved by the owner 
 - **Detail:** flat painted colour. No realistic textures, no baked shadows, no text inside textures.
 - **Night:** sign text is never bloomed. It sits on a dark panel, and only the frame glows.
 - **Over the road:** nothing. No arches, bridges, banners or roofs.
-- **Boards:** 1.8 m long, 0.7 m wide, no wheels. Each of the three has its own outline shape.
+- **Boards:** no wheels. Each has its own outline shape: Allround rounded (1.8 x 0.7 m), Rocket long and pointed with a twin tail (2.25 x 0.6 m), Carver short with side wings (1.6 x 0.95 m).
 
 ## Budgets
 
