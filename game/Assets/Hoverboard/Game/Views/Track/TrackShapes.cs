@@ -55,9 +55,12 @@ namespace Hoverboard.Game.Views
             return group;
         }
 
-        /// <summary>A surface through cross sections. Seen from above, left to right faces up.</summary>
+        /// <summary>
+        /// A surface through cross sections. Seen from above, left to right faces up. The
+        /// picture runs from 0 to across, and repeats along with every step of along(s).
+        /// </summary>
         public static void AddStrip(Transform parent, string name, GeneratedAssets assets, Material material,
-            List<float> rows, CrossSection section, bool loop = false)
+            List<float> rows, CrossSection section, Func<float, float> along, float across = 1f)
         {
             AddMesh(parent, name, assets, material, mesh =>
             {
@@ -66,16 +69,17 @@ namespace Hoverboard.Game.Views
                     var (left, right) = section(s);
                     mesh.Vertices.Add(left);
                     mesh.Vertices.Add(right);
+                    mesh.Uvs.Add(new Vector2(0f, along(s)));
+                    mesh.Uvs.Add(new Vector2(across, along(s)));
                 }
-                var spans = loop ? rows.Count : rows.Count - 1;
-                for (var i = 0; i < spans; i++)
-                {
-                    var a = 2 * i;
-                    var b = 2 * ((i + 1) % rows.Count);
-                    mesh.Triangles.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 });
-                }
+                for (var a = 0; a < mesh.Vertices.Count - 2; a += 2)
+                    mesh.Triangles.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 });
             });
         }
+
+        /// <summary>Repeats per metre, close to one in every so many metres, that end whole after a length.</summary>
+        public static float WholeRepeats(float length, float metresEach) =>
+            Mathf.Max(1f, Mathf.Round(length / metresEach)) / length;
 
         public static GameObject AddMesh(Transform parent, string name, GeneratedAssets assets, Material material,
             Action<MeshData> fill)
@@ -86,6 +90,7 @@ namespace Hoverboard.Game.Views
             var mesh = assets.Own(new Mesh { name = name });
             if (data.Vertices.Count > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(data.Vertices);
+            mesh.SetUVs(0, data.Uvs);
             mesh.SetTriangles(data.Triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -102,15 +107,44 @@ namespace Hoverboard.Game.Views
             public readonly List<Vector3> Vertices = new List<Vector3>();
             public readonly List<int> Triangles = new List<int>();
 
-            /// <summary>A flat-shaded quad from two cross sections: left and right at a, then at b.</summary>
-            public void Quad(Vector3 leftA, Vector3 rightA, Vector3 leftB, Vector3 rightB)
+            public readonly List<Vector2> Uvs = new List<Vector2>();
+
+            /// <summary>
+            /// A flat-shaded quad from two cross sections: left and right at a, then at b. The
+            /// picture's x runs from left to right and its y from a to b.
+            /// </summary>
+            public void Quad(Vector3 leftA, Vector3 rightA, Vector3 leftB, Vector3 rightB, Rect picture = default)
             {
                 var first = Vertices.Count;
                 Vertices.Add(leftA);
                 Vertices.Add(rightA);
                 Vertices.Add(leftB);
                 Vertices.Add(rightB);
+                Uvs.Add(new Vector2(picture.xMin, picture.yMin));
+                Uvs.Add(new Vector2(picture.xMax, picture.yMin));
+                Uvs.Add(new Vector2(picture.xMin, picture.yMax));
+                Uvs.Add(new Vector2(picture.xMax, picture.yMax));
                 Triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3 });
+            }
+
+            /// <summary>An upright box without a bottom. The picture repeats every so many metres.</summary>
+            public void Box(Vector3 foot, Quaternion facing, Vector3 size, float pictureMetres = 1f)
+            {
+                var right = facing * Vector3.right * (size.x * 0.5f);
+                var forward = facing * Vector3.forward * (size.z * 0.5f);
+                var up = Vector3.up * size.y;
+                var tall = size.y / pictureMetres;
+
+                void Side(Vector3 outward, Vector3 along, float width) =>
+                    Quad(foot + outward - along, foot + outward + along, foot + outward - along + up,
+                        foot + outward + along + up, new Rect(0f, 0f, width / pictureMetres, tall));
+
+                Side(-forward, right, size.x);
+                Side(forward, -right, size.x);
+                Side(right, forward, size.z);
+                Side(-right, -forward, size.z);
+                Quad(foot + up - right - forward, foot + up + right - forward, foot + up - right + forward,
+                    foot + up + right + forward, new Rect(0f, 0f, size.x / pictureMetres, size.z / pictureMetres));
             }
         }
     }

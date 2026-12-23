@@ -73,5 +73,20 @@ namespace Hoverboard.Game.Tests
             foreach (var entry in ArtManifest.Load().assets)
                 if (entry.IsModel) CollectionAssert.Contains(inLibrary, entry.id, "run Hoverboard > Rebuild Art Library");
         }
+
+        [Test]
+        public void EveryTextureInTheManifest_IsInTheLibrary_AndRepeats()
+        {
+            var library = ArtLibrary.Load();
+            var textures = ArtManifest.Load().assets.Where(entry => entry.kind == "texture").ToArray();
+            Assert.IsNotEmpty(textures);
+            foreach (var entry in textures)
+            {
+                var texture = library.Texture(entry.id);
+                Assert.IsNotNull(texture, $"{entry.id}: run Hoverboard > Rebuild Art Library");
+                Assert.AreEqual(TextureWrapMode.Repeat, texture.wrapMode, entry.id);
+                Assert.LessOrEqual(Mathf.Max(texture.width, texture.height), 1024, entry.id);
+            }
+        }
     }
 }

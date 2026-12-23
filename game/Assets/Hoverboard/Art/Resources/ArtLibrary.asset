@@ -84,3 +84,32 @@ MonoBehaviour:
   - Clip: 19
     Animation: {fileID: -623603649343465320, guid: fc9bf55e42c1a4694b7c9b01b2266d04, type: 3}
   _sounds: []
+  _textures:
+  - Id: road-day
+    Picture: {fileID: 2800000, guid: ab61f445cfc284be98f71537542fdfc6, type: 3}
+  - Id: road-night
+    Picture: {fileID: 2800000, guid: f290e69136497458492d666c5b0e143b, type: 3}
+  - Id: planks-day
+    Picture: {fileID: 2800000, guid: 55f1d0fd4e3934d4c8e2d5ce7849be80, type: 3}
+  - Id: planks-night
+    Picture: {fileID: 2800000, guid: 86708632cc28e473ebb63a4b7c0fcc31, type: 3}
+  - Id: grass-day
+    Picture: {fileID: 2800000, guid: 79c2f814da75a4f24a3709916fcaf9d9, type: 3}
+  - Id: grass-night
+    Picture: {fileID: 2800000, guid: 61673ccc4b08b46fcabaebec51a73dcf, type: 3}
+  - Id: paving-day
+    Picture: {fileID: 2800000, guid: 79a46609614394ba9baea7d75f0a45f3, type: 3}
+  - Id: paving-night
+    Picture: {fileID: 2800000, guid: d7e314d81683740b883d5c45f955bd79, type: 3}
+  - Id: barrier-day
+    Picture: {fileID: 2800000, guid: 79655e6488f384126a48d202f861c95a, type: 3}
+  - Id: barrier-night
+    Picture: {fileID: 2800000, guid: 4dd3103285bc54779be20dc8862d3c44, type: 3}
+  - Id: ramp-day
+    Picture: {fileID: 2800000, guid: f55db13303ce84e1c8c94cc8b4c68f84, type: 3}
+  - Id: ramp-night
+    Picture: {fileID: 2800000, guid: b27f7b417563944b2b411d5896ecd0ae, type: 3}
+  - Id: pad
+    Picture: {fileID: 2800000, guid: 7e49b94d6743f4d888ac406f43ba849c, type: 3}
+  - Id: checker
+    Picture: {fileID: 2800000, guid: 6d8c8ff82306e427b97c8a60e80d9892, type: 3}

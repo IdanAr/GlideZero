@@ -56,7 +56,12 @@ namespace Hoverboard.Game.Views
         /// <summary>A copy lit by its own picture: bright paint glows and dark paint doesn't.</summary>
         public static Material Glowing(Material source, float strength)
         {
-            var material = new Material(source);
+            return LightUp(new Material(source), strength);
+        }
+
+        /// <summary>Lights the material itself by its own picture.</summary>
+        public static Material LightUp(Material material, float strength)
+        {
             material.EnableKeyword("_EMISSION");
             material.SetTexture("_EmissionMap", material.mainTexture);
             material.SetColor("_EmissionColor", Color.white * strength);

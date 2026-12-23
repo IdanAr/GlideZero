@@ -1,3 +1,4 @@
+using System;
 using Hoverboard.Simulation;
 using UnityEngine;
 using static Hoverboard.Game.Views.TrackShapes;
@@ -12,6 +13,10 @@ namespace Hoverboard.Game.Views
 
         public static TrackView Build(TrackDefinition track, WorldLook look)
         {
+            foreach (var shortcut in track.Shortcuts)
+                if (shortcut.HasWalls)
+                    throw new NotSupportedException($"{track.Id}: a shortcut with walls. They would cross the main road.");
+
             var root = new GameObject(track.Id);
             var assets = root.AddComponent<GeneratedAssets>();
             var view = root.AddComponent<TrackView>();
@@ -24,7 +29,8 @@ namespace Hoverboard.Game.Views
             view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track, look));
             TrackSurface.StartLine(parent, assets, track, look);
             TrackSurface.Shortcuts(Group(parent, "Shortcuts"), assets, track, look);
-            TrackSigns.Build(Group(parent, "Signs"), track, look);
+            TrackSigns.Towers(Group(parent, "StartTowers"), assets, track, look);
+            TrackSigns.Build(Group(parent, "Signs"), assets, track, look);
             return view;
         }
 

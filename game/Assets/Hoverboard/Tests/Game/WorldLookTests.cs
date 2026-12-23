@@ -134,7 +134,8 @@ namespace Hoverboard.Game.Tests
 
             foreach (var material in new[] { day.Road, day.Wall, day.Ramp, day.Pad, day.Box, day.NeonEdge })
                 Assert.IsFalse(material.IsKeywordEnabled("_EMISSION"), material.name);
-            Assert.Less(ViewTestObjects.MaxChannel(night.Road.color), 0.2f);
+            Assert.AreEqual("road-night", night.Road.mainTexture.name);
+            Assert.AreEqual("road-day", day.Road.mainTexture.name);
             Assert.IsTrue(night.NeonEdge.IsKeywordEnabled("_EMISSION"));
             var glow = night.NeonEdge.GetColor("_EmissionColor");
             Assert.AreEqual(4f * ViewTestObjects.MaxChannel(night.NeonEdge.color),
@@ -166,6 +167,33 @@ namespace Hoverboard.Game.Tests
                 var material = renderer.sharedMaterial;
                 Assert.IsTrue(material.IsKeywordEnabled("_EMISSION"));
                 Assert.Greater(ViewTestObjects.MaxChannel(material.GetColor("_EmissionColor")), 1f);
+            }
+        }
+
+        [Test]
+        public void Sign_FromBehind_ShowsNoText()
+        {
+            var sign = _made.Add(SignFactory.Create("BOOST", Color.cyan, night: true));
+            var panel = sign.transform.Find("Panel");
+            var text = sign.GetComponentInChildren<TextMesh>();
+
+            // Solid, so its back is drawn too and hides the text in front of it.
+            var mesh = panel.GetComponent<MeshFilter>().sharedMesh;
+            Assert.IsTrue(System.Array.Exists(mesh.normals, normal => normal.z > 0.9f), "a back");
+            var bounds = panel.GetComponent<MeshRenderer>().bounds;
+            Assert.Less(text.transform.position.z, bounds.min.z, "the text is in front of the panel");
+        }
+
+        [Test]
+        public void DestroyMaterials_LeavesNone()
+        {
+            foreach (var look in new[] { WorldLook.Day(), WorldLook.Night() })
+            {
+                var all = new[] { look.Road, look.Planks, look.PlankEdge, look.Wall, look.Ramp, look.Pad, look.Box,
+                    look.NeonEdge, look.NeonLeft, look.StartLine, look.Post };
+                foreach (var material in all) Assert.IsTrue(material != null);
+                look.DestroyMaterials();
+                foreach (var material in all) Assert.IsTrue(material == null);
             }
         }
 

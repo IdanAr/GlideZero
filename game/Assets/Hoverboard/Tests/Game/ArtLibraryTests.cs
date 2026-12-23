@@ -45,6 +45,7 @@ namespace Hoverboard.Game.Tests
             Assert.IsNull(library.Clip(RiderClip.Ride));
             Assert.IsNull(library.Prop("bench"));
             Assert.IsNull(library.Sound("boost"));
+            Assert.IsNull(library.Texture("road-day"));
         }
 
         [Test]

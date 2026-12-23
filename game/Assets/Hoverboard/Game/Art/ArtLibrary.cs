@@ -54,6 +54,13 @@ namespace Hoverboard.Game.Art
         public AudioClip Sound;
     }
 
+    [Serializable]
+    public sealed class TextureArt
+    {
+        public string Id;
+        public Texture2D Picture;
+    }
+
     /// <summary>
     /// Finds the game's art by id. ArtSetup fills it. Every lookup returns null for what
     /// isn't there, so the game runs with stand-ins until the art is made.
@@ -68,6 +75,7 @@ namespace Hoverboard.Game.Art
         [SerializeField] PropArt[] _props = Array.Empty<PropArt>();
         [SerializeField] ClipArt[] _clips = Array.Empty<ClipArt>();
         [SerializeField] SoundArt[] _sounds = Array.Empty<SoundArt>();
+        [SerializeField] TextureArt[] _textures = Array.Empty<TextureArt>();
 
         public static ArtLibrary Load() => Resources.Load<ArtLibrary>(ResourceName);
 
@@ -98,6 +106,8 @@ namespace Hoverboard.Game.Art
         internal IReadOnlyList<ClipArt> Clips { set => _clips = value.ToArray(); }
 
         internal IReadOnlyList<SoundArt> Sounds { set => _sounds = value.ToArray(); }
+
+        internal IReadOnlyList<TextureArt> Textures { set => _textures = value.ToArray(); }
 
         /// <summary>Any index is fine: past the last outfit it starts again at the first.</summary>
         public OutfitArt Outfit(int index)
@@ -132,6 +142,13 @@ namespace Hoverboard.Game.Art
         {
             foreach (var sound in _sounds)
                 if (sound.Id == id) return OrNull(sound.Sound);
+            return null;
+        }
+
+        public Texture2D Texture(string id)
+        {
+            foreach (var texture in _textures)
+                if (texture.Id == id) return OrNull(texture.Picture);
             return null;
         }
 

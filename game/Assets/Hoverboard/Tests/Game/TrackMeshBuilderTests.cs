@@ -4,6 +4,8 @@ using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
 using NUnit.Framework;
 using UnityEngine;
+using Is = UnityEngine.TestTools.Constraints.Is;
+using UnityEngine.TestTools.Constraints;
 
 namespace Hoverboard.Game.Tests
 {
@@ -74,7 +76,7 @@ namespace Hoverboard.Game.Tests
             var view = Build(track);
 
             Assert.AreEqual(track.Id, view.gameObject.name);
-            foreach (var name in new[] { "Road", "Walls", "Ramps", "BoostPads", "ItemBoxes", "StartLine", "Shortcuts", "Signs" })
+            foreach (var name in new[] { "Road", "Walls", "Ramps", "BoostPads", "ItemBoxes", "StartLine", "StartTowers", "Shortcuts", "Signs" })
                 Child(view, name);
             Assert.AreEqual(2, Child(view, "Walls").childCount);
             Assert.AreEqual(track.Ramps.Count, Child(view, "Ramps").childCount);
@@ -85,7 +87,8 @@ namespace Hoverboard.Game.Tests
             {
                 var shortcut = Child(view, "Shortcuts").GetChild(i);
                 Child(shortcut, "Road");
-                Assert.AreEqual(1, shortcut.childCount, "A wall-less shortcut is only road.");
+                Child(shortcut, "Edges");
+                Assert.AreEqual(2, shortcut.childCount, "no walls");
             }
         }
 
@@ -105,18 +108,28 @@ namespace Hoverboard.Game.Tests
             }
         }
 
+        /// <summary>The first row comes again at the end, or the picture would run backwards between them.</summary>
         [TestCaseSource(nameof(TrackIds))]
-        public void RoadMesh_ClosesAtTheStartLine_WithoutDuplicateRows(string id)
+        public void Road_HasUvs_ThatMeetAtTheStartLine(string id)
         {
             var track = Track(id);
             var mesh = MeshOf(Build(track), "Road");
             var vertices = mesh.vertices;
-            var rows = vertices.Length / 2;
+            var uvs = mesh.uv;
+            var last = vertices.Length - 2;
 
-            Assert.LessOrEqual(track.LapLength / rows, 2f);
-            Assert.AreEqual(rows * 6, mesh.triangles.Length, "one quad per row, the last one back to the first");
-            Assert.Greater(Vector3.Distance(vertices[0], vertices[2 * rows - 2]), 1f);
-            CollectionAssert.Contains(mesh.triangles, 2 * rows - 2);
+            Assert.AreEqual(vertices.Length, uvs.Length);
+            Assert.LessOrEqual(track.LapLength / (last / 2), 2f);
+            Assert.AreEqual(last / 2 * 6, mesh.triangles.Length);
+            for (var side = 0; side < 2; side++)
+            {
+                Assert.Less(Vector3.Distance(vertices[side], vertices[last + side]), 0.001f);
+                Assert.AreEqual(side, uvs[side].x);
+                Assert.AreEqual(side, uvs[last + side].x);
+                Assert.AreEqual(0f, uvs[side].y);
+            }
+            Assert.AreEqual(Mathf.Round(uvs[last].y), uvs[last].y, 1e-4f, "a whole number of pictures round the lap");
+            Assert.AreEqual(track.LapLength / 8f, uvs[last].y, 0.5f, "eight metres each");
             foreach (var normal in mesh.normals) Assert.Greater(normal.y, 0.9f, "the road faces up");
         }
 
@@ -196,7 +209,7 @@ namespace Hoverboard.Game.Tests
             var vertices = MeshOf(Build(track), "Walls/Left").vertices;
             var lowest = vertices.Min(v => v.y);
             Assert.AreEqual(SimToUnity.ToUnity(track.Main.Sample(0f).Position).y + 1f,
-                vertices.Where(v => Flat(v, MainPoint(track, 0f, -track.Main.Sample(0f).HalfWidth)) < 0.05f)
+                vertices.Where(v => Flat(v, MainPoint(track, 0f, -track.Main.Sample(0f).HalfWidth)) < 0.9f)
                     .Max(v => v.y), 0.02f);
             Assert.GreaterOrEqual(lowest, -3.1f);
         }
@@ -283,22 +296,175 @@ namespace Hoverboard.Game.Tests
         }
 
         [TestCaseSource(nameof(TrackIds))]
-        public void Signs_NameTheTrackAndAnnounceTheFirstPad(string id)
+        public void Signs_NameTheTrackAndAnnounceTheFirstPad_BesideTheRoad(string id)
         {
             var track = Track(id);
             var signs = Child(Build(track), "Signs");
-
-            var name = Child(signs, "TrackName");
-            Assert.AreEqual(track.DisplayName, name.GetComponentInChildren<TextMesh>().text);
-            var start = MainPoint(track, 0f, 0f);
-            Assert.Less(Flat(name.position, start), 0.1f);
-            Assert.Greater(name.position.y, start.y + 3f);
-
-            var boost = Child(signs, "Boost");
-            Assert.AreEqual("BOOST", boost.GetComponentInChildren<TextMesh>().text);
             var pad = track.BoostPads[0].S;
-            var before = MainPoint(track, pad - 8f, 0f);
-            Assert.Less(Flat(boost.position, before), track.Main.Sample(pad).HalfWidth + 3f);
+            foreach (var (name, text, at) in new[] { ("TrackName", track.DisplayName, 0f), ("Boost", "BOOST", pad - 8f) })
+            {
+                var sign = Child(signs, name);
+                Assert.AreEqual(text, sign.GetComponentInChildren<TextMesh>().text);
+                var away = sign.position - MainPoint(track, at, 0f);
+                var frame = track.Main.Sample(at);
+                Assert.AreEqual(0f, Vector3.Dot(away, SimToUnity.ToUnity(frame.Forward)), 0.1f, name);
+                var halfSign = Child(sign, "Panel").lossyScale.x * 0.5f;
+                Assert.Greater(Mathf.Abs(Vector3.Dot(away, SimToUnity.ToUnity(frame.Right))) - halfSign,
+                    frame.HalfWidth + 0.5f, $"{name}: nothing hangs over the road");
+            }
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void SignText_FitsItsPanel(string id)
+        {
+            foreach (Transform sign in Child(Build(Track(id)), "Signs"))
+            {
+                sign.rotation = Quaternion.identity;
+                var panel = Child(sign, "Panel").GetComponent<MeshRenderer>().bounds;
+                var text = sign.GetComponentInChildren<TextMesh>().GetComponent<MeshRenderer>().bounds;
+                Assert.Greater(text.size.x, 0.5f * panel.size.x, $"{sign.name}: the text has a size");
+                Assert.Less(text.max.x, panel.max.x, sign.name);
+                Assert.Greater(text.min.x, panel.min.x, sign.name);
+                Assert.Less(text.max.y, panel.max.y, sign.name);
+                Assert.Greater(text.min.y, panel.min.y, sign.name);
+            }
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void StartTowers_StandOnBothSidesOfTheRoad(string id)
+        {
+            var track = Track(id);
+            var towers = Child(Build(track), "StartTowers");
+            Assert.AreEqual(2, towers.childCount);
+            var frame = track.Main.Sample(0f);
+            var sides = new List<float>();
+            foreach (Transform tower in towers)
+            {
+                foreach (var part in tower.GetComponentsInChildren<Renderer>())
+                {
+                    var away = part.bounds.center - MainPoint(track, 0f, 0f);
+                    var lateral = Vector3.Dot(away, SimToUnity.ToUnity(frame.Right));
+                    Assert.Greater(Mathf.Abs(lateral) - part.bounds.extents.x, frame.HalfWidth, "clear of the road");
+                    sides.Add(Mathf.Sign(lateral));
+                }
+            }
+            CollectionAssert.IsSupersetOf(sides, new[] { -1f, 1f });
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void Shortcut_IsPlanks_WithRaisedLitEdges(string id)
+        {
+            var track = Track(id);
+            var view = Build(track);
+            var shortcut = Child(view, "Shortcuts").GetChild(0);
+            var planks = Child(shortcut, "Road").GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.AreNotSame(Child(view, "Road").GetComponent<MeshRenderer>().sharedMaterial, planks);
+
+            var edges = Child(shortcut, "Edges");
+            Assert.AreEqual(track.IsNight, edges.GetComponent<MeshRenderer>().sharedMaterial.IsKeywordEnabled("_EMISSION"));
+            var path = track.Shortcuts[0].Path;
+            var middle = path.Sample(path.Length * 0.5f);
+            var centre = SimToUnity.ToUnity(middle.Position);
+            var near = edges.GetComponent<MeshFilter>().sharedMesh.vertices
+                .Where(v => Mathf.Abs(Vector3.Dot(v - centre, SimToUnity.ToUnity(middle.Forward))) < 1.1f).ToList();
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var strip = near.Where(v => side * Vector3.Dot(v - centre, SimToUnity.ToUnity(middle.Right)) > 0f).ToList();
+                Assert.IsNotEmpty(strip, $"side {side}");
+                Assert.Greater(strip.Max(v => v.y), centre.y + 0.08f, "raised");
+                Assert.IsTrue(strip.All(v => Mathf.Abs(Mathf.Abs(Vector3.Dot(v - centre,
+                    SimToUnity.ToUnity(middle.Right))) - middle.HalfWidth) < 0.4f), "at the edge");
+            }
+        }
+
+        /// <summary>The two roads slope differently, so where they overlap one must be put under the other.</summary>
+        [TestCaseSource(nameof(TrackIds))]
+        public void Planks_StayUnderTheMainRoad(string id)
+        {
+            var track = Track(id);
+            var mesh = MeshOf(Build(track), "Shortcuts/Shortcut0/Road");
+            var vertices = mesh.vertices;
+            var triangles = mesh.triangles;
+            var over = 0;
+            for (var t = 0; t < triangles.Length; t += 3)
+            {
+                var point = (vertices[triangles[t]] + vertices[triangles[t + 1]] + vertices[triangles[t + 2]]) / 3f;
+                var nearest = 0f;
+                for (var s = 0f; s < track.LapLength; s += 0.5f)
+                    if (Flat(point, MainPoint(track, s, 0f)) < Flat(point, MainPoint(track, nearest, 0f))) nearest = s;
+                var road = MainPoint(track, nearest, 0f);
+                if (Flat(point, road) > track.Main.Sample(nearest).HalfWidth - 0.05f) continue;
+                over++;
+                Assert.Less(point.y, road.y - 0.02f, $"{point}");
+            }
+            Assert.Greater(over, 20);
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void ShortcutEdges_StayOffTheMainRoad(string id)
+        {
+            var track = Track(id);
+            var vertices = MeshOf(Build(track), "Shortcuts/Shortcut0/Edges").vertices;
+            var main = new List<(Vector3 point, float halfWidth)>();
+            for (var s = 0f; s < track.LapLength; s += 0.5f)
+                main.Add((MainPoint(track, s, 0f), track.Main.Sample(s).HalfWidth));
+            foreach (var vertex in vertices)
+                Assert.IsTrue(main.All(at => Flat(vertex, at.point) > at.halfWidth - 0.3f), $"{vertex}");
+        }
+
+        [Test]
+        public void WalledShortcut_IsRefused()
+        {
+            var track = Track("skypark");
+            var open = track.Shortcuts[0];
+            var walled = new Shortcut(track.Main, open.Path, open.EntryS, open.ExitS, open.GateLateralMin,
+                open.GateLateralMax, hasWalls: true);
+            var changed = new TrackDefinition("walled", "Walled", false, track.Main, track.Laps, track.Ramps.ToArray(),
+                track.BoostPads.ToArray(), track.ItemBoxes.ToArray(), new[] { walled }, new[] { 1f, 2f, 3f });
+            Assert.Throws<System.NotSupportedException>(() => Build(changed));
+            Assert.IsNull(GameObject.Find("walled"), "nothing is left behind");
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void Walls_AreThick_ExceptWhereTheShortcutPasses(string id)
+        {
+            var track = Track(id);
+            var view = Build(track);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var vertices = MeshOf(view, side < 0f ? "Walls/Left" : "Walls/Right").vertices;
+                var frame = track.Main.Sample(0f);
+                var middle = MainPoint(track, 0f, 0f);
+                var across = vertices.Where(v => Mathf.Abs(Vector3.Dot(v - middle, SimToUnity.ToUnity(frame.Forward))) < 0.1f
+                        && Flat(v, middle) < 15f)
+                    .Select(v => side * Vector3.Dot(v - middle, SimToUnity.ToUnity(frame.Right))).ToList();
+                Assert.AreEqual(frame.HalfWidth, across.Min(), 0.02f, "none of it on the road");
+                Assert.AreEqual(frame.HalfWidth + 0.8f, across.Max(), 0.02f);
+            }
+        }
+
+        [Test]
+        public void WallScan_DoesNotAllocate()
+        {
+            var track = Track("skypark");
+            var openings = new WallOpenings(track);
+            var near = track.Shortcuts[0].OpeningStartS;
+            openings.Blocked(1f, near);
+            Assert.That(() =>
+            {
+                openings.Blocked(1f, near);
+                openings.Blocked(-1f, 0f);
+            }, Is.Not.AllocatingGCMemory());
+        }
+
+        [TestCaseSource(nameof(TrackIds))]
+        public void BoostPads_HaveChevrons_ThatRunForwards(string id)
+        {
+            var pad = Child(Build(Track(id)), "BoostPads/Pad0");
+            // The picture moves on when the point it is read from moves back.
+            Assert.Less(pad.GetComponent<MeshRenderer>().sharedMaterial.GetVector("_Scroll").y, 0f);
+            var uvs = pad.GetComponent<MeshFilter>().sharedMesh.uv;
+            Assert.Greater(uvs[uvs.Length - 1].y, uvs[0].y);
         }
 
         [Test]

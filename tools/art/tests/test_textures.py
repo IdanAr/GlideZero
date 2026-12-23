@@ -1,0 +1,70 @@
+"""The road, plank, ground and wall pictures that textures.py draws."""
+import sys
+import unittest
+
+import numpy as np
+from PIL import Image
+
+from test_clean import TOOLS
+
+sys.path.insert(0, str(TOOLS))
+import textures  # noqa: E402
+
+FOLDER = TOOLS.parents[1] / "game/Assets/Hoverboard/Art/Textures"
+
+
+def brightness(picture):
+    return picture.astype(float).mean() / 255
+
+
+class TextureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pictures = {name: textures.draw(name) for name in textures.NAMES}
+
+    def test_every_surface_has_a_picture_for_day_and_night(self):
+        for surface in ("road", "planks", "grass", "paving", "barrier", "ramp"):
+            for time in ("day", "night"):
+                self.assertIn(f"{surface}-{time}", textures.NAMES)
+
+    def test_the_same_on_every_run(self):
+        for name, picture in self.pictures.items():
+            np.testing.assert_array_equal(picture, textures.draw(name), name)
+
+    def test_the_files_are_what_the_script_draws(self):
+        for name, picture in self.pictures.items():
+            np.testing.assert_array_equal(picture, np.asarray(Image.open(FOLDER / f"{name}.png")), name)
+
+    def test_repeats_without_a_seam_along_the_road(self):
+        for name, picture in self.pictures.items():
+            rows = picture.astype(float)
+            steps = np.abs(np.diff(rows, axis=0)).mean(axis=(1, 2))
+            seam = np.abs(rows[0] - rows[-1]).mean()
+            self.assertLessEqual(seam, steps.max() + 1, name)
+
+    def test_grass_and_paving_repeat_sideways_too(self):
+        for name in textures.NAMES:
+            if name.startswith(("grass", "paving")):
+                columns = self.pictures[name].astype(float)
+                steps = np.abs(np.diff(columns, axis=1)).mean(axis=(0, 2))
+                self.assertLessEqual(np.abs(columns[:, 0] - columns[:, -1]).mean(), steps.max() + 1, name)
+
+    def test_the_road_is_the_calmest_surface(self):
+        for time in ("day", "night"):
+            # Between the painted edges, where riders are seen against it.
+            def busy(surface):
+                picture = self.pictures[f"{surface}-{time}"].astype(float).mean(axis=2)
+                rim = picture.shape[1] // 12
+                return picture[:, rim:-rim].std()
+            for other in ("planks", "paving", "ramp"):
+                self.assertLess(busy("road"), busy(other), f"{other}-{time}")
+
+    def test_night_is_dark(self):
+        self.assertLess(brightness(self.pictures["road-night"]), 0.3)
+        for surface in ("road", "planks", "grass", "paving", "barrier"):
+            self.assertLess(brightness(self.pictures[f"{surface}-night"]),
+                            0.6 * brightness(self.pictures[f"{surface}-day"]), surface)
+
+
+if __name__ == "__main__":
+    unittest.main()

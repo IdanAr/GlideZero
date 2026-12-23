@@ -715,6 +715,216 @@
         "art/source/board-carver/deck.png",
         "art/source/board-carver/raw.glb"
       ]
+    },
+    {
+      "id": "road-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/road-day.png"
+      ]
+    },
+    {
+      "id": "road-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/road-night.png"
+      ]
+    },
+    {
+      "id": "planks-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/planks-day.png"
+      ]
+    },
+    {
+      "id": "planks-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/planks-night.png"
+      ]
+    },
+    {
+      "id": "grass-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/grass-day.png"
+      ]
+    },
+    {
+      "id": "grass-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/grass-night.png"
+      ]
+    },
+    {
+      "id": "paving-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/paving-day.png"
+      ]
+    },
+    {
+      "id": "paving-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/paving-night.png"
+      ]
+    },
+    {
+      "id": "barrier-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/barrier-day.png"
+      ]
+    },
+    {
+      "id": "barrier-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/barrier-night.png"
+      ]
+    },
+    {
+      "id": "ramp-day",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/ramp-day.png"
+      ]
+    },
+    {
+      "id": "ramp-night",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/ramp-night.png"
+      ]
+    },
+    {
+      "id": "pad",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/pad.png"
+      ]
+    },
+    {
+      "id": "checker",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/checker.png"
+      ]
     }
   ]
 }

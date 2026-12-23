@@ -22,7 +22,7 @@ namespace Hoverboard.Editor
         bool IsIn(string folder) => assetPath.Contains($"/{folder}/");
 
         // Raise it whenever the code below changes, so models are imported again.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -53,6 +53,10 @@ namespace Hoverboard.Editor
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = LargestTexture;
             importer.mipmapEnabled = true;
+            if (!IsIn("Textures")) return;
+            // Repeated over the ground, and seen at a slant.
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.anisoLevel = 8;
         }
 
         void OnPostprocessModel(GameObject model)

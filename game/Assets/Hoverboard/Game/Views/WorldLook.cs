@@ -1,4 +1,5 @@
 using System;
+using Hoverboard.Game.Art;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -12,14 +13,37 @@ namespace Hoverboard.Game.Views
         const float BloomThreshold = 1.0f;
         internal const float NightBloom = 0.75f;
         const float NeonIntensity = 4f;
+        // Any brighter and pink burns out to white.
+        const float PinkNeonIntensity = 1.8f;
+        const float PlankEdgeGlow = 2f;
+        const float PadGlow = 1.5f;
+        // Its arrows show up in the dark and stay under the bloom.
+        const float RampGlow = 0.6f;
         const float BoxOutline = 1.5f;
+        /// <summary>Repeats a second. The picture moves on when the point it is read from moves back.</summary>
+        const float PadScroll = -1.5f;
 
         public Material Road { get; private set; }
+        public Material Planks { get; private set; }
+
+        /// <summary>The raised strips along a shortcut, whose edges have no walls.</summary>
+        public Material PlankEdge { get; private set; }
+
         public Material Wall { get; private set; }
         public Material Ramp { get; private set; }
         public Material Pad { get; private set; }
         public Material Box { get; private set; }
+        public Material StartLine { get; private set; }
+
+        /// <summary>What holds up signs and start towers.</summary>
+        public Material Post { get; private set; }
+
+        /// <summary>The tube along the right wall.</summary>
         public Material NeonEdge { get; private set; }
+
+        /// <summary>The tube along the left wall: another colour, so a rider knows which way they face.</summary>
+        public Material NeonLeft { get; private set; }
+
         public Color Sky { get; private set; }
 
         /// <summary>Zero for a look without bloom.</summary>
@@ -37,12 +61,17 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Day() => new WorldLook
         {
-            Road = ViewMaterials.Toon("Road", ViewMaterials.Hex("#5A6478")),
-            Wall = ViewMaterials.TwoSided(ViewMaterials.Toon("Wall", ViewMaterials.Hex("#FF5A4E"))),
-            Ramp = ViewMaterials.Toon("Ramp", ViewMaterials.Hex("#FFC21E")),
-            Pad = ViewMaterials.Toon("Pad", ViewMaterials.Hex("#19E0C0")),
+            Road = Painted("Road", "road-day", "#67748F"),
+            Planks = Painted("Planks", "planks-day", "#D39A5F"),
+            PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#FFF3DF")),
+            Wall = Painted("Wall", "barrier-day", "#FF6FB0"),
+            Ramp = Painted("Ramp", "ramp-day", "#FFB81C"),
+            Pad = Scrolling(Painted("Pad", "pad", "#19E0C0")),
             Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#B04CFF"), outlinePixels: BoxOutline),
-            NeonEdge = ViewMaterials.TwoSided(ViewMaterials.Lit("NeonEdge", ViewMaterials.Hex("#FFFFFF"))),
+            StartLine = Painted("StartLine", "checker", "#FFFFFF"),
+            Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#7A4A86")),
+            NeonEdge = ViewMaterials.Toon("NeonEdge", ViewMaterials.Hex("#FFFFFF")),
+            NeonLeft = ViewMaterials.Toon("NeonLeft", ViewMaterials.Hex("#FFFFFF")),
             Sky = ViewMaterials.Hex("#6EC6FF"),
             BloomIntensity = 0f,
             IsNight = false,
@@ -53,13 +82,18 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Night() => new WorldLook
         {
-            Road = ViewMaterials.Toon("Road", ViewMaterials.Hex("#2A2F32")),
-            Wall = ViewMaterials.TwoSided(ViewMaterials.Toon("Wall", ViewMaterials.Hex("#241F3D"))),
-            Ramp = ViewMaterials.Toon("Ramp", ViewMaterials.Hex("#4A3590")),
-            Pad = ViewMaterials.Toon("Pad", ViewMaterials.Hex("#19E0C0"), 1.5f),
+            Road = Painted("Road", "road-night", "#2F2B58"),
+            Planks = Painted("Planks", "planks-night", "#4A3458"),
+            PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#FFC24A"), PlankEdgeGlow),
+            Wall = Painted("Wall", "barrier-night", "#2A2350"),
+            Ramp = ViewMaterials.LightUp(Painted("Ramp", "ramp-night", "#34246E"), RampGlow),
+            Pad = ViewMaterials.LightUp(Scrolling(Painted("Pad", "pad", "#19E0C0")), PadGlow),
             Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#FF2BD6"), 1.5f, BoxOutline),
-            NeonEdge = ViewMaterials.TwoSided(
-                ViewMaterials.Lit("NeonEdge", ViewMaterials.Hex("#00F0FF"), NeonIntensity)),
+            // Dim enough to stay out of the bloom.
+            StartLine = Painted("StartLine", "checker", "#FFFFFF", tint: "#C8C8E0"),
+            Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#3A2F66")),
+            NeonEdge = ViewMaterials.Toon("NeonEdge", ViewMaterials.Hex("#00F0FF"), NeonIntensity),
+            NeonLeft = ViewMaterials.Toon("NeonLeft", ViewMaterials.Hex("#FF2BD6"), PinkNeonIntensity),
             Sky = ViewMaterials.Hex("#070512"),
             BloomIntensity = NightBloom,
             IsNight = true,
@@ -67,6 +101,20 @@ namespace Hoverboard.Game.Views
             _sunIntensity = 0.3f,
             _ambient = ViewMaterials.Hex("#4A4670"),
         };
+
+        /// <summary>A surface with a picture from the library, or in the plain colour without it.</summary>
+        static Material Painted(string name, string texture, string plain, string tint = "#FFFFFF")
+        {
+            var library = ArtLibrary.Load();
+            var map = library != null ? library.Texture(texture) : null;
+            return ViewMaterials.Toon(name, ViewMaterials.Hex(map != null ? tint : plain), map: map);
+        }
+
+        static Material Scrolling(Material material)
+        {
+            material.SetVector("_Scroll", new Vector4(0f, PadScroll, 0f, 0f));
+            return material;
+        }
 
         public void ApplyToScene(Camera cam, Light sun)
         {
@@ -98,7 +146,8 @@ namespace Hoverboard.Game.Views
         /// <summary>For whoever made the look, once nothing draws with it.</summary>
         public void DestroyMaterials()
         {
-            foreach (var material in new[] { Road, Wall, Ramp, Pad, Box, NeonEdge })
+            foreach (var material in new[]
+                { Road, Planks, PlankEdge, Wall, Ramp, Pad, Box, StartLine, Post, NeonEdge, NeonLeft })
                 ViewMaterials.Destroy(material);
         }
 

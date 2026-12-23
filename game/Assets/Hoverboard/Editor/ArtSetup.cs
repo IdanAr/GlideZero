@@ -55,6 +55,8 @@ namespace Hoverboard.Editor
             }).ToArray();
             var sounds = Of("sound").Select(entry =>
                 new SoundArt { Id = entry.id, Sound = Load<AudioClip>($"{folder}/Sounds/{entry.id}.wav") }).ToArray();
+            var textures = Of("texture").Select(entry =>
+                new TextureArt { Id = entry.id, Picture = Load<Texture2D>($"{folder}/Textures/{entry.id}.png") }).ToArray();
 
             library.RiderBase = riderBase;
             library.Outfits = outfits;
@@ -62,6 +64,7 @@ namespace Hoverboard.Editor
             library.Props = props;
             library.Clips = clips;
             library.Sounds = sounds;
+            library.Textures = textures;
         }
 
         static T Load<T>(string path) where T : UnityEngine.Object

@@ -6,6 +6,7 @@ Shader "Hoverboard/Toon"
     {
         [MainTexture] _BaseMap("Colour map", 2D) = "white" {}
         [MainColor] _BaseColor("Colour", Color) = (1, 1, 1, 1)
+        _Scroll("Repeats a second the picture moves by", Vector) = (0, 0, 0, 0)
         _ShadeColor("Shade tint", Color) = (0.5, 0.55, 0.75, 1)
         _ShadeStep("Shade step", Range(0, 1)) = 0.5
         _ShadeSoftness("Shade softness", Range(0.001, 0.5)) = 0.03
@@ -28,6 +29,7 @@ Shader "Hoverboard/Toon"
         // The same in every pass, or the SRP Batcher can't take the shader.
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
+            float4 _Scroll;
             half4 _BaseColor;
             half4 _ShadeColor;
             half4 _RimColor;
@@ -93,7 +95,8 @@ Shader "Hoverboard/Toon"
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                // Only the part past a whole repeat, or it turns coarse in a long session.
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap) + frac(_Scroll.xy * _Time.y);
                 return output;
             }
 

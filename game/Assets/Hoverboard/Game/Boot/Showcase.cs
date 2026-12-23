@@ -31,6 +31,8 @@ namespace Hoverboard.Game.Boot
             (RiderClip.Grab, 0.5f), (RiderClip.Tailwhip, 0.4f), (RiderClip.Superman, 0.5f), (RiderClip.Corkscrew, 0.35f)
         };
         const float CloseView = 28f;
+        const float PlaceBack = 18f;
+        const float PlaceUp = 22f;
         static readonly Vector3 Stand = new Vector3(0f, 500f, 0f);
 
         public GameBootstrap Boot { get; set; }
@@ -111,6 +113,7 @@ namespace Hoverboard.Game.Boot
             }
             yield return Shoot(name + "-road.png");
             yield return SideBySide(art, track, assets, name);
+            yield return Places(track, name);
 
             Boot.Chase.enabled = false;
             var rider = Boot.Runner.View(Boot.Chase.Target).transform;
@@ -141,6 +144,25 @@ namespace Hoverboard.Game.Boot
             cam.position = rider.position + rider.rotation * new Vector3(3.6f, 2.4f, -5.6f);
             cam.LookAt(rider.position + Vector3.up * 0.4f);
             yield return Shoot(name + "-trick-close.png");
+        }
+
+        /// <summary>The parts of the track worth a look, from where the race camera would see them.</summary>
+        IEnumerator Places(TrackDefinition track, string name)
+        {
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            var pose = (cam.position, cam.rotation);
+            var cut = track.Shortcuts[0];
+            foreach (var (place, s) in new[]
+                { ("start", 2f), ("pad", track.BoostPads[0].S), ("shortcut", cut.EntryS + 8f), ("rejoin", cut.ExitS - 8f) })
+            {
+                var frame = track.Main.Sample(s);
+                var at = SimToUnity.ToUnity(frame.Position);
+                cam.position = at - SimToUnity.ToUnity(frame.Forward) * PlaceBack + Vector3.up * PlaceUp;
+                cam.LookAt(at);
+                yield return Shoot($"{name}-{place}.png");
+            }
+            (cam.position, cam.rotation) = pose;
         }
 
         /// <summary>The riders next to each other, as far away and as steep as the race camera has them.</summary>

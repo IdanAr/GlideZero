@@ -6,7 +6,8 @@ namespace Hoverboard.Game.Views
 {
     /// <summary>
     /// Signs that stay readable at night: unbloomed text on a plain panel, with only
-    /// the frame glowing. A sign faces the viewer who looks along its forward axis.
+    /// the frame glowing. A sign faces the viewer who looks along its forward axis; from
+    /// behind, the solid panel hides the text.
     /// </summary>
     public static class SignFactory
     {
@@ -19,6 +20,10 @@ namespace Hoverboard.Game.Views
         const float Height = 1f;
         const float Bar = 0.08f;
         const float FrameGlow = 3f;
+        const float PanelDepth = 0.1f;
+        const float FrameDepth = 0.18f;
+        // Just off the panel's face, so the two don't z-fight.
+        const float TextDepth = PanelDepth * 0.5f + 0.03f;
 
         public static GameObject Create(string text, Color frameColor, bool night)
         {
@@ -29,7 +34,7 @@ namespace Hoverboard.Game.Views
             var width = TextWidth(font, text) + Padding;
 
             var panel = assets.Own(ViewMaterials.Unlit("SignPanel", ViewMaterials.Hex(night ? "#0C0818" : "#FFFFFF")));
-            AddQuad(sign.transform, "Panel", panel, Vector3.zero, new Vector2(width, Height));
+            AddBlock(sign.transform, "Panel", panel, Vector3.zero, new Vector3(width, Height, PanelDepth));
 
             var textColor = ViewMaterials.Hex(night ? "#9A96B0" : "#202020");
             AddText(sign.transform, assets, font, text, textColor);
@@ -39,14 +44,21 @@ namespace Hoverboard.Game.Views
             var glow = assets.Own(ViewMaterials.Lit("SignFrame", frameColor, night ? FrameGlow : 0f));
             var side = (width + Bar) * 0.5f;
             var top = (Height + Bar) * 0.5f;
-            var across = new Vector2(width + 2f * Bar, Bar);
-            var upright = new Vector2(Bar, Height);
-            AddQuad(frame, "Top", glow, new Vector3(0f, top, 0f), across);
-            AddQuad(frame, "Bottom", glow, new Vector3(0f, -top, 0f), across);
-            AddQuad(frame, "Left", glow, new Vector3(-side, 0f, 0f), upright);
-            AddQuad(frame, "Right", glow, new Vector3(side, 0f, 0f), upright);
+            var across = new Vector3(width + 2f * Bar, Bar, FrameDepth);
+            var upright = new Vector3(Bar, Height, FrameDepth);
+            AddBlock(frame, "Top", glow, new Vector3(0f, top, 0f), across);
+            AddBlock(frame, "Bottom", glow, new Vector3(0f, -top, 0f), across);
+            AddBlock(frame, "Left", glow, new Vector3(-side, 0f, 0f), upright);
+            AddBlock(frame, "Right", glow, new Vector3(side, 0f, 0f), upright);
 
             return sign;
+        }
+
+        /// <summary>From the middle of a sign to its edges, frame included, at a scale of 1.</summary>
+        internal static Vector2 HalfSize(Transform sign)
+        {
+            var panel = sign.Find("Panel").localScale;
+            return new Vector2(panel.x * 0.5f + Bar, panel.y * 0.5f + Bar);
         }
 
         static float TextWidth(Font font, string text)
@@ -63,8 +75,7 @@ namespace Hoverboard.Game.Views
         {
             var go = new GameObject("Text");
             go.transform.SetParent(sign, false);
-            // In front of the panel, so the two don't z-fight.
-            go.transform.localPosition = new Vector3(0f, 0f, -0.05f);
+            go.transform.localPosition = new Vector3(0f, 0f, -TextDepth);
 
             var mesh = go.AddComponent<TextMesh>();
             mesh.font = font;
@@ -103,13 +114,13 @@ namespace Hoverboard.Game.Views
             return material;
         }
 
-        static void AddQuad(Transform parent, string name, Material material, Vector3 position, Vector2 size)
+        static void AddBlock(Transform parent, string name, Material material, Vector3 position, Vector3 size)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
-            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            go.transform.localScale = size;
+            go.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
