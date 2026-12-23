@@ -34,6 +34,17 @@ The video follows different riders at different times, and shows no key presses.
   a tower on a hairpin, rows of pickups that pull riders off the best line, one steep wooden ramp.
 - Blue plumes stand on the road at some moments. We can't tell whether they are a trap or an item.
 
+## Size
+
+Read by eye from zoomed frames (34 s, 50 s, 58 s, 64 s, 74 s), good to about 10%. Ours is stage 1b with the default camera.
+
+| | Original | Ours | Ours, riders twice as big |
+|---|---|---|---|
+| Rider and board together, share of screen height | about 13% | about 6% | about 12% |
+| Board length, share of screen height | about 11% | about 5.5% | about 11% |
+| Road width, in board lengths | about 5-6 | 10 (18 m) | 5 (18 m) |
+| Top speed, in board lengths/s | about 6 | about 15.5 | about 8 |
+
 ## Look
 
-Slim riders of natural proportions, small on screen, over a dense, hand-painted world.
+Slim riders of natural proportions over a dense, hand-painted world.

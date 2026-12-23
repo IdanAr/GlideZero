@@ -63,7 +63,7 @@
 - [x] **Step 3:** Open each picture. Reject any with fewer than 6.5 heads, a childish face, hidden hands or feet, letters, or front and back that don't match.
 - [x] **Step 4:** Make the sheet `art/concepts/street-rider.png`, record every picture in the manifest, run `tools/art/run.sh check` (expected: `0 problems`) and commit `art: the anime rider, for approval`.
 - [x] **Step 5:** Send the owner the sheet, the credits used and an honest list of flaws. **Stop until the owner approves.**
-- [ ] **Step 6:** The owner likes the characters and wants riders bigger on screen in the race. Real screenshots of two closer cameras are in `art/concepts/rider-size.png`: 1.75 times (11 m back, 12 m up, looking 2 m ahead) and 2.4 times (8.5 m back, 8.5 m up, 2 m ahead). Both show at least 40 m of road ahead. Use the one the owner picks as camera B on Back Alleys, and keep its boost pull-back in proportion.
+- [ ] **Step 6:** The owner likes the characters, and wants the riders and boards themselves bigger in the race. **The camera does not move** (they turned a closer camera down). Measured in the video, rider plus board take about 13% of the screen's height, and ours about 6%, so on Street tracks riders and boards are drawn and collide at **twice** their size: `TrackDefinition.RiderScale` (Street 2, Classic 1), read by `RiderView`; `TuningSet.Street()` has `RiderHalfWidth` 1.0 and `BumpRadius` 1.6. The shield bubble does not double, or it covers the road. Before and after: `art/concepts/rider-size.png`. **Stop until the owner confirms the size.**
 
 ---
 
@@ -113,7 +113,7 @@ TapWhileSteering_StartsADrift()       // 12 m/s, steer 1, brake 1 tick: DriftSid
 Tap_NeedsSteerSpeedAndGround()        // steer 0.2, or 9 m/s, or airborne: no drift
 HeldBrakeIntoACorner_OnlyBrakes()     // brake held 0.5 s first, then steer: no drift, speed falls
 Drift_SwingsTheNose()                 // after 0.3 s: Slip between 35° and 50°
-Drift_TakesATwelveMetreHairpin()      // 14 m wide, 24 m/s, no brake after the tap: no WallHit through 180°
+Drift_TakesATwelveMetreHairpin()      // 18 m wide, 24 m/s, no brake after the tap: no WallHit through 180°
 Steer_TightensAndWidens()             // travel turns ~120°/s at steer 1, ~60-80°/s at steer 0.3
 CentredForTwoTicks_KeepsDrifting()    // and 0.1 s ends it; reversed steer ends it at once
 SlowOrHit_EndsWithoutPay()            // below 8 m/s, or a wall hit: DriftEnded Value 0
@@ -211,7 +211,7 @@ NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obst
 - `RivalProfile.For(BotDifficulty)`: `ReactionSeconds` 0.30 / 0.18 / 0.08, `LineNoise` 1.2 / 0.6 / 0.2 m, `CornerShare` 0.80 / 0.92 / 1.0, `DriftChance` 0.4 / 0.8 / 1.0, `ShoveChance` 0.1 / 0.5 / 0.9 (Easy / Normal / Hard).
 - `GameFlow`: one tuning set for each kind of rules; on a Street track, one bot, and outfits 0 for the player and 1 for the bot.
 
-- [ ] **Step 1:** Write failing track tests: lap 650-750 m; half width 5-7 m everywhere; an ice patch inside the first bend; two consecutive turns of at least 150° with a centre radius of at most 14 m; one ramp; no item boxes and no shortcuts; a gap of at least 4 m in every obstacle row (obstacles within 3 m of each other along the lap); every obstacle in camera B's view at least 1.5 s ahead at 24 m/s; no row within 60 m after a pad or the ramp; nothing within 25 m of the grid.
+- [ ] **Step 1:** Write failing track tests: lap 650-750 m; half width 8-10 m everywhere; an ice patch inside the first bend; two consecutive turns of at least 150° with a centre radius of at most 14 m; one ramp; no item boxes and no shortcuts; a gap of at least 6 m in every obstacle row (obstacles within 3 m of each other along the lap); every obstacle in camera B's view at least 1.5 s ahead at 24 m/s; no row within 60 m after a pad or the ramp; nothing within 25 m of the grid.
 - [ ] **Step 2:** Write failing rival tests, each over seeds 1-8: Hard finishes three laps in 105-120 s and Hard beats Normal beats Easy, by at least 2 s each; on Hard it drifts through both hairpins on most laps, falls at most once a race and never gets stuck; with drifting switched off it is at least 1 s a lap slower; beside a rider next to a wall it shoves on Hard; its top speed never exceeds the player's; the same seed gives the same hash.
 - [ ] **Step 3:** Run `-testFilter "BackAlleysTests|RivalTests"`. Expected: FAIL.
 - [ ] **Step 4:** Build the track, then the brain. It aims the nose at a line sampled 0.5-1.2 s ahead, moves that line to the widest gap in the next obstacle row, brakes for what the steering can't take, and taps brake when the coming turn is over 70°.

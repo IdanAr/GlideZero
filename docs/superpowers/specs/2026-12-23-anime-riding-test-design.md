@@ -85,7 +85,7 @@ follows after a short delay, so the board slides.
 
 ## 6. The track: Back Alleys
 
-About 700 m a lap, about 35-40 s, three laps, 10-14 m wide, by day. In order: a short start, a bend with an ice patch, two hairpins in a row, a barrel
+About 700 m a lap, about 35-40 s, three laps, 16-20 m wide, by day (5-6 board lengths, as in the original, now that boards are 3.6 m). In order: a short start, a bend with an ice patch, two hairpins in a row, a barrel
 stretch, a ramp, and a narrow gap home.
 
 | Obstacle | Effect |
@@ -95,7 +95,7 @@ stretch, a ramp, and a narrow gap home.
 | Concrete block | Solid, like a wall |
 | Puddle, ice | Far less grip |
 
-- Every row of obstacles leaves a gap of at least 4 m.
+- Every row of obstacles leaves a gap of at least 6 m.
 - Each is in view at least 1.5 s before the rider reaches it. Camera B sees about 40 m ahead, 1.7 s at 24 m/s. In a boost (30 m/s) it is
   1.3 s, so no obstacle row stands within 60 m after a boost pad or the ramp.
 - Obstacles stand in the same places every lap, and tipped barrels stand up again after 10 s.
@@ -110,6 +110,8 @@ speed. Hard should beat the owner more often than not at first; the owner's play
 
 - **Rider (proposal):** style 1, street sport. About seven heads tall, long legs, sharp face, layered hair, street jacket and loose trousers. The same style
   will be used for riders in every world.
+- **Size (user):** riders and boards are bigger in the race, and the camera stays where it is. Twice their stage 1b size gives them the share
+  of the screen measured in the original's video.
 - **World (proposal):** style 4, back alleys. Graffiti without letters, sheds, pipes, fences, crates, worn asphalt.
 - **Drawing:** crisp two-tone shading with thin ink lines and stronger shadows. Hair, jacket and trousers move with the ride.
 - Rules that stay: camera B, nothing above the road, the road is the calmest surface, sign text is never bloomed, no names of artists, studios, games or
