@@ -41,6 +41,8 @@ namespace Hoverboard.Simulation
                     : input.Sanitized();
                 var curvature = track.SampleRider(r.PathId, r.S).Curvature;
                 var drift = MotorEvents.None;
+                if (r.StumbleTimer > 0f) control.Steer *= t.StumbleSteer;
+                var drifting = r.DriftSide != 0;
                 if (t.KickDrift)
                 {
                     drift = SlideRules.Drift(ref r, in control, t, dt);
@@ -54,7 +56,10 @@ namespace Hoverboard.Simulation
                     drift |= SlideRules.Charge(ref r, curvature, track, t, dt);
                 events = ApplyEdges(ref r, t, track, dt) | drift;
                 if (r.DriftSide != 0 && (events & (MotorEvents.WallHit | MotorEvents.FellOff)) != 0)
-                    events |= SlideRules.EndDrift(ref r, t, paid: false);
+                    SlideRules.EndDrift(ref r, t, paid: false);
+                // A hit ends the drift too, without saying so itself.
+                if ((drifting || (drift & MotorEvents.DriftStarted) != 0) && r.DriftSide == 0)
+                    events |= MotorEvents.DriftEnded;
                 if ((events & MotorEvents.FellOff) == 0)
                     events |= Advance(ref r, t, track, curvature, dt);
             }
@@ -62,6 +67,7 @@ namespace Hoverboard.Simulation
             r.CrashTimer = SimConstants.CountDown(r.CrashTimer, dt);
             r.WobbleTimer = SimConstants.CountDown(r.WobbleTimer, dt);
             r.SpinTimer = SimConstants.CountDown(r.SpinTimer, dt);
+            HitRules.CountDown(ref r, dt);
             return events;
         }
 
@@ -163,6 +169,14 @@ namespace Hoverboard.Simulation
             r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
         }
 
+        /// <summary>Turns the board so that it moves sideways at the given speed.</summary>
+        public static void SetSideways(ref RiderState r, float sideways, TuningSet t)
+        {
+            var speed = MathF.Max(MathF.Abs(r.Speed), MinNudgeSpeed);
+            r.Heading = ClampHeading(MathF.Asin(Math.Clamp(sideways / speed, -1f, 1f)) * (r.Speed < 0f ? -1f : 1f), t);
+            r.LateralVelocity = r.Speed * MathF.Sin(r.Heading);
+        }
+
         /// <summary>
         /// How fast the board goes sideways, as a knock judges it: below walking pace, as if
         /// at walking pace, so a board standing still still counts as turned the way it points.
@@ -221,13 +235,21 @@ namespace Hoverboard.Simulation
                 // the rider slides along the wall, and leaning on it costs only the scrape below.
                 // The wall runs along the track, so the heading is the angle of the hit.
                 var into = MathF.Sign(r.Heading) * MathF.Sign(r.Speed) == MathF.Sign(r.Lateral);
+                var hit = HitResult.Scrape;
                 if (!r.WallContact)
                 {
                     events = MotorEvents.WallHit;
-                    r.Speed *= 1f - WallHitLoss(into ? MathF.Abs(r.Heading) : 0f, t);
+                    var angle = into ? MathF.Abs(r.Heading) : 0f;
+                    if (t.HeavyHits) hit = HitRules.Hit(ref r, angle, t);
+                    else r.Speed *= 1f - WallHitLoss(angle, t);
                 }
                 r.Lateral = MathF.Sign(r.Lateral) * limit;
-                if (into)
+                if (hit != HitResult.Scrape)
+                {
+                    events |= hit == HitResult.Fall ? MotorEvents.Fell : MotorEvents.Stumbled;
+                    r.Heading = -MathF.Sign(r.Lateral) * MathF.Sign(r.Speed) * HitRules.AwayRadians;
+                }
+                else if (into)
                 {
                     r.Heading = 0f;
                     r.Slip = 0f;

@@ -79,6 +79,12 @@ namespace Hoverboard.Simulation
         public float WobbleTimer;
         public float SpinTimer;
         public float RespawnTimer;
+        /// <summary>Off balance after a hit or a shove.</summary>
+        public float StumbleTimer;
+        /// <summary>No second fall while it runs. It starts running once the rider is up again.</summary>
+        public float FallProtection;
+        /// <summary>Just shoved by another rider: whatever is hit now is a fall.</summary>
+        public float ShovedTimer;
         public float ShieldTimer;
 
         // Boost and items

@@ -24,6 +24,12 @@ namespace Hoverboard.Simulation
         DriftCharged,
         /// <summary>Value is the boost paid: 0, 1 or 2.</summary>
         DriftEnded,
+        /// <summary>Off balance after a hit. Other is the rider who caused it, if one did.</summary>
+        Stumbled,
+        /// <summary>Thrown off the board by a hit.</summary>
+        Fell,
+        /// <summary>Pushed aside by Other.</summary>
+        Shoved,
     }
 
     /// <summary>Something that happened during one tick, for sound, effects and the screen.</summary>

@@ -33,6 +33,8 @@ namespace Hoverboard.Game.Audio
             {
                 SimEventType.EnteredShortcut, SimEventType.RaceOver,
                 SimEventType.DriftStarted, SimEventType.DriftCharged, SimEventType.DriftEnded,
+                // Heard as the hit or the rider's own stumble.
+                SimEventType.Shoved,
             };
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
@@ -102,6 +104,8 @@ namespace Hoverboard.Game.Audio
                 case SimEventType.TrickLanded: return "sound-land";
                 case SimEventType.Crashed: return "sound-crash";
                 case SimEventType.WallHit: return "sound-wall";
+                case SimEventType.Stumbled: return "sound-wobble";
+                case SimEventType.Fell: return "sound-crash";
                 case SimEventType.FellOff: return "sound-splash";
                 case SimEventType.Respawned: return "sound-respawn";
                 case SimEventType.BoostStarted: return "sound-boost";

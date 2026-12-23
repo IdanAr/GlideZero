@@ -15,6 +15,10 @@ namespace Hoverboard.Simulation
         /// <summary>How hard a finished rider steers back toward the track's direction, per radian off it.</summary>
         const float FinishedHeadingGain = 3f;
         const float BumpLateralSpeed = 2f;
+        /// <summary>A rider this much higher than another passes over them.</summary>
+        const float RiderHeight = 1.5f;
+        /// <summary>Below this share of the touch being sideways, riders are nose to tail.</summary>
+        const float SideBySideShare = 0.4f;
         /// <summary>How far short of a ramp lip or a shortcut mouth a bump leaves a rider.</summary>
         const float BumpStopShort = 0.01f;
 
@@ -142,7 +146,8 @@ namespace Hoverboard.Simulation
                 if (!_wasBoosting[i] && _riders[i].BoostActiveTimer > 0f)
                     _events.Add(new SimEvent(SimEventType.BoostStarted, i));
 
-            Bump();
+            if (_t.HeavyHits) TouchRiders();
+            else Bump();
             CountLapsAndFinishes();
             SortStandings();
             if (IsOver()) Finish();
@@ -187,6 +192,9 @@ namespace Hoverboard.Simulation
             h.Add(r.WobbleTimer);
             h.Add(r.SpinTimer);
             h.Add(r.RespawnTimer);
+            h.Add(r.StumbleTimer);
+            h.Add(r.FallProtection);
+            h.Add(r.ShovedTimer);
             h.Add(r.ShieldTimer);
             h.Add(r.BoostStored);
             h.Add(r.BoostActiveTimer);
@@ -234,6 +242,8 @@ namespace Hoverboard.Simulation
 
             AddIf(motor, MotorEvents.Launched, SimEventType.Launched, i);
             AddIf(motor, MotorEvents.WallHit, SimEventType.WallHit, i);
+            AddIf(motor, MotorEvents.Stumbled, SimEventType.Stumbled, i);
+            AddIf(motor, MotorEvents.Fell, SimEventType.Fell, i);
             AddIf(motor, MotorEvents.EnteredShortcut, SimEventType.EnteredShortcut, i);
             AddIf(motor, MotorEvents.FellOff, SimEventType.FellOff, i);
             AddIf(motor, MotorEvents.Respawned, SimEventType.Respawned, i);
@@ -322,6 +332,59 @@ namespace Hoverboard.Simulation
                     if ((RiderMotor.KnockSideways(in b) - RiderMotor.KnockSideways(in a)) * side > 0f) continue;
                     RiderMotor.Nudge(ref a, -side * BumpLateralSpeed, _t);
                     RiderMotor.Nudge(ref b, side * BumpLateralSpeed, _t);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The street rules: boards longer than they are wide touch, are kept apart, and may
+        /// shove each other. A rider who is down or high above isn't in the way.
+        /// </summary>
+        void TouchRiders()
+        {
+            var length = 2f * _t.BumpRadius;
+            var width = 2f * _t.BumpHalfWidth;
+            for (var i = 0; i < _riders.Length; i++)
+            {
+                for (var j = i + 1; j < _riders.Length; j++)
+                {
+                    ref var a = ref _riders[i];
+                    ref var b = ref _riders[j];
+                    if (a.PathId != b.PathId || a.RespawnTimer > 0f || b.RespawnTimer > 0f
+                        || a.CrashTimer > 0f || b.CrashTimer > 0f
+                        || MathF.Abs(a.Height - b.Height) > RiderHeight) continue;
+
+                    var along = b.S - a.S;
+                    if (a.PathId == 0)
+                    {
+                        along = _track.Main.Wrap(along);
+                        if (along > _track.LapLength / 2f) along -= _track.LapLength;
+                    }
+                    // Measured in touching distances: 1 is just touching.
+                    along /= length;
+                    var across = (b.Lateral - a.Lateral) / width;
+                    var distance = MathF.Sqrt(along * along + across * across);
+                    if (distance >= 1f) continue;
+
+                    var alongUnit = distance > 0f ? along / distance : 0f;
+                    var acrossUnit = distance > 0f ? across / distance : 1f;
+                    var push = (1f - distance) / 2f;
+                    Shove(ref a, -alongUnit * push * length, -acrossUnit * push * width);
+                    Shove(ref b, alongUnit * push * length, acrossUnit * push * width);
+
+                    // Nose to tail nobody is thrown sideways.
+                    if (MathF.Abs(acrossUnit) < SideBySideShare) continue;
+                    var driftA = a.DriftSide;
+                    var driftB = b.DriftSide;
+                    RiderContact.Resolve(ref a, ref b, MathF.Sign(acrossUnit), _t, out var loser);
+                    if (loser >= 0)
+                    {
+                        var (down, up) = loser == 0 ? (i, j) : (j, i);
+                        _events.Add(new SimEvent(SimEventType.Shoved, down, up));
+                        _events.Add(new SimEvent(SimEventType.Stumbled, down, up));
+                    }
+                    if (driftA != 0 && a.DriftSide == 0) _events.Add(new SimEvent(SimEventType.DriftEnded, i));
+                    if (driftB != 0 && b.DriftSide == 0) _events.Add(new SimEvent(SimEventType.DriftEnded, j));
                 }
             }
         }

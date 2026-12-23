@@ -140,7 +140,7 @@ FinishedRider_StopsDrifting()
 - Events: `Stumbled`, `Fell`, `Shoved` (Other = who pushed). `WallHit` stays for every wall contact.
 - `static void RiderContact.Resolve(ref RiderState a, ref RiderState b, float side, TuningSet t, out int loser)`; `loser` is 0, 1 or -1.
 
-- [ ] **Step 1:** Write failing tests:
+- [x] **Step 1:** Write failing tests:
 
 ```csharp
 Wall_At10_Scrapes()      // speed loss under 10%, no Stumbled, no Fell
@@ -158,9 +158,9 @@ FallenRider_IsNotInTheWay() // riding through a rider who is down: no event
 Defaults_BumpAsBefore()
 ```
 
-- [ ] **Step 2:** Run `-testFilter "HitTests|ShoveTests"`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Protection counts from getting up. A stumble or fall at a wall leaves the board pointing 6° away from it. A shove moves the loser sideways at the difference of the two pushes plus 2 m/s.
-- [ ] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): walls and riders hit hard`.
+- [x] **Step 2:** Run `-testFilter "HitTests|ShoveTests"`. Expected: FAIL.
+- [x] **Step 3:** Implement. Protection counts from getting up. A stumble or fall at a wall leaves the board pointing 6° away from it. A shove moves the loser sideways at the difference of the two pushes plus 2 m/s.
+- [x] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): walls and riders hit hard`.
 
 ---
 

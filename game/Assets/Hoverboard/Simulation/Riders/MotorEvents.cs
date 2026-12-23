@@ -21,5 +21,8 @@ namespace Hoverboard.Simulation
         /// <summary>With DriftEnded: the first or the second boost was paid.</summary>
         DriftPaidFirst = 1024,
         DriftPaidSecond = 2048,
+        /// <summary>With WallHit: how hard it was.</summary>
+        Stumbled = 4096,
+        Fell = 8192,
     }
 }

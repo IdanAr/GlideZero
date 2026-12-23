@@ -87,7 +87,7 @@ namespace Hoverboard.Simulation
             }
 
             var kicks = r.KickWindow > 0f && steer >= t.KickSteer && r.Speed >= t.DriftMinSpeed
-                && !r.Airborne && !r.IsIncapacitated;
+                && !r.Airborne && !r.IsIncapacitated && r.StumbleTimer <= 0f;
             r.KickWindow = SimConstants.CountDown(r.KickWindow, dt);
             if (!kicks) return MotorEvents.None;
 

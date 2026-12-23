@@ -101,6 +101,31 @@ namespace Hoverboard.Simulation
         public float RiderHalfWidth = 0.5f;
         public float BumpRadius = 0.8f;
 
+        // Heavy hits (street rules)
+        /// <summary>Hits scrape, stumble or throw the rider off by their angle, and riders shove each other.</summary>
+        public bool HeavyHits = false;
+        /// <summary>Below this angle between the travel and the surface a hit only scrapes; from FallDegrees on, the rider falls.</summary>
+        public float ScrapeDegrees = 20f;
+        public float FallDegrees = 50f;
+        /// <summary>Slower than this, a hit only scrapes.</summary>
+        public float HitLeastSpeed = 6f;
+        public float StumbleSeconds = 0.4f;
+        public float StumbleSpeedFactor = 0.5f;
+        /// <summary>The share of the steering left while stumbling.</summary>
+        public float StumbleSteer = 0.3f;
+        public float FallSpeedFactor = 0.2f;
+        /// <summary>Seconds after getting up in which the rider stumbles instead of falling again.</summary>
+        public float FallProtectionSeconds = 1.5f;
+        /// <summary>Seconds after a shove in which hitting something at ShoveFallSpeed or more is a fall.</summary>
+        public float ShovedSeconds = 0.6f;
+        public float ShoveFallSpeed = 12f;
+        /// <summary>How much harder, in m/s sideways, one rider must push to throw the other aside.</summary>
+        public float ShoveLeastSpeed = 2f;
+        public float ShoveDriftFactor = 1.5f;
+        public float ShovedSpeedFactor = 0.85f;
+        /// <summary>Riders touch when closer than twice this side by side; one behind the other, twice BumpRadius.</summary>
+        public float BumpHalfWidth = 0.95f;
+
         // Jumps and tricks
         public float Gravity = 20f;
         public float TakeoffWindowBefore = 0.35f;
@@ -153,6 +178,7 @@ namespace Hoverboard.Simulation
             BumpRadius = 1.6f,
             Slides = true,
             KickDrift = true,
+            HeavyHits = true,
         };
 
         /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>
