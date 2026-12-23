@@ -34,5 +34,45 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: 240d7a94e6742479394406a9f46edc06, type: 3}
     Radius: 2.0508277
     Height: 3.6
-  _clips: []
+  _clips:
+  - Clip: 0
+    Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}
+  - Clip: 1
+    Animation: {fileID: -623603649343465320, guid: ba614cbd7a2ca423b96270cc553c07be, type: 3}
+  - Clip: 2
+    Animation: {fileID: -623603649343465320, guid: dc2198c80edb648438c92113b8df31e7, type: 3}
+  - Clip: 3
+    Animation: {fileID: -623603649343465320, guid: e8a14512a02a941c3a5ab9e0ebbf1aff, type: 3}
+  - Clip: 4
+    Animation: {fileID: -623603649343465320, guid: 51db7028bed9c4109a7e10a6f68b5118, type: 3}
+  - Clip: 5
+    Animation: {fileID: -623603649343465320, guid: 8839834ae5db34c4b94b694a27227740, type: 3}
+  - Clip: 6
+    Animation: {fileID: -623603649343465320, guid: 99bf4190c4a9045198bb977cca53e0fe, type: 3}
+  - Clip: 7
+    Animation: {fileID: -623603649343465320, guid: 7eda02132d8c14728b8c7a307ab30cf3, type: 3}
+  - Clip: 8
+    Animation: {fileID: -623603649343465320, guid: cb234a6d295c84531aa6ebe7069258b5, type: 3}
+  - Clip: 9
+    Animation: {fileID: -623603649343465320, guid: bbf5e94c94bab49d9be5f80224af94f4, type: 3}
+  - Clip: 10
+    Animation: {fileID: -623603649343465320, guid: cc1ddf216b8e44e3bb84ec555da2f3a1, type: 3}
+  - Clip: 11
+    Animation: {fileID: -623603649343465320, guid: d0d35958e1ef440d48189e5682d81bfa, type: 3}
+  - Clip: 12
+    Animation: {fileID: -623603649343465320, guid: 689e1773ae7d74502bfa0ee21d50f0fc, type: 3}
+  - Clip: 13
+    Animation: {fileID: -623603649343465320, guid: 0940081bf7f1d4750b41e98f8e08e2dc, type: 3}
+  - Clip: 14
+    Animation: {fileID: -623603649343465320, guid: 35a56184ed042497e9b81a483a8616c1, type: 3}
+  - Clip: 15
+    Animation: {fileID: -623603649343465320, guid: 9aa200b7350464941aad410f35b50256, type: 3}
+  - Clip: 16
+    Animation: {fileID: -623603649343465320, guid: a154e564de4f64ddab0c17b84b97fc42, type: 3}
+  - Clip: 17
+    Animation: {fileID: -623603649343465320, guid: b4c0c2c00dead436589fd4395f7541b6, type: 3}
+  - Clip: 18
+    Animation: {fileID: -623603649343465320, guid: 1549347016b4742749bb733759f47568, type: 3}
+  - Clip: 19
+    Animation: {fileID: -623603649343465320, guid: fc9bf55e42c1a4694b7c9b01b2266d04, type: 3}
   _sounds: []

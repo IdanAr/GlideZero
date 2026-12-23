@@ -1,3 +1,4 @@
+using Hoverboard.Game.Art;
 using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -5,12 +6,19 @@ using UnityEngine.Rendering;
 namespace Hoverboard.Game.Views
 {
     /// <summary>
-    /// A stand-in rider: a capsule on a board, placed between two simulation states. Its
-    /// Pose child carries the tricks, crashes and wobbles, so the root keeps the facing.
+    /// A rider placed between two simulation states: a RiderModel, or a capsule on a board while
+    /// any of its art is missing. Its Pose child carries the turning of tricks, crashes and
+    /// wobbles, so the root keeps the facing.
     /// </summary>
     public sealed class RiderView : MonoBehaviour
     {
         const float RideHeight = 0.5f;
+        /// <summary>The top of the board over the road, which leaves the pads under it just clear.</summary>
+        internal const float DeckHeight = 0.36f;
+        /// <summary>From the root up to what a rider turns around in a flip.</summary>
+        const float MiddleHeight = 0.4f;
+        /// <summary>Riders carry a little of their own light at night, so they stand out from the road.</summary>
+        internal const float ModelNightGlow = 0.45f;
         const float NightGlow = 2f;
         /// <summary>Only just past the bloom threshold, or a pack's trails hide the riders.</summary>
         const float TrailGlow = 1.2f;
@@ -48,6 +56,8 @@ namespace Hoverboard.Game.Views
         TrackDefinition _track;
         TrickCatalog _tricks;
         Transform _pose;
+        RiderModel _model;
+        Transform _strip;
         TrailRenderer _trail;
         TrailRenderer _exhaust;
         GameObject _shield;
@@ -62,6 +72,13 @@ namespace Hoverboard.Game.Views
         public Color BoardColor { get; private set; }
 
         internal Transform Pose => _pose;
+
+        /// <summary>Null while the rider is a stand-in.</summary>
+        internal RiderModel Model => _model;
+
+        /// <summary>The glow under the board and the trail behind it, both only at night.</summary>
+        internal Transform Strip => _strip;
+        internal TrailRenderer Trail => _trail;
 
         /// <summary>The boost exhaust, emitting while the rider boosts.</summary>
         internal TrailRenderer Exhaust => _exhaust;
@@ -89,24 +106,26 @@ namespace Hoverboard.Game.Views
             name = $"Rider {index} ({entry.Name})";
 
             var assets = gameObject.AddComponent<GeneratedAssets>();
-            var outfit = Outfits[((entry.Outfit % Outfits.Length) + Outfits.Length) % Outfits.Length];
+            var wearing = ((entry.Outfit % Outfits.Length) + Outfits.Length) % Outfits.Length;
+            var outfit = Outfits[wearing];
             BodyColor = ViewMaterials.Hex(outfit.body);
             BoardColor = BoardColorOf(entry.Board);
 
             _pose = new GameObject("Pose").transform;
             _pose.SetParent(transform, false);
 
-            var body = Shape(PrimitiveType.Capsule, "Body", _pose, new Vector3(0f, 0.45f, 0f),
-                new Vector3(0.6f, 0.6f, 0.6f));
-            Outline(body, assets, "Body", BodyColor);
-
-            var visor = Shape(PrimitiveType.Cube, "Visor", _pose, new Vector3(0f, 0.8f, 0.24f),
-                new Vector3(0.4f, 0.14f, 0.16f));
-            Outline(visor, assets, "Visor", ViewMaterials.Hex(outfit.visor));
-
-            var board = Shape(PrimitiveType.Cube, "Board", _pose, new Vector3(0f, -0.38f, 0f),
-                new Vector3(0.7f, 0.12f, 1.8f));
-            Outline(board, assets, "Board", BoardColor);
+            // An outfit not made yet mustn't show as another one, or its colour would be wrong.
+            var art = ArtLibrary.Load();
+            if (art != null && wearing < art.Outfits.Count)
+                _model = RiderModel.Create(_pose, art, wearing, entry.Board?.Id);
+            Transform board;
+            if (_model != null)
+            {
+                _model.transform.localPosition = new Vector3(0f, DeckHeight - RideHeight, 0f);
+                if (night) _model.Glow(ModelNightGlow, assets);
+                board = _model.Board;
+            }
+            else board = StandIn(assets, outfit.visor);
 
             // On the root, not the pose, so the bubble stays still through tricks and crashes.
             _shield = Shape(PrimitiveType.Sphere, "Shield", transform, new Vector3(0f, ShieldCentreHeight, 0f),
@@ -118,7 +137,24 @@ namespace Hoverboard.Game.Views
             _shield.SetActive(false);
 
             AddExhaust(assets, night);
-            if (night) AddNightExtras(assets, board.transform);
+            if (night) AddNightExtras(assets, board);
+        }
+
+        /// <summary>Returns the board.</summary>
+        Transform StandIn(GeneratedAssets assets, string visorColor)
+        {
+            var body = Shape(PrimitiveType.Capsule, "Body", _pose, new Vector3(0f, 0.45f, 0f),
+                new Vector3(0.6f, 0.6f, 0.6f));
+            Outline(body, assets, "Body", BodyColor);
+
+            var visor = Shape(PrimitiveType.Cube, "Visor", _pose, new Vector3(0f, 0.8f, 0.24f),
+                new Vector3(0.4f, 0.14f, 0.16f));
+            Outline(visor, assets, "Visor", ViewMaterials.Hex(visorColor));
+
+            var board = Shape(PrimitiveType.Cube, "Board", _pose, new Vector3(0f, -0.38f, 0f),
+                new Vector3(0.7f, 0.12f, 1.8f));
+            Outline(board, assets, "Board", BoardColor);
+            return board.transform;
         }
 
         void AddExhaust(GeneratedAssets assets, bool night)
@@ -135,7 +171,7 @@ namespace Hoverboard.Game.Views
             _exhaust.shadowCastingMode = ShadowCastingMode.Off;
             _exhaust.receiveShadows = false;
             _exhaust.emitting = false;
-            var hot = ViewMaterials.Brighten(Color.Lerp(BoardColor, Color.white, 0.4f),
+            var hot = ViewMaterials.Brighten(Color.Lerp(BodyColor, Color.white, 0.25f),
                 night ? ExhaustGlowNight : ExhaustGlowDay);
             hot.a = ExhaustAlpha;
             _exhaust.sharedMaterial = assets.Own(ViewMaterials.Translucent("Exhaust", hot));
@@ -143,10 +179,12 @@ namespace Hoverboard.Game.Views
 
         void AddNightExtras(GeneratedAssets assets, Transform board)
         {
-            // Under the board, so it reads as the board glowing. Scaled in the board's space.
-            var strip = Shape(PrimitiveType.Cube, "Strip", board, new Vector3(0f, -0.6f, 0f),
-                new Vector3(0.85f, 0.4f, 0.92f));
-            Paint(strip, assets.Own(ViewMaterials.Lit("Strip", BoardColor, NightGlow)));
+            // Under the board, so it reads as the board glowing. The stand-in is a scaled cube.
+            var strip = _model != null
+                ? Shape(PrimitiveType.Cube, "Strip", board, new Vector3(0f, -0.13f, 0f), new Vector3(0.16f, 0.05f, 1.1f))
+                : Shape(PrimitiveType.Cube, "Strip", board, new Vector3(0f, -0.6f, 0f), new Vector3(0.85f, 0.4f, 0.92f));
+            _strip = strip.transform;
+            Paint(strip, assets.Own(ViewMaterials.Lit("Strip", BodyColor, NightGlow)));
 
             // On the root, not the pose, so a spin doesn't whip the trail around.
             var trailObject = new GameObject("Trail");
@@ -159,7 +197,8 @@ namespace Hoverboard.Game.Views
             _trail.minVertexDistance = 0.25f;
             _trail.shadowCastingMode = ShadowCastingMode.Off;
             _trail.receiveShadows = false;
-            _trail.sharedMaterial = assets.Own(ViewMaterials.Unlit("Trail", ViewMaterials.Brighten(BoardColor, TrailGlow)));
+            _trail.sharedMaterial = assets.Own(ViewMaterials.Unlit("Trail",
+                ViewMaterials.Brighten(BodyColor, TrailGlow / BodyColor.linear.maxColorComponent)));
 
             var lightObject = new GameObject("Light");
             lightObject.transform.SetParent(transform, false);
@@ -174,9 +213,9 @@ namespace Hoverboard.Game.Views
 
         /// <summary>
         /// Draws the rider alpha of the way from prev to cur. Across the start line or onto
-        /// another path the two can't be blended, so it draws cur.
+        /// another path the two can't be blended, so it draws cur. DeltaTime moves the animation on.
         /// </summary>
-        public void Render(in RiderState prev, in RiderState cur, float alpha)
+        public void Render(in RiderState prev, in RiderState cur, float alpha, float deltaTime = 0f)
         {
             var blend = prev.PathId == cur.PathId && Mathf.Abs(cur.S - prev.S) <= _track.LapLength / 2f;
             var t = blend ? Mathf.Clamp01(alpha) : 1f;
@@ -206,29 +245,35 @@ namespace Hoverboard.Game.Views
             _exhaust.emitting = cur.BoostActiveTimer > 0f && !respawning;
             _placed = true;
 
-            _pose.localRotation = PoseRotation(in prev, in cur, t);
+            var turn = PoseRotation(in prev, in cur, t, out var tumbling);
+            _pose.localRotation = turn;
+            var middle = new Vector3(0f, MiddleHeight, 0f);
+            _pose.localPosition = tumbling ? middle - turn * middle : Vector3.zero;
+            if (_model != null)
+            {
+                var move = RiderPoseMath.Pick(in prev, in cur, t, _tricks, _track);
+                _model.Show(in move, deltaTime);
+            }
             var visible = cur.RespawnTimer <= 0f || ((int)(cur.RespawnTimer * BlinkRate) & 1) == 0;
             if (_pose.gameObject.activeSelf != visible) _pose.gameObject.SetActive(visible);
             if (_shield.activeSelf != cur.ShieldUp) _shield.SetActive(cur.ShieldUp);
         }
 
-        Quaternion PoseRotation(in RiderState prev, in RiderState cur, float t)
+        /// <summary>Tumbling turns go around the middle of the body, and others around the feet.</summary>
+        Quaternion PoseRotation(in RiderState prev, in RiderState cur, float t, out bool tumbling)
         {
-            if (cur.CrashTimer > 0f)
+            tumbling = cur.CrashTimer > 0f;
+            if (tumbling)
                 return Quaternion.AngleAxis(cur.CrashTimer * TumbleDegPerSecond, Vector3.right)
                     * Quaternion.AngleAxis(cur.CrashTimer * TumbleDegPerSecond / 2f, Vector3.up);
 
             if (cur.SpinTimer > 0f)
                 return Quaternion.AngleAxis(cur.SpinTimer * SpinOutDegPerSecond, Vector3.up);
 
-            var trick = cur.Trick;
-            if (trick.Performing && trick.Slot >= 0 && trick.Duration > 0f
-                && trick.TrickIndex >= 0 && trick.TrickIndex < _tricks.All.Count)
+            if (RiderPoseMath.IsPerforming(in cur, _tricks))
             {
-                var elapsed = trick.Elapsed;
-                if (prev.Trick.Performing && prev.Trick.TrickIndex == trick.TrickIndex)
-                    elapsed = Mathf.Lerp(prev.Trick.Elapsed, trick.Elapsed, t);
-                var progress = Mathf.Clamp01(elapsed / trick.Duration);
+                var trick = cur.Trick;
+                var progress = RiderPoseMath.TrickProgress(in prev, in cur, t);
                 var turns = trick.IsBig ? 2f : 1f;
 
                 switch (_tricks[trick.TrickIndex].Kind)
@@ -236,6 +281,7 @@ namespace Hoverboard.Game.Views
                     case TrickKind.Spin:
                         return Quaternion.AngleAxis(360f * turns * progress, Vector3.up);
                     case TrickKind.Flip:
+                        tumbling = true;
                         return Quaternion.AngleAxis(-360f * turns * progress, Vector3.right);
                     default:
                         var tilt = Mathf.Sin(Mathf.PI * progress) * (trick.IsBig ? BigGrabTiltDeg : GrabTiltDeg);

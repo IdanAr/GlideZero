@@ -12,6 +12,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
@@ -19,6 +20,7 @@ from mathutils.geometry import barycentric_transform
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clean  # noqa: E402
 import manifest  # noqa: E402
+import recolour  # noqa: E402
 
 BASE = "rider-base"
 RIG = "hb_rig"
@@ -64,6 +66,8 @@ def main(root, asset_id):
         mesh.data.materials.append(meshes[0].data.materials[0])
         for polygon in mesh.data.polygons:
             polygon.material_index = 0
+    if item.get("recolour"):
+        repaint(folder / f"{asset_id}.png", meshes, item["recolour"])
     export(rig, meshes, folder / f"{asset_id}.fbx")
 
     total = sum(map(clean.triangles, meshes))
@@ -71,6 +75,21 @@ def main(root, asset_id):
         raise SystemExit(f"{asset_id}: {total} triangles is over the budget of {item['triangles']}")
     print(f"{asset_id}: {total} triangles (budget {item['triangles']}), texture {was} -> {now} px, "
           + ", ".join(f"{m.name} {clean.triangles(m)}" for m in meshes))
+
+
+def repaint(path, meshes, changes):
+    image = bpy.data.images.load(str(path))
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    triangles = {}
+    for mesh in meshes:
+        corners = np.empty(len(mesh.data.loops) * 2, dtype=np.float32)
+        mesh.data.uv_layers.active.data.foreach_get("uv", corners)
+        triangles[mesh.name] = corners.reshape(-1, 3, 2)
+    recolour.apply(pixels.reshape(height, width, 4), triangles, changes)
+    image.pixels.foreach_set(pixels)
+    image.save()
 
 
 def load_base(root, item):

@@ -205,9 +205,8 @@ namespace Hoverboard.Game.Tests
             var track = TrackLibrary.NeonDistrict();
             var view = Make(track, Entry(), true);
 
-            var trail = view.transform.Find("Trail")?.GetComponent<TrailRenderer>();
-            Assert.IsNotNull(trail);
-            Assert.AreEqual(0.6f, trail.time, 1e-5f);
+            Assert.IsNotNull(view.Trail);
+            Assert.AreEqual(0.6f, view.Trail.time, 1e-5f);
 
             var light = view.GetComponentInChildren<Light>();
             Assert.IsNotNull(light);
@@ -215,22 +214,99 @@ namespace Hoverboard.Game.Tests
             Assert.AreEqual(6f, light.range);
             Assert.AreEqual(2f, light.intensity);
 
-            var strip = view.transform.Find("Pose/Board/Strip");
-            Assert.IsNotNull(strip);
-            var emission = strip.GetComponent<MeshRenderer>().sharedMaterial.GetColor("_EmissionColor");
-            Assert.AreEqual(2f, ViewTestObjects.MaxChannel(emission) / ViewTestObjects.MaxChannel(view.BoardColor), 1e-3f);
+            Assert.IsNotNull(view.Strip);
+            var emission = view.Strip.GetComponent<MeshRenderer>().sharedMaterial.GetColor("_EmissionColor");
+            Assert.AreEqual(2f, ViewTestObjects.MaxChannel(emission) / ViewTestObjects.MaxChannel(view.BodyColor), 1e-3f);
+            Assert.Less(view.Strip.GetComponent<MeshRenderer>().bounds.size.x, 0.25f, "wide, it would glare in a flip");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Rider_IsAnimated_WhenItsArtIsThere(bool night)
+        {
+            var track = night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), night);
+            Assert.IsNotNull(view.Model);
+            Assert.AreEqual(4, view.Pose.GetComponentsInChildren<SkinnedMeshRenderer>().Length);
+            Assert.IsNull(view.Pose.Find("Body"), "no stand-in as well");
+            if (night) Assert.AreSame(view.Model.Board, view.Strip.parent);
+        }
+
+        [Test]
+        public void Rider_WithoutItsArt_IsAStandIn()
+        {
+            var board = new BoardDefinition("not-made-yet", "None", 1f, 1f, 1f, 1f);
+            var view = Make(TrackLibrary.NeonDistrict(), Entry(0, board), true);
+            Assert.IsNull(view.Model);
+            Assert.IsNotNull(view.Pose.Find("Body"));
+            Assert.IsNotNull(view.Strip);
+        }
+
+        [Test]
+        public void Rider_StandsAboveTheRoad()
+        {
+            var track = TrackLibrary.SkyPark();
+            var view = Make(track, Entry(), false);
+            var r = At(0, 30f);
+            view.Render(in r, in r, 1f);
+            var road = SimToUnity.ToUnity(track.SampleRider(0, 30f).Position).y;
+            var lowest = view.Model.Board.GetComponentInChildren<Renderer>().bounds.min.y;
+            Assert.That(lowest - road, Is.InRange(0.03f, 0.25f));
+        }
+
+        [Test]
+        public void Models_AreDarkByDay_AndLitALittleAtNight()
+        {
+            foreach (var night in new[] { false, true })
+            {
+                var view = Make(night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark(), Entry(), night);
+                foreach (var part in view.Pose.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    Assert.AreEqual(night, part.sharedMaterial.IsKeywordEnabled("_EMISSION"), part.name);
+            }
+        }
+
+        [Test]
+        public void NightTrail_IsTheRidersColour()
+        {
+            var track = TrackLibrary.NeonDistrict();
+            for (var outfit = 0; outfit < 3; outfit++)
+            {
+                var view = Make(track, Entry(outfit), true);
+                Color.RGBToHSV(view.BodyColor.linear, out var body, out _, out _);
+                Color.RGBToHSV(view.Trail.sharedMaterial.color.linear, out var trail, out var strength, out _);
+                Assert.AreEqual(body, trail, 0.02f, $"outfit {outfit}");
+                Assert.Greater(strength, 0.5f, $"outfit {outfit}");
+            }
+        }
+
+        [Test]
+        public void Flips_TurnAroundTheMiddleOfTheBody()
+        {
+            var view = Make(TrackLibrary.SkyPark(), Entry(), false);
+            var backflip = 4;
+            Assume.That(TrickCatalog.Default[backflip].Kind, Is.EqualTo(TrickKind.Flip));
+            var r = At(0, 10f, 0f, 3f);
+            r.Airborne = true;
+            r.Trick = new TrickAttempt { Slot = 0, Performing = true, TrickIndex = backflip, Duration = 1f, Elapsed = 0.5f };
+            view.Render(in r, in r, 1f);
+            Assert.AreEqual(180f, Quaternion.Angle(Quaternion.identity, view.Pose.localRotation), 0.5f);
+            Assert.Greater(view.Pose.localPosition.y, 0.5f, "the feet come up instead of the head going into the road");
+
+            r = At(0, 10f);
+            view.Render(in r, in r, 1f);
+            Assert.AreEqual(Vector3.zero, view.Pose.localPosition);
         }
 
         [Test]
         public void Day_HasNoNightExtras()
         {
             var view = Make(TrackLibrary.SkyPark(), Entry(), false);
-            Assert.IsNull(view.transform.Find("Trail"));
+            Assert.IsNull(view.Trail);
             Assert.IsNull(view.GetComponentInChildren<Light>());
             // Only the boost exhaust, which every rider has.
             Assert.AreEqual(1, view.GetComponentsInChildren<TrailRenderer>().Length);
             Assert.AreSame(view.Exhaust, view.GetComponentInChildren<TrailRenderer>());
-            Assert.IsNull(view.transform.Find("Pose/Board/Strip"));
+            Assert.IsNull(view.Strip);
         }
 
         [Test]
@@ -250,7 +326,7 @@ namespace Hoverboard.Game.Tests
             r.Trick.Elapsed = r.Trick.Duration / 4f;
             view.Render(in r, in r, 1f);
 
-            var pose = view.transform.Find("Pose");
+            var pose = view.Pose;
             Assert.AreEqual(90f, Quaternion.Angle(Quaternion.identity, pose.localRotation), 0.5f);
             AreClose(Vector3.right, pose.localRotation * Vector3.forward, 1e-2f);
         }
@@ -342,7 +418,7 @@ namespace Hoverboard.Game.Tests
             var view = Make(TrackLibrary.SkyPark(), Entry(), false);
             var r = At(0, 10f);
             view.Render(in r, in r, 1f);
-            Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, view.transform.Find("Pose").localRotation), 1e-3f);
+            Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, view.Pose.localRotation), 1e-3f);
         }
     }
 }

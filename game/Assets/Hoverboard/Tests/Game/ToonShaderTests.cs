@@ -108,8 +108,8 @@ namespace Hoverboard.Game.Tests
             var track = TrackLibrary.SkyPark();
             var rider = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
             rider.Init(track, new RiderEntry { Name = "A", Board = Boards.Allround }, 0, night: false);
-            foreach (var part in new[] { "Body", "Visor", "Board" })
-                AssertOutline(rider.Pose.Find(part).GetComponent<MeshRenderer>().sharedMaterial, 2f);
+            foreach (var part in rider.Pose.GetComponentsInChildren<Renderer>())
+                AssertOutline(part.sharedMaterial, 2f);
 
             foreach (var look in new[] { _made.Add(WorldLook.Day()), _made.Add(WorldLook.Night()) })
             {
@@ -126,16 +126,17 @@ namespace Hoverboard.Game.Tests
         [Test]
         public void NightTrails_GlowOnlyALittle()
         {
-            foreach (var board in Boards.All)
+            for (var outfit = 0; outfit < 3; outfit++)
             {
                 var rider = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
-                rider.Init(TrackLibrary.NeonDistrict(), new RiderEntry { Name = "A", Board = board }, 0, night: true);
-                var trail = rider.transform.Find("Trail").GetComponent<TrailRenderer>();
+                rider.Init(TrackLibrary.NeonDistrict(), new RiderEntry { Name = "A", Board = Boards.Allround, Outfit = outfit },
+                    0, night: true);
+                var trail = rider.Trail;
 
                 // As the shader gets it: Unity turns a material's colour into linear light.
                 var brightest = ViewTestObjects.MaxChannel(trail.sharedMaterial.color.linear);
-                Assert.Greater(brightest, 1f, board.Id);
-                Assert.Less(brightest, 1.3f, board.Id);
+                Assert.Greater(brightest, 1f, $"outfit {outfit}");
+                Assert.Less(brightest, 1.3f, $"outfit {outfit}");
             }
         }
 

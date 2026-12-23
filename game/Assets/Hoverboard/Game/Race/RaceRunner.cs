@@ -162,7 +162,7 @@ namespace Hoverboard.Game.Race
         void Render(float deltaTime)
         {
             var alpha = InterpolationAlpha;
-            for (var i = 0; i < _views.Length; i++) _views[i].Render(in _previous[i], in Sim.Rider(i), alpha);
+            for (var i = 0; i < _views.Length; i++) _views[i].Render(in _previous[i], in Sim.Rider(i), alpha, deltaTime);
             _effects.Render(Sim.Items, deltaTime);
         }
 

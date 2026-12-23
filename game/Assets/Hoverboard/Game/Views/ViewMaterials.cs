@@ -53,6 +53,16 @@ namespace Hoverboard.Game.Views
             return material;
         }
 
+        /// <summary>A copy lit by its own picture: bright paint glows and dark paint doesn't.</summary>
+        public static Material Glowing(Material source, float strength)
+        {
+            var material = new Material(source);
+            material.EnableKeyword("_EMISSION");
+            material.SetTexture("_EmissionMap", material.mainTexture);
+            material.SetColor("_EmissionColor", Color.white * strength);
+            return material;
+        }
+
         internal static bool OutlineEnabled(Material material) => material.GetShaderPassEnabled(OutlineLightMode);
 
         public static Material Unlit(string name, Color color) => Create(UnlitShader, name, color);

@@ -276,7 +276,15 @@
         "art/source/outfit-orange/front.png",
         "art/source/outfit-orange/back.png",
         "art/source/outfit-orange/raw.glb"
-      ]
+      ],
+      "recolour": {
+        "Head": {
+          "#0C7A72": "#FF7A1A"
+        },
+        "Legs": {
+          "#FAE8D2": "#FF7A1A"
+        }
+      }
     },
     {
       "id": "outfit-blue",
@@ -298,7 +306,15 @@
         "art/source/outfit-blue/front.png",
         "art/source/outfit-blue/back.png",
         "art/source/outfit-blue/raw.glb"
-      ]
+      ],
+      "recolour": {
+        "Top": {
+          "#FAE8D2": "#2E8BFF"
+        },
+        "Legs": {
+          "#FAE8D2": "#2E8BFF"
+        }
+      }
     },
     {
       "id": "board-allround",
@@ -355,6 +371,286 @@
       "files": [
         "art/source/prop-arcade-sign/picture.png",
         "art/source/prop-arcade-sign/raw.glb"
+      ]
+    },
+    {
+      "id": "clip-ride",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-crouch",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-boost",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-brake",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-lean-left",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-lean-right",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-air",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-grab",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-spin",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-kickflip",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-tailwhip",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-backflip",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-superman",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-corkscrew",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-double-back",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-wobble",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-spin-out",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-crash",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-cheer",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-menu-idle",
+      "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
       ]
     }
   ]

@@ -30,7 +30,7 @@ namespace Hoverboard.Game.Tests
             return (effects, views, new ItemSystem(track, new TuningSet(), true));
         }
 
-        static float Scale(RiderView view) => view.transform.Find("Pose").localScale.x;
+        static float Scale(RiderView view) => view.Pose.localScale.x;
 
         [Test]
         public void BoostItemAndHit_PulseThatRiderBriefly()

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: tools/art/run.sh clean <id>   raw model -> FBX and PNG in the game's Art folder
 #        tools/art/run.sh fit-outfit <id>   the same for the base rider and outfits, on their skeleton
+#        tools/art/run.sh clips        the rider's moves, on the same skeleton
 #        tools/art/run.sh check        checks art/manifest.json
 # ART_ROOT works on another folder laid out like the repo, for tests.
 set -euo pipefail
@@ -17,9 +18,10 @@ case "${1:-}" in
     [[ $# == 2 ]] || { echo "Usage: tools/art/run.sh fit-outfit <id>" >&2; exit 2; }
     exec "$here/blender.sh" --python "$here/fit_outfit.py" -- "$2"
     ;;
+  clips) exec "$here/blender.sh" --python "$here/clips.py" ;;
   check) exec python3 "$here/manifest.py" ;;
   *)
-    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | check" >&2
+    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | clips | check" >&2
     exit 2
     ;;
 esac

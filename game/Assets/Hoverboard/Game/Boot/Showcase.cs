@@ -22,10 +22,14 @@ namespace Hoverboard.Game.Boot
         const float RoadFrom = 5f;
         const float Settle = ChaseCamera.NameSeconds + 0.3f;
         const float TimeoutSeconds = 60f;
-        const float DeckHeight = 0.36f;
+        /// <summary>How long to wait for a rider to be in the middle of a trick.</summary>
+        const float TrickTimeoutSeconds = 25f;
         const float NightGlow = 1.6f;
-        /// <summary>Riders carry a little of their own light at night, so they stand out from the road.</summary>
-        const float RiderGlow = 0.45f;
+        static readonly (RiderClip clip, float time)[] Moves =
+        {
+            (RiderClip.LeanLeft, 0f), (RiderClip.LeanRight, 0f), (RiderClip.Boost, 0f), (RiderClip.Crash, 0f),
+            (RiderClip.Grab, 0.5f), (RiderClip.Tailwhip, 0.4f), (RiderClip.Superman, 0.5f), (RiderClip.Corkscrew, 0.35f)
+        };
         const float CloseView = 28f;
         static readonly Vector3 Stand = new Vector3(0f, 500f, 0f);
 
@@ -73,11 +77,7 @@ namespace Hoverboard.Game.Boot
             Boot.Chase.SetMode(CameraMode.RaisedChase);
             for (var i = 0; i < art.Outfits.Count; i++)
             {
-                var pose = Boot.Runner.View(i).Pose;
-                foreach (var shape in pose.GetComponentsInChildren<Renderer>()) shape.enabled = false;
                 Boot.Runner.View(i).Shield.GetComponent<Renderer>().enabled = false;
-                // The view's root rides half a metre over the road.
-                Rider(art, i, pose, new Vector3(0f, DeckHeight - 0.5f, 0f), track.IsNight, assets);
             }
 
             var from = Time.realtimeSinceStartup;
@@ -112,6 +112,28 @@ namespace Hoverboard.Game.Boot
             cam.LookAt(rider.position + Vector3.up * 0.7f);
             yield return Shoot(name + "-road-close.png");
             ViewMaterials.Destroy(roadside.gameObject);
+
+            Boot.Chase.enabled = true;
+            Time.timeScale = 1f;
+            from = Time.realtimeSinceStartup;
+            var performing = -1;
+            while (performing < 0 && Time.realtimeSinceStartup - from < TrickTimeoutSeconds)
+            {
+                yield return null;
+                for (var i = 0; i < art.Outfits.Count; i++)
+                {
+                    var trick = sim.Rider(i).Trick;
+                    if (trick.Performing && trick.Elapsed > 0.4f * trick.Duration) performing = i;
+                }
+            }
+            Time.timeScale = 0f;
+            if (performing < 0) yield break;
+            yield return Shoot(name + "-trick.png");
+            Boot.Chase.enabled = false;
+            rider = Boot.Runner.View(performing).transform;
+            cam.position = rider.position + rider.rotation * new Vector3(3.6f, 2.4f, -5.6f);
+            cam.LookAt(rider.position + Vector3.up * 0.4f);
+            yield return Shoot(name + "-trick-close.png");
         }
 
         IEnumerator Close(ArtLibrary art, bool night, GeneratedAssets assets, string name)
@@ -125,13 +147,25 @@ namespace Hoverboard.Game.Boot
                 for (var turn = 0; turn < 4; turn++)
                 {
                     var place = Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn);
-                    Rider(art, i, place, new Vector3(0f, DeckHeight, 0f), night, assets);
+                    Rider(art, i, place, new RiderPose(RiderClip.Ride, 0f, 0f, true), night, assets);
                 }
                 cam.position = Stand + new Vector3(0f, 4.2f, -10.5f);
                 cam.LookAt(Stand + new Vector3(0f, 1.1f, 0f));
                 yield return Shoot($"{name}-{art.Outfits[i].Id}.png");
                 ViewMaterials.Destroy(stand.gameObject);
             }
+
+            var moves = Holder(Stand);
+            for (var i = 0; i < Moves.Length; i++)
+            {
+                var (clip, time) = Moves[i];
+                var place = Child(moves, new Vector3((i % 4 - 1.5f) * 2.6f, i < 4 ? 1.6f : -1.1f, 0f), 20f);
+                Rider(art, i % art.Outfits.Count, place, new RiderPose(clip, time, 1f, i < 4), night, assets);
+            }
+            cam.position = Stand + new Vector3(0f, 7f, -11f);
+            cam.LookAt(Stand + new Vector3(0f, 0.9f, 0f));
+            yield return Shoot(name + "-moves.png");
+            ViewMaterials.Destroy(moves.gameObject);
 
             var props = Holder(Stand);
             for (var i = 0; i < art.Props.Count; i++)
@@ -164,43 +198,13 @@ namespace Hoverboard.Game.Boot
             return child;
         }
 
-        /// <summary>A rider in a still riding stance on a board, whose deck is at the given place.</summary>
-        static void Rider(ArtLibrary art, int outfit, Transform parent, Vector3 deck,
-            bool night, GeneratedAssets assets)
+        /// <summary>A rider held still in a move, the board where it is over a road.</summary>
+        static void Rider(ArtLibrary art, int outfit, Transform parent, RiderPose move, bool night, GeneratedAssets assets)
         {
-            var board = Instantiate(art.Board(Boards.Allround.Id), parent, false).transform;
-            board.localPosition = deck;
-            var rider = Instantiate(art.Outfit(outfit).Model, parent, false).transform;
-            rider.localPosition = deck;
-            // Sideways, with the left shoulder to the front.
-            rider.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            Stance(rider);
-            if (!night) return;
-            Glow(board, RiderGlow, assets);
-            Glow(rider, RiderGlow, assets);
-        }
-
-        // Task 6's clips replace this.
-        static void Stance(Transform rider)
-        {
-            var bones = rider.GetComponentsInChildren<Transform>();
-            Transform Bone(string name) => bones.Single(bone => bone.name.EndsWith(":" + name));
-            void Turn(string bone, Vector3 axis, float degrees) => Bone(bone).rotation =
-                Quaternion.AngleAxis(degrees, rider.TransformDirection(axis)) * Bone(bone).rotation;
-
-            var foot = Bone("LeftFoot").position.y;
-            foreach (var side in new[] { "Left", "Right" })
-            {
-                Turn(side + "UpLeg", Vector3.right, -45f);
-                Turn(side + "Leg", Vector3.right, 72f);
-                Turn(side + "Foot", Vector3.right, -27f);
-            }
-            Turn("Spine", Vector3.right, 16f);
-            Turn("LeftArm", Vector3.forward, -35f);
-            Turn("RightArm", Vector3.forward, 35f);
-            Turn("Neck", Vector3.up, -25f);
-            Turn("Head", Vector3.up, -35f);
-            Bone("Hips").position += Vector3.up * (foot - Bone("LeftFoot").position.y);
+            var rider = RiderModel.Create(parent, art, outfit, Boards.Allround.Id);
+            rider.transform.localPosition = new Vector3(0f, RiderView.DeckHeight, 0f);
+            if (night) rider.Glow(RiderView.ModelNightGlow, assets);
+            rider.Show(in move, 0f);
         }
 
         static Transform Lawn(GeneratedAssets assets, bool night)
@@ -220,21 +224,10 @@ namespace Hoverboard.Game.Boot
         static Transform Prop(PropArt prop, Transform parent, bool night, GeneratedAssets assets)
         {
             var made = Instantiate(prop.Model, parent, false);
-            if (night && prop.Id.Contains("sign")) Glow(made.transform, NightGlow, assets);
+            if (night && prop.Id.Contains("sign"))
+                foreach (var part in made.GetComponentsInChildren<Renderer>())
+                    part.sharedMaterial = assets.Own(ViewMaterials.Glowing(part.sharedMaterial, NightGlow));
             return made.transform;
-        }
-
-        /// <summary>Lit by its own picture: bright tubes glow and a dark panel doesn't.</summary>
-        static void Glow(Transform model, float strength, GeneratedAssets assets)
-        {
-            foreach (var part in model.GetComponentsInChildren<Renderer>())
-            {
-                var material = assets.Own(new Material(part.sharedMaterial));
-                material.EnableKeyword("_EMISSION");
-                material.SetTexture("_EmissionMap", material.mainTexture);
-                material.SetColor("_EmissionColor", Color.white * strength);
-                part.sharedMaterial = material;
-            }
         }
 
         static IEnumerator Shoot(string path)
