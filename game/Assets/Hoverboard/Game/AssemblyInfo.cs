@@ -5,3 +5,5 @@ using System.Runtime.CompilerServices;
 
 // ProjectSetup gives its kept materials the same settings as the views' own.
 [assembly: InternalsVisibleTo("Hoverboard.Editor")]
+
+[assembly: InternalsVisibleTo("Hoverboard.Game.PlayTests")]

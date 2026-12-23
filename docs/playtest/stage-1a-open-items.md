@@ -37,8 +37,6 @@ Small issues put off during stage 1a, copied from the build ledger on 2026-12-23
 
 ## Input and menus
 
-- Enter and the bottom gamepad button still press the screen behind an open F1 panel.
-- The checklist says "mouse or keyboard" for menus; the keyboard only has Enter and Esc.
 - The results screen finds the player by the name "You".
 
 ## Track rules to respect when changing layouts

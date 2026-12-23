@@ -53,6 +53,13 @@ namespace Hoverboard.Editor
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = LargestTexture;
             importer.mipmapEnabled = true;
+            if (IsIn("Pictures"))
+            {
+                // Screen-sized and 16:9: a power of two would squash them.
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                return;
+            }
             if (!IsIn("Textures")) return;
             // Repeated over the ground, and seen at a slant.
             importer.wrapMode = TextureWrapMode.Repeat;

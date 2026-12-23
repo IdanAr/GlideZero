@@ -38,12 +38,12 @@ namespace Hoverboard.Game.Boot
         TrackView _trackView;
         RaceConfig _config;
         UiKit _ui;
-        MainMenuScreen _menu;
-        LoadoutScreen _loadout;
+        StatDebugPanel _tuning;
         Hud _hud;
         PauseScreen _pause;
         ResultsScreen _results;
         Action _pending;
+        GameScreen _screen;
         bool _confirmPressed;
         bool _pausePressed;
         float _resultsAt;
@@ -54,6 +54,7 @@ namespace Hoverboard.Game.Boot
         public GameFlow Flow { get; private set; }
         public RaceRunner Runner => _runner;
         internal ChaseCamera Chase => _chase;
+        internal ScreenHost Screens { get; private set; }
 
         /// <summary>
         /// Where records are kept. Set it before the object is first active to keep a
@@ -99,12 +100,11 @@ namespace Hoverboard.Game.Boot
             _seed = unchecked((uint)Environment.TickCount);
 
             _ui = new UiKit();
-            _menu = new MainMenuScreen(TrackLibrary.All, medals);
-            _menu.StartPressed += () => _pending = StartFromMenu;
-            _menu.QuitPressed += Application.Quit;
-            _loadout = new LoadoutScreen(Flow);
-            _loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
-            _loadout.BackPressed += () => _pending = BackToMenu;
+            Screens = ScreenHost.Create(transform, Flow, medals, _sun);
+            Screens.Menu.StartPressed += () => _pending = StartFromMenu;
+            Screens.Menu.QuitPressed += Application.Quit;
+            Screens.Loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
+            Screens.Loadout.BackPressed += () => _pending = BackToMenu;
             _hud = new Hud(_runner, medals);
             _pause = new PauseScreen();
             _pause.ResumePressed += () => _pending = TogglePause;
@@ -115,9 +115,10 @@ namespace Hoverboard.Game.Boot
             _results.MenuPressed += () => _pending = BackToMenu;
 
             var diagnostics = Child("Diagnostics");
-            var panel = diagnostics.AddComponent<StatDebugPanel>();
-            panel.Flow = Flow;
-            panel.Reader = _reader;
+            _tuning = diagnostics.AddComponent<StatDebugPanel>();
+            _tuning.Flow = Flow;
+            _tuning.Reader = _reader;
+            Screens.Blocked = () => _tuning.IsOpen;
             diagnostics.AddComponent<PerfOverlay>();
 
             _runner.RaceFinished += OnRaceFinished;
@@ -141,15 +142,20 @@ namespace Hoverboard.Game.Boot
         {
             if (_unattended) return;
 
-            // Button clicks come from OnGUI and presses from input callbacks; both are
+            // Button clicks come from the screens and presses from input callbacks; both are
             // acted on here, where objects can safely come and go.
             var action = _pending;
             _pending = null;
             if (_pausePressed) action = TogglePause;
-            else if (_confirmPressed && action == null) action = DefaultAction();
+            else if (_confirmPressed && action == null) action = ConfirmedByKey();
             _pausePressed = _confirmPressed = false;
             action?.Invoke();
 
+            if (Flow.Current != _screen)
+            {
+                _screen = Flow.Current;
+                Screens.Show(_screen);
+            }
             if (Flow.Current == GameScreen.Racing) _hud.Tick(Time.deltaTime);
             _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
         }
@@ -160,12 +166,6 @@ namespace Hoverboard.Game.Boot
             _ui.Begin();
             switch (Flow.Current)
             {
-                case GameScreen.MainMenu:
-                    _menu.Draw(_ui);
-                    break;
-                case GameScreen.Loadout:
-                    _loadout.Draw(_ui);
-                    break;
                 case GameScreen.Racing:
                     _hud.Draw(_ui);
                     break;
@@ -182,10 +182,13 @@ namespace Hoverboard.Game.Boot
         void OnConfirm()
         {
             // Judged by the screen at the time of the press: in a race it is a trick.
-            if (Flow.Current != GameScreen.Racing) _confirmPressed = true;
+            if (!_tuning.IsOpen && IsStopped(Flow.Current)) _confirmPressed = true;
         }
 
-        void OnPause() => _pausePressed = true;
+        static bool IsStopped(GameScreen screen) => screen == GameScreen.Paused || screen == GameScreen.Results;
+
+        // Esc on the loadout is its way back.
+        void OnPause() => _pausePressed = Flow.Current == GameScreen.Racing || Flow.Current == GameScreen.Paused;
 
         // The camera stays as it was left from race to race, until the game is closed.
         void OnCameraPressed()
@@ -211,12 +214,11 @@ namespace Hoverboard.Game.Boot
             TogglePause();
         }
 
-        Action DefaultAction()
+        // For the two screens that have no selected button yet.
+        Action ConfirmedByKey()
         {
             switch (Flow.Current)
             {
-                case GameScreen.MainMenu: return StartFromMenu;
-                case GameScreen.Loadout: return Flow.CanConfirmLoadout ? ConfirmLoadout : (Action)null;
                 case GameScreen.Paused: return TogglePause;
                 case GameScreen.Results:
                     return Time.unscaledTime - _resultsAt >= ResultsConfirmDelay ? Restart : (Action)null;
@@ -224,7 +226,8 @@ namespace Hoverboard.Game.Boot
             }
         }
 
-        void StartFromMenu() => Flow.ChooseRace(_menu.Track, _menu.Mode, _menu.BotLevel);
+        void StartFromMenu() =>
+            Flow.ChooseRace(Screens.Menu.Track, Screens.Menu.Mode, Screens.Menu.BotLevel);
 
         /// <summary>From the loadout screen onto the track.</summary>
         public void ConfirmLoadout() => Race(Flow.ConfirmLoadout(NextSeed()));
@@ -249,7 +252,7 @@ namespace Hoverboard.Game.Boot
             _runner.End();
             ClearTrack();
             _camera.backgroundColor = MenuSky;
-            _menu.Refresh();
+            Screens.Menu.Refresh();
         }
 
         uint NextSeed() => unchecked(++_seed);

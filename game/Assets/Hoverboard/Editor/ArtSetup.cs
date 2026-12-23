@@ -58,6 +58,11 @@ namespace Hoverboard.Editor
             var textures = Of("texture").Select(entry =>
                 new TextureArt { Id = entry.id, Picture = Load<Texture2D>($"{folder}/Textures/{entry.id}.png") }).ToArray();
 
+            var pictures = Of("picture").Select(entry =>
+                new TextureArt { Id = entry.id, Picture = Load<Texture2D>($"{folder}/Pictures/{entry.id}.png") }).ToArray();
+            var fonts = Of("font").Select(entry =>
+                new FontArt { Id = entry.id, Font = Load<Font>($"{folder}/Fonts/{entry.id}.ttf") }).ToArray();
+
             library.RiderBase = riderBase;
             library.Outfits = outfits;
             library.Boards = boards;
@@ -65,6 +70,8 @@ namespace Hoverboard.Editor
             library.Clips = clips;
             library.Sounds = sounds;
             library.Textures = textures;
+            library.Pictures = pictures;
+            library.Fonts = fonts;
         }
 
         static T Load<T>(string path) where T : UnityEngine.Object

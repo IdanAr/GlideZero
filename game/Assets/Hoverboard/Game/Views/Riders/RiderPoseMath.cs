@@ -91,7 +91,7 @@ namespace Hoverboard.Game.Views
             return 0f;
         }
 
-        static bool TryClipOf(string trickId, out RiderClip clip)
+        internal static bool TryClipOf(string trickId, out RiderClip clip)
         {
             switch (trickId)
             {

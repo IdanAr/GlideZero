@@ -1,4 +1,5 @@
 using System;
+using Hoverboard.Game.Art;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,11 +13,12 @@ namespace Hoverboard.Game.Views
     public static class SignFactory
     {
         const string TextShader = "UI/Default";
+        internal const string FontId = "font-heading";
         const int FontSize = 96;
         const float CharacterSize = 0.05f;
         // A TextMesh draws one font pixel as a tenth of a unit at character size 1.
         const float UnitsPerFontPixel = CharacterSize * 0.1f;
-        const float Padding = 0.6f;
+        const float Padding = 0.9f;
         const float Height = 1f;
         const float Bar = 0.08f;
         const float FrameGlow = 3f;
@@ -30,7 +32,7 @@ namespace Hoverboard.Game.Views
             var sign = new GameObject("Sign");
             var assets = sign.AddComponent<GeneratedAssets>();
 
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = SignFont();
             var width = TextWidth(font, text) + Padding;
 
             var panel = assets.Own(ViewMaterials.Unlit("SignPanel", ViewMaterials.Hex(night ? "#0C0818" : "#FFFFFF")));
@@ -63,7 +65,14 @@ namespace Hoverboard.Game.Views
 
         /// <summary>The same for a sign that isn't made yet.</summary>
         internal static float HalfWidth(string text) =>
-            (TextWidth(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), text) + Padding) * 0.5f + Bar;
+            (TextWidth(SignFont(), text) + Padding) * 0.5f + Bar;
+
+        static Font SignFont()
+        {
+            var library = ArtLibrary.Load();
+            var font = library != null ? library.Font(FontId) : null;
+            return font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
 
         static float TextWidth(Font font, string text)
         {

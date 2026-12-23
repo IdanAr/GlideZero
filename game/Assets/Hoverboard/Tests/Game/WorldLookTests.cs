@@ -154,7 +154,7 @@ namespace Hoverboard.Game.Tests
             AssertColour("#9A96B0", text.GetComponent<MeshRenderer>().sharedMaterial.color * text.color);
             Assert.AreEqual(96, text.fontSize);
             Assert.AreEqual(0.05f, text.characterSize);
-            Assert.AreEqual("LegacyRuntime", text.font.name);
+            Assert.AreEqual(SignFactory.FontId, text.font.name);
             AssertDark(text.GetComponent<MeshRenderer>().sharedMaterial);
             Assert.LessOrEqual(ViewTestObjects.MaxChannel(text.color), 1f);
 

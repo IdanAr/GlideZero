@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using Hoverboard.Game.Art;
 using Hoverboard.Game.Cameras;
+using Hoverboard.Game.Persistence;
+using Hoverboard.Game.UI;
 using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
 using UnityEngine;
@@ -18,6 +20,7 @@ namespace Hoverboard.Game.Boot
     public sealed class Showcase : MonoBehaviour
     {
         const string Flag = "-showcase";
+        const string MenusOnlyFlag = "-menus";
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
         const float RoadFrom = 5f;
         const float Settle = ChaseCamera.NameSeconds + 0.3f;
@@ -66,7 +69,10 @@ namespace Hoverboard.Game.Boot
             // Pictures of the art, so without the race's markers.
             Camera.main.GetComponent<CameraOverlay>().enabled = false;
             var view = Camera.main.fieldOfView;
-            foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
+            var tracks = Array.IndexOf(Environment.GetCommandLineArgs(), MenusOnlyFlag) >= 0
+                ? Array.Empty<TrackDefinition>()
+                : new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() };
+            foreach (var track in tracks)
             {
                 Time.timeScale = 1f;
                 Boot.Spectate(Config(track, art.Outfits.Count));
@@ -76,6 +82,7 @@ namespace Hoverboard.Game.Boot
                 yield return Road(art, track, assets, Path.Combine(folder, time));
                 yield return Close(art, track.IsNight, assets, Path.Combine(folder, time));
             }
+            yield return Menus(folder);
             Debug.Log("SHOWCASE done");
             Application.Quit(0);
         }
@@ -122,6 +129,7 @@ namespace Hoverboard.Game.Boot
             cam.LookAt(rider.position + Vector3.up * 0.7f);
             yield return Shoot(name + "-road-close.png");
             ViewMaterials.Destroy(roadside.gameObject);
+            yield return Postcards(track, name);
 
             Boot.Chase.enabled = true;
             Time.timeScale = 1f;
@@ -144,6 +152,83 @@ namespace Hoverboard.Game.Boot
             cam.position = rider.position + rider.rotation * new Vector3(3.6f, 2.4f, -5.6f);
             cam.LookAt(rider.position + Vector3.up * 0.4f);
             yield return Shoot(name + "-trick-close.png");
+        }
+
+        /// <summary>The menus at the sizes they must fit, with records that aren't the player's.</summary>
+        IEnumerator Menus(string folder)
+        {
+            var records = Path.Combine(Application.temporaryCachePath, "showcase-medals.json");
+            File.Delete(records);
+            var medals = new MedalStore(records);
+            medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
+            var flow = new GameFlow();
+            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>());
+            foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })
+            {
+                var target = new RenderTexture(width, height, 24);
+                screens.Target = target;
+                foreach (var screen in new[] { GameScreen.MainMenu, GameScreen.Loadout })
+                {
+                    screens.Show(screen);
+                    yield return Save(target, Path.Combine(folder, $"{screen}-{width}x{height}.png"));
+                    if (width != 1920 || screen != GameScreen.Loadout) continue;
+                    screens.Loadout.TrickButton(4).Focus();
+                    yield return new WaitForSecondsRealtime(0.55f);
+                    yield return Save(target, Path.Combine(folder, "Loadout-trick.png"));
+                }
+                screens.Target = null;
+                ViewMaterials.Destroy(target);
+            }
+            // The tuning panel goes on top of a menu.
+            screens.Show(GameScreen.MainMenu);
+            var tuning = gameObject.AddComponent<StatDebugPanel>();
+            tuning.Flow = flow;
+            tuning.Toggle();
+            yield return Shoot(Path.Combine(folder, "MainMenu-tuning.png"));
+            ViewMaterials.Destroy(tuning);
+            ViewMaterials.Destroy(screens.gameObject);
+            File.Delete(records);
+        }
+
+        static IEnumerator Save(RenderTexture from, string path)
+        {
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return new WaitForEndOfFrame();
+            var before = RenderTexture.active;
+            RenderTexture.active = from;
+            var copy = new Texture2D(from.width, from.height, TextureFormat.RGB24, false);
+            copy.ReadPixels(new Rect(0f, 0f, from.width, from.height), 0, 0);
+            RenderTexture.active = before;
+            File.WriteAllBytes(path, copy.EncodeToPNG());
+            ViewMaterials.Destroy(copy);
+        }
+
+        /// <summary>The leaders with the world behind them, for the menu's track cards.</summary>
+        IEnumerator Postcards(TrackDefinition track, string name)
+        {
+            var cam = Camera.main.transform;
+            var leader = Boot.Runner.Sim.Rider(Boot.Chase.Target);
+            var frame = track.SampleRider(leader.PathId, leader.S);
+            var at = Boot.Runner.View(Boot.Chase.Target).transform.position;
+            var turn = Quaternion.LookRotation(SimToUnity.ToUnity(frame.Forward));
+            foreach (var (view, from, to) in new[]
+            {
+                ("back", new Vector3(3.5f, 3.2f, 7f), new Vector3(0f, 1.6f, -6f)),
+                ("chase", new Vector3(2.5f, 4.5f, -11f), new Vector3(0f, 1.5f, 6f)),
+                ("side", new Vector3(-6f, 3.5f, 5f), new Vector3(1f, 1.5f, -3f))
+            })
+            {
+                cam.position = at + turn * from;
+                cam.LookAt(at + turn * to);
+                yield return Shoot($"{name}-postcard-{view}.png");
+            }
+
+            // The menu's backdrop: the road from behind, with nobody on it.
+            cam.position = at + turn * new Vector3(2.5f, 4.5f, -11f);
+            cam.LookAt(at + turn * new Vector3(0f, 1.5f, 6f));
+            foreach (var view in FindObjectsByType<RiderView>()) view.gameObject.SetActive(false);
+            yield return Shoot(name + "-postcard-empty.png");
+            foreach (var view in FindObjectsByType<RiderView>(FindObjectsInactive.Include)) view.gameObject.SetActive(true);
         }
 
         /// <summary>The parts of the track worth a look, from where the race camera would see them.</summary>

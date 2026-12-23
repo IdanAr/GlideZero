@@ -9,7 +9,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-KINDS = {"rider", "outfit", "board", "prop", "texture", "clip", "sound", "font", "concept"}
+KINDS = {"rider", "outfit", "board", "prop", "texture", "picture", "clip", "sound", "font", "concept"}
 
 # (triangles, texture pixels), from the plan's Global Constraints.
 BUDGETS = {

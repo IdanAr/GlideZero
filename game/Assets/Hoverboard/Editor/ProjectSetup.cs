@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Hoverboard.Game.Boot;
+using Hoverboard.Game.UI;
 using Hoverboard.Game.Views;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -8,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Hoverboard.Editor
 {
@@ -52,6 +54,7 @@ namespace Hoverboard.Editor
             EditorUtility.SetDirty(translucent);
 
             KeepNightBloom();
+            KeepScreenPanel();
 
             CreateScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -92,6 +95,24 @@ namespace Hoverboard.Editor
             var material = ViewMaterials.Toon(name, Color.white, emission, outlinePixels);
             material.enableInstancing = instanced;
             AssetDatabase.CreateAsset(material, path);
+        }
+
+        /// <summary>
+        /// Saved rather than made in code, so that a build keeps the shaders that draw it.
+        /// The layout grows on a wider or taller screen and never shrinks below 1920x1080.
+        /// </summary>
+        static void KeepScreenPanel()
+        {
+            const string path = "Assets/Hoverboard/Resources/" + ScreenHost.PanelResource + ".asset";
+            const string themePath = "Assets/Hoverboard/Game/UI/Screens/Theme.tss";
+            if (AssetDatabase.LoadAssetAtPath<PanelSettings>(path) != null) return;
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(themePath);
+            if (panel.themeStyleSheet == null) throw new InvalidOperationException($"{themePath} is missing.");
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
+            AssetDatabase.CreateAsset(panel, path);
         }
 
         static void KeepNightBloom()

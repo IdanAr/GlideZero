@@ -61,6 +61,13 @@ namespace Hoverboard.Game.Art
         public Texture2D Picture;
     }
 
+    [Serializable]
+    public sealed class FontArt
+    {
+        public string Id;
+        public Font Font;
+    }
+
     /// <summary>
     /// Finds the game's art by id. ArtSetup fills it. Every lookup returns null for what
     /// isn't there, so the game runs with stand-ins until the art is made.
@@ -76,6 +83,8 @@ namespace Hoverboard.Game.Art
         [SerializeField] ClipArt[] _clips = Array.Empty<ClipArt>();
         [SerializeField] SoundArt[] _sounds = Array.Empty<SoundArt>();
         [SerializeField] TextureArt[] _textures = Array.Empty<TextureArt>();
+        [SerializeField] TextureArt[] _pictures = Array.Empty<TextureArt>();
+        [SerializeField] FontArt[] _fonts = Array.Empty<FontArt>();
 
         public static ArtLibrary Load() => Resources.Load<ArtLibrary>(ResourceName);
 
@@ -108,6 +117,10 @@ namespace Hoverboard.Game.Art
         internal IReadOnlyList<SoundArt> Sounds { set => _sounds = value.ToArray(); }
 
         internal IReadOnlyList<TextureArt> Textures { set => _textures = value.ToArray(); }
+
+        internal IReadOnlyList<TextureArt> Pictures { set => _pictures = value.ToArray(); }
+
+        internal IReadOnlyList<FontArt> Fonts { set => _fonts = value.ToArray(); }
 
         /// <summary>Any index is fine: past the last outfit it starts again at the first.</summary>
         public OutfitArt Outfit(int index)
@@ -145,9 +158,22 @@ namespace Hoverboard.Game.Art
             return null;
         }
 
-        public Texture2D Texture(string id)
+        /// <summary>A tile for the ground, the road or a wall.</summary>
+        public Texture2D Texture(string id) => Find(_textures, id);
+
+        /// <summary>A whole picture for the menus.</summary>
+        public Texture2D Picture(string id) => Find(_pictures, id);
+
+        public Font Font(string id)
         {
-            foreach (var texture in _textures)
+            foreach (var font in _fonts)
+                if (font.Id == id) return OrNull(font.Font);
+            return null;
+        }
+
+        static Texture2D Find(TextureArt[] list, string id)
+        {
+            foreach (var texture in list)
                 if (texture.Id == id) return OrNull(texture.Picture);
             return null;
         }

@@ -49,8 +49,10 @@ namespace Hoverboard.Game.UI
         {
             var key = Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame;
             var button = Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame;
-            if (key || button) IsOpen = !IsOpen;
+            if (key || button) Toggle();
         }
+
+        internal void Toggle() => IsOpen = !IsOpen;
 
         void OnGUI()
         {

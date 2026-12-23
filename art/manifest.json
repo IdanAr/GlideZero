@@ -1686,6 +1686,96 @@
         "art/source/prop-item-box/picture.png",
         "art/source/prop-item-box/raw.glb"
       ]
+    },
+    {
+      "id": "font-heading",
+      "kind": "font",
+      "tool": "fontTools instancer",
+      "model": "Baloo 2 from github.com/google/fonts, ofl/baloo2",
+      "prompt": "The variable font fixed at weight 800",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "SIL OFL 1.1",
+      "files": [
+        "art/source/font-baloo2/Baloo2.ttf",
+        "art/source/font-baloo2/OFL.txt",
+        "game/Assets/Hoverboard/Art/Fonts/Baloo2-OFL.txt",
+        "game/Assets/Hoverboard/Art/Fonts/font-heading.ttf"
+      ]
+    },
+    {
+      "id": "font-body",
+      "kind": "font",
+      "tool": "fontTools instancer",
+      "model": "Baloo 2 from github.com/google/fonts, ofl/baloo2",
+      "prompt": "The variable font fixed at weight 600",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "SIL OFL 1.1",
+      "files": [
+        "art/source/font-baloo2/Baloo2.ttf",
+        "art/source/font-baloo2/OFL.txt",
+        "game/Assets/Hoverboard/Art/Fonts/Baloo2-OFL.txt",
+        "game/Assets/Hoverboard/Art/Fonts/font-body.ttf"
+      ]
+    },
+    {
+      "id": "picture-skypark",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/picture-skypark.png"
+      ]
+    },
+    {
+      "id": "backdrop-skypark",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/backdrop-skypark.png"
+      ]
+    },
+    {
+      "id": "picture-neon",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/picture-neon.png"
+      ]
+    },
+    {
+      "id": "backdrop-neon",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/backdrop-neon.png"
+      ]
     }
   ]
 }

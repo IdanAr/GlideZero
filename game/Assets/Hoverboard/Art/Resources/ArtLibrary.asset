@@ -273,3 +273,17 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: 7e49b94d6743f4d888ac406f43ba849c, type: 3}
   - Id: checker
     Picture: {fileID: 2800000, guid: 6d8c8ff82306e427b97c8a60e80d9892, type: 3}
+  _pictures:
+  - Id: picture-skypark
+    Picture: {fileID: 2800000, guid: 2d2dd44d36f344cffbb5020fd594f980, type: 3}
+  - Id: backdrop-skypark
+    Picture: {fileID: 2800000, guid: bd559926965a24fa19a813b430267f0e, type: 3}
+  - Id: picture-neon
+    Picture: {fileID: 2800000, guid: 350c092716bd6451d8cff1edfaabae1c, type: 3}
+  - Id: backdrop-neon
+    Picture: {fileID: 2800000, guid: 7cafd852d2d9d475cbc1c9e7525b4dce, type: 3}
+  _fonts:
+  - Id: font-heading
+    Font: {fileID: 12800000, guid: 031fc6c99c7d9458b935fed9b3030652, type: 3}
+  - Id: font-body
+    Font: {fileID: 12800000, guid: f4f79d772521f486290f66bfe3db35ad, type: 3}
