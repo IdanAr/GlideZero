@@ -339,6 +339,95 @@
       ]
     },
     {
+      "id": "outfit-street-orange",
+      "kind": "outfit",
+      "rig": "street_rig",
+      "displayName": "Kei",
+      "mainColor": "#FF7A1A",
+      "heightMetres": 1.8,
+      "triangles": 30000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 30,000 triangles, then Meshy's rigging",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Realistic long-legged anime proportions, seven heads tall, slim athletic young adult about 19, small head, long legs, normal sized hands and feet. Sharp angular face, narrow focused eyes, serious confident look. Layered windswept black hair with long side strands, short at the neck. Open cropped street jacket in vivid orange #FF7A1A with a high collar and dark charcoal sleeves panels, over a plain fitted dark grey shirt. Loose charcoal cargo trousers gathered at the ankle with one orange strap, simple white and charcoal sneakers, fingerless dark gloves. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same hair, same orange and charcoal jacket, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only two things. First, make the head with its hair clearly bigger, about a quarter larger, so the figure is exactly seven heads tall, still a serious young adult, not cute. Second, make the cargo trousers a warm light sand colour instead of charcoal, keeping the folds, the pockets and the orange strap. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a483-7f7a-754b-85ee-c2bcbbc4fec3, 01a2a485-8de7-7059-8661-5f4365524f08",
+      "date": "2026-12-23",
+      "credits": 35,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-orange/front.png",
+        "art/source/outfit-street-orange/back.png",
+        "art/source/outfit-street-orange/raw.glb",
+        "art/source/outfit-street-orange/rigged.glb"
+      ],
+      "colours": {
+        "hair": [
+          "#0A0A0A"
+        ],
+        "skin": [
+          "#F7D3B8",
+          "#F0B898"
+        ],
+        "jacket": [
+          "#F06A10",
+          "#C04A10"
+        ],
+        "shirt": [
+          "#0A0A0A"
+        ],
+        "trousers": [
+          "#CDBBA5",
+          "#B09A80"
+        ]
+      }
+    },
+    {
+      "id": "outfit-street-blue",
+      "kind": "outfit",
+      "rig": "street_rig",
+      "displayName": "Rin",
+      "mainColor": "#2F6BFF",
+      "heightMetres": 1.8,
+      "triangles": 30000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 30,000 triangles, then Meshy's rigging",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Realistic long-legged anime proportions, seven heads tall, slim athletic young adult about 19, small head, long legs, normal sized hands and feet. Sharp angular face, narrow cool eyes, calm rival look. Layered ash-blond hair swept to one side with a short tied tail at the back of the neck. Longer hooded street jacket to the hip in deep blue #2F6BFF with white side panels, zipped halfway, over a plain black shirt. Loose light grey trousers tucked into high black and blue sneakers, bare hands. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same hair with the short tied tail, same blue and white hooded jacket, same light grey trousers, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only one thing: make the head with its hair clearly bigger, about a quarter larger, so the figure is exactly seven heads tall, still a serious young adult, not cute. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a485-8535-72fa-9c1f-6282118d460e, 01a2a487-7214-70a1-a61c-fff4ed2add10",
+      "date": "2026-12-23",
+      "credits": 35,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-blue/front.png",
+        "art/source/outfit-street-blue/back.png",
+        "art/source/outfit-street-blue/raw.glb",
+        "art/source/outfit-street-blue/rigged.glb"
+      ],
+      "colours": {
+        "hair": [
+          "#EFE6D8",
+          "#C8B8A8",
+          "#A89888"
+        ],
+        "skin": [
+          "#FFD8C8",
+          "#E8B8A8"
+        ],
+        "jacket": [
+          "#1046D8",
+          "#102FA0",
+          "#F0F0F5"
+        ],
+        "shirt": [
+          "#0A0A0A"
+        ],
+        "trousers": [
+          "#CFCFD4",
+          "#AFB0B8"
+        ]
+      }
+    },
+    {
       "id": "board-allround",
       "kind": "board",
       "lengthMetres": 1.8,
@@ -664,6 +753,426 @@
     {
       "id": "clip-menu-idle",
       "kind": "clip",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-air",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-backflip",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-boost",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-brake",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-cheer",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-corkscrew",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-crash",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-crouch",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-double-back",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-drift-left",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-drift-right",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-fall",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-get-up",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-grab",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-kickflip",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-lean-left",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-lean-right",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-menu-idle",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-ride",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-shove-left",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-shove-right",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-spin",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-spin-out",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-stumble-left",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-stumble-right",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-superman",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-tailwhip",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-wobble",
+      "kind": "clip",
+      "rig": "street_rig",
       "tool": "Blender",
       "model": "tools/art/clips.py",
       "prompt": "",

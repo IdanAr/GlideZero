@@ -71,6 +71,16 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual([], self.problems(board))
         self.assert_rejected("lengthMetres", self.changed(kind="board", size=None, triangles=3000))
 
+    def test_a_street_rider_may_be_finer_than_the_old_ones(self):
+        rider = self.changed(kind="outfit", size=None, heightMetres=1.8, triangles=30000, texturePixels=2048,
+                             displayName="Kei", mainColor="#FF7A1A")
+        self.assertTrue(any("triangles" in p for p in self.problems(rider)))
+        self.assertEqual([], self.problems({**rider, "rig": "street_rig"}))
+
+    def test_check_rejects_an_unknown_rig(self):
+        self.assert_rejected("rig", self.changed(kind="outfit", size=None, triangles=9000, displayName="Kei",
+                                                 mainColor="#FF7A1A", rig="other_rig"))
+
 
 if __name__ == "__main__":
     unittest.main()

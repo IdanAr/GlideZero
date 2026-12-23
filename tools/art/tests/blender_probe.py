@@ -88,7 +88,20 @@ def skins(path, out):
             low=[min(p[i] for p in points) for i in range(3)], high=[max(p[i] for p in points) for i in range(3)],
             rig=next((m.object.name for m in item.modifiers if m.type == "ARMATURE"), None))
     with open(out, "w") as f:
-        json.dump(dict(rig=rig.name, bones=bones, meshes=meshes), f)
+        json.dump(dict(rig=rig.name, bones=bones, meshes=meshes, chin=chin(), crown=max(m["high"][2] for m in meshes.values())), f)
+
+
+def chin():
+    """Where the face, seen from the side, falls back to the neck. A finished rider faces +Y."""
+    points = [o.matrix_world @ v.co for o in bpy.context.scene.objects if o.type == "MESH" for v in o.data.vertices]
+    top = max(p.z for p in points)
+    front = {}
+    for p in points:
+        if abs(p.x) < 0.02 and p.z > 0.8 * top:
+            step = round(p.z / 0.01)
+            front[step] = max(front.get(step, -9), p.y)
+    face = max(y for step, y in front.items() if step * 0.01 < 0.95 * top)
+    return min(step for step, y in front.items() if y > face - 0.055) * 0.01
 
 
 arguments = sys.argv[sys.argv.index("--") + 1:]

@@ -25,6 +25,22 @@ namespace Hoverboard.Game.Views
         }
     }
 
+    /// <summary>The push a rider is giving another one. None by default.</summary>
+    public readonly struct RiderShove
+    {
+        /// <summary>1 to the right, -1 to the left, 0 for none.</summary>
+        public int Side { get; }
+
+        /// <summary>How far through it is.</summary>
+        public float Time01 { get; }
+
+        public RiderShove(int side, float time01)
+        {
+            Side = side;
+            Time01 = time01;
+        }
+    }
+
     /// <summary>Chooses a rider's clip from the simulation's state.</summary>
     public static class RiderPoseMath
     {
@@ -34,20 +50,32 @@ namespace Hoverboard.Game.Views
         const float BrakeDecel = 9f;
         const float LeastTurn = 0.06f;
         const float FullLeanTurn = 1.3f;
+        /// <summary>The end of a street rider's fall, spent getting back on the board.</summary>
+        public const float GetUpSeconds = 0.45f;
+        static readonly float StreetFallSeconds = TuningSet.Street().CrashSeconds - GetUpSeconds;
+        static readonly float StreetStumbleSeconds = TuningSet.Street().StumbleSeconds;
 
         /// <summary>
         /// The first that is so, hits before tricks before riding. The state doesn't hold the
-        /// brake, so it is told by the speed lost since prev, the tick before.
+        /// brake, so it is told by the speed lost since prev, the tick before. Nor does it hold
+        /// which side a stumble goes over to, 1 for right, or a push that a rider gives.
         /// </summary>
         public static RiderPose Pick(in RiderState prev, in RiderState cur, float t, TrickCatalog tricks,
-            TrackDefinition track)
+            TrackDefinition track, int stumbleSide = 1, RiderShove shove = default)
         {
-            if (cur.CrashTimer > 0f) return Loop(RiderClip.Crash);
+            if (cur.CrashTimer > 0f)
+                return track.Rules == RidingRules.Street ? Fall(cur.CrashTimer) : Loop(RiderClip.Crash);
             if (cur.SpinTimer > 0f) return Loop(RiderClip.SpinOut);
             if (IsPerforming(in cur, tricks) && TryClipOf(tricks[cur.Trick.TrickIndex].Id, out var trick))
                 return new RiderPose(trick, TrickProgress(in prev, in cur, t), 0f, false);
             if (cur.WobbleTimer > 0f) return Loop(RiderClip.Wobble);
+            if (cur.StumbleTimer > 0f)
+                return new RiderPose(stumbleSide > 0 ? RiderClip.StumbleRight : RiderClip.StumbleLeft,
+                    Mathf.Clamp01(1f - cur.StumbleTimer / StreetStumbleSeconds), 0f, false);
+            if (shove.Side != 0)
+                return new RiderPose(shove.Side > 0 ? RiderClip.ShoveRight : RiderClip.ShoveLeft, shove.Time01, 0f, false);
             if (cur.Airborne) return Loop(RiderClip.Air);
+            if (cur.DriftSide != 0) return Loop(cur.DriftSide > 0 ? RiderClip.DriftRight : RiderClip.DriftLeft);
             if (cur.BoostActiveTimer > 0f) return Loop(RiderClip.Boost);
             if (cur.Speed > 0f && prev.Speed - cur.Speed > BrakeDecel * SimConstants.Dt) return Loop(RiderClip.Brake);
 
@@ -60,6 +88,11 @@ namespace Hoverboard.Game.Views
                     Mathf.Clamp01(turn / FullLeanTurn), true);
             return Loop(RiderClip.Ride);
         }
+
+        /// <summary>Off the board and onto the road, then up again for the last of it.</summary>
+        static RiderPose Fall(float left) => left > GetUpSeconds
+            ? new RiderPose(RiderClip.Fall, Mathf.Clamp01(1f - (left - GetUpSeconds) / StreetFallSeconds), 0f, false)
+            : new RiderPose(RiderClip.GetUp, 1f - left / GetUpSeconds, 0f, false);
 
         internal static bool IsPerforming(in RiderState r, TrickCatalog tricks) =>
             r.Trick.Performing && r.Trick.Slot >= 0 && r.Trick.Duration > 0f

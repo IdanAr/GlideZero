@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clean  # noqa: E402
 import manifest  # noqa: E402
 import recolour  # noqa: E402
+import street  # noqa: E402
 
 BASE = "rider-base"
 RIG = "hb_rig"
@@ -55,6 +56,9 @@ def main(root, asset_id):
     if item["kind"] == "rider":
         rig, body = load_base(root, item)
         clean.smooth(body)
+        meshes = [body]
+    elif item.get("rig") == street.RIG:
+        rig, body = street.fit(root, item)
         meshes = [body]
     else:
         meshes, rig = fit(root, item)
@@ -94,8 +98,17 @@ def repaint(path, meshes, changes):
 
 def load_base(root, item):
     """The skeleton and the base body, standing on the ground at the height asked for."""
+    rig, body = load_rigged(root, item)
+    rig.name = rig.data.name = RIG
+    add_board(rig)
+    hang(body, rig)
+    return rig, body
+
+
+def load_rigged(root, item):
+    """A model with the skeleton Meshy gave it, on the ground at its height."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(root / "art/source" / BASE / "rigged.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(root / "art/source" / item["id"] / "rigged.glb"))
     new = [o for o in bpy.data.objects if o not in before]
     rig = next(o for o in new if o.type == "ARMATURE")
     body = next(o for o in new if o.type == "MESH" and o.vertex_groups)
@@ -114,16 +127,17 @@ def load_base(root, item):
         thing.matrix_world = Matrix()
 
     clean.tidy(body)
-    rig.name = rig.data.name = RIG
     body.name = body.data.name = "Body"
+    return rig, body
+
+
+def add_board(rig):
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
     board = rig.data.edit_bones.new("Board")
     # On the ground between the feet, on its own: tricks move it apart from the hips.
     board.head, board.tail = (0, 0, 0), (0, -0.2, 0)
     bpy.ops.object.mode_set(mode="OBJECT")
-    hang(body, rig)
-    return rig, body
 
 
 def fit(root, item):

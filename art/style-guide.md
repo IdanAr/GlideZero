@@ -38,6 +38,7 @@ One page that every model, texture and picture follows. **Approved by the owner 
 | Model | Triangles | Texture |
 |---|---|---|
 | Rider with outfit | 15,000 | 2048 |
+| Street rider with outfit | 30,000 | 2048 |
 | Board | 3,000 | 1024 |
 | Small prop | 2,000 | 512 |
 | Medium prop | 6,000 | 1024 |

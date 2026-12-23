@@ -25,6 +25,7 @@ namespace Hoverboard.Game.Views
             Root = EffectShapes.Show("OwnRiderRing", parent,
                 assets.Own(EffectShapes.Ring("OwnRiderRing", 40, Inside, Outside, Arrow)),
                 assets.Own(ViewMaterials.Unlit("OwnRiderRing", night ? ViewMaterials.Brighten(paint, NightGlow) : paint)));
+            Root.localScale = Vector3.one * rider.Scale;
         }
 
         public void Follow()

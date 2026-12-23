@@ -43,14 +43,16 @@ namespace Hoverboard.Editor
                 Id = entry.id,
                 DisplayName = entry.displayName,
                 MainColor = Colour(entry),
-                Model = Model("Riders", entry.id)
+                Model = Model("Riders", entry.id),
+                Rig = entry.Rig
             }).ToArray();
             var boards = Of("board").Select(entry =>
                 new BoardArt { Id = entry.id, Model = Model("Boards", entry.id) }).ToArray();
             var props = Of("prop").Select(entry => Measure(entry.id, Model("Props", entry.id))).ToArray();
             var clips = Of("clip").Select(entry => new ClipArt
             {
-                Clip = ClipOf(entry.id),
+                Clip = ClipOf(entry.id, entry.Rig),
+                Rig = entry.Rig,
                 Animation = Load<AnimationClip>($"{folder}/Riders/{entry.id}.fbx")
             }).ToArray();
             var sounds = Of("sound").Select(entry =>
@@ -64,7 +66,8 @@ namespace Hoverboard.Editor
                 new FontArt { Id = entry.id, Font = Load<Font>($"{folder}/Fonts/{entry.id}.ttf") }).ToArray();
 
             library.RiderBase = riderBase;
-            library.Outfits = outfits;
+            library.Outfits = outfits.Where(outfit => outfit.Rig != ArtLibrary.StreetRig).ToArray();
+            library.StreetOutfits = outfits.Where(outfit => outfit.Rig == ArtLibrary.StreetRig).ToArray();
             library.Boards = boards;
             library.Props = props;
             library.Clips = clips;
@@ -86,11 +89,11 @@ namespace Hoverboard.Editor
         static bool IsChild(UnityEngine.Object found) =>
             found is GameObject item && item.transform.parent != null;
 
-        static RiderClip ClipOf(string id)
+        static RiderClip ClipOf(string id, string rig)
         {
             foreach (RiderClip clip in Enum.GetValues(typeof(RiderClip)))
-                if (ArtLibrary.ClipId(clip) == id) return clip;
-            throw new InvalidOperationException($"{id} is not the id of a RiderClip.");
+                if (ArtLibrary.ClipId(clip, rig) == id) return clip;
+            throw new InvalidOperationException($"{id} is not the id of a RiderClip for {rig}.");
         }
 
         static Color Colour(ArtManifest.Entry entry)

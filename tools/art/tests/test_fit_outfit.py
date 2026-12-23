@@ -9,7 +9,7 @@ from test_clean import TOOLS, finish, probe, start
 REPO = TOOLS.parents[1]
 RIDERS = "game/Assets/Hoverboard/Art/Riders"
 OUTFITS = [item["id"] for item in json.loads((REPO / "art/manifest.json").read_text())["assets"]
-           if item["kind"] == "outfit"]
+           if item["kind"] == "outfit" and "rig" not in item]
 PIECES = {"Head", "Top", "Legs", "Shoes"}
 
 

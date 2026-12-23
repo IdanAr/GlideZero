@@ -15,12 +15,15 @@ KINDS = {"rider", "outfit", "board", "prop", "texture", "picture", "clip", "soun
 BUDGETS = {
     "rider": (15000, 2048),
     "outfit": (15000, 2048),
+    "street_rig": (30000, 2048),
     "board": (3000, 1024),
     "small": (2000, 512),
     "medium": (6000, 1024),
     "landmark": (20000, 2048),
 }
 SIZES = {"small", "medium", "landmark"}
+# The skeletons an outfit can be on. The first is meant when an entry names none.
+RIGS = ("hb_rig", "street_rig")
 
 # Only these may ship. Meshy's free plan gives CC BY 4.0, which may not be used.
 LICENCES = {"Made for this project", "Meshy paid plan", "SIL OFL 1.1"}
@@ -77,8 +80,11 @@ def _entry_problems(item, root):
         for key in ("displayName", "mainColor"):
             if not item.get(key):
                 yield f"{key} is missing"
+    rig = item.get("rig", RIGS[0])
+    if rig not in RIGS:
+        yield f"rig '{rig}' is not one of {', '.join(RIGS)}"
 
-    budget = BUDGETS.get(item.get("size") if kind == "prop" else kind)
+    budget = BUDGETS.get(item.get("size") if kind == "prop" else rig if kind == "outfit" and rig in BUDGETS else kind)
     if budget is None:
         return
     # A board is flat, so its length is what sets its scale.

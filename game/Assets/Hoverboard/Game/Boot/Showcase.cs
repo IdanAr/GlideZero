@@ -22,6 +22,7 @@ namespace Hoverboard.Game.Boot
     {
         const string Flag = "-showcase";
         const string MenusOnlyFlag = "-menus";
+        const string StreetOnlyFlag = "-street";
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
         const float RoadFrom = 5f;
         const float Settle = ChaseCamera.NameSeconds + 0.3f;
@@ -32,6 +33,14 @@ namespace Hoverboard.Game.Boot
         {
             (RiderClip.LeanLeft, 0f), (RiderClip.LeanRight, 0f), (RiderClip.Boost, 0f), (RiderClip.Crash, 0f),
             (RiderClip.Grab, 0.5f), (RiderClip.Tailwhip, 0.4f), (RiderClip.Superman, 0.5f), (RiderClip.Corkscrew, 0.35f)
+        };
+        static readonly (RiderClip clip, float time)[] StreetMoves =
+        {
+            (RiderClip.Ride, 0f), (RiderClip.Boost, 0f), (RiderClip.Brake, 0f), (RiderClip.Crouch, 1f),
+            (RiderClip.LeanLeft, 0f), (RiderClip.LeanRight, 0f), (RiderClip.DriftLeft, 0f), (RiderClip.DriftRight, 0f),
+            (RiderClip.StumbleLeft, 0.4f), (RiderClip.StumbleRight, 0.4f), (RiderClip.ShoveLeft, 0.4f), (RiderClip.ShoveRight, 0.4f),
+            (RiderClip.Fall, 0.3f), (RiderClip.Fall, 0.62f), (RiderClip.Fall, 1f), (RiderClip.GetUp, 0.5f),
+            (RiderClip.Air, 0f), (RiderClip.Grab, 0.5f), (RiderClip.Superman, 0.5f), (RiderClip.Cheer, 0f)
         };
         const float CloseView = 28f;
         const float PlaceBack = 18f;
@@ -63,7 +72,18 @@ namespace Hoverboard.Game.Boot
             // Pictures of the art, so without the race's markers.
             Camera.main.GetComponent<CameraOverlay>().enabled = false;
             var view = Camera.main.fieldOfView;
-            var tracks = Array.IndexOf(Environment.GetCommandLineArgs(), MenusOnlyFlag) >= 0
+            bool Asked(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
+            if (Asked(StreetOnlyFlag))
+            {
+                Boot.Spectate(Config(TrackLibrary.SkyPark(), 2));
+                // The picture comes up out of black when a race begins.
+                yield return new WaitForSecondsRealtime(Settle);
+                yield return Street(art, Boot.Runner.View(0).gameObject.GetComponent<GeneratedAssets>(), folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            var tracks = Asked(MenusOnlyFlag)
                 ? Array.Empty<TrackDefinition>()
                 : new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() };
             foreach (var track in tracks)
@@ -75,6 +95,7 @@ namespace Hoverboard.Game.Boot
                 Camera.main.fieldOfView = view;
                 yield return Road(art, track, assets, Path.Combine(folder, time));
                 yield return Close(art, track.IsNight, assets, Path.Combine(folder, time));
+                if (!track.IsNight) yield return Street(art, assets, folder);
             }
             yield return Menus(folder);
             Debug.Log("SHOWCASE done");
@@ -454,6 +475,73 @@ namespace Hoverboard.Game.Boot
             cam.LookAt(Stand + new Vector3(0f, 1.5f, 0f));
             yield return Shoot(name + "-props.png");
             ViewMaterials.Destroy(props.gameObject);
+        }
+
+        /// <summary>The street riders from four sides, and in every move: near, and as the race camera sees them.</summary>
+        IEnumerator Street(ArtLibrary art, GeneratedAssets assets, string folder)
+        {
+            const int columns = 4;
+            Boot.Chase.enabled = false;
+            var view = Camera.main.fieldOfView;
+            var cam = Camera.main.transform;
+            for (var i = 0; i < art.StreetOutfits.Count; i++)
+            {
+                var name = Path.Combine(folder, art.StreetOutfits[i].Id);
+                Camera.main.fieldOfView = CloseView;
+                var stand = Holder(Stand);
+                for (var turn = 0; turn < 4; turn++)
+                    StreetRider(art, i, Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
+                        new RiderPose(RiderClip.Ride, 0f, 0f, true));
+                cam.position = Stand + new Vector3(0f, 4.2f, -10.5f);
+                cam.LookAt(Stand + new Vector3(0f, 1.1f, 0f));
+                yield return Shoot(name + ".png");
+                ViewMaterials.Destroy(stand.gameObject);
+
+                for (var page = 0; page * columns < StreetMoves.Length; page++)
+                {
+                    var moves = Holder(Stand);
+                    for (var column = 0; column < columns && page * columns + column < StreetMoves.Length; column++)
+                    {
+                        var (clip, time) = StreetMoves[page * columns + column];
+                        StreetRider(art, i, Child(moves, new Vector3((column - 1.5f) * 2.6f, 0f, 0f), 200f), new RiderPose(clip, time, 1f, false));
+                    }
+                    yield return Shoot($"{name}-moves-{page}.png");
+                    ViewMaterials.Destroy(moves.gameObject);
+                }
+
+                Camera.main.fieldOfView = CameraModes.RaisedChase.FovDeg;
+                var far = Holder(Stand);
+                var road = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                road.transform.SetParent(far, false);
+                road.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                road.transform.localScale = Vector3.one * 80f;
+                road.GetComponent<Renderer>().sharedMaterial = assets.Own(ViewMaterials.Toon("Road", ViewMaterials.Hex("#6B7078")));
+                for (var move = 0; move < StreetMoves.Length; move++)
+                {
+                    var (clip, time) = StreetMoves[move];
+                    var place = Child(far, new Vector3((move % 5 - 2f) * 5.5f, 0f, (1.5f - move / 5) * 5.5f), 0f);
+                    place.localScale = Vector3.one * 2f;
+                    StreetRider(art, i, place, new RiderPose(clip, time, 1f, false));
+                }
+                cam.position = Stand + new Vector3(0f, PlaceUp, -PlaceBack);
+                cam.LookAt(Stand);
+                yield return Shoot(name + "-race.png");
+                ViewMaterials.Destroy(far.gameObject);
+            }
+            Camera.main.fieldOfView = view;
+        }
+
+        /// <summary>Held still in a move, with hair and clothes blown as they are at speed.</summary>
+        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move)
+        {
+            const float step = 1f / 60f;
+            var rider = RiderModel.Create(place, art, outfit, "allround", RidingRules.Street);
+            var at = new Vector3(0f, RiderView.DeckHeight, 0f);
+            for (var left = 45; left >= 0; left--)
+            {
+                rider.transform.localPosition = at + Vector3.back * (left * step * 20f / place.lossyScale.x);
+                rider.Show(in move, step);
+            }
         }
 
         Transform Holder(Vector3 position)

@@ -1,4 +1,4 @@
-"""Makes every move of the rider: tools/art/run.sh clips
+"""Makes every move of the riders: tools/art/run.sh clips [hb_rig|street_rig]
 
 Each move is a few poses with the time between them filled in. A pose says where the hips,
 the board, the feet and the arms are, and the legs are bent to fit. The game itself turns the
@@ -21,6 +21,7 @@ from mathutils import Matrix, Quaternion, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fit_outfit  # noqa: E402
 import manifest  # noqa: E402
+import street  # noqa: E402
 
 FPS = 30
 FORWARD, TOES, UP = Vector((0, -1, 0)), Vector((-1, 0, 0)), Vector((0, 0, 1))
@@ -198,6 +199,87 @@ MOVES = {
 }
 
 
+# --- The street riders: lower and wider than the first ones, with the hits and drifts of the street rules.
+
+S_RIDE = pose(hips=(0, -0.10, 0.62), yaw=18, bend=34, chest_yaw=18, chest_bend=10, look=68, look_bend=-4,
+              left=(0.80, 0.25, -0.55), left_fore=(0.80, 0.45, -0.05),
+              right=(-0.85, -0.05, -0.50), right_fore=(-0.80, 0.35, 0.05),
+              foot_left=(0.42, -0.09, 0, 24), foot_right=(-0.42, -0.09, 0, -6))
+S_CROUCH = pose(S_RIDE, hips=(0, -0.14, 0.44), bend=52, chest_bend=16, look_bend=-8,
+                left=(0.60, 0.40, -0.75), left_fore=(0.70, 0.60, -0.30),
+                right=(-0.85, -0.30, -0.10), right_fore=(-0.90, -0.20, 0.30))
+S_BOOST = pose(S_RIDE, hips=(0.14, -0.10, 0.48), yaw=38, bend=52, chest_yaw=26, chest_bend=12, look=84, look_bend=-14,
+               left=(0.35, 0.55, -0.80), left_fore=(0.90, 0.30, -0.20),
+               right=(-0.90, -0.35, 0.00), right_fore=(-0.95, -0.25, 0.15))
+S_BRAKE = pose(S_RIDE, hips=(-0.14, -0.30, 0.52), yaw=30, bend=30, look=62, board_yaw=48, board_bend=-14,
+               left=(0.75, 0.40, 0.05), left_fore=(0.75, 0.40, 0.40),
+               right=(-0.65, 0.20, -0.20), right_fore=(-0.65, 0.55, 0.20))
+S_LEAN_RIGHT = pose(S_RIDE, hips=(0, 0.20, 0.50), bend=52, chest_bend=18, board_bend=18,
+                    left=(0.80, 0.35, -0.50), left_fore=(0.75, 0.65, -0.35),
+                    right=(-0.75, -0.40, 0.30), right_fore=(-0.80, -0.30, 0.50))
+S_LEAN_LEFT = pose(S_RIDE, hips=(0, -0.46, 0.44), bend=14, chest_bend=14, board_bend=-18,
+                   left=(0.75, 0.60, 0.05), left_fore=(0.65, 0.75, 0.20),
+                   right=(-0.70, -0.45, -0.55), right_fore=(-0.80, -0.50, -0.20))
+# A hand almost on the road, on the side of the turn, and the other arm out for balance.
+DRIFT_RIGHT = pose(S_RIDE, hips=(-0.06, 0.34, 0.28), yaw=20, bend=74, chest_yaw=12, chest_bend=24, look=62, look_bend=-34,
+                   board_bend=26, board_tilt=3,
+                   left=(0.40, 0.40, -0.95), left_fore=(0.30, 0.25, -1.0),
+                   right=(-0.80, -0.40, 0.60), right_fore=(-0.85, -0.25, 0.65))
+DRIFT_LEFT = pose(S_RIDE, hips=(-0.06, -0.62, 0.20), yaw=26, bend=-14, chest_yaw=8, chest_bend=6, look=72, look_bend=0,
+                  board_bend=-26, board_tilt=3,
+                  left=(0.80, 0.55, 0.40), left_fore=(0.75, 0.55, 0.50),
+                  right=(-0.40, -0.45, -0.95), right_fore=(-0.25, -0.35, -1.0))
+STAGGER_RIGHT = pose(S_RIDE, hips=(-0.04, 0.36, 0.60), yaw=6, bend=62, chest_yaw=-12, chest_bend=32, look=30, look_bend=14,
+                     board_bend=24, board_yaw=16, loose=0.5,
+                     left=(0.75, 0.70, -0.35), left_fore=(0.45, 0.95, 0.10),
+                     right=(-0.85, -0.35, 0.65), right_fore=(-0.60, -0.10, 0.95), foot_right=(-0.44, -0.24, 0.20, -6))
+STAGGER_LEFT = pose(S_RIDE, hips=(-0.08, -0.48, 0.58), yaw=26, bend=-28, chest_yaw=22, chest_bend=-12, look=44, look_bend=4,
+                    board_bend=-24, board_yaw=-16, loose=0.5,
+                    left=(0.85, 0.50, 0.55), left_fore=(0.55, 0.85, 0.75),
+                    right=(-0.75, -0.65, -0.30), right_fore=(-0.80, -0.50, 0.35), foot_left=(0.44, 0.06, 0.22, 24))
+# Thrown forward off the feet, down on the shoulder, over once, then flat on the road beside the board.
+THROWN = pose(S_RIDE, hips=(0.25, 0.10, 0.72), yaw=70, bend=62, chest_yaw=6, chest_bend=20, look=80, look_bend=10, loose=1,
+              left=(0.80, -0.30, 0.10), left_fore=(0.90, -0.10, -0.30),
+              right=(0.70, 0.45, 0.10), right_fore=(0.90, 0.25, -0.30),
+              foot_left=(-0.40, -0.25, 0.42, 70), foot_right=(-0.70, 0.15, 0.62, 80), toes_down=50,
+              board=(-0.10, -0.10, 0.02), board_tilt=-16, board_yaw=30)
+LANDED = pose(THROWN, hips=(0.55, 0.12, 0.16), yaw=80, bend=86, chest_yaw=10, chest_bend=6, look=86, look_bend=-16,
+              left=(0.85, -0.45, -0.05), left_fore=(0.95, 0.10, -0.10),
+              right=(0.75, 0.55, -0.05), right_fore=(0.95, 0.10, -0.10),
+              foot_left=(-0.38, -0.12, 0.10, 80), foot_right=(-0.52, 0.34, -0.10, 96), toes_down=70,
+              board=(-0.35, -0.80, -0.10), board_tilt=0, board_bend=-24, board_yaw=48)
+DOWN = pose(LANDED, hips=(0.45, 0.10, -0.08), look_bend=-6)
+PUSH_UP = pose(S_RIDE, hips=(0.10, 0.02, 0.34), yaw=62, bend=58, chest_yaw=8, chest_bend=10, look=80, look_bend=-22, loose=0.6,
+               left=(0.35, -0.25, -0.95), left_fore=(0.30, 0.00, -1.0),
+               right=(0.20, 0.40, -0.95), right_fore=(0.25, 0.10, -1.0),
+               foot_left=(0.28, -0.16, 0, 40), foot_right=(-0.42, 0.02, 0, 40), toes_down=8, board_yaw=16)
+SHOVE_RIGHT = pose(S_RIDE, hips=(0, 0.26, 0.60), yaw=2, bend=30, chest_yaw=-6, chest_bend=14, look=16, look_bend=0, board_bend=14,
+                   left=(0.40, 0.95, 0.05), left_fore=(0.15, 1.0, 0.10),
+                   right=(-0.40, 0.95, 0.05), right_fore=(-0.15, 1.0, 0.10))
+# Heel side: the shoulder and the elbow go into them.
+SHOVE_LEFT = pose(S_RIDE, hips=(0, -0.42, 0.58), yaw=44, bend=-10, chest_yaw=30, chest_bend=4, look=110, look_bend=4, board_bend=-14,
+                  left=(0.25, -0.75, 0.20), left_fore=(0.55, 0.40, 0.55),
+                  right=(-0.45, -0.90, 0.05), right_fore=(-0.10, -0.95, 0.15))
+
+STREET_MOVES = {
+    **MOVES,
+    "ride": (2, breathing(S_RIDE)),
+    "crouch": (1, keys((0, S_RIDE), (1, S_CROUCH))),
+    "boost": (2, breathing(S_BOOST, 0.035)),
+    "brake": (2, breathing(S_BRAKE)),
+    "lean-left": (2, breathing(S_LEAN_LEFT)),
+    "lean-right": (2, breathing(S_LEAN_RIGHT)),
+    "drift-left": (1, breathing(DRIFT_LEFT, 0.012)),
+    "drift-right": (1, breathing(DRIFT_RIGHT, 0.012)),
+    "stumble-left": (0.4, keys((0, S_RIDE), (0.25, STAGGER_LEFT), (0.55, STAGGER_LEFT), (1, S_RIDE))),
+    "stumble-right": (0.4, keys((0, S_RIDE), (0.25, STAGGER_RIGHT), (0.55, STAGGER_RIGHT), (1, S_RIDE))),
+    "fall": (0.6, keys((0, STAGGER_RIGHT), (0.3, THROWN), (0.62, LANDED), (1, DOWN))),
+    "get-up": (0.45, keys((0, DOWN), (0.5, PUSH_UP), (1, S_RIDE))),
+    "shove-left": (0.35, keys((0, S_RIDE), (0.3, SHOVE_LEFT), (0.5, SHOVE_LEFT), (1, S_RIDE))),
+    "shove-right": (0.35, keys((0, S_RIDE), (0.3, SHOVE_RIGHT), (0.5, SHOVE_RIGHT), (1, S_RIDE))),
+}
+
+
 class Body:
     """Turns a pose into where every bone is."""
 
@@ -315,14 +397,23 @@ def turned(rest, goal, knee_way):
     return (frame(goal, knee_way) @ frame(rest, FORWARD).inverted()).to_quaternion()
 
 
-def main(root):
+def first_skeleton(root):
+    rig, skin = fit_outfit.load_base(root, manifest.entry(root, fit_outfit.BASE))
+    bpy.data.objects.remove(skin)
+    return rig
+
+
+# Each skeleton's moves, and what the names of their files begin with.
+RIGS = {fit_outfit.RIG: (first_skeleton, MOVES, "clip"), street.RIG: (street.skeleton, STREET_MOVES, "clip-street")}
+
+
+def main(root, rig_name):
     folder = root / "game/Assets/Hoverboard/Art/Riders"
     folder.mkdir(parents=True, exist_ok=True)
-    item = manifest.entry(root, fit_outfit.BASE)
-    for name, (seconds, at) in MOVES.items():
+    skeleton, moves, start = RIGS[rig_name]
+    for name, (seconds, at) in moves.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        rig, skin = fit_outfit.load_base(root, item)
-        bpy.data.objects.remove(skin)
+        rig = skeleton(root)
         scene = bpy.context.scene
         scene.render.fps = FPS
         body, last = Body(rig), round(seconds * FPS)
@@ -334,12 +425,12 @@ def main(root):
         rig.select_set(True)
         bpy.context.view_layer.objects.active = rig
         bpy.ops.export_scene.fbx(
-            filepath=str(folder / f"clip-{name}.fbx"), use_selection=True, object_types={"ARMATURE"},
+            filepath=str(folder / f"{start}-{name}.fbx"), use_selection=True, object_types={"ARMATURE"},
             apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", add_leaf_bones=False,
             use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_actions=False,
             bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0)
-    print(f"clips: {len(MOVES)} moves")
+    print(f"clips: {len(moves)} moves for {rig_name}")
 
 
 if __name__ == "__main__":
-    main(Path(os.environ["ART_ROOT"]))
+    main(Path(os.environ["ART_ROOT"]), sys.argv[sys.argv.index("--") + 1])

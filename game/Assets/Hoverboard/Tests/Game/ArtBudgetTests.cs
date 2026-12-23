@@ -18,6 +18,7 @@ namespace Hoverboard.Game.Tests
             var library = ArtLibrary.Load();
             if (library.RiderBase != null) yield return (library.RiderBase.name, library.RiderBase);
             foreach (var outfit in library.Outfits) yield return (outfit.Id, outfit.Model);
+            foreach (var outfit in library.StreetOutfits) yield return (outfit.Id, outfit.Model);
             foreach (var board in library.Boards) yield return (board.Id, board.Model);
             foreach (var prop in library.Props) yield return (prop.Id, prop.Model);
         }

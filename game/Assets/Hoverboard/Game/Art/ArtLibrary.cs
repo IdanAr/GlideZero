@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Hoverboard.Simulation;
 using UnityEngine;
 
 namespace Hoverboard.Game.Art
@@ -10,7 +11,9 @@ namespace Hoverboard.Game.Art
     public enum RiderClip
     {
         Ride, Crouch, Boost, Brake, LeanLeft, LeanRight, Air, Grab, Spin, Kickflip, Tailwhip,
-        Backflip, Superman, Corkscrew, DoubleBack, Wobble, SpinOut, Crash, Cheer, MenuIdle
+        Backflip, Superman, Corkscrew, DoubleBack, Wobble, SpinOut, Crash, Cheer, MenuIdle,
+        // The street riders' own. The library holds these as numbers, so new ones go at the end.
+        DriftLeft, DriftRight, StumbleLeft, StumbleRight, Fall, GetUp, ShoveLeft, ShoveRight
     }
 
     [Serializable]
@@ -20,6 +23,8 @@ namespace Hoverboard.Game.Art
         public string DisplayName;
         public Color MainColor;
         public GameObject Model;
+        /// <summary>The skeleton it is on, which says which clips move it.</summary>
+        public string Rig = ArtLibrary.ClassicRig;
     }
 
     [Serializable]
@@ -45,6 +50,7 @@ namespace Hoverboard.Game.Art
     {
         public RiderClip Clip;
         public AnimationClip Animation;
+        public string Rig = ArtLibrary.ClassicRig;
     }
 
     [Serializable]
@@ -75,9 +81,12 @@ namespace Hoverboard.Game.Art
     public sealed class ArtLibrary : ScriptableObject
     {
         internal const string ResourceName = "ArtLibrary";
+        public const string ClassicRig = "hb_rig";
+        public const string StreetRig = "street_rig";
 
         [SerializeField] GameObject _riderBase;
         [SerializeField] OutfitArt[] _outfits = Array.Empty<OutfitArt>();
+        [SerializeField] OutfitArt[] _streetOutfits = Array.Empty<OutfitArt>();
         [SerializeField] BoardArt[] _boards = Array.Empty<BoardArt>();
         [SerializeField] PropArt[] _props = Array.Empty<PropArt>();
         [SerializeField] ClipArt[] _clips = Array.Empty<ClipArt>();
@@ -98,6 +107,13 @@ namespace Hoverboard.Game.Art
         {
             get => _outfits;
             internal set => _outfits = value.ToArray();
+        }
+
+        /// <summary>The riders of tracks with the street rules.</summary>
+        public IReadOnlyList<OutfitArt> StreetOutfits
+        {
+            get => _streetOutfits;
+            internal set => _streetOutfits = value.ToArray();
         }
 
         public IReadOnlyList<BoardArt> Boards
@@ -123,11 +139,12 @@ namespace Hoverboard.Game.Art
         internal IReadOnlyList<FontArt> Fonts { set => _fonts = value.ToArray(); }
 
         /// <summary>Any index is fine: past the last outfit it starts again at the first.</summary>
-        public OutfitArt Outfit(int index)
+        public OutfitArt Outfit(int index, RidingRules rules = RidingRules.Classic)
         {
-            var count = _outfits.Length;
+            var outfits = rules == RidingRules.Street ? _streetOutfits : _outfits;
+            var count = outfits.Length;
             if (count == 0) throw Missing("outfit " + index);
-            var outfit = _outfits[(index % count + count) % count];
+            var outfit = outfits[(index % count + count) % count];
             Found(outfit.Model, outfit.Id);
             return outfit;
         }
@@ -152,11 +169,30 @@ namespace Hoverboard.Game.Art
             throw Missing(id);
         }
 
-        public AnimationClip Clip(RiderClip clip)
+        /// <summary>A move the skeleton has no clip for is the nearest one it has.</summary>
+        public AnimationClip Clip(RiderClip clip, string rig = ClassicRig)
         {
             foreach (var item in _clips)
-                if (item.Clip == clip) return Found(item.Animation, ClipId(clip));
-            throw Missing(ClipId(clip));
+                if (item.Clip == clip && item.Rig == rig) return Found(item.Animation, ClipId(clip, rig));
+            var nearest = Nearest(clip);
+            if (nearest == clip) throw Missing(ClipId(clip, rig));
+            return Clip(nearest, rig);
+        }
+
+        static RiderClip Nearest(RiderClip clip)
+        {
+            switch (clip)
+            {
+                case RiderClip.DriftLeft:
+                case RiderClip.ShoveLeft: return RiderClip.LeanLeft;
+                case RiderClip.DriftRight:
+                case RiderClip.ShoveRight: return RiderClip.LeanRight;
+                case RiderClip.StumbleLeft:
+                case RiderClip.StumbleRight: return RiderClip.Wobble;
+                case RiderClip.Fall: return RiderClip.Crash;
+                case RiderClip.GetUp: return RiderClip.Crouch;
+                default: return clip;
+            }
         }
 
         public AudioClip Sound(string id)
@@ -190,9 +226,12 @@ namespace Hoverboard.Game.Art
         /// LeanLeft is clip-lean-left. The prefix keeps a clip's id apart from the sound's
         /// of the same name, since ids are unique in the manifest.
         /// </summary>
-        public static string ClipId(RiderClip clip)
+        public static string ClipId(RiderClip clip) => ClipId(clip, ClassicRig);
+
+        /// <summary>The street riders' are clip-street-lean-left and so on.</summary>
+        public static string ClipId(RiderClip clip, string rig)
         {
-            var id = new StringBuilder("clip");
+            var id = new StringBuilder(rig == StreetRig ? "clip-street" : "clip");
             foreach (var letter in clip.ToString())
             {
                 if (char.IsUpper(letter)) id.Append('-');

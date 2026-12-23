@@ -29,6 +29,9 @@ namespace Hoverboard.Simulation
 
         public RidingRules Rules { get; }
 
+        /// <summary>How big riders and boards are drawn. TuningSet.Street has the room they take up.</summary>
+        public float RiderScale => Rules == RidingRules.Street ? 2f : 1f;
+
         /// <summary>Gold, silver and bronze times, in that order.</summary>
         public float[] MedalSeconds { get; }
 

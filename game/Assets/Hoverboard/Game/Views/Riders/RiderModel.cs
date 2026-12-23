@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Hoverboard.Game.Art;
+using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -9,18 +10,19 @@ namespace Hoverboard.Game.Views
 {
     /// <summary>
     /// A rider's outfit and board, moved by the clips of the art library. Its place is the
-    /// deck of the board. Moves fade into each other, except a crash, which starts at once.
+    /// deck of the board. Moves fade into each other, except a crash or a fall, which start at once.
     /// </summary>
     [ExecuteAlways]
     public sealed class RiderModel : MonoBehaviour
     {
         const float FadeSeconds = 0.12f;
-        internal const string Rig = "hb_rig";
+        internal const string Rig = ArtLibrary.ClassicRig;
         const string BoardBone = "Board";
         static readonly RiderClip[] Moves = (RiderClip[])Enum.GetValues(typeof(RiderClip));
 
         PlayableGraph _graph;
         AnimationMixerPlayable _mixer;
+        LooseParts _loose;
         readonly AnimationClipPlayable[] _clips = new AnimationClipPlayable[Moves.Length];
         readonly float[] _lengths = new float[Moves.Length];
         readonly float[] _weights = new float[Moves.Length];
@@ -30,19 +32,21 @@ namespace Hoverboard.Game.Views
         /// <summary>The board's model, its deck at the transform. Tricks move it apart from the rider.</summary>
         public Transform Board { get; private set; }
 
-        public static RiderModel Create(Transform pose, ArtLibrary art, int outfit, string boardId)
+        public static RiderModel Create(Transform pose, ArtLibrary art, int outfit, string boardId,
+            RidingRules rules = RidingRules.Classic)
         {
             // All of it is found before anything is made.
             var board = art.Board(boardId);
-            var clips = Array.ConvertAll(Moves, art.Clip);
-            var made = Instantiate(art.Outfit(outfit).Model, pose, false);
+            var worn = art.Outfit(outfit, rules);
+            var clips = Array.ConvertAll(Moves, clip => art.Clip(clip, worn.Rig));
+            var made = Instantiate(worn.Model, pose, false);
             made.name = "Model";
             var model = made.AddComponent<RiderModel>();
-            model.Build(clips, board);
+            model.Build(clips, board, worn.Rig);
             return model;
         }
 
-        void Build(AnimationClip[] clips, GameObject board)
+        void Build(AnimationClip[] clips, GameObject board, string rig)
         {
             // Hung on the bone from where the model has it, whichever way the bone itself points.
             Board = Instantiate(board, transform, false).transform;
@@ -51,9 +55,11 @@ namespace Hoverboard.Game.Views
 
             // A clip's file holds only the skeleton, so that is what its paths start from.
             ViewMaterials.Destroy(GetComponent<Animator>());
-            var animator = transform.Find(Rig).gameObject.AddComponent<Animator>();
+            var animator = transform.Find(rig).gameObject.AddComponent<Animator>();
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            _loose = new LooseParts(transform);
 
             _graph = PlayableGraph.Create("Rider");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
@@ -82,7 +88,7 @@ namespace Hoverboard.Game.Views
             _clock += deltaTime;
             var current = (int)pose.Clip;
             var leaning = pose.Clip == RiderClip.LeanLeft || pose.Clip == RiderClip.LeanRight;
-            var step = !_shown || pose.Clip == RiderClip.Crash ? 1f : deltaTime / FadeSeconds;
+            var step = !_shown || pose.Clip == RiderClip.Crash || pose.Clip == RiderClip.Fall ? 1f : deltaTime / FadeSeconds;
             _shown = true;
 
             var sum = 0f;
@@ -101,11 +107,13 @@ namespace Hoverboard.Game.Views
                 else if (IsLoop((RiderClip)i)) _clips[i].SetTime(_clock % _lengths[i]);
             }
             _graph.Evaluate(0f);
+            _loose.Step(deltaTime);
         }
 
         /// <summary>A move that isn't one is left where it was while it fades out.</summary>
         static bool IsLoop(RiderClip clip) =>
-            clip != RiderClip.Crouch && (clip < RiderClip.Grab || clip > RiderClip.DoubleBack);
+            clip != RiderClip.Crouch && (clip < RiderClip.Grab || clip > RiderClip.DoubleBack)
+            && clip < RiderClip.StumbleLeft;
 
         void OnDestroy()
         {

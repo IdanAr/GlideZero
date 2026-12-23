@@ -92,6 +92,9 @@ namespace Hoverboard.Game.Views
                 if (e.Rider < 0 || e.Rider >= _views.Length) continue;
                 switch (e.Type)
                 {
+                    case SimEventType.Shoved:
+                        if (e.Other >= 0 && e.Other < _views.Length) _views[e.Other].ShoveAt(_views[e.Rider]);
+                        break;
                     case SimEventType.BoostStarted:
                         Pulse(e.Rider, BoostPulse);
                         break;

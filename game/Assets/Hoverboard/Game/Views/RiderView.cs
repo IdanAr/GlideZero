@@ -39,6 +39,7 @@ namespace Hoverboard.Game.Views
         const float GrabTiltDeg = 30f;
         const float BigGrabTiltDeg = 45f;
         const float BlinkRate = 10f;
+        const float ShoveSeconds = 0.35f;
 
         TrackDefinition _track;
         TrickCatalog _tricks;
@@ -50,6 +51,10 @@ namespace Hoverboard.Game.Views
         ShieldBubble _shield;
         BoostFlame _flame;
         bool _placed;
+        float _scale = 1f;
+        int _stumbleSide;
+        int _shoveSide;
+        float _shoveLeft;
 
         public int Index { get; private set; }
 
@@ -62,6 +67,15 @@ namespace Hoverboard.Game.Views
         internal Transform Pose => _pose;
 
         internal RiderModel Model => _model;
+
+        /// <summary>What the body was last drawn doing.</summary>
+        internal RiderPose Showing { get; private set; }
+
+        /// <summary>How many times its made size the rider is drawn at.</summary>
+        internal float Scale => _scale;
+
+        /// <summary>From the road up to the root, which grows with the rider.</summary>
+        internal float RootHeight => RideHeight * _scale;
 
         /// <summary>The glow under the board and the trail behind it, both only at night.</summary>
         internal Transform Strip => _strip;
@@ -101,19 +115,21 @@ namespace Hoverboard.Game.Views
         {
             if (_pose != null) throw new System.InvalidOperationException("A rider view is initialised once.");
             _track = track;
+            _scale = track.RiderScale;
+            transform.localScale = Vector3.one * _scale;
             _tricks = tricks ?? TrickCatalog.Default;
             Index = index;
             name = $"Rider {index} ({entry.Name})";
 
             var assets = gameObject.AddComponent<GeneratedAssets>();
             var art = ArtLibrary.Load();
-            BodyColor = art.Outfit(entry.Outfit).MainColor;
+            BodyColor = art.Outfit(entry.Outfit, track.Rules).MainColor;
             BoardColor = BoardColorOf(entry.Board);
 
             _pose = new GameObject("Pose").transform;
             _pose.SetParent(transform, false);
 
-            _model = RiderModel.Create(_pose, art, entry.Outfit, entry.Board?.Id);
+            _model = RiderModel.Create(_pose, art, entry.Outfit, entry.Board?.Id, track.Rules);
             _model.transform.localPosition = new Vector3(0f, DeckHeight - RideHeight, 0f);
             if (night) _model.Glow(ModelNightGlow, assets);
 
@@ -133,8 +149,9 @@ namespace Hoverboard.Game.Views
             exhaustObject.transform.localPosition = new Vector3(0f, -0.3f, -0.95f);
             _exhaust = exhaustObject.AddComponent<TrailRenderer>();
             _exhaust.time = ExhaustSeconds;
-            _exhaust.startWidth = ExhaustWidth;
-            _exhaust.endWidth = 0.05f;
+            // A trail is as wide as it says, whatever the size of what draws it.
+            _exhaust.startWidth = ExhaustWidth * _scale;
+            _exhaust.endWidth = 0.05f * _scale;
             _exhaust.minVertexDistance = 0.2f;
             _exhaust.shadowCastingMode = ShadowCastingMode.Off;
             _exhaust.receiveShadows = false;
@@ -165,7 +182,7 @@ namespace Hoverboard.Game.Views
             trailObject.transform.localPosition = new Vector3(0f, -0.4f, 0f);
             _trail = trailObject.AddComponent<TrailRenderer>();
             _trail.time = TrailSeconds;
-            _trail.startWidth = 0.45f;
+            _trail.startWidth = 0.45f * _scale;
             _trail.endWidth = 0f;
             _trail.minVertexDistance = 0.25f;
             _trail.shadowCastingMode = ShadowCastingMode.Off;
@@ -178,7 +195,7 @@ namespace Hoverboard.Game.Views
             lightObject.transform.localPosition = new Vector3(0f, 1.2f, 0f);
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
-            light.range = LightRange;
+            light.range = LightRange * _scale;
             light.intensity = LightIntensity;
             light.color = Color.Lerp(BoardColor, Color.white, 0.5f);
             light.shadows = LightShadows.None;
@@ -196,7 +213,7 @@ namespace Hoverboard.Game.Views
             var s = Mathf.Lerp(prev.S, cur.S, t);
             var lateral = Mathf.Lerp(prev.Lateral, cur.Lateral, t);
             var height = Mathf.Lerp(prev.Height, cur.Height, t);
-            var heading = Mathf.Lerp(prev.Heading, cur.Heading, t);
+            var heading = Mathf.Lerp(prev.NoseHeading, cur.NoseHeading, t);
 
             var frame = _track.SampleRider(cur.PathId, s);
             var forward = SimToUnity.ToUnity(frame.Forward);
@@ -204,7 +221,7 @@ namespace Hoverboard.Game.Views
             var up = SimToUnity.ToUnity(frame.Up);
             TrackForward = forward;
 
-            var position = SimToUnity.ToUnity(frame.Position) + right * lateral + up * (height + RideHeight);
+            var position = SimToUnity.ToUnity(frame.Position) + right * lateral + up * (height + RootHeight);
             // The board's own heading against the road. Rolling backwards it still points the
             // way it did, so it doesn't snap round as the speed crosses zero.
             var facing = forward * Mathf.Cos(heading) + right * Mathf.Sin(heading);
@@ -227,12 +244,27 @@ namespace Hoverboard.Game.Views
             _pose.localRotation = turn;
             var middle = new Vector3(0f, MiddleHeight, 0f);
             _pose.localPosition = tumbling ? middle - turn * middle : Vector3.zero;
-            var move = RiderPoseMath.Pick(in prev, in cur, t, _tricks, _track);
-            _model.Show(in move, deltaTime);
+            if (cur.StumbleTimer <= 0f) _stumbleSide = 0;
+            else if (_stumbleSide == 0) _stumbleSide = StumbleSide(in cur);
+            var shove = _shoveLeft > 0f ? new RiderShove(_shoveSide, 1f - _shoveLeft / ShoveSeconds) : default;
+            _shoveLeft -= deltaTime;
+            Showing = RiderPoseMath.Pick(in prev, in cur, t, _tricks, _track, _stumbleSide, shove);
+            _model.Show(Showing, deltaTime);
             var visible = cur.RespawnTimer <= 0f || ((int)(cur.RespawnTimer * BlinkRate) & 1) == 0;
             if (_pose.gameObject.activeSelf != visible) _pose.gameObject.SetActive(visible);
             _shield.Show(cur.ShieldUp, deltaTime);
             _flame.Show(_exhaust.emitting, deltaTime);
+        }
+
+        /// <summary>Over to the side the rider was shoved to, or else towards the wall that was hit.</summary>
+        static int StumbleSide(in RiderState r) =>
+            (r.ShovedTimer > 0f && r.LateralVelocity != 0f ? r.LateralVelocity : r.Lateral) < 0f ? -1 : 1;
+
+        /// <summary>Throws the arms at another rider, for a moment.</summary>
+        internal void ShoveAt(RiderView other)
+        {
+            _shoveSide = Vector3.Dot(other.RoadPoint - RoadPoint, RoadFacing * Vector3.right) < 0f ? -1 : 1;
+            _shoveLeft = ShoveSeconds;
         }
 
         /// <summary>Metres up per metre. Past the lip the road is flat again, not a cliff.</summary>
@@ -245,6 +277,13 @@ namespace Hoverboard.Game.Views
         /// <summary>Tumbling turns go around the middle of the body, and others around the feet.</summary>
         Quaternion PoseRotation(in RiderState prev, in RiderState cur, float t, out bool tumbling)
         {
+            // The street riders' fall is a clip that has the whole of it.
+            if (cur.CrashTimer > 0f && _track.Rules == RidingRules.Street)
+            {
+                tumbling = false;
+                return Quaternion.identity;
+            }
+
             tumbling = cur.CrashTimer > 0f;
             if (tumbling)
                 return Quaternion.AngleAxis(cur.CrashTimer * TumbleDegPerSecond, Vector3.right)

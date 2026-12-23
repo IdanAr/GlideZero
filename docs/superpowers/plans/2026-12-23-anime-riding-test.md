@@ -229,11 +229,11 @@ NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obst
 - New clips `DriftLeft`, `DriftRight`, `StumbleLeft`, `StumbleRight`, `Fall`, `GetUp`, `ShoveLeft`, `ShoveRight`; on old rigs they fall back to the nearest old clip.
 - `LooseParts.Step(float dt)`: each loose bone is a damped spring that lags behind its parent, never bends more than 45°, and doesn't move while paused.
 
-- [ ] **Step 1:** Make sure the art tests run. Pillow is missing on this Mac: ask the owner before installing it.
-- [ ] **Step 2:** Make the two models from the approved pictures, one at a time, and save the raw files at once. Rig one and fit both to it. Stop and ask if the test would pass 400 credits.
-- [ ] **Step 3:** Write failing tests: `loose_parts` weights add to 1 and touch only hair, jacket hem and trouser legs; the model is 6.5-7.5 heads tall; every clip exists for `street_rig`; `Pick` returns the drift, stumble and fall clips from the state; the board shows `NoseHeading`; a spring settles within 1 s and stays finite after a 5 s frame.
-- [ ] **Step 4:** Implement, make the clips, run `tools/test.sh art` and `tools/test.sh all` (PASS).
-- [ ] **Step 5:** Render both riders with `-showcase`, close up and from camera B, in every new clip. Open every picture: no holes, no stretched shoulders, no cloth through legs, a hand near the road in a drift. Commit `feat(art): the street rider`.
+- [x] **Step 1:** Make sure the art tests run. Pillow is missing on this Mac: ask the owner before installing it.
+- [x] **Step 2:** Make the two models from the approved pictures, one at a time, and save the raw files at once. Rig one and fit both to it. Stop and ask if the test would pass 400 credits.
+- [x] **Step 3:** Write failing tests: `loose_parts` weights add to 1 and touch only hair, jacket hem and trouser legs; the model is 6.5-7.5 heads tall; every clip exists for `street_rig`; `Pick` returns the drift, stumble and fall clips from the state; the board shows `NoseHeading`; a spring settles within 1 s and stays finite after a 5 s frame.
+- [x] **Step 4:** Implement, make the clips, run `tools/test.sh art` and `tools/test.sh all` (PASS).
+- [x] **Step 5:** Render both riders with `-showcase`, close up and from camera B, in every new clip. Open every picture: no holes, no stretched shoulders, no cloth through legs, a hand near the road in a drift. Commit `feat(art): the street rider`.
 
 ---
 

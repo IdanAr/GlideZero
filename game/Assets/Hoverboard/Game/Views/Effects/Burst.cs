@@ -89,7 +89,7 @@ namespace Hoverboard.Game.Views
         readonly Material _material;
         readonly bool _night;
         Style _style;
-        Transform _followed;
+        RiderView _followed;
         float _age;
 
         public bool Live { get; private set; }
@@ -114,7 +114,7 @@ namespace Hoverboard.Game.Views
         public void Play(BurstKind kind, RiderView rider, Vector3 at, Vector3 up)
         {
             _style = Styles[(int)kind];
-            _followed = _style.Follows ? rider.transform : null;
+            _followed = _style.Follows ? rider : null;
             _age = 0f;
             Live = true;
             _root.SetPositionAndRotation(at, Quaternion.FromToRotation(Vector3.up, up));
@@ -141,7 +141,8 @@ namespace Hoverboard.Game.Views
                 _root.gameObject.SetActive(false);
                 return;
             }
-            if (_followed != null) _root.position = _followed.position - _followed.up * RiderView.RideHeight;
+            if (_followed != null) 
+                _root.position = _followed.transform.position - _followed.transform.up * _followed.RootHeight;
             _material.SetFloat(AgeId, _age / _style.Seconds);
         }
 
