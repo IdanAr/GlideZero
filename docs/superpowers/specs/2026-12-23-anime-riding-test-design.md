@@ -1,7 +1,7 @@
 # Anime riding test: design
 
 Date: 2026-12-23
-Status: awaiting the owner's approval
+Status: approved by the owner on 2026-12-23
 
 **(user)** marks what the owner decided. **(proposal)** marks what Claude suggested and the owner has seen without
 objecting. Everything else is Claude's call. This document changes the look, steering, hits, obstacles and
