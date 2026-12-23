@@ -38,7 +38,6 @@ finish_mac_app() {
 # Renames the program and signs the app, in the staging folder.
 sign_staged_app() {
   local copy="$1" program
-  find "$copy" -depth -name '* [0-9]*' -exec rm -rf {} +
   program="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$copy/Contents/Info.plist")" || return 1
   if [[ "$program" != "Hoverboard" ]]; then
     mv "$copy/Contents/MacOS/$program" "$copy/Contents/MacOS/Hoverboard" || return 1
@@ -99,6 +98,12 @@ build() {
 
 mac() { build BuildMac mac builds/mac/Hoverboard.app; }
 win() { build BuildWindows win builds/win/Hoverboard.exe; }
+
+if ! copies="$("$root/tools/check-duplicates.sh")"; then
+  echo "iCloud made duplicate files; remove them first" >&2
+  echo "$copies" >&2
+  exit 1
+fi
 
 case "${1:-}" in
   mac) mac ;;

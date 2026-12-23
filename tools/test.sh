@@ -67,6 +67,12 @@ run() {
   fi
 }
 
+if ! copies="$("$root/tools/check-duplicates.sh")"; then
+  echo "iCloud made duplicate files; remove them first" >&2
+  echo "$copies" >&2
+  exit 1
+fi
+
 case "${1:-}" in
   editmode) shift; run EditMode "$@" ;;
   playmode) shift; run PlayMode "$@" ;;

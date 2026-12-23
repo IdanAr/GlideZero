@@ -18,5 +18,6 @@
 *.unity text eol=lf
 *.prefab text eol=lf
 *.asset text eol=lf
+**/LightingData.asset -text
 *.mat text eol=lf
 *.meta text eol=lf
