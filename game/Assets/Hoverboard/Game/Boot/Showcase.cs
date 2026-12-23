@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Persistence;
 using Hoverboard.Game.UI;
@@ -162,7 +163,8 @@ namespace Hoverboard.Game.Boot
             var medals = new MedalStore(records);
             medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
             var flow = new GameFlow();
-            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase);
+            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
+                new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
             foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })
             {
                 var target = new RenderTexture(width, height, 24);

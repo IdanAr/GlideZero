@@ -1,5 +1,6 @@
 using System;
 using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Boot;
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Persistence;
@@ -62,7 +63,7 @@ namespace Hoverboard.Game.UI
         }
 
         internal static ScreenHost Create(Transform parent, GameFlow flow, MedalStore medals, Light sun,
-            RaceRunner runner, ChaseCamera chase)
+            RaceRunner runner, ChaseCamera chase, SoundSettings sound)
         {
             var holder = new GameObject("Screens");
             holder.SetActive(false);
@@ -75,20 +76,21 @@ namespace Hoverboard.Game.UI
             host._input = holder.AddComponent<InputSystemUIInputModule>();
             host.BindInput();
             holder.SetActive(true);
-            host.Build(document.rootVisualElement, flow, medals, sun, runner, chase);
+            host.Build(document.rootVisualElement, flow, medals, sun, runner, chase, sound);
             return host;
         }
 
-        void Build(VisualElement root, GameFlow flow, MedalStore medals, Light sun, RaceRunner runner, ChaseCamera chase)
+        void Build(VisualElement root, GameFlow flow, MedalStore medals, Light sun, RaceRunner runner, ChaseCamera chase,
+            SoundSettings sound)
         {
             var art = ArtLibrary.Load();
             Root = root;
             Root.AddToClassList("root");
-            Menu = new MainMenu(TrackLibrary.All, medals, art);
+            Menu = new MainMenu(TrackLibrary.All, medals, art, sound);
             _preview = RiderPreview.Create(transform, art, flow.Tricks, sun);
             Loadout = new Loadout(flow, art, _preview);
             Hud = RaceHud.Create(transform, runner, chase, medals);
-            Pause = new Pause();
+            Pause = new Pause(sound);
             Results = new Results(_preview);
             foreach (var screen in new[] { Menu.Root, Loadout.Root, Hud.Root, Pause.Root, Results.Root }) Root.Add(screen);
             Root.RegisterCallback<NavigationCancelEvent>(_ =>

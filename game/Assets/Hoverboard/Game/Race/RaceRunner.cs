@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Hoverboard.Game.Inputs;
 using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
@@ -29,6 +30,9 @@ namespace Hoverboard.Game.Race
 
         /// <summary>Raised once per race, on the first frame it has a result.</summary>
         public event Action<RaceResult> RaceFinished;
+
+        /// <summary>Raised after each tick with its events: read them then, the next tick overwrites them.</summary>
+        public event Action<IReadOnlyList<SimEvent>> Ticked;
 
         /// <summary>
         /// How far the frame is between the last tick and the next, as drawn. Once the race is
@@ -149,6 +153,7 @@ namespace Hoverboard.Game.Race
 
             // A live view that the next step overwrites: read it now.
             _effects.OnEvents(Sim.EventsThisTick);
+            Ticked?.Invoke(Sim.EventsThisTick);
             UpdateBoxes();
         }
 

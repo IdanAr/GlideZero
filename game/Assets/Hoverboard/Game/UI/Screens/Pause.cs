@@ -1,4 +1,5 @@
 using System;
+using Hoverboard.Game.Audio;
 using UnityEngine.UIElements;
 
 namespace Hoverboard.Game.UI
@@ -14,7 +15,9 @@ namespace Hoverboard.Game.UI
         internal Button ResumeButton { get; }
         internal Button MenuButton { get; }
 
-        public Pause()
+        internal VolumeControls Volume { get; }
+
+        public Pause(SoundSettings sound)
         {
             Root = new VisualElement { name = "Pause" };
             Root.AddToClassList("screen");
@@ -24,6 +27,7 @@ namespace Hoverboard.Game.UI
             ResumeButton = ScreenParts.Button(panel, "Resume", () => ResumePressed?.Invoke(), "choice", "pause-go");
             ScreenParts.Button(panel, "Restart", () => RestartPressed?.Invoke(), "choice");
             MenuButton = ScreenParts.Button(panel, "Main menu", () => MenuPressed?.Invoke(), "choice");
+            Volume = new VolumeControls(panel, sound);
         }
     }
 }

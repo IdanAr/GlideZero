@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Diagnostics;
 using Hoverboard.Game.Persistence;
@@ -95,7 +96,8 @@ namespace Hoverboard.Game.Boot
             // With the race display, whose drawing is part of a frame. No file is there, and none is made.
             var screens = ScreenHost.Create(transform, new GameFlow(),
                 new MedalStore(Path.Combine(Application.temporaryCachePath, "smoke-medals.json")),
-                FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase);
+                FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
+                new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
             foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
             {
                 var config = Config(track);

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Inputs;
 using Hoverboard.Game.Persistence;
@@ -47,9 +49,10 @@ namespace Hoverboard.Game.Boot
         public RaceRunner Runner => _runner;
         internal ChaseCamera Chase => _chase;
         internal ScreenHost Screens { get; private set; }
+        internal GameSounds Sounds { get; private set; }
 
         /// <summary>
-        /// Where records are kept. Set it before the object is first active to keep a
+        /// Where records are kept, and the sound settings beside them. Set it before the object is first active to keep a
         /// test away from the player's own file.
         /// </summary>
         public string MedalPath
@@ -91,7 +94,10 @@ namespace Hoverboard.Game.Boot
             Flow = new GameFlow(medals);
             _seed = unchecked((uint)Environment.TickCount);
 
-            Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase);
+            var sound = new SoundSettings(Path.Combine(Path.GetDirectoryName(MedalPath), "sound.json"));
+            Sounds = GameSounds.Create(transform, _runner, sound, ArtLibrary.Load());
+            _runner.Ticked += events => Sounds.OnEvents(events, LocalRider);
+            Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase, sound);
             Screens.Menu.StartPressed += () => _pending = StartFromMenu;
             Screens.Menu.QuitPressed += Application.Quit;
             Screens.Loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
@@ -141,6 +147,8 @@ namespace Hoverboard.Game.Boot
                 _screen = Flow.Current;
                 Screens.Show(_screen);
             }
+            // The menu plays the music of the track picked there.
+            Sounds.Show(_screen, (_screen == GameScreen.MainMenu ? Screens.Menu.Track : Flow.Track).Id);
             _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
         }
 

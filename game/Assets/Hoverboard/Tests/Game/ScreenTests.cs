@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Boot;
 using Hoverboard.Game.Persistence;
 using Hoverboard.Game.UI;
@@ -30,7 +31,7 @@ namespace Hoverboard.Game.Tests
         public void TrackCard_ShowsTheRecord_AfterRefresh()
         {
             var medals = new MedalStore(_path);
-            var menu = new MainMenu(TrackLibrary.All, medals, ArtLibrary.Load());
+            var menu = new MainMenu(TrackLibrary.All, medals, ArtLibrary.Load(), new SoundSettings(_path + ".sound"));
             var card = menu.TrackButton(1);
             CollectionAssert.Contains(Texts(card), TrackLibrary.All[1].DisplayName);
             CollectionAssert.Contains(Texts(card), "No medal yet");

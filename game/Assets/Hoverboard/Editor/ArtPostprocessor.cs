@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Hoverboard.Editor
 {
     /// <summary>
-    /// Imports the models that tools/art makes: at their own size, in the toon material with
+    /// Imports the models, pictures and sounds that tools/art makes. Models come in: at their own size, in the toon material with
     /// the PNG of the same name, and ready for the outline.
     /// </summary>
     sealed class ArtPostprocessor : AssetPostprocessor
@@ -64,6 +64,19 @@ namespace Hoverboard.Editor
             // Repeated over the ground, and seen at a slant.
             importer.wrapMode = TextureWrapMode.Repeat;
             importer.anisoLevel = 8;
+        }
+
+        void OnPreprocessAudio()
+        {
+            if (!IsArt) return;
+            var importer = (AudioImporter)assetImporter;
+            var settings = importer.defaultSampleSettings;
+            // A minute of music would take 5 MB as it is. The effects are short, and must start at once.
+            var music = Path.GetFileName(assetPath).StartsWith("music-");
+            settings.loadType = music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = music ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM;
+            settings.quality = 0.6f;
+            importer.defaultSampleSettings = settings;
         }
 
         void OnPostprocessModel(GameObject model)

@@ -1776,6 +1776,286 @@
       "files": [
         "game/Assets/Hoverboard/Art/Pictures/backdrop-neon.png"
       ]
+    },
+    {
+      "id": "sound-count",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: count",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-count.wav"
+      ]
+    },
+    {
+      "id": "sound-go",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: go",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-go.wav"
+      ]
+    },
+    {
+      "id": "sound-jump",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: jump",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-jump.wav"
+      ]
+    },
+    {
+      "id": "sound-land",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: land",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-land.wav"
+      ]
+    },
+    {
+      "id": "sound-crash",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: crash",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-crash.wav"
+      ]
+    },
+    {
+      "id": "sound-wall",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: wall",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-wall.wav"
+      ]
+    },
+    {
+      "id": "sound-splash",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: splash",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-splash.wav"
+      ]
+    },
+    {
+      "id": "sound-respawn",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: respawn",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-respawn.wav"
+      ]
+    },
+    {
+      "id": "sound-boost",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: boost",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-boost.wav"
+      ]
+    },
+    {
+      "id": "sound-pickup",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: pickup",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-pickup.wav"
+      ]
+    },
+    {
+      "id": "sound-use",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: use",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-use.wav"
+      ]
+    },
+    {
+      "id": "sound-shockwave",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: shockwave",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-shockwave.wav"
+      ]
+    },
+    {
+      "id": "sound-shield",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: shield",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-shield.wav"
+      ]
+    },
+    {
+      "id": "sound-wobble",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: wobble",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-wobble.wav"
+      ]
+    },
+    {
+      "id": "sound-spin",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: spin",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-spin.wav"
+      ]
+    },
+    {
+      "id": "sound-lap",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: lap",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-lap.wav"
+      ]
+    },
+    {
+      "id": "sound-finish",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: finish",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-finish.wav"
+      ]
+    },
+    {
+      "id": "sound-hum",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Two second loop of the board's motor",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-hum.wav"
+      ]
+    },
+    {
+      "id": "music-skypark",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "60 s loop, 128 beats a minute in C: a sunny fairground bounce, tune written for this project",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/music-skypark.wav"
+      ]
+    },
+    {
+      "id": "music-neon",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "60 s loop, 112 beats a minute in A minor: a night drive on synths, tune written for this project",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/music-neon.wav"
+      ]
     }
   ]
 }

@@ -400,3 +400,18 @@
 .attack-medal { font-size: 48px; -unity-text-align: middle-center; margin-top: 12px; }
 .attack-note { font-size: 32px; -unity-text-align: middle-center; color: var(--violet); }
 .wide { width: 300px; }
+
+/* Volume */
+.volume { flex-direction: row; align-items: center; height: 64px; }
+.volume-name { flex-grow: 1; font-size: 32px; }
+.volume-value { width: 104px; font-size: 32px; -unity-text-align: middle-center; }
+.volume-step {
+    -unity-font: var(--heading);
+    -unity-font-definition: var(--heading);
+    font-size: 29px;
+    width: 72px;
+    height: 60px;
+    border-radius: 18px;
+    padding: 0;
+}
+.menu-sound { position: absolute; top: 48px; right: 72px; width: 468px; height: 176px; padding: 14px 28px; }

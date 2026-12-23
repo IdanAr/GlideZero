@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Hoverboard.Game.Art;
+using Hoverboard.Game.Audio;
 using Hoverboard.Game.Persistence;
 using Hoverboard.Simulation;
 using UnityEngine.UIElements;
@@ -40,11 +41,12 @@ namespace Hoverboard.Game.UI
 
         internal VisualElement Root { get; }
         internal Button StartButton { get; }
+        internal VolumeControls Volume { get; }
 
         internal static string CardPicture(TrackDefinition track) => "picture-" + track.Id;
         internal static string Backdrop(TrackDefinition track) => "backdrop-" + track.Id;
 
-        public MainMenu(IReadOnlyList<TrackDefinition> tracks, MedalStore medals, ArtLibrary art)
+        public MainMenu(IReadOnlyList<TrackDefinition> tracks, MedalStore medals, ArtLibrary art, SoundSettings sound)
         {
             _tracks = tracks;
             _medals = medals;
@@ -56,6 +58,7 @@ namespace Hoverboard.Game.UI
             var title = ScreenParts.Box(page, "title");
             ScreenParts.Text(title, "HOVERBOARD", "title-name");
             ScreenParts.Text(title, "codename", "title-tag");
+            Volume = new VolumeControls(ScreenParts.Box(page, "panel", "menu-sound"), sound);
 
             var middle = ScreenParts.Box(page, "menu-middle");
             var cards = ScreenParts.Box(middle, "cards");

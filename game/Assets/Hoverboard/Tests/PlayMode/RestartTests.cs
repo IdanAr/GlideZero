@@ -32,9 +32,10 @@ namespace Hoverboard.Game.PlayTests
             Directory.Delete(_directory, true);
         }
 
-        static (int meshes, int materials, int textures, int objects) Count() =>
+        static (int meshes, int materials, int textures, int objects, int sounds) Count() =>
             (Resources.FindObjectsOfTypeAll<Mesh>().Length, Resources.FindObjectsOfTypeAll<Material>().Length,
-                Resources.FindObjectsOfTypeAll<Texture>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length);
+                Resources.FindObjectsOfTypeAll<Texture>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length,
+                Resources.FindObjectsOfTypeAll<AudioSource>().Length + Resources.FindObjectsOfTypeAll<AudioClip>().Length);
 
         [UnityTest]
         public IEnumerator TenRestarts_LeaveNothingBehind([Values(false, true)] bool night)
@@ -49,7 +50,7 @@ namespace Hoverboard.Game.PlayTests
             boot.Flow.ChooseRace(night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark(), RaceMode.Solo,
                 BotDifficulty.Normal);
             boot.ConfirmLoadout();
-            var second = default((int, int, int, int));
+            var second = default((int, int, int, int, int));
             for (var restart = 1; restart <= 10; restart++)
             {
                 yield return null;
@@ -66,6 +67,8 @@ namespace Hoverboard.Game.PlayTests
                 if (restart == 2) second = Count();
             }
             Assert.AreEqual(second, Count());
+            Assert.AreEqual(1, _game.GetComponentsInChildren<AudioListener>().Length);
+            Assert.Greater(_game.GetComponentsInChildren<AudioSource>().Length, 2);
         }
     }
 }

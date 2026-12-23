@@ -266,6 +266,28 @@ namespace Hoverboard.Game.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator Volume_ChangesFromPause_AndShowsInTheMenu()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            _boot.TogglePause();
+            yield return Frames(3);
+            var settings = _boot.Sounds.Settings;
+            Submit(_boot.Screens.Pause.Volume.MusicUp);
+            Submit(_boot.Screens.Pause.Volume.EffectsDown);
+            Assert.AreEqual(0.6f, settings.Music, 1e-4f);
+            Assert.AreEqual(0.7f, settings.Effects, 1e-4f);
+            Assert.AreEqual("60%", _boot.Screens.Pause.Volume.MusicText);
+            Assert.AreEqual("60%", _boot.Screens.Menu.Volume.MusicText);
+
+            // It stops at the ends, with a button still selected.
+            for (var i = 0; i < 12; i++) Submit(_boot.Screens.Pause.Volume.MusicUp);
+            yield return Frames(2);
+            Assert.AreEqual(1f, settings.Music);
+            Assert.IsNotNull(_boot.Screens.Focused);
+        }
+
+        [UnityTest]
         public IEnumerator Pause_OpensAndClosesWithOnePress([Values(false, true)] bool controller)
         {
             Race(RaceMode.Solo);
