@@ -62,7 +62,8 @@
 - [x] **Step 2:** Draw the orange rider, front and back, in an A-pose on a plain background, legs apart, hair and clothes clear of the arms. Redraw the same rider in blue with other hair and another jacket cut, so the two differ in outline as well as colour.
 - [x] **Step 3:** Open each picture. Reject any with fewer than 6.5 heads, a childish face, hidden hands or feet, letters, or front and back that don't match.
 - [x] **Step 4:** Make the sheet `art/concepts/street-rider.png`, record every picture in the manifest, run `tools/art/run.sh check` (expected: `0 problems`) and commit `art: the anime rider, for approval`.
-- [ ] **Step 5:** Send the owner the sheet, the credits used and an honest list of flaws. **Stop until the owner approves.**
+- [x] **Step 5:** Send the owner the sheet, the credits used and an honest list of flaws. **Stop until the owner approves.**
+- [ ] **Step 6:** The owner likes the characters and wants riders bigger on screen in the race. Real screenshots of two closer cameras are in `art/concepts/rider-size.png`: 1.75 times (11 m back, 12 m up, looking 2 m ahead) and 2.4 times (8.5 m back, 8.5 m up, 2 m ahead). Both show at least 40 m of road ahead. Use the one the owner picks as camera B on Back Alleys, and keep its boost pull-back in proportion.
 
 ---
 
