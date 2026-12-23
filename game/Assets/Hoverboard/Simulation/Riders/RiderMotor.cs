@@ -40,10 +40,21 @@ namespace Hoverboard.Simulation
                     ? RiderInput.Neutral
                     : input.Sanitized();
                 var curvature = track.SampleRider(r.PathId, r.S).Curvature;
+                var drift = MotorEvents.None;
+                if (t.KickDrift)
+                {
+                    drift = SlideRules.Drift(ref r, in control, t, dt);
+                    // The tap that kicks doesn't also brake.
+                    if (r.DriftSide != 0 && r.BrakeHeld <= t.KickSeconds) control.Brake = 0f;
+                }
 
                 UpdateSpeed(ref r, in control, in tune, t, dt);
                 UpdateHeading(ref r, in control, in tune, t, curvature, dt);
-                events = ApplyEdges(ref r, t, track, dt);
+                if (r.DriftSide != 0)
+                    drift |= SlideRules.Charge(ref r, curvature, track, t, dt);
+                events = ApplyEdges(ref r, t, track, dt) | drift;
+                if (r.DriftSide != 0 && (events & (MotorEvents.WallHit | MotorEvents.FellOff)) != 0)
+                    events |= SlideRules.EndDrift(ref r, t, paid: false);
                 if ((events & MotorEvents.FellOff) == 0)
                     events |= Advance(ref r, t, track, curvature, dt);
             }
@@ -100,7 +111,8 @@ namespace Hoverboard.Simulation
             {
                 // The assist lets go as the rider steers, or it would fight a held turn.
                 assist *= 1f - MathF.Abs(input.Steer);
-                SlideRules.Turn(ref r, trackTurn, assist, false, t, dt);
+                if (r.DriftSide != 0) SlideRules.DriftTurn(ref r, MathF.Abs(input.Steer), trackTurn, t, dt);
+                else SlideRules.Turn(ref r, trackTurn, assist, false, t, dt);
                 r.Heading = ClampHeading(r.Heading, t);
             }
             else

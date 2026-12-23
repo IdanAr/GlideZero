@@ -19,6 +19,11 @@ namespace Hoverboard.Simulation
         LapCompleted,
         Finished,
         RaceOver,
+        DriftStarted,
+        /// <summary>Value is the boost now earned, 1 or 2.</summary>
+        DriftCharged,
+        /// <summary>Value is the boost paid: 0, 1 or 2.</summary>
+        DriftEnded,
     }
 
     /// <summary>Something that happened during one tick, for sound, effects and the screen.</summary>

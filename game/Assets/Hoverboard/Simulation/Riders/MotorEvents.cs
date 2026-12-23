@@ -14,5 +14,12 @@ namespace Hoverboard.Simulation
         ExitedShortcut = 16,
         FellOff = 32,
         Respawned = 64,
+        DriftStarted = 128,
+        /// <summary>The drift has just earned the next boost.</summary>
+        DriftCharged = 256,
+        DriftEnded = 512,
+        /// <summary>With DriftEnded: the first or the second boost was paid.</summary>
+        DriftPaidFirst = 1024,
+        DriftPaidSecond = 2048,
     }
 }

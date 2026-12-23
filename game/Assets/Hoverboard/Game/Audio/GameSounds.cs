@@ -29,7 +29,11 @@ namespace Hoverboard.Game.Audio
 
         /// <summary>The events that make no sound: the first can be seen, the last comes with the results.</summary>
         internal static readonly IReadOnlyList<SimEventType> Silent =
-            new[] { SimEventType.EnteredShortcut, SimEventType.RaceOver };
+            new[]
+            {
+                SimEventType.EnteredShortcut, SimEventType.RaceOver,
+                SimEventType.DriftStarted, SimEventType.DriftCharged, SimEventType.DriftEnded,
+            };
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         readonly AudioSource[] _voices = new AudioSource[Voices];

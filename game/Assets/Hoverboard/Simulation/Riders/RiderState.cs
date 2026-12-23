@@ -48,6 +48,22 @@ namespace Hoverboard.Simulation
         /// by the classic rules.
         /// </summary>
         public float Slip;
+
+        // Kick drift
+        /// <summary>1 while drifting right, -1 while drifting left, else 0.</summary>
+        public sbyte DriftSide;
+        /// <summary>Seconds of this drift spent going round a bend.</summary>
+        public float DriftCharge;
+        /// <summary>Radians this drift has turned the rider round a bend.</summary>
+        public float DriftTurned;
+        /// <summary>Seconds the steering has been centred during a drift.</summary>
+        public float DriftLetGo;
+        /// <summary>Seconds the brake has been held, 0 when it isn't.</summary>
+        public float BrakeHeld;
+        /// <summary>Seconds left in which steering turns the last press of the brake into a drift.</summary>
+        public float KickWindow;
+        /// <summary>The nose is coming back after a drift.</summary>
+        public bool Straightening;
         /// <summary>Radians per second the steering turns the board at, which follows the input at the grip's pace.</summary>
         public float YawRate;
         public float Speed;

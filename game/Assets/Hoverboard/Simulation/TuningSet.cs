@@ -54,6 +54,36 @@ namespace Hoverboard.Simulation
         /// <summary>m/s² at which a sliding board falls to that lower top speed.</summary>
         public float SlideDecel = 6f;
 
+        // Kick drift (street rules)
+        /// <summary>A tap of the brake while steering starts a drift.</summary>
+        public bool KickDrift = false;
+        public float DriftMinSpeed = 10f;
+        /// <summary>Slower than this, a drift ends unpaid.</summary>
+        public float DriftEndSpeed = 8f;
+        /// <summary>How far the nose points into a drift: at no steer, and at full steer.</summary>
+        public float DriftMinSlipDegrees = 35f;
+        public float DriftMaxSlipDegrees = 50f;
+        /// <summary>Degrees per second a drift turns the travel at: at no steer, and at full steer.</summary>
+        public float DriftWideTurnDegrees = 60f;
+        public float DriftTightTurnDegrees = 120f;
+        /// <summary>Degrees per second the nose swings into a drift.</summary>
+        public float DriftSwingDegrees = 240f;
+        /// <summary>As SlideSpeedLoss, in a drift.</summary>
+        public float DriftSpeedLoss = 0.25f;
+        /// <summary>The steering must be centred this long to end a drift.</summary>
+        public float DriftLetGoSeconds = 0.1f;
+        /// <summary>Seconds of drifting round a bend that earn the first and the second boost, and those boosts' seconds.</summary>
+        public float DriftFirstSeconds = 0.6f;
+        public float DriftSecondSeconds = 1.3f;
+        public float DriftFirstBoost = 0.5f;
+        public float DriftSecondBoost = 1f;
+        /// <summary>No boost for a drift that turned less than this round a bend.</summary>
+        public float DriftLeastTurnDegrees = 40f;
+        /// <summary>The longest press that is a tap; longer, it brakes.</summary>
+        public float KickSeconds = 0.2f;
+        /// <summary>The least steer a tap kicks with.</summary>
+        public float KickSteer = 0.3f;
+
         // Walls and bumps
         /// <summary>
         /// The fraction of speed a hit takes is WallHitLossHeadOn × (1 − cos(90° × angle / MaxHeadingDegrees))^WallHitLossExponent,
@@ -122,6 +152,7 @@ namespace Hoverboard.Simulation
             RiderHalfWidth = 1f,
             BumpRadius = 1.6f,
             Slides = true,
+            KickDrift = true,
         };
 
         /// <summary>An independent copy. Every field is a value type, so a memberwise copy is enough.</summary>

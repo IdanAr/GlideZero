@@ -170,6 +170,13 @@ namespace Hoverboard.Simulation
             h.Add(r.LateralVelocity);
             h.Add(r.Heading);
             h.Add(r.Slip);
+            h.Add((int)r.DriftSide);
+            h.Add(r.DriftCharge);
+            h.Add(r.DriftTurned);
+            h.Add(r.DriftLetGo);
+            h.Add(r.BrakeHeld);
+            h.Add(r.KickWindow);
+            h.Add(r.Straightening);
             h.Add(r.YawRate);
             h.Add(r.Speed);
             h.Add(r.Height);
@@ -230,6 +237,12 @@ namespace Hoverboard.Simulation
             AddIf(motor, MotorEvents.EnteredShortcut, SimEventType.EnteredShortcut, i);
             AddIf(motor, MotorEvents.FellOff, SimEventType.FellOff, i);
             AddIf(motor, MotorEvents.Respawned, SimEventType.Respawned, i);
+
+            AddIf(motor, MotorEvents.DriftStarted, SimEventType.DriftStarted, i);
+            if ((motor & MotorEvents.DriftCharged) != 0)
+                _events.Add(new SimEvent(SimEventType.DriftCharged, i, -1, SlideRules.ChargeLevel(in r, _t)));
+            if ((motor & MotorEvents.DriftEnded) != 0)
+                _events.Add(new SimEvent(SimEventType.DriftEnded, i, -1, SlideRules.LevelPaid(motor)));
 
             if ((motor & MotorEvents.Landed) == 0) return;
 
@@ -372,6 +385,11 @@ namespace Hoverboard.Simulation
                     r.FinishTick = Tick;
                     if (_firstFinishTick < 0) _firstFinishTick = Tick;
                     _events.Add(new SimEvent(SimEventType.Finished, i));
+                    if (r.DriftSide != 0)
+                    {
+                        SlideRules.EndDrift(ref r, _t, paid: false);
+                        _events.Add(new SimEvent(SimEventType.DriftEnded, i));
+                    }
                 }
             }
         }

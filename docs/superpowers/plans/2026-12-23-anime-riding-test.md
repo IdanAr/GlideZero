@@ -106,7 +106,7 @@ Hash_ChangesWithSlip()
 - `static int SlideRules.ChargeLevel(in RiderState r, TuningSet t)`: 0, 1 or 2.
 - Events added at the end of `SimEventType`: `DriftStarted`, `DriftCharged` (Value = level), `DriftEnded` (Value = level paid).
 
-- [ ] **Step 1:** Write failing tests:
+- [x] **Step 1:** Write failing tests:
 
 ```csharp
 TapWhileSteering_StartsADrift()       // 12 m/s, steer 1, brake 1 tick: DriftSide == 1, DriftStarted
@@ -123,9 +123,9 @@ ShortPress_DoesNotSlow()              // 0.15 s press while steering: speed neve
 FinishedRider_StopsDrifting()
 ```
 
-- [ ] **Step 2:** Run `-testFilter KickDriftTests`. Expected: FAIL.
-- [ ] **Step 3:** Implement. During a drift `share = |steer|`: slip moves at `DriftSwingDegrees` towards `lerp(min, max, share)`, and travel turns at `lerp(wide, tight, share)` scaled by slip over its goal. Charge and turn count only while the road, here or 12 m ahead, bends the drift's way with a radius under 60 m. Boost is paid straight into `BoostActiveTimer`, as a pad does. After a drift the nose gives back 70% of its lead and travel takes 30%, so the exit goes where the rider was going.
-- [ ] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): kick drift`.
+- [x] **Step 2:** Run `-testFilter KickDriftTests`. Expected: FAIL.
+- [x] **Step 3:** Implement. During a drift `share = |steer|`: slip moves at `DriftSwingDegrees` towards `lerp(min, max, share)`, and travel turns at `lerp(wide, tight, share)` scaled by slip over its goal. Charge and turn count only while the road, here or 12 m ahead, bends the drift's way with a radius under 60 m. Boost is paid straight into `BoostActiveTimer`, as a pad does. After a drift the nose gives back 70% of its lead and travel takes 30%, so the exit goes where the rider was going.
+- [x] **Step 4:** Run the filter, then `tools/test.sh all` (PASS). Commit `feat(sim): kick drift`.
 
 ---
 
