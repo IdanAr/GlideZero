@@ -66,6 +66,16 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void ResultRows_FindThePlayerByIndex_NotByName()
+        {
+            var riders = new[] { new RiderEntry { Name = "Nova" }, new RiderEntry { Name = "You" } };
+            var result = new RaceResult(new[] { new RiderResult(1, false, 9f, 1f), new RiderResult(0, false, 10f, 1f) });
+            var rows = Results.Rows(riders, result, 0);
+            Assert.IsFalse(rows[0].own);
+            Assert.IsTrue(rows[1].own);
+        }
+
+        [Test]
         public void ResultRows_ShowTimeOrDnfAndGapToWinner()
         {
             var riders = new[]
@@ -79,11 +89,11 @@ namespace Hoverboard.Game.Tests
                 new RiderResult(2, true, 0f, 500f),
             });
 
-            var rows = ResultsScreen.Rows(riders, result);
+            var rows = Results.Rows(riders, result, 0);
 
-            Assert.AreEqual(("1", "Bot 1", "1:40.00", ""), rows[0]);
-            Assert.AreEqual(("2", "You", "1:41.50", "+1.50"), rows[1]);
-            Assert.AreEqual(("3", "Bot 2", "DNF", ""), rows[2]);
+            Assert.AreEqual(("1", "Bot 1", "1:40.00", "", false), rows[0]);
+            Assert.AreEqual(("2", "You", "1:41.50", "+1.50", true), rows[1]);
+            Assert.AreEqual(("3", "Bot 2", "DNF", "", false), rows[2]);
         }
     }
 }

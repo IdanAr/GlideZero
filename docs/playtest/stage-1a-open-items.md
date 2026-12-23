@@ -35,10 +35,6 @@ Small issues put off during stage 1a, copied from the build ledger on 2026-12-23
 - `tools/test.sh`: with `lsof` missing, a stale lock file blocks runs with a misleading message. The usage text is out of date. The assembly list is fixed by hand.
 - **iCloud copies:** the project sits on an iCloud-synced Desktop, which keeps creating " 2" copies of source files. Copies of `.cs` files define every class twice and stop the project compiling.
 
-## Input and menus
-
-- The results screen finds the player by the name "You".
-
 ## Track rules to respect when changing layouts
 
 - Ramps must not straddle the start line.
@@ -52,5 +48,4 @@ Small issues put off during stage 1a, copied from the build ledger on 2026-12-23
 - Allocation checks during pickups, slick hits, tricks, bumps and laps.
 - Several hazards at once, or two hits on one shield in the same tick.
 - Frames that run several ticks, and presses reaching the simulation through the runner.
-- Menu routing: confirm and pause, the 0.75 s results delay, back to menu from pause.
 - The slick lasts 1201 ticks, not 1200, and its test was loosened to allow it.

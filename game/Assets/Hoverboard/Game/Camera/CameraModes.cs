@@ -103,24 +103,15 @@ namespace Hoverboard.Game.Cameras
             viewport.z > 0f && viewport.x >= 0f && viewport.x <= 1f && viewport.y >= 0f && viewport.y <= 1f;
 
         /// <summary>
-        /// The lowest row, 0 up, where a marker at x is at least spacing clear of the count
-        /// markers already placed (their x and row given), so that close riders stack.
+        /// Where a marker at x goes so that it is spacing clear of the one at other: to the side it
+        /// is already on, or to the other side when the edge, min or max, is in the way.
         /// </summary>
-        public static int Row(float x, float[] placedX, int[] placedRow, int count, float spacing)
+        public static float Beside(float x, float other, float spacing, float min, float max)
         {
-            var row = 0;
-            for (var clear = false; !clear; )
-            {
-                clear = true;
-                for (var k = 0; k < count; k++)
-                {
-                    if (placedRow[k] != row || Mathf.Abs(placedX[k] - x) >= spacing) continue;
-                    clear = false;
-                    row++;
-                    break;
-                }
-            }
-            return row;
+            if (Mathf.Abs(x - other) >= spacing) return x;
+            var side = x < other ? -1f : 1f;
+            var moved = other + side * spacing;
+            return moved < min || moved > max ? other - side * spacing : moved;
         }
 
         /// <summary>

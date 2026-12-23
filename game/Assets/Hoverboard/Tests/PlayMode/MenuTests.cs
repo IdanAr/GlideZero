@@ -12,8 +12,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.UIElements;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Hoverboard.Game.PlayTests
@@ -107,13 +109,13 @@ namespace Hoverboard.Game.PlayTests
             return true;
         }
 
-        static void AssertNothingIsCutOff(VisualElement root, string where)
+        static void AssertNothingIsCutOff(VisualElement root, string where, int moreThan = 5)
         {
             var screen = root.panel.visualTree.worldBound;
             Assert.GreaterOrEqual(screen.width, 1919f, where);
             Assert.GreaterOrEqual(screen.height, 1079f, where);
             var parts = root.Query<TextElement>().Where(IsShown).ToList();
-            Assert.Greater(parts.Count, 5, where);
+            Assert.Greater(parts.Count, moreThan, where);
             foreach (var part in parts)
             {
                 var name = $"{where}: '{part.text}' {part.name}";
@@ -152,6 +154,174 @@ namespace Hoverboard.Game.PlayTests
             yield return Frames(4);
             Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
             AssertNothingIsCutOff(_boot.Screens.Root, $"loadout {Sizes[size]}");
+
+            foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
+            {
+                Race(mode);
+                yield return Frames(4);
+                var where = $"{mode} {Sizes[size]}";
+                AssertNothingIsCutOff(_boot.Screens.Root, $"race {where}");
+
+                // The widest each part can be.
+                var hud = _boot.Screens.Hud;
+                hud.enabled = false;
+                hud.ShowBanner("WRONG WAY");
+                hud.ShowItem(ItemType.Shockwave, true, 8f);
+                foreach (var side in new[] { 0f, 0.5f, 1f })
+                {
+                    hud.ShowMarkers(2, side, side);
+                    yield return Frames(3);
+                    AssertNothingIsCutOff(_boot.Screens.Root, $"full race {where}, riders behind at {side}");
+                }
+                hud.enabled = true;
+
+                _boot.TogglePause();
+                yield return Frames(4);
+                AssertNothingIsCutOff(_boot.Screens.Pause.Root, $"pause {where}", 3);
+
+                _boot.TogglePause();
+                EndRace();
+                yield return Frames(4);
+                // A time and its medal is little to say.
+                AssertNothingIsCutOff(_boot.Screens.Results.Root, $"results {where}", 4);
+            }
+        }
+
+        void Race(RaceMode mode)
+        {
+            _boot.BackToMenu();
+            _boot.Flow.ChooseRace(TrackLibrary.SkyPark(), mode, BotDifficulty.Normal);
+            _boot.ConfirmLoadout();
+        }
+
+        /// <summary>The player last, over an hour behind.</summary>
+        void EndRace()
+        {
+            var count = _boot.Runner.Sim.RiderCount;
+            var order = new RiderResult[count];
+            for (var i = 0; i < count; i++)
+                order[i] = new RiderResult(count - 1 - i, i == 1, i == 0 ? 99.5f : 3700f + i, 1000f - i);
+            _boot.OnRaceFinished(new RaceResult(order));
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_KeepsTheMiddleClear([Values(0, 1, 2, 3)] int size)
+        {
+            _screen = new RenderTexture(Sizes[size].x, Sizes[size].y, 24);
+            _boot.Screens.Target = _screen;
+            Race(RaceMode.Solo);
+            yield return Frames(4);
+            var hud = _boot.Screens.Hud;
+            hud.enabled = false;
+            hud.ShowBanner("WRONG WAY");
+            hud.ShowItem(ItemType.Shockwave, true, 8f);
+            hud.ShowMarkers(2, 0.5f, 0.5f);
+            yield return Frames(3);
+
+            var screen = hud.Root.panel.visualTree.worldBound;
+            var middle = new Rect(screen.width * 0.25f, screen.height * 0.2f, screen.width * 0.5f, screen.height * 0.6f);
+            var parts = hud.Root.Query<VisualElement>(className: "hud-part").Where(IsShown).ToList();
+            Assert.GreaterOrEqual(parts.Count, 7);
+            foreach (var part in parts)
+                Assert.IsFalse(part.worldBound.Overlaps(middle), $"{part.name} {part.worldBound} is over the road, {middle}");
+            foreach (var text in hud.Root.Query<TextElement>().Where(IsShown).ToList())
+                Assert.IsFalse(text.worldBound.Overlaps(middle), $"'{text.text}' {text.worldBound}");
+        }
+
+        [UnityTest]
+        public IEnumerator Results_IgnoreConfirmAtFirst()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            EndRace();
+            var ended = Time.unscaledTime;
+            yield return Frames(3);
+            Assert.IsNotNull(_boot.Screens.Focused);
+            yield return Press(Key.Enter);
+            yield return Press(GamepadButton.South);
+            Assert.Less(Time.unscaledTime - ended, 0.75f, "the test itself was too slow");
+            Assert.AreEqual(GameScreen.Results, _boot.Flow.Current);
+
+            while (Time.unscaledTime - ended < 0.85f) yield return null;
+            yield return Press(GamepadButton.South);
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToMenu_FromPause_RestoresTime()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            yield return Press(Key.Escape);
+            Assert.AreEqual(GameScreen.Paused, _boot.Flow.Current);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.AreSame(_boot.Screens.Pause.ResumeButton, _boot.Screens.Focused);
+
+            Submit(_boot.Screens.Pause.MenuButton);
+            yield return Frames(3);
+            Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(IsShown(_boot.Screens.Hud.Root));
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_OpensAndClosesWithOnePress([Values(false, true)] bool controller)
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            foreach (var expected in new[] { GameScreen.Paused, GameScreen.Racing })
+            {
+                if (controller) yield return Press(GamepadButton.Start);
+                else yield return Press(Key.Escape);
+                yield return Frames(2);
+                Assert.AreEqual(expected, _boot.Flow.Current);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Results_ShowTheWinnerCheering()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            EndRace();
+            yield return Frames(3);
+            var riders = _boot.Runner.Sim.Config.Riders;
+            var preview = _boot.Screens.Results.Preview;
+            Assert.IsTrue(preview.isActiveAndEnabled);
+            Assert.IsTrue(preview.Cheering);
+            Assert.AreEqual((riders[5].Board.Id, riders[5].Outfit), preview.Wearing);
+
+            // And the player's own choice is back on the loadout.
+            _boot.BackToMenu();
+            yield return Frames(2);
+            Submit(_boot.Screens.Menu.StartButton);
+            yield return Frames(3);
+            Assert.IsFalse(preview.Cheering);
+            Assert.AreEqual((_boot.Flow.Board.Id, _boot.Flow.Outfit), preview.Wearing);
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_DoesNotAllocate()
+        {
+            Race(RaceMode.Solo);
+            // Past the countdown, with every number shown at least once.
+            Time.captureDeltaTime = 1f / 30f;
+            try
+            {
+                yield return Frames(30 * 15);
+            }
+            finally
+            {
+                Time.captureDeltaTime = 0f;
+            }
+            Assert.Greater(_boot.Runner.Sim.RaceSeconds, 10f);
+            var hud = _boot.Screens.Hud;
+            for (var i = 0; i < 20; i++)
+            {
+                yield return null;
+                Assert.That(() => hud.Refresh(0.02f), Is.Not.AllocatingGCMemory());
+            }
         }
 
         [UnityTest]

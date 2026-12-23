@@ -202,26 +202,14 @@ namespace Hoverboard.Game.Tests
             Assert.IsFalse(RearMarkerMath.OnScreen(new Vector3(0.5f, 0.5f, -3f)), "behind the camera");
         }
 
-        [Test]
-        public void Markers_CloseTogether_StackInRows()
-        {
-            var xs = new float[4];
-            var rows = new int[4];
-            var placed = 0;
-            void Place(float x, int expected)
-            {
-                var row = RearMarkerMath.Row(x, xs, rows, placed, 100f);
-                Assert.AreEqual(expected, row, $"x {x}");
-                xs[placed] = x;
-                rows[placed] = row;
-                placed++;
-            }
-
-            Place(900f, 0);
-            Place(950f, 1);
-            Place(1200f, 0);
-            Place(920f, 2);
-        }
+        [TestCase(900f, 1200f, 900f)]
+        [TestCase(1010f, 1000f, 1100f)]
+        [TestCase(1000f, 1000f, 1100f)]
+        [TestCase(990f, 1000f, 900f)]
+        [TestCase(70f, 80f, 180f)]
+        [TestCase(1850f, 1840f, 1740f)]
+        public void RearMarkers_CloseTogether_StandSideBySide(float x, float other, float expected) =>
+            Assert.AreEqual(expected, RearMarkerMath.Beside(x, other, 100f, 60f, 1860f));
 
         [Test]
         public void ChaseCamera_StartsOnB_KeyCycles_AndShowsTheName()

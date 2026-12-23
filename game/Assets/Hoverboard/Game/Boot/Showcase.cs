@@ -162,7 +162,7 @@ namespace Hoverboard.Game.Boot
             var medals = new MedalStore(records);
             medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
             var flow = new GameFlow();
-            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>());
+            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase);
             foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })
             {
                 var target = new RenderTexture(width, height, 24);
@@ -186,8 +186,58 @@ namespace Hoverboard.Game.Boot
             tuning.Toggle();
             yield return Shoot(Path.Combine(folder, "MainMenu-tuning.png"));
             ViewMaterials.Destroy(tuning);
+            yield return RaceScreens(screens, flow, folder);
             ViewMaterials.Destroy(screens.gameObject);
             File.Delete(records);
+        }
+
+        /// <summary>The race display by day and night, then pause and both kinds of results.</summary>
+        IEnumerator RaceScreens(ScreenHost screens, GameFlow flow, string folder)
+        {
+            foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
+            {
+                var name = Path.Combine(folder, track.IsNight ? "Race-night" : "Race-day");
+                var config = Config(track, 6);
+                Boot.Spectate(config);
+                Boot.Chase.enabled = true;
+                var sim = Boot.Runner.Sim;
+                screens.Hud.Begin(config, Boot.Chase.Target);
+                screens.Show(GameScreen.Racing);
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return Shoot(name + "-countdown.png");
+                var from = Time.realtimeSinceStartup;
+                bool TrickNow() => sim.Rider(Boot.Chase.Target).Trick.WindowOpen && sim.Rider(Boot.Chase.Target).Trick.Slot < 0;
+                while (Time.realtimeSinceStartup - from < 15f && (sim.RaceSeconds < 5f || !TrickNow())) yield return null;
+                yield return Shoot(name + "-trick.png");
+                while (Time.realtimeSinceStartup - from < 25f && sim.Rider(Boot.Chase.Target).HeldItem == ItemType.None)
+                    yield return null;
+                yield return Shoot(name + "-item.png");
+            }
+            Time.timeScale = 0f;
+            screens.Show(GameScreen.Paused);
+            yield return Shoot(Path.Combine(folder, "Pause.png"));
+
+            foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
+            {
+                flow.BackToMenu();
+                flow.ChooseRace(TrackLibrary.SkyPark(), mode, BotDifficulty.Normal);
+                var riders = flow.ConfirmLoadout(1).Riders;
+                var order = new RiderResult[riders.Count];
+                for (var i = 0; i < order.Length; i++)
+                    order[i] = new RiderResult((i + riders.Count - 1) % riders.Count, i > 4, 75.43f + 1.27f * i, 0f);
+                flow.RaceEnded(new RaceResult(order));
+                screens.Results.Show(flow, riders, 0);
+                screens.Show(GameScreen.Results);
+                foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080) })
+                {
+                    var target = new RenderTexture(width, height, 24);
+                    screens.Target = target;
+                    yield return Save(target, Path.Combine(folder, $"Results-{mode}-{width}x{height}.png"));
+                    screens.Target = null;
+                    ViewMaterials.Destroy(target);
+                }
+            }
+            Time.timeScale = 1f;
         }
 
         static IEnumerator Save(RenderTexture from, string path)

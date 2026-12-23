@@ -23,8 +23,6 @@ namespace Hoverboard.Game.Boot
     public sealed class GameBootstrap : MonoBehaviour
     {
         const int LocalRider = 0;
-        // South is trick 1 and Confirm, so a press meant as a trick mustn't restart.
-        const float ResultsConfirmDelay = 0.75f;
         static readonly Color MenuSky = new Color(0.08f, 0.1f, 0.2f);
 
         string _medalPath;
@@ -37,16 +35,10 @@ namespace Hoverboard.Game.Boot
         WorldLook _look;
         TrackView _trackView;
         RaceConfig _config;
-        UiKit _ui;
         StatDebugPanel _tuning;
-        Hud _hud;
-        PauseScreen _pause;
-        ResultsScreen _results;
         Action _pending;
         GameScreen _screen;
-        bool _confirmPressed;
         bool _pausePressed;
-        float _resultsAt;
         uint _seed;
         bool _unattended;
         bool _listeningForDevices;
@@ -99,20 +91,16 @@ namespace Hoverboard.Game.Boot
             Flow = new GameFlow(medals);
             _seed = unchecked((uint)Environment.TickCount);
 
-            _ui = new UiKit();
-            Screens = ScreenHost.Create(transform, Flow, medals, _sun);
+            Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase);
             Screens.Menu.StartPressed += () => _pending = StartFromMenu;
             Screens.Menu.QuitPressed += Application.Quit;
             Screens.Loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
             Screens.Loadout.BackPressed += () => _pending = BackToMenu;
-            _hud = new Hud(_runner, medals);
-            _pause = new PauseScreen();
-            _pause.ResumePressed += () => _pending = TogglePause;
-            _pause.RestartPressed += () => _pending = Restart;
-            _pause.MenuPressed += () => _pending = BackToMenu;
-            _results = new ResultsScreen();
-            _results.RestartPressed += () => _pending = Restart;
-            _results.MenuPressed += () => _pending = BackToMenu;
+            Screens.Pause.ResumePressed += () => _pending = TogglePause;
+            Screens.Pause.RestartPressed += () => _pending = Restart;
+            Screens.Pause.MenuPressed += () => _pending = BackToMenu;
+            Screens.Results.RestartPressed += () => _pending = Restart;
+            Screens.Results.MenuPressed += () => _pending = BackToMenu;
 
             var diagnostics = Child("Diagnostics");
             _tuning = diagnostics.AddComponent<StatDebugPanel>();
@@ -122,7 +110,6 @@ namespace Hoverboard.Game.Boot
             diagnostics.AddComponent<PerfOverlay>();
 
             _runner.RaceFinished += OnRaceFinished;
-            _reader.ConfirmPressed += OnConfirm;
             _reader.PausePressed += OnPause;
             _reader.CameraPressed += OnCameraPressed;
             InputSystem.onDeviceChange += OnDeviceChange;
@@ -135,7 +122,6 @@ namespace Hoverboard.Game.Boot
             _listeningForDevices = false;
             Time.timeScale = 1f;
             ClearTrack();
-            _ui?.Destroy();
         }
 
         void Update()
@@ -147,8 +133,7 @@ namespace Hoverboard.Game.Boot
             var action = _pending;
             _pending = null;
             if (_pausePressed) action = TogglePause;
-            else if (_confirmPressed && action == null) action = ConfirmedByKey();
-            _pausePressed = _confirmPressed = false;
+            _pausePressed = false;
             action?.Invoke();
 
             if (Flow.Current != _screen)
@@ -156,36 +141,8 @@ namespace Hoverboard.Game.Boot
                 _screen = Flow.Current;
                 Screens.Show(_screen);
             }
-            if (Flow.Current == GameScreen.Racing) _hud.Tick(Time.deltaTime);
             _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
         }
-
-        void OnGUI()
-        {
-            if (Flow == null) return;
-            _ui.Begin();
-            switch (Flow.Current)
-            {
-                case GameScreen.Racing:
-                    _hud.Draw(_ui);
-                    break;
-                case GameScreen.Paused:
-                    _hud.Draw(_ui);
-                    _pause.Draw(_ui);
-                    break;
-                case GameScreen.Results:
-                    _results.Draw(_ui);
-                    break;
-            }
-        }
-
-        void OnConfirm()
-        {
-            // Judged by the screen at the time of the press: in a race it is a trick.
-            if (!_tuning.IsOpen && IsStopped(Flow.Current)) _confirmPressed = true;
-        }
-
-        static bool IsStopped(GameScreen screen) => screen == GameScreen.Paused || screen == GameScreen.Results;
 
         // Esc on the loadout is its way back.
         void OnPause() => _pausePressed = Flow.Current == GameScreen.Racing || Flow.Current == GameScreen.Paused;
@@ -212,18 +169,6 @@ namespace Hoverboard.Game.Boot
         {
             if (_unattended || Flow == null || Flow.Current != GameScreen.Racing) return;
             TogglePause();
-        }
-
-        // For the two screens that have no selected button yet.
-        Action ConfirmedByKey()
-        {
-            switch (Flow.Current)
-            {
-                case GameScreen.Paused: return TogglePause;
-                case GameScreen.Results:
-                    return Time.unscaledTime - _resultsAt >= ResultsConfirmDelay ? Restart : (Action)null;
-                default: return null;
-            }
         }
 
         void StartFromMenu() =>
@@ -262,7 +207,7 @@ namespace Hoverboard.Game.Boot
             _config = config;
             Stage(config, LocalRider);
             _reader.Latch.Consume();
-            _hud.Begin(config);
+            Screens.Hud.Begin(config, LocalRider);
         }
 
         /// <summary>A race nobody rides, for the smoke and showcase runs.</summary>
@@ -295,13 +240,12 @@ namespace Hoverboard.Game.Boot
             _chase.ClearBoost();
         }
 
-        void OnRaceFinished(RaceResult result)
+        internal void OnRaceFinished(RaceResult result)
         {
             if (Flow.Current != GameScreen.Racing && Flow.Current != GameScreen.Paused) return;
             Flow.RaceEnded(result);
             Time.timeScale = 1f;
-            _results.Show(Flow, _config.Riders);
-            _resultsAt = Time.unscaledTime;
+            Screens.Results.Show(Flow, _config.Riders, LocalRider);
         }
 
         GameObject Child(string childName)

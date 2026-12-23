@@ -1,7 +1,9 @@
 using System;
 using Hoverboard.Game.Art;
 using Hoverboard.Game.Boot;
+using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Persistence;
+using Hoverboard.Game.Race;
 using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +22,9 @@ namespace Hoverboard.Game.UI
         /// <summary>The panel settings ProjectSetup makes, with Theme.uss.</summary>
         internal const string PanelResource = "ScreenPanel";
 
+        /// <summary>A is trick 1 as well as confirm, so a press meant as a trick mustn't restart.</summary>
+        const float ResultsDelay = 0.75f;
+
         PanelSettings _panel;
         InputActionAsset _actions;
         InputSystemUIInputModule _input;
@@ -28,12 +33,16 @@ namespace Hoverboard.Game.UI
         VisualElement _shown;
         Button _default;
         Button _last;
+        float _pressableAt;
 
         public VisualElement Root { get; private set; }
         public MainMenu Menu { get; private set; }
         public Loadout Loadout { get; private set; }
+        public RaceHud Hud { get; private set; }
+        public Pause Pause { get; private set; }
+        public Results Results { get; private set; }
 
-        /// <summary>The selected button; null while no screen is up.</summary>
+        /// <summary>The selected button; null while there is nothing to press.</summary>
         public Button Focused
         {
             get
@@ -52,7 +61,8 @@ namespace Hoverboard.Game.UI
             set => _panel.targetTexture = value;
         }
 
-        internal static ScreenHost Create(Transform parent, GameFlow flow, MedalStore medals, Light sun)
+        internal static ScreenHost Create(Transform parent, GameFlow flow, MedalStore medals, Light sun,
+            RaceRunner runner, ChaseCamera chase)
         {
             var holder = new GameObject("Screens");
             holder.SetActive(false);
@@ -65,11 +75,11 @@ namespace Hoverboard.Game.UI
             host._input = holder.AddComponent<InputSystemUIInputModule>();
             host.BindInput();
             holder.SetActive(true);
-            host.Build(document.rootVisualElement, flow, medals, sun);
+            host.Build(document.rootVisualElement, flow, medals, sun, runner, chase);
             return host;
         }
 
-        void Build(VisualElement root, GameFlow flow, MedalStore medals, Light sun)
+        void Build(VisualElement root, GameFlow flow, MedalStore medals, Light sun, RaceRunner runner, ChaseCamera chase)
         {
             var art = ArtLibrary.Load();
             Root = root;
@@ -77,8 +87,10 @@ namespace Hoverboard.Game.UI
             Menu = new MainMenu(TrackLibrary.All, medals, art);
             _preview = RiderPreview.Create(transform, art, flow.Tricks, sun);
             Loadout = new Loadout(flow, art, _preview);
-            Root.Add(Menu.Root);
-            Root.Add(Loadout.Root);
+            Hud = RaceHud.Create(transform, runner, chase, medals);
+            Pause = new Pause();
+            Results = new Results(_preview);
+            foreach (var screen in new[] { Menu.Root, Loadout.Root, Hud.Root, Pause.Root, Results.Root }) Root.Add(screen);
             Root.RegisterCallback<NavigationCancelEvent>(_ =>
             {
                 if (_shown == Loadout.Root) Loadout.GoBack();
@@ -114,15 +126,36 @@ namespace Hoverboard.Game.UI
             _input.leftClick = InputActionReference.Create(click);
         }
 
-        /// <summary>The menu or the loadout, or nothing on the screens of a race.</summary>
         public void Show(GameScreen screen)
         {
-            _shown = screen == GameScreen.MainMenu ? Menu.Root : screen == GameScreen.Loadout ? Loadout.Root : null;
-            _default = screen == GameScreen.MainMenu ? Menu.StartButton : Loadout.ConfirmButton;
+            switch (screen)
+            {
+                case GameScreen.MainMenu:
+                    (_shown, _default) = (Menu.Root, Menu.StartButton);
+                    break;
+                case GameScreen.Loadout:
+                    Loadout.Refresh();
+                    (_shown, _default) = (Loadout.Root, Loadout.ConfirmButton);
+                    break;
+                case GameScreen.Paused:
+                    (_shown, _default) = (Pause.Root, Pause.ResumeButton);
+                    break;
+                case GameScreen.Results:
+                    (_shown, _default) = (Results.Root, Results.AgainButton);
+                    break;
+                default:
+                    // A race has nothing to press.
+                    (_shown, _default) = (null, null);
+                    break;
+            }
             _last = null;
-            foreach (var root in new[] { Menu.Root, Loadout.Root })
+            _pressableAt = Time.unscaledTime + (screen == GameScreen.Results ? ResultsDelay : 0f);
+            foreach (var root in new[] { Menu.Root, Loadout.Root, Pause.Root, Results.Root })
                 root.style.display = root == _shown ? DisplayStyle.Flex : DisplayStyle.None;
-            _preview.gameObject.SetActive(_shown == Loadout.Root);
+            var racing = screen == GameScreen.Racing || screen == GameScreen.Paused;
+            Hud.Root.style.display = racing ? DisplayStyle.Flex : DisplayStyle.None;
+            Hud.gameObject.SetActive(racing);
+            _preview.gameObject.SetActive(screen == GameScreen.Loadout || screen == GameScreen.Results);
             KeepSelected();
         }
 
@@ -146,7 +179,7 @@ namespace Hoverboard.Game.UI
 
         void KeepSelected()
         {
-            var enabledNow = _shown != null && (Blocked == null || !Blocked());
+            var enabledNow = _shown != null && Time.unscaledTime >= _pressableAt && (Blocked == null || !Blocked());
             if (_input.enabled != enabledNow) _input.enabled = enabledNow;
             var focused = Focused;
             if (_shown == null)

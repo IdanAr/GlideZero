@@ -95,6 +95,17 @@ namespace Hoverboard.Game.UI
         internal Button BoardButton(int board) => _boards[board];
         internal Button OutfitButton(int outfit) => _outfits[outfit];
 
+        /// <summary>Call when the screen comes up: the rider may have been the last race's winner.</summary>
+        internal void Refresh()
+        {
+            if (Preview != null)
+            {
+                Preview.Cheering = false;
+                Preview.Trick = -1;
+            }
+            ShowChoices();
+        }
+
         internal void GoBack() => BackPressed?.Invoke();
 
         void MakeTrick(VisualElement grid, int index)

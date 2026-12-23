@@ -5,6 +5,8 @@ using System.Globalization;
 using System.IO;
 using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Diagnostics;
+using Hoverboard.Game.Persistence;
+using Hoverboard.Game.UI;
 using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -90,6 +92,10 @@ namespace Hoverboard.Game.Boot
 
             var shots = ScreenshotFolder(Environment.GetCommandLineArgs(), Directory.GetCurrentDirectory());
             var allFinished = true;
+            // With the race display, whose drawing is part of a frame. No file is there, and none is made.
+            var screens = ScreenHost.Create(transform, new GameFlow(),
+                new MedalStore(Path.Combine(Application.temporaryCachePath, "smoke-medals.json")),
+                FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase);
             foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
             {
                 var config = Config(track);
@@ -108,6 +114,8 @@ namespace Hoverboard.Game.Boot
 
                 var started = Time.realtimeSinceStartup;
                 var sim = Boot.Runner.Sim;
+                screens.Hud.Begin(sim.Config, Boot.Chase.Target);
+                screens.Show(GameScreen.Racing);
                 var countdownTicks = Mathf.RoundToInt(config.Tuning.CountdownSeconds * SimConstants.TickRate);
                 var frames = new FrameTimeWindow(FrameCapacity, float.MaxValue);
 

@@ -13,6 +13,7 @@ namespace Hoverboard.Game.UI
     public sealed class RiderPreview : MonoBehaviour
     {
         const float TurnDegrees = 28f;
+        const float FrontDegrees = 150f;
         const float TrickSeconds = 1.1f;
         const float RestSeconds = 0.7f;
         const float JumpHeight = 0.7f;
@@ -43,6 +44,9 @@ namespace Hoverboard.Game.UI
                 _trick = value;
             }
         }
+
+        /// <summary>Faces the player and cheers, for the winner of a race.</summary>
+        internal bool Cheering { get; set; }
 
         /// <summary>Inactive: activate it while its screen is up.</summary>
         internal static RiderPreview Create(Transform parent, ArtLibrary art, TrickCatalog tricks, Light sun)
@@ -81,7 +85,7 @@ namespace Hoverboard.Game.UI
 
             _turntable = new GameObject("Turntable").transform;
             _turntable.SetParent(transform, false);
-            _turntable.localRotation = Quaternion.Euler(0f, 150f, 0f);
+            _turntable.localRotation = Quaternion.Euler(0f, FrontDegrees, 0f);
         }
 
         /// <summary>Unity's own cylinder has 20 sides, which show this close.</summary>
@@ -146,13 +150,14 @@ namespace Hoverboard.Game.UI
         void Update()
         {
             if (Model == null) return;
-            _turntable.Rotate(0f, TurnDegrees * Time.unscaledDeltaTime, 0f);
+            if (Cheering) _turntable.localRotation = Quaternion.Euler(0f, FrontDegrees, 0f);
+            else _turntable.Rotate(0f, TurnDegrees * Time.unscaledDeltaTime, 0f);
             Pose(Time.unscaledDeltaTime);
         }
 
         void Pose(float dt)
         {
-            var pose = new RiderPose(RiderClip.MenuIdle, 0f, 0f, true);
+            var pose = new RiderPose(Cheering ? RiderClip.Cheer : RiderClip.MenuIdle, 0f, 0f, true);
             var jump = 0f;
             if (_trick >= 0 && RiderPoseMath.TryClipOf(_tricks[_trick].Id, out var clip))
             {

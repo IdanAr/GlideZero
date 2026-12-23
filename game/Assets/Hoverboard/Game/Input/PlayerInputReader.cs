@@ -24,9 +24,6 @@ namespace Hoverboard.Game.Inputs
         /// <summary>Esc or Start.</summary>
         public event Action PausePressed;
 
-        /// <summary>Enter or the gamepad's South button, which is also trick slot 1.</summary>
-        public event Action ConfirmPressed;
-
         /// <summary>C or the gamepad's d-pad up: the next camera. Select is taken by the tuning panel.</summary>
         public event Action CameraPressed;
 
@@ -127,9 +124,6 @@ namespace Hoverboard.Game.Inputs
             Button("Pause", "<Keyboard>/escape", "<Gamepad>/start").performed += _ => PausePressed?.Invoke();
             Button("Camera", "<Keyboard>/c", "<Gamepad>/dpad/up").performed += _ => CameraPressed?.Invoke();
             _lookBack = Button("LookBack", "<Keyboard>/b", "<Gamepad>/rightStickPress");
-            var confirm = Button("Confirm", "<Keyboard>/enter", "<Gamepad>/buttonSouth");
-            confirm.AddBinding("<Keyboard>/numpadEnter");
-            confirm.performed += _ => ConfirmPressed?.Invoke();
         }
 
         InputAction Button(string name, string key, string button)

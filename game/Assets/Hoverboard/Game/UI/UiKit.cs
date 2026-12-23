@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Hoverboard.Game.UI
 {
     /// <summary>
-    /// What the IMGUI screens share. They are laid out for a 1920x1080 screen and scaled
-    /// to fit any other. Stand-ins until the real UI in 1b.
+    /// What the debug panels and the camera's name share, in IMGUI. They are laid out for a
+    /// 1920x1080 screen and scaled to fit any other. The game's own screens are in UI Toolkit.
     /// </summary>
     public sealed class UiKit
     {

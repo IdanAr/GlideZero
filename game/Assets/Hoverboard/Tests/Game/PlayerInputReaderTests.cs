@@ -215,19 +215,14 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
-        public void EnterAndSouth_RaiseConfirm_EscapeAndStart_RaisePause()
+        public void EscapeAndStart_RaisePause()
         {
-            var confirms = 0;
             var pauses = 0;
-            _reader.ConfirmPressed += () => confirms++;
             _reader.PausePressed += () => pauses++;
 
-            PressAndRelease(_keyboard.enterKey);
-            PressAndRelease(_gamepad.buttonSouth);
             PressAndRelease(_keyboard.escapeKey);
             PressAndRelease(_gamepad.startButton);
 
-            Assert.AreEqual(2, confirms);
             Assert.AreEqual(2, pauses);
         }
 
@@ -260,7 +255,6 @@ namespace Hoverboard.Game.Tests
         public void G_IsReserved_DoesNothing()
         {
             var events = 0;
-            _reader.ConfirmPressed += () => events++;
             _reader.PausePressed += () => events++;
 
             PressAndRelease(_keyboard.gKey);
