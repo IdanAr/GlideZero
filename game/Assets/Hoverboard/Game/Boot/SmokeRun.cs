@@ -15,13 +15,13 @@ namespace Hoverboard.Game.Boot
     /// The -smoke run of a built player: a lap of six Hard bots on each track, its frame
     /// rate logged, then the game quits with 0 if both races finished and 1 otherwise.
     /// It keeps no records and never opens the player's medal file. With -screenshots [dir]
-    /// it also saves a PNG of each camera mid-race on Sky Park, into dir or ./artifacts.
+    /// it also saves a PNG of each camera mid-race on both tracks, into dir or ./artifacts.
     /// </summary>
     public sealed class SmokeRun : MonoBehaviour
     {
         const string Flag = "-smoke";
         const string ScreenshotsFlag = "-screenshots";
-        /// <summary>Race seconds into Sky Park before the first screenshot.</summary>
+        /// <summary>Race seconds into each track before the first screenshot.</summary>
         const float ScreenshotsFrom = 12f;
         /// <summary>Real seconds between switching camera and the shot: settled, and its name gone.</summary>
         const float ScreenshotSettle = ChaseCamera.NameSeconds + 0.3f;
@@ -113,7 +113,7 @@ namespace Hoverboard.Game.Boot
                 yield return null;
                 LogLook(config.Track);
 
-                var shotsDue = shots != null && track.Id == TrackLibrary.SkyPark().Id;
+                var shotsDue = shots != null;
                 while (sim.Result == null && Time.realtimeSinceStartup - started < TimeoutSeconds)
                 {
                     yield return null;
@@ -121,7 +121,7 @@ namespace Hoverboard.Game.Boot
                     if (sim.Tick > countdownTicks) frames.Add(Time.unscaledDeltaTime);
                     if (!shotsDue || sim.RaceSeconds < ScreenshotsFrom) continue;
                     shotsDue = false;
-                    yield return Screenshots(shots);
+                    yield return Screenshots(shots, track.IsNight ? "night-" : "");
                 }
 
                 var finished = sim.Result != null;
@@ -133,7 +133,7 @@ namespace Hoverboard.Game.Boot
         }
 
         /// <summary>One PNG of each camera, and of B and C looking back, in turn as the race goes on.</summary>
-        IEnumerator Screenshots(string folder)
+        IEnumerator Screenshots(string folder, string prefix)
         {
             Directory.CreateDirectory(folder);
             var chase = Boot.Chase;
@@ -152,7 +152,7 @@ namespace Hoverboard.Game.Boot
                 chase.LookBack = back;
                 var until = Time.realtimeSinceStartup + ScreenshotSettle;
                 while (Time.realtimeSinceStartup < until) yield return null;
-                var path = Path.Combine(folder, file);
+                var path = Path.Combine(folder, prefix + file);
                 ScreenCapture.CaptureScreenshot(path);
                 // Written at the end of a frame.
                 yield return null;

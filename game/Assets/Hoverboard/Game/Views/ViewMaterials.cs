@@ -10,6 +10,13 @@ namespace Hoverboard.Game.Views
     {
         const string LitShader = "Universal Render Pipeline/Lit";
         const string UnlitShader = "Universal Render Pipeline/Unlit";
+        internal const string ToonShader = "Hoverboard/Toon";
+
+        /// <summary>What the toon shader's outline pass is switched on and off by.</summary>
+        internal const string OutlineLightMode = "SRPDefaultUnlit";
+
+        /// <summary>The rim that lifts outlined things off the ground. Flat ground has none.</summary>
+        const float OutlinedRimStrength = 0.35f;
 
         /// <summary>A lit stand-in material. An intensity above zero makes it glow in its own colour.</summary>
         public static Material Lit(string name, Color color, float emission = 0f)
@@ -24,6 +31,28 @@ namespace Hoverboard.Game.Views
             }
             return material;
         }
+
+        /// <summary>
+        /// The game's own look. An emission above zero makes it glow in its own colour. The
+        /// outline is in pixels at 1080p, on a mesh prepared by OutlineMesh.
+        /// </summary>
+        public static Material Toon(string name, Color color, float emission = 0f, float outlinePixels = 0f,
+            Texture2D map = null)
+        {
+            var material = Create(ToonShader, name, color);
+            if (map != null) material.mainTexture = map;
+            if (emission > 0f)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * emission);
+            }
+            material.SetFloat("_OutlinePixels", outlinePixels);
+            material.SetFloat("_RimStrength", outlinePixels > 0f ? OutlinedRimStrength : 0f);
+            material.SetShaderPassEnabled(OutlineLightMode, outlinePixels > 0f);
+            return material;
+        }
+
+        internal static bool OutlineEnabled(Material material) => material.GetShaderPassEnabled(OutlineLightMode);
 
         public static Material Unlit(string name, Color color) => Create(UnlitShader, name, color);
 
@@ -56,6 +85,12 @@ namespace Hoverboard.Game.Views
             material.SetFloat("_Cull", (float)CullMode.Off);
             return material;
         }
+
+        /// <summary>
+        /// The colour made this many times brighter in light. Multiplying it directly would
+        /// do far more, since Unity turns a material's colour into linear light afterwards.
+        /// </summary>
+        public static Color Brighten(Color color, float times) => (color.linear * times).gamma;
 
         public static Color Hex(string html)
         {

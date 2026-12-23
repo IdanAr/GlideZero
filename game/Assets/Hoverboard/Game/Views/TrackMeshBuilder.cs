@@ -43,7 +43,7 @@ namespace Hoverboard.Game.Views
             BuildWalls(Group(parent, "Walls"), assets, track, look);
             BuildRamps(Group(parent, "Ramps"), assets, track, look);
             BuildPads(Group(parent, "BoostPads"), assets, track, look);
-            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), track, look));
+            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track, look));
             BuildStartLine(parent, assets, track, look);
             BuildShortcuts(Group(parent, "Shortcuts"), assets, track, look);
             BuildSigns(Group(parent, "Signs"), track, look);
@@ -191,9 +191,11 @@ namespace Hoverboard.Game.Views
             }
         }
 
-        static GameObject[] BuildBoxes(Transform parent, TrackDefinition track, WorldLook look)
+        static GameObject[] BuildBoxes(Transform parent, GeneratedAssets assets, TrackDefinition track,
+            WorldLook look)
         {
             var boxes = new GameObject[track.ItemBoxes.Count];
+            var cube = assets.Own(OutlineMesh.Smooth(Resources.GetBuiltinResource<Mesh>("Cube.fbx")));
             for (var i = 0; i < boxes.Length; i++)
             {
                 var slot = track.ItemBoxes[i];
@@ -202,7 +204,7 @@ namespace Hoverboard.Game.Views
                 box.transform.position = Point(track.Main, slot.S, slot.Lateral) + Vector3.up * BoxHeight;
                 box.transform.rotation = Facing(track.Main, slot.S);
                 box.transform.localScale = Vector3.one * BoxSize;
-                box.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                box.AddComponent<MeshFilter>().sharedMesh = cube;
                 box.AddComponent<MeshRenderer>().sharedMaterial = look.Box;
                 boxes[i] = box;
             }

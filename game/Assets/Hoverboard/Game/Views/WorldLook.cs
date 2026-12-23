@@ -10,7 +10,9 @@ namespace Hoverboard.Game.Views
     {
         const string VolumeName = "WorldLook.Volume";
         const float BloomThreshold = 1.0f;
+        internal const float NightBloom = 0.75f;
         const float NeonIntensity = 4f;
+        const float BoxOutline = 1.5f;
 
         public Material Road { get; private set; }
         public Material Wall { get; private set; }
@@ -35,11 +37,11 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Day() => new WorldLook
         {
-            Road = ViewMaterials.Lit("Road", ViewMaterials.Hex("#5A6478")),
-            Wall = ViewMaterials.TwoSided(ViewMaterials.Lit("Wall", ViewMaterials.Hex("#FF5A4E"))),
-            Ramp = ViewMaterials.Lit("Ramp", ViewMaterials.Hex("#FFC21E")),
-            Pad = ViewMaterials.Lit("Pad", ViewMaterials.Hex("#19E0C0")),
-            Box = ViewMaterials.Lit("Box", ViewMaterials.Hex("#B04CFF")),
+            Road = ViewMaterials.Toon("Road", ViewMaterials.Hex("#5A6478")),
+            Wall = ViewMaterials.TwoSided(ViewMaterials.Toon("Wall", ViewMaterials.Hex("#FF5A4E"))),
+            Ramp = ViewMaterials.Toon("Ramp", ViewMaterials.Hex("#FFC21E")),
+            Pad = ViewMaterials.Toon("Pad", ViewMaterials.Hex("#19E0C0")),
+            Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#B04CFF"), outlinePixels: BoxOutline),
             NeonEdge = ViewMaterials.TwoSided(ViewMaterials.Lit("NeonEdge", ViewMaterials.Hex("#FFFFFF"))),
             Sky = ViewMaterials.Hex("#6EC6FF"),
             BloomIntensity = 0f,
@@ -51,19 +53,19 @@ namespace Hoverboard.Game.Views
 
         public static WorldLook Night() => new WorldLook
         {
-            Road = ViewMaterials.Lit("Road", ViewMaterials.Hex("#14121F")),
-            Wall = ViewMaterials.TwoSided(ViewMaterials.Lit("Wall", ViewMaterials.Hex("#241F3D"))),
-            Ramp = ViewMaterials.Lit("Ramp", ViewMaterials.Hex("#4A3590")),
-            Pad = ViewMaterials.Lit("Pad", ViewMaterials.Hex("#19E0C0"), 1.5f),
-            Box = ViewMaterials.Lit("Box", ViewMaterials.Hex("#FF2BD6"), 1.5f),
+            Road = ViewMaterials.Toon("Road", ViewMaterials.Hex("#2A2F32")),
+            Wall = ViewMaterials.TwoSided(ViewMaterials.Toon("Wall", ViewMaterials.Hex("#241F3D"))),
+            Ramp = ViewMaterials.Toon("Ramp", ViewMaterials.Hex("#4A3590")),
+            Pad = ViewMaterials.Toon("Pad", ViewMaterials.Hex("#19E0C0"), 1.5f),
+            Box = ViewMaterials.Toon("Box", ViewMaterials.Hex("#FF2BD6"), 1.5f, BoxOutline),
             NeonEdge = ViewMaterials.TwoSided(
                 ViewMaterials.Lit("NeonEdge", ViewMaterials.Hex("#00F0FF"), NeonIntensity)),
             Sky = ViewMaterials.Hex("#070512"),
-            BloomIntensity = 0.75f,
+            BloomIntensity = NightBloom,
             IsNight = true,
             _sunColor = ViewMaterials.Hex("#8C99FF"),
             _sunIntensity = 0.3f,
-            _ambient = ViewMaterials.Hex("#2A2440"),
+            _ambient = ViewMaterials.Hex("#4A4670"),
         };
 
         public void ApplyToScene(Camera cam, Light sun)
@@ -106,8 +108,18 @@ namespace Hoverboard.Game.Views
             var volume = existing != null ? existing.GetComponent<Volume>() : CreateVolume();
             if (!volume.sharedProfile.TryGet<Bloom>(out var bloom))
                 throw new InvalidOperationException($"{VolumeName} has no Bloom.");
+            SetBloom(bloom, BloomIntensity);
+        }
+
+        /// <summary>
+        /// ProjectSetup saves a profile set the same way, so a build keeps the shader variant.
+        /// </summary>
+        internal static void SetBloom(Bloom bloom, float intensity)
+        {
             bloom.threshold.Override(BloomThreshold);
-            bloom.intensity.Override(BloomIntensity);
+            bloom.intensity.Override(intensity);
+            // Thin neon lines flicker with the cheaper filter.
+            bloom.highQualityFiltering.Override(true);
         }
 
         /// <summary>The object owns its profile and Bloom, so they go when it does.</summary>

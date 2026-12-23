@@ -3,7 +3,9 @@
     "rootNamespace": "",
     "references": [
         "Hoverboard.Game",
-        "Hoverboard.Simulation"
+        "Hoverboard.Simulation",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

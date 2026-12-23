@@ -74,6 +74,22 @@ namespace Hoverboard.Game.Tests
             Assert.IsFalse(cam.GetUniversalAdditionalCameraData().renderPostProcessing);
         }
 
+        // A build drops the kinds of bloom that no profile saved in the project uses, and the
+        // night's profile exists only in code: without this one the night has no glow.
+        [Test]
+        public void NightBloom_IsKeptInBuilds()
+        {
+            var (cam, sun) = Scene();
+            _made.Add(WorldLook.Night()).ApplyToScene(cam, sun);
+            GameObject.Find(VolumeName).GetComponent<Volume>().sharedProfile.TryGet<Bloom>(out var used);
+
+            var kept = Resources.Load<VolumeProfile>("ShaderKeep/NightBloom");
+            Assert.IsNotNull(kept);
+            Assert.IsTrue(kept.TryGet<Bloom>(out var bloom));
+            Assert.IsTrue(bloom.IsActive());
+            Assert.AreEqual(used.highQualityFiltering.value, bloom.highQualityFiltering.value);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void BloomAssets_GoWithTheirVolume(bool byApplyingDay)

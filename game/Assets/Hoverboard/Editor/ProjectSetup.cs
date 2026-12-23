@@ -5,6 +5,8 @@ using Hoverboard.Game.Views;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace Hoverboard.Editor
@@ -26,7 +28,7 @@ namespace Hoverboard.Editor
         {
             // The game makes its materials in code with Shader.Find, so a build sees no
             // use of these shaders and would strip them.
-            IncludeShaders(LitShader, UnlitShader, TextShader);
+            IncludeShaders(LitShader, UnlitShader, TextShader, ViewMaterials.ToonShader);
 
             // Materials in Resources keep the variants those materials are made with.
             Directory.CreateDirectory(KeepFolder);
@@ -37,10 +39,15 @@ namespace Hoverboard.Editor
             glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             EditorUtility.SetDirty(glow);
             KeepMaterial("Lit", LitShader);
+            KeepToon("Toon", 0f, 0f);
+            KeepToon("ToonEmissive", 1.5f, 0f);
+            KeepToon("ToonOutlined", 0f, 2f);
             KeepMaterial("Unlit", UnlitShader);
             var translucent = KeepMaterial("UnlitTranslucent", UnlitShader);
             ViewMaterials.MakeTranslucent(translucent);
             EditorUtility.SetDirty(translucent);
+
+            KeepNightBloom();
 
             CreateScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -72,6 +79,27 @@ namespace Hoverboard.Editor
             material = new Material(FindShader(shaderName));
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        static void KeepToon(string name, float emission, float outlinePixels)
+        {
+            var path = $"{KeepFolder}/{name}.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) == null)
+                AssetDatabase.CreateAsset(ViewMaterials.Toon(name, Color.white, emission, outlinePixels), path);
+        }
+
+        static void KeepNightBloom()
+        {
+            var path = $"{KeepFolder}/NightBloom.asset";
+            if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(path) != null) return;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            var bloom = profile.Add<Bloom>();
+            bloom.name = nameof(Bloom);
+            WorldLook.SetBloom(bloom, WorldLook.NightBloom);
+            AssetDatabase.AddObjectToAsset(bloom, profile);
+            EditorUtility.SetDirty(profile);
         }
 
         static void IncludeShaders(params string[] shaderNames)

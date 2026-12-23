@@ -12,12 +12,15 @@ namespace Hoverboard.Game.Views
     {
         const float RideHeight = 0.5f;
         const float NightGlow = 2f;
+        /// <summary>Only just past the bloom threshold, or a pack's trails hide the riders.</summary>
+        const float TrailGlow = 1.2f;
+        const float OutlinePixels = 2f;
         const float TrailSeconds = 0.6f;
         const float ExhaustSeconds = 0.35f;
         const float ExhaustWidth = 0.6f;
         /// <summary>How bright the boost exhaust is; above 1 it blooms at night.</summary>
-        const float ExhaustGlowDay = 1.3f;
-        const float ExhaustGlowNight = 4f;
+        const float ExhaustGlowDay = 1.8f;
+        const float ExhaustGlowNight = 2.5f;
         const float ExhaustAlpha = 0.85f;
         const float LightRange = 6f;
         const float LightIntensity = 2f;
@@ -95,15 +98,15 @@ namespace Hoverboard.Game.Views
 
             var body = Shape(PrimitiveType.Capsule, "Body", _pose, new Vector3(0f, 0.45f, 0f),
                 new Vector3(0.6f, 0.6f, 0.6f));
-            Paint(body, assets.Own(ViewMaterials.Lit("Body", BodyColor)));
+            Outline(body, assets, "Body", BodyColor);
 
             var visor = Shape(PrimitiveType.Cube, "Visor", _pose, new Vector3(0f, 0.8f, 0.24f),
                 new Vector3(0.4f, 0.14f, 0.16f));
-            Paint(visor, assets.Own(ViewMaterials.Lit("Visor", ViewMaterials.Hex(outfit.visor))));
+            Outline(visor, assets, "Visor", ViewMaterials.Hex(outfit.visor));
 
             var board = Shape(PrimitiveType.Cube, "Board", _pose, new Vector3(0f, -0.38f, 0f),
                 new Vector3(0.7f, 0.12f, 1.8f));
-            Paint(board, assets.Own(ViewMaterials.Lit("Board", BoardColor)));
+            Outline(board, assets, "Board", BoardColor);
 
             // On the root, not the pose, so the bubble stays still through tricks and crashes.
             _shield = Shape(PrimitiveType.Sphere, "Shield", transform, new Vector3(0f, ShieldCentreHeight, 0f),
@@ -132,7 +135,8 @@ namespace Hoverboard.Game.Views
             _exhaust.shadowCastingMode = ShadowCastingMode.Off;
             _exhaust.receiveShadows = false;
             _exhaust.emitting = false;
-            var hot = Color.Lerp(BoardColor, Color.white, 0.4f) * (night ? ExhaustGlowNight : ExhaustGlowDay);
+            var hot = ViewMaterials.Brighten(Color.Lerp(BoardColor, Color.white, 0.4f),
+                night ? ExhaustGlowNight : ExhaustGlowDay);
             hot.a = ExhaustAlpha;
             _exhaust.sharedMaterial = assets.Own(ViewMaterials.Translucent("Exhaust", hot));
         }
@@ -155,7 +159,7 @@ namespace Hoverboard.Game.Views
             _trail.minVertexDistance = 0.25f;
             _trail.shadowCastingMode = ShadowCastingMode.Off;
             _trail.receiveShadows = false;
-            _trail.sharedMaterial = assets.Own(ViewMaterials.Unlit("Trail", BoardColor * NightGlow));
+            _trail.sharedMaterial = assets.Own(ViewMaterials.Unlit("Trail", ViewMaterials.Brighten(BoardColor, TrailGlow)));
 
             var lightObject = new GameObject("Light");
             lightObject.transform.SetParent(transform, false);
@@ -255,6 +259,13 @@ namespace Hoverboard.Game.Views
             go.transform.localPosition = position;
             go.transform.localScale = scale;
             return go;
+        }
+
+        static void Outline(GameObject go, GeneratedAssets assets, string name, Color color)
+        {
+            var filter = go.GetComponent<MeshFilter>();
+            filter.sharedMesh = assets.Own(OutlineMesh.Smooth(filter.sharedMesh));
+            Paint(go, assets.Own(ViewMaterials.Toon(name, color, outlinePixels: OutlinePixels)));
         }
 
         static void Paint(GameObject go, Material material)
