@@ -54,14 +54,14 @@
 
 ### Task 1: Rider pictures — OWNER STOP 1
 
-**Files:** Create `art/source/rider-street/{orange-front,orange-back,blue-front,blue-back}.png`, `art/concepts/street-rider.png`. Modify `art/style-guide.md`, `art/manifest.json`.
+**Files:** Create `art/source/outfit-street-{orange,blue}/sheet.png` (front and back side by side), `art/concepts/street-rider.png`, `art/concepts/street-rider-drift.png`. Modify `art/style-guide.md`, `art/manifest.json`.
 
 **Produces:** the approved pictures Task 7 turns into a model.
 
-- [ ] **Step 1:** Add an "Anime direction" section on top of `art/style-guide.md` and mark the old rider rules as belonging to stage 1b. It fixes: about seven heads tall, long legs, sharp face, normal hands and shoes, layered hair, open street jacket, loose trousers, two-tone shading, thin ink lines; orange `#FF7A1A` against blue `#2F6BFF`.
-- [ ] **Step 2:** Draw the orange rider, front and back, in an A-pose on a plain background, legs apart, hair and clothes clear of the arms. Redraw the same rider in blue with other hair and another jacket cut, so the two differ in outline as well as colour.
-- [ ] **Step 3:** Open each picture. Reject any with fewer than 6.5 heads, a childish face, hidden hands or feet, letters, or front and back that don't match.
-- [ ] **Step 4:** Make the sheet `art/concepts/street-rider.png`, record every picture in the manifest, run `tools/art/run.sh check` (expected: `0 problems`) and commit `art: the anime rider, for approval`.
+- [x] **Step 1:** Add an "Anime direction" section on top of `art/style-guide.md` and mark the old rider rules as belonging to stage 1b. It fixes: about seven heads tall, long legs, sharp face, normal hands and shoes, layered hair, open street jacket, loose trousers, two-tone shading, thin ink lines; orange `#FF7A1A` against blue `#2F6BFF`.
+- [x] **Step 2:** Draw the orange rider, front and back, in an A-pose on a plain background, legs apart, hair and clothes clear of the arms. Redraw the same rider in blue with other hair and another jacket cut, so the two differ in outline as well as colour.
+- [x] **Step 3:** Open each picture. Reject any with fewer than 6.5 heads, a childish face, hidden hands or feet, letters, or front and back that don't match.
+- [x] **Step 4:** Make the sheet `art/concepts/street-rider.png`, record every picture in the manifest, run `tools/art/run.sh check` (expected: `0 problems`) and commit `art: the anime rider, for approval`.
 - [ ] **Step 5:** Send the owner the sheet, the credits used and an honest list of flaws. **Stop until the owner approves.**
 
 ---

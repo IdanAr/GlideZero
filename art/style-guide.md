@@ -1,5 +1,21 @@
 # Style guide
 
+## The anime direction (from 2026-12-23)
+
+The owner played the cartoon style below and turned it down as childish. New riders follow this section. The pictures are
+`art/concepts/street-rider*.png`, **waiting for the owner's approval**.
+
+- **Body:** about seven heads tall, long legs, sharp face, a serious young adult, normal hands and shoes. Never cute or toy-like.
+- **Hair and clothes:** layered hair; an open street jacket and loose trousers that can swing in the wind. Riders differ in
+  hair and jacket shape, not only in colour.
+- **Colour:** player orange `#FF7A1A`, rival blue `#2F6BFF`. Trousers are light, so the legs stand out from the grey road.
+- **Drawing:** two hard tones of light and shadow, thin ink lines.
+- **Prompts end with:** "Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style,
+  not cute, not toy-like. Plain white background, no text, no logos."
+- Colour, world, road, budget and originality rules below still hold. The body rule and the prompt core below don't.
+
+## The cartoon style of stage 1b
+
 One page that every model, texture and picture follows. **Approved by the owner on 2026-12-23: the mix of directions A and B.**
 
 ## Rules for every direction

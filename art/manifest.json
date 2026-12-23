@@ -2168,6 +2168,48 @@
       "files": [
         "art/concepts/anime-4-retro-track.png"
       ]
+    },
+    {
+      "id": "concept-street-orange",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Realistic long-legged anime proportions, seven heads tall, slim athletic young adult about 19, small head, long legs, normal sized hands and feet. Sharp angular face, narrow focused eyes, serious confident look. Layered windswept black hair with long side strands, short at the neck. Open cropped street jacket in vivid orange #FF7A1A with a high collar and dark charcoal sleeves panels, over a plain fitted dark grey shirt. Loose charcoal cargo trousers gathered at the ankle with one orange strap, simple white and charcoal sneakers, fingerless dark gloves. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same hair, same orange and charcoal jacket, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only two things. First, make the head with its hair clearly bigger, about a quarter larger, so the figure is exactly seven heads tall, still a serious young adult, not cute. Second, make the cargo trousers a warm light sand colour instead of charcoal, keeping the folds, the pockets and the orange strap. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a46b-9ea3-7011-ac6e-df685ea06c17, 01a2a46c-7f99-776f-bd01-8d2721a6dd5b",
+      "date": "2026-12-23",
+      "credits": 21,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-orange/sheet.png"
+      ]
+    },
+    {
+      "id": "concept-street-blue",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Realistic long-legged anime proportions, seven heads tall, slim athletic young adult about 19, small head, long legs, normal sized hands and feet. Sharp angular face, narrow cool eyes, calm rival look. Layered ash-blond hair swept to one side with a short tied tail at the back of the neck. Longer hooded street jacket to the hip in deep blue #2F6BFF with white side panels, zipped halfway, over a plain black shirt. Loose light grey trousers tucked into high black and blue sneakers, bare hands. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same hair with the short tied tail, same blue and white hooded jacket, same light grey trousers, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only one thing: make the head with its hair clearly bigger, about a quarter larger, so the figure is exactly seven heads tall, still a serious young adult, not cute. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a46b-a96c-7563-84e6-de43ce6de8a8, 01a2a46c-91a7-768d-ad89-b51d6179423e",
+      "date": "2026-12-23",
+      "credits": 21,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-blue/sheet.png"
+      ]
+    },
+    {
+      "id": "concept-street-drift",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "One single full body picture of this same character, same face, same black hair, same orange and charcoal jacket, same sand cargo trousers, same sneakers and gloves, same seven heads tall proportions, now drifting hard on a hoverboard. Seen from behind and high above at about 40 degrees. The rider stands sideways on a sleek rounded wheel-less floating hoverboard, crouched very low, leaning deep into the turn, one hand almost brushing the ground, the other arm stretched back for balance, jacket, hair and trousers blown by the wind, orange sparks spraying from the edge of the board. Sharp two-tone anime cel shading, thin confident ink lines, serious sports-anime intensity, not cute, not toy-like. One character only, the whole figure and board inside the picture. Plain white background, no text, no logos.",
+      "taskId": "01a2a46d-538a-74cc-a3cf-68e272a3a329",
+      "date": "2026-12-23",
+      "credits": 12,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/street-rider-drift.png"
+      ]
     }
   ]
 }
