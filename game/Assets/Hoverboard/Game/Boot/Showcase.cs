@@ -113,6 +113,7 @@ namespace Hoverboard.Game.Boot
             yield return Shoot(name + "-road.png");
             yield return SideBySide(art, track, assets, name);
             yield return Places(track, name);
+            yield return Effects(track, name);
 
             Boot.Chase.enabled = false;
             var rider = Boot.Runner.View(Boot.Chase.Target).transform;
@@ -162,6 +163,100 @@ namespace Hoverboard.Game.Boot
                 yield return Shoot($"{name}-{place}.png");
             }
             (cam.position, cam.rotation) = pose;
+        }
+
+        /// <summary>Every effect caught halfway, six to a picture, before a row of item boxes.</summary>
+        IEnumerator Effects(TrackDefinition track, string name)
+        {
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            var pose = (cam.position, cam.rotation);
+            var middle = track.ItemBoxes[0].S - 8f;
+            var pictures = new[]
+            {
+                new[] { SimEventType.BoostStarted, SimEventType.ItemPicked, SimEventType.ItemUsed,
+                    SimEventType.ShieldBlocked, SimEventType.Wobbled, SimEventType.SpunOut },
+                new[] { SimEventType.Crashed, SimEventType.TrickLanded, SimEventType.TrickLanded,
+                    SimEventType.WallHit, SimEventType.FellOff, SimEventType.ItemUsed }
+            };
+            for (var picture = 0; picture < pictures.Length; picture++)
+            {
+                var stand = Holder(Vector3.zero);
+                var types = pictures[picture];
+                var views = new RiderView[types.Length];
+                var states = new RiderState[types.Length];
+                var inputs = new RiderInput[types.Length];
+                var events = new SimEvent[types.Length];
+                for (var i = 0; i < types.Length; i++)
+                {
+                    views[i] = Child(stand, Vector3.zero, 0f).gameObject.AddComponent<RiderView>();
+                    views[i].Init(track, Config(track, 3).Riders[i % 3], i, track.IsNight);
+                    var state = RiderState.AtGrid(track, 0);
+                    state.S = middle + (i / 3 - 0.5f) * 11f;
+                    state.Lateral = (i % 3 - 1) * 4.2f;
+                    state.Trick.Performing = types[i] == SimEventType.TrickLanded;
+                    state.Trick.IsBig = i == 2;
+                    state.Trick.Duration = 1f;
+                    views[i].Render(in state, in state, 1f);
+                    state.Trick = TrickAttempt.None;
+                    if (types[i] == SimEventType.BoostStarted) state.BoostActiveTimer = 1f;
+                    state.ShieldUp = types[i] == SimEventType.ItemUsed;
+                    for (var step = 0; step < 4; step++) views[i].Render(in state, in state, 1f, 0.1f);
+                    state.HeldItem = ItemType.Slick;
+                    inputs[i].UseItem = i < 3;
+                    states[i] = state;
+                    events[i] = new SimEvent(types[i], i, -1, (int)(picture == 1 ? ItemType.Shockwave : ItemType.Shield));
+                }
+                var effects = Child(stand, Vector3.zero, 0f).gameObject.AddComponent<RaceEffects>();
+                effects.Init(track, views, track.IsNight, 1);
+                var items = new ItemSystem(track, new TuningSet(), true);
+                var random = new SimRandom(1);
+                var hits = new System.Collections.Generic.List<(ItemHit hit, int rider, int other, ItemType item)>();
+                // The slicks go down behind the front three, and nobody has ridden into them yet.
+                for (var i = 0; i < states.Length; i++) states[i].S -= 2f;
+                items.Step(states, inputs, new[] { 0, 1, 2, 3, 4, 5 }, ref random, 0.01f, hits);
+                for (var step = 0; step < 30; step++)
+                    items.Step(Array.Empty<RiderState>(), Array.Empty<RiderInput>(), Array.Empty<int>(), ref random, 0.01f, hits);
+                effects.OnEvents(events);
+                effects.Render(items, 0.16f);
+
+                var frame = track.Main.Sample(middle);
+                var at = SimToUnity.ToUnity(frame.Position);
+                cam.position = at - SimToUnity.ToUnity(frame.Forward) * PlaceBack + Vector3.up * PlaceUp;
+                cam.LookAt(at);
+                yield return Shoot($"{name}-effects-{picture + 1}.png");
+                cam.position = at + (cam.position - at) * 0.5f;
+                yield return Shoot($"{name}-effects-{picture + 1}-close.png");
+                ViewMaterials.Destroy(stand.gameObject);
+            }
+            yield return Splash(track, name);
+            (cam.position, cam.rotation) = pose;
+        }
+
+        /// <summary>A rider just off the side of the boardwalk.</summary>
+        IEnumerator Splash(TrackDefinition track, string name)
+        {
+            var cam = Camera.main.transform;
+            var path = track.Shortcuts[0].Path;
+            var frame = path.Sample(path.Length / 2f);
+            var stand = Holder(Vector3.zero);
+            var view = Child(stand, Vector3.zero, 0f).gameObject.AddComponent<RiderView>();
+            view.Init(track, Config(track, 1).Riders[0], 0, track.IsNight);
+            var state = RiderState.AtGrid(track, 0);
+            state.PathId = 1;
+            state.S = path.Length / 2f;
+            state.Lateral = frame.HalfWidth;
+            state.Height = 0f;
+            view.Render(in state, in state, 1f);
+            var effects = Child(stand, Vector3.zero, 0f).gameObject.AddComponent<RaceEffects>();
+            effects.Init(track, new[] { view }, track.IsNight, 0);
+            effects.OnEvents(new[] { new SimEvent(SimEventType.FellOff, 0) });
+            effects.Render(new ItemSystem(track, new TuningSet(), true), 0.3f);
+            var at = SimToUnity.ToUnity(frame.Position);
+            cam.position = at - SimToUnity.ToUnity(frame.Forward) * PlaceBack + Vector3.up * PlaceUp;
+            cam.LookAt(at);
+            yield return Shoot(name + "-splash.png");
+            ViewMaterials.Destroy(stand.gameObject);
         }
 
         /// <summary>The riders next to each other, as far away and as steep as the race camera has them.</summary>

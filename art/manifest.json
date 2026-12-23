@@ -1667,6 +1667,25 @@
         "art/source/prop-vent-box/picture.png",
         "art/source/prop-vent-box/raw.glb"
       ]
+    },
+    {
+      "id": "prop-item-box",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.3,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One floating prize box from a cartoon racing game as a single object, three-quarter view from slightly above. A chunky cube with rounded edges in bright violet, thick angular golden yellow corner guards on all eight corners, a wide pink band around the middle, and one big simple cream lightning bolt shape raised on every side. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no logos, no person.",
+      "taskId": "01a2a281-b4c8-76fa-a1ef-f2c808bedae2, 01a2a282-dd69-753c-9757-6ead75e4af09",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-item-box/picture.png",
+        "art/source/prop-item-box/raw.glb"
+      ]
     }
   ]
 }

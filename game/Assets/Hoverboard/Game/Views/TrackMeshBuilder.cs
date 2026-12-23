@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Hoverboard.Game.Art;
 using Hoverboard.Simulation;
 using UnityEngine;
 using static Hoverboard.Game.Views.TrackShapes;
@@ -38,7 +40,10 @@ namespace Hoverboard.Game.Views
             WorldLook look)
         {
             var boxes = new GameObject[track.ItemBoxes.Count];
-            var cube = assets.Own(OutlineMesh.Smooth(Resources.GetBuiltinResource<Mesh>("Cube.fbx")));
+            var library = ArtLibrary.Load();
+            var art = library != null ? library.Prop(ItemBoxView.ArtId) : null;
+            var paints = new Dictionary<Material, Material>();
+            Mesh cube = null;
             for (var i = 0; i < boxes.Length; i++)
             {
                 var slot = track.ItemBoxes[i];
@@ -46,10 +51,13 @@ namespace Hoverboard.Game.Views
                 box.transform.SetParent(parent, false);
                 box.transform.position = Point(track.Main, slot.S, slot.Lateral) + Vector3.up * BoxHeight;
                 box.transform.rotation = Facing(track.Main, slot.S);
+                boxes[i] = box;
+                if (ItemBoxView.TryFill(box, art, paints, assets, track.IsNight, i)) continue;
+
+                if (cube == null) cube = assets.Own(OutlineMesh.Smooth(Resources.GetBuiltinResource<Mesh>("Cube.fbx")));
                 box.transform.localScale = Vector3.one * BoxSize;
                 box.AddComponent<MeshFilter>().sharedMesh = cube;
                 box.AddComponent<MeshRenderer>().sharedMaterial = look.Box;
-                boxes[i] = box;
             }
             return boxes;
         }

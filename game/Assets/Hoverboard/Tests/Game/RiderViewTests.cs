@@ -381,7 +381,6 @@ namespace Hoverboard.Game.Tests
             var material = bubble.GetComponent<MeshRenderer>().sharedMaterial;
             Assert.Less(material.color.a, 1f);
             Assert.AreEqual((int)UnityEngine.Rendering.RenderQueue.Transparent, material.renderQueue);
-            Assert.IsTrue(material.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"));
 
             // The same bubble every time: shown and hidden, never made again.
             r.ShieldUp = false;

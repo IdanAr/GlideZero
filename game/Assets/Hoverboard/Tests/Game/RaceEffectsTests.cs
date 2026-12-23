@@ -82,7 +82,7 @@ namespace Hoverboard.Game.Tests
             var (effects, _, items) = Make(2);
             effects.Render(items, 0.1f);
             Assert.AreEqual(0, effects.VisibleHazardMarkers);
-            Assert.AreEqual(0, effects.transform.childCount);
+            Assert.IsEmpty(effects.GetComponentsInChildren<MeshRenderer>());
         }
     }
 }

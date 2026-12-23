@@ -70,11 +70,11 @@ namespace Hoverboard.Game.PlayTests
             _chase.Runner = _runner;
         }
 
-        static int ActiveChildren(Transform parent)
+        static int Puddles(Transform parent)
         {
             var active = 0;
             foreach (Transform child in parent)
-                if (child.gameObject.activeSelf) active++;
+                if (child.gameObject.activeSelf && child.name.StartsWith("Slick ")) active++;
             return active;
         }
 
@@ -128,7 +128,7 @@ namespace Hoverboard.Game.PlayTests
                 frames++;
                 var hazards = _runner.Sim.Items.Hazards.Count;
                 mostHazards = Mathf.Max(mostHazards, hazards);
-                Assert.AreEqual(hazards, ActiveChildren(effects.transform), $"hazard markers, frame {frames}");
+                Assert.AreEqual(hazards, Puddles(effects.transform), $"hazard markers, frame {frames}");
                 // A test resumes after Update and before LateUpdate, so the camera it sees
                 // followed the riders as they were when it last resumed.
                 if (frames == 600) leader = _runner.View(_runner.Sim.Standings[0]).transform.position;

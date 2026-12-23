@@ -29,7 +29,7 @@ namespace Hoverboard.Editor
             // The game makes its materials in code with Shader.Find, so a build sees no
             // use of these shaders and would strip them.
             IncludeShaders(LitShader, UnlitShader, TextShader, ViewMaterials.ToonShader,
-                ViewMaterials.WaterShader, ViewMaterials.SkyShader);
+                ViewMaterials.WaterShader, ViewMaterials.SkyShader, ViewMaterials.BurstShader, ViewMaterials.BubbleShader);
 
             // Materials in Resources keep the variants those materials are made with.
             Directory.CreateDirectory(KeepFolder);

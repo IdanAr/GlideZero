@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using Hoverboard.Simulation;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Hoverboard.Game.Views
 {
     /// <summary>
-    /// Stand-in feedback for what happens in a race: a rider swells briefly on a boost, an
-    /// item or a hit, and each slick on the track has a marker. No sound in 1a.
+    /// What happens in a race, made visible: a burst for every event, a puddle for each slick,
+    /// and a ring under the player's own rider. All of it is made in Init and used again.
     /// </summary>
     public sealed class RaceEffects : MonoBehaviour
     {
@@ -15,32 +14,73 @@ namespace Hoverboard.Game.Views
         const float BoostPulse = 0.3f;
         const float ItemPulse = 0.15f;
         const float HitPulse = 0.35f;
-        const float MarkerLift = 0.05f;
-        const float MarkerDiameter = 3f;
-        const float MarkerThickness = 0.03f;
-        const float NightMarkerGlow = 1.5f;
+        const int BurstsPerRider = 3;
+        const float SplashOut = 2f;
+        /// <summary>More than a race has shown at once. Any past them are made when needed.</summary>
+        const int Puddles = 12;
 
-        readonly List<Transform> _markers = new List<Transform>();
+        readonly List<SlickPuddle> _puddles = new List<SlickPuddle>();
         TrackDefinition _track;
         RiderView[] _views;
+        Burst[] _bursts;
         float[] _pulseLeft;
         float[] _pulseSize;
-        GeneratedAssets _assets;
-        Material _markerMaterial;
+        SlickPuddle.Look _slickLook;
+        OwnRiderRing _ring;
+        float _waterLevel;
 
-        /// <summary>Markers showing now, one per live hazard.</summary>
+        /// <summary>Puddles showing now, one per live hazard.</summary>
         public int VisibleHazardMarkers { get; private set; }
 
-        public void Init(TrackDefinition track, IReadOnlyList<RiderView> views, bool night)
+        /// <summary>Null when nobody plays, as in a smoke run.</summary>
+        internal Transform OwnRing => _ring?.Root;
+
+        internal int LiveBursts
+        {
+            get
+            {
+                var live = 0;
+                foreach (var burst in _bursts) if (burst.Live) live++;
+                return live;
+            }
+        }
+
+        /// <summary>LocalRider is the player's own rider, or -1.</summary>
+        public void Init(TrackDefinition track, IReadOnlyList<RiderView> views, bool night, int localRider = -1)
         {
             _track = track;
             _views = new RiderView[views.Count];
             for (var i = 0; i < _views.Length; i++) _views[i] = views[i];
             _pulseLeft = new float[_views.Length];
             _pulseSize = new float[_views.Length];
-            _assets = gameObject.AddComponent<GeneratedAssets>();
-            var slick = ViewMaterials.Hex(night ? "#B026FF" : "#3A2352");
-            _markerMaterial = _assets.Own(ViewMaterials.Lit("Slick", slick, night ? NightMarkerGlow : 0f));
+            _waterLevel = GroundBuilder.WaterLevel(track);
+
+            var assets = gameObject.AddComponent<GeneratedAssets>();
+            var mesh = assets.Own(Burst.MakeMesh());
+            _bursts = new Burst[_views.Length * BurstsPerRider];
+            for (var i = 0; i < _bursts.Length; i++) _bursts[i] = new Burst(transform, assets, mesh, night);
+            _slickLook = new SlickPuddle.Look(assets, night);
+            for (var i = 0; i < Puddles; i++) _puddles.Add(new SlickPuddle(transform, _slickLook, i));
+            if (localRider >= 0) _ring = new OwnRiderRing(transform, assets, _views[localRider], night);
+        }
+
+        /// <summary>What an event looks like, or null for one that shows nothing.</summary>
+        internal static BurstKind? BurstFor(SimEventType type)
+        {
+            switch (type)
+            {
+                case SimEventType.BoostStarted: return BurstKind.Boost;
+                case SimEventType.ItemPicked: return BurstKind.Pickup;
+                case SimEventType.ItemUsed: return BurstKind.Use;
+                case SimEventType.ShieldBlocked: return BurstKind.Block;
+                case SimEventType.Wobbled: return BurstKind.Wobble;
+                case SimEventType.SpunOut: return BurstKind.Spin;
+                case SimEventType.Crashed: return BurstKind.Crash;
+                case SimEventType.TrickLanded: return BurstKind.SmallTrick;
+                case SimEventType.WallHit: return BurstKind.Wall;
+                case SimEventType.FellOff: return BurstKind.Splash;
+                default: return null;
+            }
         }
 
         /// <summary>Reacts to one tick's events. It reads them now and keeps nothing of the list.</summary>
@@ -49,6 +89,7 @@ namespace Hoverboard.Game.Views
             for (var i = 0; i < events.Count; i++)
             {
                 var e = events[i];
+                if (e.Rider < 0 || e.Rider >= _views.Length) continue;
                 switch (e.Type)
                 {
                     case SimEventType.BoostStarted:
@@ -65,7 +106,34 @@ namespace Hoverboard.Game.Views
                         Pulse(e.Rider, HitPulse);
                         break;
                 }
+
+                var kind = BurstFor(e.Type);
+                if (kind.HasValue) Play(kind.Value, in e);
             }
+        }
+
+        void Play(BurstKind kind, in SimEvent e)
+        {
+            // The view is still where it was last drawn, so a fall is where the rider left the road.
+            var view = _views[e.Rider];
+            var at = view.RoadPoint;
+            var up = view.RoadFacing * Vector3.up;
+            if (kind == BurstKind.SmallTrick && view.LastTrickWasBig) kind = BurstKind.BigTrick;
+            if (kind == BurstKind.Use && e.Value == (int)ItemType.Shockwave) kind = BurstKind.Shockwave;
+            if (kind == BurstKind.Splash)
+            {
+                // Out from under the planks.
+                at += view.RoadOutwards * SplashOut;
+                at.y = Mathf.Min(at.y, _waterLevel);
+                up = Vector3.up;
+            }
+
+            // A free one of the rider's, or else the one nearest its end.
+            var first = e.Rider * BurstsPerRider;
+            var burst = _bursts[first];
+            for (var i = first + 1; i < first + BurstsPerRider; i++)
+                if (_bursts[i].Left < burst.Left) burst = _bursts[i];
+            burst.Play(kind, view, at + up * 0.05f, up);
         }
 
         /// <summary>Call after the riders have been drawn for the frame.</summary>
@@ -78,48 +146,35 @@ namespace Hoverboard.Game.Views
                 var pose = _views[i].Pose;
                 if (pose != null) pose.localScale = new Vector3(scale, scale, scale);
             }
+            for (var i = 0; i < _bursts.Length; i++) _bursts[i].Step(deltaTime);
+            _ring?.Follow();
 
             var hazards = items.Hazards;
-            while (_markers.Count < hazards.Count) _markers.Add(NewMarker());
-            for (var i = 0; i < _markers.Count; i++)
+            while (_puddles.Count < hazards.Count) _puddles.Add(new SlickPuddle(transform, _slickLook, _puddles.Count));
+            for (var i = 0; i < _puddles.Count; i++)
             {
-                var marker = _markers[i];
-                var live = i < hazards.Count;
-                if (marker.gameObject.activeSelf != live) marker.gameObject.SetActive(live);
-                if (!live) continue;
-
+                if (i >= hazards.Count)
+                {
+                    _puddles[i].Hide();
+                    continue;
+                }
                 var hazard = hazards[i];
                 var frame = _track.SampleRider(hazard.PathId, hazard.S);
                 var up = SimToUnity.ToUnity(frame.Up);
-                marker.SetPositionAndRotation(
+                _puddles[i].Show(
                     SimToUnity.ToUnity(frame.Position) + SimToUnity.ToUnity(frame.Right) * hazard.Lateral
-                    + up * (_track.GroundHeight(hazard.PathId, hazard.S) + MarkerLift),
-                    Quaternion.LookRotation(SimToUnity.ToUnity(frame.Forward), up));
+                    + up * _track.GroundHeight(hazard.PathId, hazard.S),
+                    Quaternion.LookRotation(SimToUnity.ToUnity(frame.Forward), up), hazard.Age);
             }
             VisibleHazardMarkers = hazards.Count;
         }
 
         void Pulse(int rider, float size)
         {
-            if (rider < 0 || rider >= _views.Length) return;
             // A bigger pulse still under way isn't cut short by a smaller one.
             if (_pulseLeft[rider] > 0f && _pulseSize[rider] > size) return;
             _pulseLeft[rider] = PulseSeconds;
             _pulseSize[rider] = size;
-        }
-
-        Transform NewMarker()
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = $"Hazard {_markers.Count}";
-            ViewMaterials.Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(transform, false);
-            // A unit cylinder is 2 high.
-            go.transform.localScale = new Vector3(MarkerDiameter, MarkerThickness / 2f, MarkerDiameter);
-            var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = _markerMaterial;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            return go.transform;
         }
     }
 }

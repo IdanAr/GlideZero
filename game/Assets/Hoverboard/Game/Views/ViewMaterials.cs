@@ -14,6 +14,8 @@ namespace Hoverboard.Game.Views
 
         internal const string WaterShader = "Hoverboard/Water";
         internal const string SkyShader = "Hoverboard/Sky";
+        internal const string BurstShader = "Hoverboard/Burst";
+        internal const string BubbleShader = "Hoverboard/Bubble";
 
         /// <summary>What the toon shader's outline pass is switched on and off by.</summary>
         internal const string OutlineLightMode = "SRPDefaultUnlit";

@@ -198,6 +198,10 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: 4eb691a63d8634e35a3c0712ed4c97ee, type: 3}
     Radius: 1.086943
     Height: 2.2
+  - Id: prop-item-box
+    Model: {fileID: 919132149155446097, guid: 2518aaa2494844a0b94c73c9d3c648f6, type: 3}
+    Radius: 0.8770409
+    Height: 1.3000001
   _clips:
   - Clip: 0
     Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}

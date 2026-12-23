@@ -85,7 +85,7 @@ namespace Hoverboard.Game.Race
             var effectsObject = new GameObject("RaceEffects");
             effectsObject.transform.SetParent(_ridersRoot.transform, false);
             _effects = effectsObject.AddComponent<RaceEffects>();
-            _effects.Init(config.Track, _views, night);
+            _effects.Init(config.Track, _views, night, localRider);
 
             UpdateBoxes();
             Render(0f);

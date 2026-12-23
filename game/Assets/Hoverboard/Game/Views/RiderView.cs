@@ -12,7 +12,7 @@ namespace Hoverboard.Game.Views
     /// </summary>
     public sealed class RiderView : MonoBehaviour
     {
-        const float RideHeight = 0.5f;
+        internal const float RideHeight = 0.5f;
         /// <summary>The top of the board over the road, which leaves the pads under it just clear.</summary>
         internal const float DeckHeight = 0.36f;
         /// <summary>From the root up to what a rider turns around in a flip.</summary>
@@ -41,9 +41,6 @@ namespace Hoverboard.Game.Views
         const float GrabTiltDeg = 30f;
         const float BigGrabTiltDeg = 45f;
         const float BlinkRate = 10f;
-        const float ShieldDiameter = 2.4f;
-        const float ShieldCentreHeight = 0.25f;
-        static readonly Color ShieldColor = new Color(0.5f, 0.92f, 1f, 0.28f);
 
         /// <summary>Body and visor, by RiderEntry.Outfit mod 3.</summary>
         static readonly (string body, string visor)[] Outfits =
@@ -60,7 +57,8 @@ namespace Hoverboard.Game.Views
         Transform _strip;
         TrailRenderer _trail;
         TrailRenderer _exhaust;
-        GameObject _shield;
+        ShieldBubble _shield;
+        BoostFlame _flame;
         bool _placed;
 
         public int Index { get; private set; }
@@ -84,7 +82,20 @@ namespace Hoverboard.Game.Views
         internal TrailRenderer Exhaust => _exhaust;
 
         /// <summary>The bubble shown while the rider's shield is up.</summary>
-        internal GameObject Shield => _shield;
+        internal GameObject Shield => _shield.Root;
+
+        /// <summary>The flame at the tail, burning while the rider boosts.</summary>
+        internal GameObject Flame => _flame.Root;
+
+        /// <summary>The road or ramp right under the rider, however high the jump, and the way it runs.</summary>
+        internal Vector3 RoadPoint { get; private set; }
+        internal Quaternion RoadFacing { get; private set; } = Quaternion.identity;
+
+        /// <summary>From the middle of the road out over the edge the rider is nearer.</summary>
+        internal Vector3 RoadOutwards { get; private set; }
+
+        /// <summary>Whether the trick last performed was a big one. Landing it clears that from the state.</summary>
+        internal bool LastTrickWasBig { get; private set; }
 
         public static Color BoardColorOf(BoardDefinition board)
         {
@@ -128,13 +139,8 @@ namespace Hoverboard.Game.Views
             else board = StandIn(assets, outfit.visor);
 
             // On the root, not the pose, so the bubble stays still through tricks and crashes.
-            _shield = Shape(PrimitiveType.Sphere, "Shield", transform, new Vector3(0f, ShieldCentreHeight, 0f),
-                Vector3.one * ShieldDiameter);
-            var shieldRenderer = _shield.GetComponent<MeshRenderer>();
-            shieldRenderer.sharedMaterial = assets.Own(ViewMaterials.Translucent("Shield", ShieldColor));
-            shieldRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            shieldRenderer.receiveShadows = false;
-            _shield.SetActive(false);
+            _shield = new ShieldBubble(transform, assets, night);
+            _flame = new BoostFlame(transform, assets, night);
 
             AddExhaust(assets, night);
             if (night) AddNightExtras(assets, board);
@@ -245,6 +251,11 @@ namespace Hoverboard.Game.Views
             _exhaust.emitting = cur.BoostActiveTimer > 0f && !respawning;
             _placed = true;
 
+            RoadPoint = SimToUnity.ToUnity(frame.Position) + right * lateral + up * _track.GroundHeight(cur.PathId, s);
+            RoadOutwards = right * (lateral < 0f ? -1f : 1f);
+            RoadFacing = Quaternion.LookRotation(forward + up * RampSlope(cur.PathId, s), up);
+            if (cur.Trick.Performing) LastTrickWasBig = cur.Trick.IsBig;
+
             var turn = PoseRotation(in prev, in cur, t, out var tumbling);
             _pose.localRotation = turn;
             var middle = new Vector3(0f, MiddleHeight, 0f);
@@ -256,7 +267,15 @@ namespace Hoverboard.Game.Views
             }
             var visible = cur.RespawnTimer <= 0f || ((int)(cur.RespawnTimer * BlinkRate) & 1) == 0;
             if (_pose.gameObject.activeSelf != visible) _pose.gameObject.SetActive(visible);
-            if (_shield.activeSelf != cur.ShieldUp) _shield.SetActive(cur.ShieldUp);
+            _shield.Show(cur.ShieldUp, deltaTime);
+            _flame.Show(_exhaust.emitting, deltaTime);
+        }
+
+        /// <summary>Metres up per metre. Past the lip the road is flat again, not a cliff.</summary>
+        float RampSlope(int pathId, float s)
+        {
+            const float step = 0.5f;
+            return s < step ? 0f : Mathf.Max(0f, _track.GroundHeight(pathId, s) - _track.GroundHeight(pathId, s - step)) / step;
         }
 
         /// <summary>Tumbling turns go around the middle of the body, and others around the feet.</summary>
