@@ -11,7 +11,6 @@ namespace Hoverboard.Game.Views
         const float PadLift = 0.04f;
         const float StartLineLift = 0.03f;
         const float StartLineLength = 3f;
-        const float RoadPicture = 8f;
         const float PlankPicture = 4f;
         const float ArrowPicture = 4f;
         const float ChevronPicture = 2f;
@@ -30,7 +29,7 @@ namespace Hoverboard.Game.Views
         public static void Road(Transform parent, GeneratedAssets assets, TrackDefinition track, WorldLook look)
         {
             // The first row comes again at the end, where the picture has repeated a whole number of times.
-            var repeats = WholeRepeats(track.LapLength, RoadPicture);
+            var repeats = WholeRepeats(track.LapLength, look.RoadPictureMetres);
             AddStrip(parent, "Road", assets, look.Road, Steps(0f, track.LapLength, RowSpacing),
                 s => Across(track.Main, s, 0f), s => s * repeats);
         }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Hoverboard.Game.Boot;
 using Hoverboard.Game.Diagnostics;
 using Hoverboard.Simulation;
@@ -24,6 +25,23 @@ namespace Hoverboard.Game.Tests
                 SmokeRun.ScreenshotFolder(new[] { "game", "-screenshots", "shots" }, "/work"));
             Assert.AreEqual(System.IO.Path.GetFullPath("/abs/dir"),
                 SmokeRun.ScreenshotFolder(new[] { "game", "-screenshots", "/abs/dir" }, "/work"));
+        }
+
+        /// <summary>Two there, as in the game, and by the street rules' own numbers.</summary>
+        [Test]
+        public void Config_OnAStreetTrack_IsTheRiderAndTheRival()
+        {
+            var config = SmokeRun.Config(TrackLibrary.BackAlleys());
+            config.Validate();
+            Assert.AreEqual(2, config.Riders.Count);
+            Assert.IsTrue(config.Tuning.EqualsDefaults(RidingRules.Street));
+        }
+
+        [Test]
+        public void Shots_OfEachTrack_HaveTheirOwnNames()
+        {
+            var names = TrackLibrary.All.Select(SmokeRun.ShotPrefix).ToArray();
+            CollectionAssert.AreEqual(new[] { "", "night-", "alleys-" }, names);
         }
 
         [Test]

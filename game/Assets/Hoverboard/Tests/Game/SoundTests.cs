@@ -42,7 +42,8 @@ namespace Hoverboard.Game.Tests
             var art = ArtLibrary.Load();
             foreach (SimEventType type in Enum.GetValues(typeof(SimEventType)))
             {
-                var id = GameSounds.SoundFor(type, 0);
+                // A value every event can have: a drift is heard only when it pays.
+                var id = GameSounds.SoundFor(type, 1);
                 Assert.AreNotEqual(GameSounds.Silent.Contains(type), id != null, $"{type}: a sound, or listed as silent");
                 if (id != null) Assert.IsNotNull(art.Sound(id), $"{type}: {id}");
             }

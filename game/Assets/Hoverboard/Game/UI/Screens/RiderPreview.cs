@@ -33,6 +33,8 @@ namespace Hoverboard.Game.UI
         internal RenderTexture Picture { get; private set; }
         internal RiderModel Model { get; private set; }
         internal (string board, int outfit) Wearing { get; private set; }
+        /// <summary>Whose outfits: the street track has riders of its own.</summary>
+        internal RidingRules Rules { get; private set; }
 
         /// <summary>The trick to show, or -1 to stand there.</summary>
         internal int Trick
@@ -121,12 +123,13 @@ namespace Hoverboard.Game.UI
                 assets.Own(ViewMaterials.Toon(discName, ViewMaterials.Hex(colour)));
         }
 
-        internal void Wear(string board, int outfit)
+        internal void Wear(string board, int outfit, RidingRules rules = RidingRules.Classic)
         {
-            if (Wearing == (board, outfit)) return;
+            if (Model != null && Wearing == (board, outfit) && Rules == rules) return;
+            Rules = rules;
             Wearing = (board, outfit);
             if (Model != null) DestroyImmediate(Model.gameObject);
-            Model = RiderModel.Create(_turntable, _art, outfit, board);
+            Model = RiderModel.Create(_turntable, _art, outfit, board, rules);
             Pose(0f);
         }
 

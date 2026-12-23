@@ -60,6 +60,34 @@ namespace Hoverboard.Game.Tests
         }
 
         [Test]
+        public void Menu_SaysHowManyRivalsTheTrackHas()
+        {
+            var menu = new MainMenu(TrackLibrary.All, new MedalStore(_path), ArtLibrary.Load(), new SoundSettings(_path + ".sound"));
+            Assert.AreEqual("Solo vs 5 bots", menu.ModeButton(RaceMode.Solo).text);
+            menu.ChooseTrack(2);
+            Assert.AreEqual("Solo vs 1 rival", menu.ModeButton(RaceMode.Solo).text);
+            menu.ChooseTrack(0);
+            Assert.AreEqual("Solo vs 5 bots", menu.ModeButton(RaceMode.Solo).text);
+        }
+
+        /// <summary>The street track has one rider in two colours: nothing to choose, so nothing is offered.</summary>
+        [Test]
+        public void Loadout_OffersOutfits_OnlyWhereTheyAreWorn()
+        {
+            var flow = new GameFlow { Outfit = 2 };
+            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Normal);
+            var loadout = new Loadout(flow, ArtLibrary.Load(), null);
+            loadout.Refresh();
+            Assert.AreEqual(DisplayStyle.None, loadout.Outfits.style.display.value);
+
+            flow.BackToMenu();
+            flow.ChooseRace(TrackLibrary.SkyPark(), RaceMode.Solo, BotDifficulty.Normal);
+            loadout.Refresh();
+            Assert.AreEqual(DisplayStyle.Flex, loadout.Outfits.style.display.value);
+            Assert.IsTrue(loadout.OutfitButton(2).ClassListContains("picked"));
+        }
+
+        [Test]
         public void EveryTrack_HasItsPictures()
         {
             foreach (var track in TrackLibrary.All)

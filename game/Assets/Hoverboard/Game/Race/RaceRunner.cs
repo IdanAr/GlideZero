@@ -48,7 +48,7 @@ namespace Hoverboard.Game.Race
 
         /// <summary>
         /// Starts a race, replacing any before it. The track view stays the caller's; the
-        /// runner only shows and hides its item boxes.
+        /// runner only shows and hides its item boxes and moves its barrels.
         /// </summary>
         public void Begin(RaceConfig config, int localRider, TrackView trackView)
         {
@@ -91,7 +91,7 @@ namespace Hoverboard.Game.Race
             _effects = effectsObject.AddComponent<RaceEffects>();
             _effects.Init(config.Track, _views, night, localRider);
 
-            UpdateBoxes();
+            UpdateTrack();
             Render(0f);
         }
 
@@ -154,14 +154,16 @@ namespace Hoverboard.Game.Race
             // A live view that the next step overwrites: read it now.
             _effects.OnEvents(Sim.EventsThisTick);
             Ticked?.Invoke(Sim.EventsThisTick);
-            UpdateBoxes();
+            UpdateTrack();
         }
 
-        void UpdateBoxes()
+        void UpdateTrack()
         {
             if (_trackView == null) return;
             var slots = Sim.Config.Track.ItemBoxes.Count;
             for (var slot = 0; slot < slots; slot++) _trackView.SetBoxActive(slot, Sim.Items.BoxActive(slot));
+            var obstacles = Sim.Config.Track.Obstacles.Count;
+            for (var i = 0; i < obstacles; i++) _trackView.SetTipped(i, Sim.Obstacles.IsTipped(i));
         }
 
         void Render(float deltaTime)
@@ -169,6 +171,7 @@ namespace Hoverboard.Game.Race
             var alpha = InterpolationAlpha;
             for (var i = 0; i < _views.Length; i++) _views[i].Render(in _previous[i], in Sim.Rider(i), alpha, deltaTime);
             _effects.Render(Sim.Items, deltaTime);
+            if (_trackView != null) _trackView.Animate(deltaTime);
         }
 
         void TearDown()

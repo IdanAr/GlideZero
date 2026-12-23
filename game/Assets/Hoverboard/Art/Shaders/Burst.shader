@@ -13,6 +13,9 @@ Shader "Hoverboard/Burst"
         _ShardSize("Shard size", Float) = 0.15
         _Rise("How high the shards go", Float) = 0.5
         _RingWidth("Ring width", Float) = 0.2
+        // A shard's width as a part of its length, and how far out its ink begins: past 1 it has none.
+        _Slim ("Slim", Float) = 0.5
+        _InkFrom ("Ink from", Float) = 0.7
         _RingLift("Ring edge's height", Float) = 0.05
     }
 
@@ -42,6 +45,8 @@ Shader "Hoverboard/Burst"
                 float _Rise;
                 float _RingWidth;
                 float _RingLift;
+                float _Slim;
+                float _InkFrom;
             CBUFFER_END
 
             struct Attributes
@@ -83,7 +88,7 @@ Shader "Hoverboard/Burst"
                     float3 side = normalize(cross(going, _WorldSpaceCameraPos - at) + float3(1e-4, 0.0, 0.0));
                     float scale = length(TransformObjectToWorldDir(float3(1.0, 0.0, 0.0), false));
                     float size = _ShardSize * scale * (1.0 - age * age) * (0.6 + 0.8 * frac(chance * 7.3)) * step(chance, _Shards);
-                    at += going * input.corner.x * size + side * input.corner.y * size * 0.5;
+                    at += going * input.corner.x * size + side * input.corner.y * size * _Slim;
                 }
 
                 Varyings output;
@@ -96,7 +101,7 @@ Shader "Hoverboard/Burst"
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 shard = frac(input.kind.x * 3.7) > 0.5 ? _SecondColor.rgb : _BaseColor.rgb;
-                shard = lerp(shard, _InkColor.rgb, step(0.7, abs(input.corner.x) + abs(input.corner.y)));
+                shard = lerp(shard, _InkColor.rgb, step(_InkFrom, abs(input.corner.x) + abs(input.corner.y)));
                 return half4(input.kind.y > 0.5 ? _RingColor.rgb : shard, 1.0h);
             }
             ENDHLSL

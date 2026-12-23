@@ -15,6 +15,8 @@ namespace Hoverboard.Game.Audio
     public sealed class GameSounds : MonoBehaviour
     {
         internal const string Hum = "sound-hum";
+        internal const string Slide = "sound-slide";
+        internal const string Scrape = "sound-scrape";
         internal const string Count = "sound-count";
         const string VolumeSample = "sound-pickup";
 
@@ -22,6 +24,11 @@ namespace Hoverboard.Game.Audio
         const float HearingMetres = 60f;
         const float OthersLoudness = 0.45f;
         const float HumLoudness = 0.22f;
+        const float SlideMost = 0.5f;
+        /// <summary>Radians sideways at which a slide is first heard, and is at its loudest.</summary>
+        const float QuietSlip = 0.12f;
+        const float LoudSlip = 0.5f;
+        const float SlideSpeed = 20f;
         const float PausedMusic = 0.35f;
         /// <summary>Metres per second at which the hum is highest: a boost.</summary>
         const float FastestHum = 40f;
@@ -32,9 +39,8 @@ namespace Hoverboard.Game.Audio
             new[]
             {
                 SimEventType.EnteredShortcut, SimEventType.RaceOver,
-                SimEventType.DriftStarted, SimEventType.DriftCharged, SimEventType.DriftEnded,
-                // Heard as the hit or the rider's own stumble.
-                SimEventType.Shoved,
+                // The slide is heard for as long as it lasts.
+                SimEventType.DriftStarted,
             };
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
@@ -42,6 +48,7 @@ namespace Hoverboard.Game.Audio
         ArtLibrary _art;
         RaceRunner _runner;
         AudioSource _hum;
+        AudioSource _slide;
         string _track;
         float _effects;
         bool _paused;
@@ -77,6 +84,9 @@ namespace Hoverboard.Game.Audio
             Music = Source(true);
             _hum = Source(true);
             _hum.clip = Clip(Hum);
+            _slide = Source(true);
+            _slide.clip = Clip(Slide);
+            _slide.volume = 0f;
             settings.Changed += OnSettingsChanged;
         }
 
@@ -105,8 +115,11 @@ namespace Hoverboard.Game.Audio
                 case SimEventType.Crashed: return "sound-crash";
                 case SimEventType.WallHit: return "sound-wall";
                 case SimEventType.ObstacleHit: return "sound-wall";
-                case SimEventType.Stumbled: return "sound-wobble";
-                case SimEventType.Fell: return "sound-crash";
+                case SimEventType.Stumbled: return "sound-stumble";
+                case SimEventType.Fell: return "sound-fall";
+                case SimEventType.Shoved: return "sound-shove";
+                case SimEventType.DriftCharged: return value > 1 ? "sound-charge-2" : "sound-charge-1";
+                case SimEventType.DriftEnded: return value > 0 ? "sound-drift-boost" : null;
                 case SimEventType.FellOff: return "sound-splash";
                 case SimEventType.Respawned: return "sound-respawn";
                 case SimEventType.BoostStarted: return "sound-boost";
@@ -120,6 +133,26 @@ namespace Hoverboard.Game.Audio
                 case SimEventType.Finished: return "sound-finish";
                 default: return null;
             }
+        }
+
+        /// <summary>With the track, an obstacle that is hit sounds like what it is.</summary>
+        internal static string SoundFor(SimEventType type, int value, TrackDefinition track)
+        {
+            if (type != SimEventType.ObstacleHit || track == null) return SoundFor(type, value);
+            switch (track.Obstacles[value].Kind)
+            {
+                case ObstacleKind.Barrel: return "sound-barrel";
+                case ObstacleKind.TyreStack: return "sound-tyres";
+                default: return SoundFor(type, value);
+            }
+        }
+
+        /// <summary>The scrub of a board going sideways, 0 to 1: none in the air or on the straight.</summary>
+        internal static float SlideLoudness(in RiderState r)
+        {
+            if (r.Airborne || r.CrashTimer > 0f || r.RespawnTimer > 0f) return 0f;
+            var sideways = Mathf.InverseLerp(QuietSlip, LoudSlip, Mathf.Abs(r.Slip));
+            return sideways * Mathf.Clamp01(Mathf.Abs(r.Speed) / SlideSpeed);
         }
 
         internal static string MusicFor(string trackId) => "music-" + trackId;
@@ -137,11 +170,13 @@ namespace Hoverboard.Game.Audio
         /// <summary>One tick's events. It reads them now and keeps nothing of the list.</summary>
         public void OnEvents(IReadOnlyList<SimEvent> events, int localRider)
         {
+            var track = _runner != null && _runner.Sim != null ? _runner.Sim.Config.Track : null;
+            var street = track != null && track.Rules == RidingRules.Street;
             for (var i = 0; i < events.Count; i++)
             {
                 var e = events[i];
-                var id = SoundFor(e.Type, e.Value);
-                if (id == null) continue;
+                var id = street && HitEvents.IsScrape(events, i) ? Scrape : SoundFor(e.Type, e.Value, track);
+                if (id == null || HitEvents.IsDriftBoost(events, i)) continue;
                 // An event of the whole race is the player's too.
                 var own = e.Rider < 0 || e.Rider == localRider;
                 if (!own && OnlyForOwn(e.Type)) continue;
@@ -191,8 +226,14 @@ namespace Hoverboard.Game.Audio
             var racing = screen == GameScreen.Racing;
             if (racing == Humming) return;
             Humming = racing;
-            if (racing) _hum.Play();
-            else _hum.Pause();
+            if (racing)
+            {
+                _hum.Play();
+                _slide.Play();
+                return;
+            }
+            _hum.Pause();
+            _slide.Pause();
         }
 
         void SetMusicVolume() => Music.volume = Settings.Music * (_paused ? PausedMusic : 1f);
@@ -212,7 +253,9 @@ namespace Hoverboard.Game.Audio
             _hum.volume = HumLoudness * Settings.Effects;
             var sim = _runner != null ? _runner.Sim : null;
             if (sim == null || _runner.LocalRider < 0) return;
-            _hum.pitch = HumPitch(sim.Rider(_runner.LocalRider).Speed);
+            ref readonly var own = ref sim.Rider(_runner.LocalRider);
+            _hum.pitch = HumPitch(own.Speed);
+            _slide.volume = SlideMost * Settings.Effects * SlideLoudness(in own);
 
             if (sim != _counted)
             {

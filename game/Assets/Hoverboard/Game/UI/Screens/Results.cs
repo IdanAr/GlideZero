@@ -56,7 +56,7 @@ namespace Hoverboard.Game.UI
                 : own < Places.Length ? Places[own] : $"{own + 1}th place";
 
             var winner = riders[flow.Result.Order[0].Rider];
-            Preview.Wear(winner.Board.Id, winner.Outfit);
+            Preview.Wear(winner.Board.Id, winner.Outfit, flow.Rules);
             Preview.Trick = -1;
             Preview.Cheering = true;
         }

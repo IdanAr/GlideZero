@@ -265,7 +265,7 @@ namespace Hoverboard.Game.Tests
                 .SelectMany(i => new[] { TrickCatalog.Default[i].SmallSeconds, TrickCatalog.Default[i].BigSeconds })
                 .OrderBy(x => x).ToArray();
 
-            foreach (var track in TrackLibrary.All)
+            foreach (var track in TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic))
             foreach (var ramp in track.Ramps.Where(r => MathF.Abs(r.LaunchAngleDeg - 25f) < 0.01f))
             for (var speed = 24f; speed <= 28f; speed += 1f)
             {

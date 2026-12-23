@@ -56,6 +56,8 @@ namespace Hoverboard.Game.Boot
         public BoardDefinition Board { get; set; } = Boards.Allround;
         /// <summary>0 to 2. Street tracks have colours of their own.</summary>
         public int Outfit { get; set; }
+        /// <summary>What the player wears on the chosen track.</summary>
+        public int OutfitWorn => Rules == RidingRules.Street ? StreetPlayerOutfit : Outfit;
         public bool CanConfirmLoadout => Tricks.ValidateLoadout(Loadout);
 
         // The debug panel's inputs. Each applies to the next config built.
@@ -159,7 +161,7 @@ namespace Hoverboard.Game.Boot
                     Stats = PlayerStats,
                     Board = Board,
                     Loadout = Loadout,
-                    Outfit = street ? StreetPlayerOutfit : Outfit,
+                    Outfit = OutfitWorn,
                 },
             };
             if (Mode == RaceMode.Solo)

@@ -14,7 +14,8 @@ namespace Hoverboard.Simulation.Tests
         const float Dt = 1f / 60f;
         const float FullSpeed = 28f;
 
-        static IEnumerable<string> TrackIds => TrackLibrary.All.Select(t => t.Id);
+        static IEnumerable<string> TrackIds =>
+            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
 
         static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
 

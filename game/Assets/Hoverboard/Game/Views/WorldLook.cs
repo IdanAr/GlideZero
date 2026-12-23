@@ -1,12 +1,13 @@
 using System;
 using Hoverboard.Game.Art;
+using Hoverboard.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace Hoverboard.Game.Views
 {
-    /// <summary>The materials, sky and lighting of a day or a night race.</summary>
+    /// <summary>The materials, sky and lighting of a race: by day, by night or in the alleys.</summary>
     public sealed class WorldLook
     {
         const string VolumeName = "WorldLook.Volume";
@@ -21,6 +22,8 @@ namespace Hoverboard.Game.Views
         const float RampGlow = 0.6f;
         static readonly int HazeColor = Shader.PropertyToID("_HazeColor");
         static readonly int HazeRange = Shader.PropertyToID("_HazeRange");
+        static readonly int LookShade = Shader.PropertyToID("_LookShade");
+        static readonly int LookThinner = Shader.PropertyToID("_LookThinner");
         /// <summary>Repeats a second. The picture moves on when the point it is read from moves back.</summary>
         const float PadScroll = -1.5f;
 
@@ -52,6 +55,9 @@ namespace Hoverboard.Game.Views
         public Color LampLeft { get; private set; }
         public Color LampRight { get; private set; }
 
+        /// <summary>How much of the road one picture of it covers.</summary>
+        public float RoadPictureMetres { get; private set; } = 8f;
+
         /// <summary>The colour of the horizon, and of what is far away.</summary>
         public Color Sky { get; private set; }
 
@@ -66,10 +72,18 @@ namespace Hoverboard.Game.Views
         float _haze;
         float _hazeFrom;
         float _hazeTo;
+        float _sunHeight = 50f;
+        /// <summary>Set for a look with shadows of its own colour and a hard edge, on everything there.</summary>
+        Color? _shade;
+        /// <summary>The share of every outline's width that is left out.</summary>
+        float _thinner;
 
         WorldLook()
         {
         }
+
+        public static WorldLook For(TrackDefinition track) =>
+            track.Rules == RidingRules.Street ? Alley() : track.IsNight ? Night() : Day();
 
         public static WorldLook Day() => new WorldLook
         {
@@ -130,6 +144,46 @@ namespace Hoverboard.Game.Views
             _ambient = ViewMaterials.Hex("#4A4670"),
         };
 
+        /// <summary>A late afternoon between sheds, drawn like an anime background: hard cool shadows and thin ink.</summary>
+        public static WorldLook Alley() => new WorldLook
+        {
+            Road = Painted("Road", "road-alley"),
+            RoadPictureMetres = 16f,
+            Planks = Painted("Planks", "planks-day"),
+            PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#C9C1B4")),
+            Wall = Painted("Wall", "barrier-alley"),
+            Ramp = Painted("Ramp", "ramp-alley"),
+            Pad = Scrolling(Painted("Pad", "pad")),
+            StartLine = Painted("StartLine", "checker"),
+            Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#4A4E5C")),
+            NeonEdge = ViewMaterials.Toon("NeonEdge", ViewMaterials.Hex("#F5B417")),
+            NeonLeft = ViewMaterials.Toon("NeonLeft", ViewMaterials.Hex("#F5B417")),
+            Ground = Slabs(Land("yard-alley", "gravel-alley", "#66645F", "#9D9C98")),
+            Water = ViewMaterials.Custom(ViewMaterials.WaterShader, "Water", ("_BaseColor", "#4E93CF"),
+                ("_DeepColor", "#3F80BC"), ("_GlintColor", "#B9E2F7"), ("_GlintColorB", "#B9E2F7"),
+                ("_FoamColor", "#EAF8FF")),
+            SkyBox = SkyOf("#CFE3EE", "#3E8FDB", "#FFF6E8", clouds: 1f, stars: 0f),
+            Sky = ViewMaterials.Hex("#CFE3EE"),
+            _haze = 0.8f,
+            _hazeFrom = 90f,
+            _hazeTo = 360f,
+            BloomIntensity = 0f,
+            IsNight = false,
+            _sunColor = ViewMaterials.Hex("#FFE8C2"),
+            _sunIntensity = 1.45f,
+            _sunHeight = 35f,
+            _ambient = ViewMaterials.Hex("#6A7396"),
+            _shade = ViewMaterials.Hex("#4A5A9C"),
+            _thinner = 0.5f,
+        };
+
+        /// <summary>The yard's picture covers twice the ground that grass does.</summary>
+        static Material Slabs(Material ground)
+        {
+            ground.mainTextureScale = Vector2.one * 0.5f;
+            return ground;
+        }
+
         /// <summary>A surface with a picture from the library.</summary>
         static Material Painted(string name, string texture, string tint = "#FFFFFF") =>
             ViewMaterials.Toon(name, ViewMaterials.Hex(tint), map: ArtLibrary.Load().Texture(texture));
@@ -162,6 +216,14 @@ namespace Hoverboard.Game.Views
             Shader.SetGlobalVector(HazeRange, new Vector4(from, 1f / Mathf.Max(to - from, 1f), 0f, 0f));
         }
 
+        /// <summary>For the whole scene, so riders, props and road all take part without materials of their own.</summary>
+        static void SetInk(Color? shade, float thinner)
+        {
+            var colour = shade.GetValueOrDefault().linear;
+            Shader.SetGlobalVector(LookShade, shade.HasValue ? new Vector4(colour.r, colour.g, colour.b, 1f) : Vector4.zero);
+            Shader.SetGlobalFloat(LookThinner, thinner);
+        }
+
         static Material Scrolling(Material material)
         {
             material.SetVector("_Scroll", new Vector4(0f, PadScroll, 0f, 0f));
@@ -176,12 +238,13 @@ namespace Hoverboard.Game.Views
 
             sun.color = _sunColor;
             sun.intensity = _sunIntensity;
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            sun.transform.rotation = Quaternion.Euler(_sunHeight, -30f, 0f);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = _ambient;
             RenderSettings.skybox = SkyBox;
             SetHaze(Sky, _haze, _hazeFrom, _hazeTo);
+            SetInk(_shade, _thinner);
 
             if (BloomIntensity > 0f) ApplyBloom();
             else RemoveBloom();
@@ -200,6 +263,7 @@ namespace Hoverboard.Game.Views
             }
             RenderSettings.skybox = null;
             SetHaze(Color.black, 0f, 0f, 1f);
+            SetInk(null, 0f);
             RemoveBloom();
         }
 

@@ -227,7 +227,7 @@ namespace Hoverboard.Game.Boot
             _runner.End();
             ClearTrack();
 
-            _look = config.Track.IsNight ? WorldLook.Night() : WorldLook.Day();
+            _look = WorldLook.For(config.Track);
             _trackView = TrackMeshBuilder.Build(config.Track, _look);
             _trackView.transform.SetParent(transform, false);
             WorldView.Build(_trackView.transform, config.Track, _look);
@@ -244,8 +244,8 @@ namespace Hoverboard.Game.Boot
             _look?.DestroyMaterials();
             _look = null;
             WorldLook.ClearFromScene(_camera);
-            // Back to the menu or on to another race: no streaks left over from this one.
-            _chase.ClearBoost();
+            // Back to the menu or on to another race: no streaks or flash left over from this one.
+            _chase.ClearEffects();
         }
 
         internal void OnRaceFinished(RaceResult result)

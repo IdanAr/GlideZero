@@ -27,6 +27,18 @@ class TextureTests(unittest.TestCase):
             for time in ("day", "night"):
                 self.assertIn(f"{surface}-{time}", textures.NAMES)
 
+    def test_the_alley_has_its_own_surfaces(self):
+        for name in ("road-alley", "barrier-alley", "ramp-alley", "yard-alley", "gravel-alley", "puddle", "ice",
+                     "sheet-metal", "graffiti-a", "graffiti-b"):
+            self.assertIn(name, textures.NAMES)
+
+    def test_slippery_ground_stands_out_from_the_alley_road(self):
+        road = self.pictures["road-alley"].astype(float).mean(axis=(0, 1))
+        for name in ("puddle", "ice"):
+            middle = self.pictures[name].astype(float)[64:-64, 64:-64].mean(axis=(0, 1))
+            self.assertGreater(np.abs(middle - road).max(), 60, name)
+        self.assertGreater(brightness(self.pictures["ice"]), 1.2 * brightness(self.pictures["puddle"]))
+
     def test_the_same_on_every_run(self):
         for name, picture in self.pictures.items():
             np.testing.assert_array_equal(picture, textures.draw(name), name)
@@ -37,6 +49,8 @@ class TextureTests(unittest.TestCase):
 
     def test_repeats_without_a_seam_along_the_road(self):
         for name, picture in self.pictures.items():
+            if name.startswith("graffiti"):
+                continue  # As high as its wall, so it never repeats upwards.
             rows = picture.astype(float)
             steps = np.abs(np.diff(rows, axis=0)).mean(axis=(1, 2))
             seam = np.abs(rows[0] - rows[-1]).mean()
@@ -44,7 +58,7 @@ class TextureTests(unittest.TestCase):
 
     def test_grass_and_paving_repeat_sideways_too(self):
         for name in textures.NAMES:
-            if name.startswith(("grass", "paving")):
+            if name.startswith(("grass", "paving", "yard", "gravel")):
                 columns = self.pictures[name].astype(float)
                 steps = np.abs(np.diff(columns, axis=1)).mean(axis=(0, 2))
                 self.assertLessEqual(np.abs(columns[:, 0] - columns[:, -1]).mean(), steps.max() + 1, name)
@@ -58,6 +72,12 @@ class TextureTests(unittest.TestCase):
                 return picture[:, rim:-rim].std()
             for other in ("planks", "paving", "ramp"):
                 self.assertLess(busy("road"), busy(other), f"{other}-{time}")
+
+    def test_the_alley_road_is_calmer_than_what_lies_beside_and_on_it(self):
+        def busy(name):
+            return self.pictures[name].astype(float).mean(axis=2)[:, 90:-90].std()
+        for other in ("ramp-alley", "puddle", "ice", "graffiti-a", "graffiti-b"):
+            self.assertLess(busy("road-alley"), busy(other), other)
 
     def test_night_is_dark(self):
         self.assertLess(brightness(self.pictures["road-night"]), 0.3)

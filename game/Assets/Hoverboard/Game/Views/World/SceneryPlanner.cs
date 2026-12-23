@@ -58,6 +58,8 @@ namespace Hoverboard.Game.Views
             var random = new SimRandom(seed);
             var plan = new List<PropPlacement>();
             var taken = new List<(Vector2 at, float radius)>(TrackSigns.Footprints(track));
+            taken.AddRange(ObstacleView.Landings(track));
+            if (theme == SceneryThemes.Alley) taken.AddRange(AlleyWalls.Footprints(track));
 
             foreach (var mark in theme.Landmarks)
             {

@@ -2273,6 +2273,20 @@
       ]
     },
     {
+      "id": "picture-alleys",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/picture-alleys.png"
+      ]
+    },
+    {
       "id": "backdrop-neon",
       "kind": "picture",
       "tool": "The game itself",
@@ -2284,6 +2298,20 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/Hoverboard/Art/Pictures/backdrop-neon.png"
+      ]
+    },
+    {
+      "id": "backdrop-alleys",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Pictures/backdrop-alleys.png"
       ]
     },
     {
@@ -2539,6 +2567,146 @@
       ]
     },
     {
+      "id": "sound-slide",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "1 s loop of a board scrubbing sideways",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-slide.wav"
+      ]
+    },
+    {
+      "id": "sound-charge-1",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A drift has earned its first boost",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-charge-1.wav"
+      ]
+    },
+    {
+      "id": "sound-charge-2",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A drift has earned its second boost, a fourth higher",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-charge-2.wav"
+      ]
+    },
+    {
+      "id": "sound-drift-boost",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "The boost a drift pays",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-drift-boost.wav"
+      ]
+    },
+    {
+      "id": "sound-scrape",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A board grinding along a wall",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-scrape.wav"
+      ]
+    },
+    {
+      "id": "sound-stumble",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A knock that nearly throws the rider",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-stumble.wav"
+      ]
+    },
+    {
+      "id": "sound-fall",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A heavy thud and a board clattering away",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-fall.wav"
+      ]
+    },
+    {
+      "id": "sound-shove",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "One rider pushing another",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-shove.wav"
+      ]
+    },
+    {
+      "id": "sound-barrel",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "An empty steel drum knocked over",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-barrel.wav"
+      ]
+    },
+    {
+      "id": "sound-tyres",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "A stack of tyres, bounced off",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/sound-tyres.wav"
+      ]
+    },
+    {
       "id": "music-skypark",
       "kind": "sound",
       "tool": "tools/art/sounds.py",
@@ -2564,6 +2732,20 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/Hoverboard/Art/Sounds/music-neon.wav"
+      ]
+    },
+    {
+      "id": "music-alleys",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "60 s loop, 144 beats a minute in E minor: a street chase on choked power chords over a break-beat, tune written for this project",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/Hoverboard/Art/Sounds/music-alleys.wav"
       ]
     },
     {
@@ -2718,6 +2900,324 @@
       "licence": "Meshy paid plan",
       "files": [
         "art/concepts/street-rider-drift.png"
+      ]
+    },
+    {
+      "id": "prop-alley-barrel",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.8,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One old steel oil drum standing upright as a single object, three-quarter view from slightly above. Rust-orange painted metal with two raised rolling ribs, a flat closed lid with a rim and a small cap, chipped paint and darker rust patches, a wide pale scraped band round the middle. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-b28b-7045-90e9-f5c9c8fd45b8, 01a2a4c0-cdaa-76fb-9272-84c2d7f1a116",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-barrel/picture.png",
+        "art/source/prop-alley-barrel/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-tyres",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 1.5,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One neat vertical stack of four big worn black truck tyres as a single object, three-quarter view from slightly above, the tyres slightly shifted from each other. Chunky tread blocks, charcoal rubber with lighter grey worn edges, the top tyre painted with a wide white and red striped ring. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, not cute, not toy-like. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-ba9e-75dd-a709-bcc9e57570f7, 01a2a4c0-d3f7-70a2-bf43-30e334f1ec61",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-tyres/picture.png",
+        "art/source/prop-alley-tyres/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-block",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 1.6,
+      "triangles": 1900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One long low solid concrete road block as a single object, three times as wide as it is high and as deep as it is high, seen from the front in three-quarter view from slightly above. Pale grey concrete with bevelled edges, chips and cracks, two steel lifting loops on top, and wide bold yellow and black diagonal warning stripes painted across the whole front and top. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-c216-746c-91c7-08034c6e2103, 01a2a4c0-da62-73d4-ba98-66c21b9ad7b0",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-block/picture.png",
+        "art/source/prop-alley-block/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-shed",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 5.4,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One small back-alley workshop shed as a single object, three-quarter view from above at about 40 degrees. Weathered blue corrugated metal walls with rust streaks, a sloped grey corrugated roof with a round spinning roof ventilator, one metal door, one small barred window, an air conditioner box and a short bent pipe on the side wall. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-c986-758b-93c5-ad4ab4adae23, 01a2a4c0-e1e0-7020-bfdf-9f9a4324d851",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-shed/picture.png",
+        "art/source/prop-alley-shed/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-pipes",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 2.8,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One low wide concrete wall segment with thick industrial pipes running along its front, as a single object, three-quarter view from slightly above. Three fat grey-blue steel pipes with flanges and bends, one red valve wheel, one rusty copper pipe, a square electric box, all fixed to a stained grey concrete wall slab about twice as wide as high. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-d1ee-755b-9047-84652254b39b, 01a2a4c0-e867-765f-8f8c-eee0b2f016e9",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-pipes/picture.png",
+        "art/source/prop-alley-pipes/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-crates",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.0,
+      "triangles": 3000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One pile of five cargo crates as a single object, three-quarter view from slightly above. Three nailed wooden crates with diagonal planks, one dark green steel box and one blue plastic crate, stacked two high in a slightly untidy way. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-d971-76ce-86b2-1bdbd887875b, 01a2a4c0-efc9-745c-b1f7-9d3108b3345e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-crates/picture.png",
+        "art/source/prop-alley-crates/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-pole",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 10.0,
+      "triangles": 4000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One city power pole as a single object, full height, front three-quarter view. A tall thick grey concrete pole with climbing rungs, two short steel cross arms at the top with white ceramic insulators, one fat grey cylindrical transformer mounted below them, one electric box and a bundle of short cable loops lower down, a yellow and black striped guard round the foot. No long wires. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, thick sturdy parts, detailed, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4bf-e288-7570-a5b5-5a20ff44546c, 01a2a4c0-f720-743d-93bf-0092a5af711e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-pole/picture.png",
+        "art/source/prop-alley-pole/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-alley-building",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 7.5,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One low single-storey concrete back-alley building as a single object, about as deep as wide, three-quarter view from above at about 45 degrees. Stained warm grey concrete walls with a rolled-up metal shutter and a side door, a flat roof with a raised parapet edge, on the roof one round red-brown water tank, two air conditioner boxes, a small skylight and pipes. A faded green cloth awning over the shutter. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a4c1-e03e-75b4-86d3-9698160ece0d, 01a2a4c2-a1b4-7160-a699-018021c35c93",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-alley-building/picture.png",
+        "art/source/prop-alley-building/raw.glb"
+      ]
+    },
+    {
+      "id": "wall-graffiti",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "nano-banana-pro",
+      "prompt": "One wide flat rectangular concrete wall panel seen exactly from the front, filling the whole picture edge to edge, its entire opaque pale grey surface painted with abstract spray-paint graffiti. Only abstract shapes: big flowing ribbons, bubbles, splashes, lightning zigzags, stars, flames, paint drips, curved arrows, in hot pink, turquoise, violet, yellow and orange with thick dark outlines and white highlights. Solid pale grey cracked concrete shows between the shapes and in a strip along the bottom. Anime background art, crisp cel shading, clean dark ink lines, saturated colours, even lighting, no perspective, no shadows. Strictly no letters, no words, no numbers, no writing, no faces, no characters, no logos.",
+      "taskId": "01a2a4c3-3b48-7518-ad16-9fd35bcc2748",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/wall-graffiti/picture.png"
+      ]
+    },
+    {
+      "id": "road-alley",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Worn asphalt with mended patches, tyre marks and chipped edge paint, for Back Alleys",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/road-alley.png"
+      ]
+    },
+    {
+      "id": "barrier-alley",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Red and white kerb barrier for Back Alleys",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/barrier-alley.png"
+      ]
+    },
+    {
+      "id": "ramp-alley",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Concrete ramp with yellow chevrons for Back Alleys",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/ramp-alley.png"
+      ]
+    },
+    {
+      "id": "yard-alley",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Cracked concrete slabs beside the road in Back Alleys",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/yard-alley.png"
+      ]
+    },
+    {
+      "id": "gravel-alley",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Gravel with weeds beside the road in Back Alleys",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/gravel-alley.png"
+      ]
+    },
+    {
+      "id": "puddle",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "A puddle with the sky in it, seen from above",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/puddle.png"
+      ]
+    },
+    {
+      "id": "ice",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "A cracked sheet of ice, seen from above",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/ice.png"
+      ]
+    },
+    {
+      "id": "sheet-metal",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Corrugated sheet-metal wall in old paint",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/Hoverboard/Art/Textures/sheet-metal.png"
+      ]
+    },
+    {
+      "id": "graffiti-a",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Letterless graffiti on concrete",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Meshy paid plan",
+      "files": [
+        "tools/art/textures.py",
+        "art/source/wall-graffiti/picture.png",
+        "game/Assets/Hoverboard/Art/Textures/graffiti-a.png"
+      ]
+    },
+    {
+      "id": "graffiti-b",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "The same graffiti mirrored in other colours",
+      "taskId": "",
+      "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Meshy paid plan",
+      "files": [
+        "tools/art/textures.py",
+        "art/source/wall-graffiti/picture.png",
+        "game/Assets/Hoverboard/Art/Textures/graffiti-b.png"
       ]
     }
   ]

@@ -241,10 +241,10 @@ NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obst
 
 **Files:** Create `Game/Views/World/ObstacleView.cs`, `Tests/Game/ObstacleViewTests.cs`, `art/source/prop-alley-*`. Modify `SceneryThemes.cs`, `WorldLook.cs`, `TrackView.cs`, `tools/art/textures.py`, `Art/Shaders` (toon), `Game/Boot/{Showcase,SmokeRun}.cs`.
 
-- [ ] **Step 1:** Write failing tests: `SceneryTheme.Of(BackAlleys)` is the alley theme; every obstacle has a view at its place and size within 0.1 m; a barrel's view lies down while `IsTipped` and stands up after; nothing in the theme stands above the road; the anime look changes no material of the other two tracks.
-- [ ] **Step 2:** Make the props: barrel, tyre stack and concrete block first, then shed, pipe wall, chain fence, crates and power pole. Draw puddle, ice, worn asphalt and the letterless graffiti walls in `textures.py`. Reuse existing props where they fit the style.
-- [ ] **Step 3:** Add the look `WorldLook.Alley()`: one hard step between light and shadow, darker and cooler shadows, ink lines at half today's width, low sun.
-- [ ] **Step 4:** Run `tools/test.sh all` (PASS) and the showcase. From camera B, each obstacle must be easy to tell from the road at 40 m. Commit `feat(art): Back Alleys`.
+- [x] **Step 1:** Write failing tests: `SceneryTheme.Of(BackAlleys)` is the alley theme; every obstacle has a view at its place and size within 0.1 m; a barrel's view lies down while `IsTipped` and stands up after; nothing in the theme stands above the road; the anime look changes no material of the other two tracks.
+- [x] **Step 2:** Make the props: barrel, tyre stack and concrete block first, then shed, pipe wall, chain fence, crates and power pole. Draw puddle, ice, worn asphalt and the letterless graffiti walls in `textures.py`. Reuse existing props where they fit the style.
+- [x] **Step 3:** Add the look `WorldLook.Alley()`: one hard step between light and shadow, darker and cooler shadows, ink lines at half today's width, low sun.
+- [x] **Step 4:** Run `tools/test.sh all` (PASS) and the showcase. From camera B, each obstacle must be easy to tell from the road at 40 m. Commit `feat(art): Back Alleys`.
 
 ---
 
@@ -254,20 +254,20 @@ NoObstacles_NoAllocation()      // as the existing allocation test, with 20 obst
 
 **Interfaces — Produces:** `CameraShake.Add(float strength)` and `Vector3 Offset(float time)`; `ImpactFlash.TryShow(float now)`, false within 1 s of the last flash.
 
-- [ ] **Step 1:** Write failing tests: sparks are off at charge level 0 and change colour at 1 and 2; a fall of the player or right beside them flashes, a stumble doesn't; two falls within 1 s flash once; the flash lasts at most 0.12 s, covers at most 40% of the light and never inverts the picture; the shake is at most 0.35 m and gone in 0.4 s; restarting clears flash, shake and sparks; the simulation ticks on during a flash; every new event has a sound.
-- [ ] **Step 2:** Run `-testFilter HitEffectTests`. Expected: FAIL.
-- [ ] **Step 3:** Implement. New sounds: slide loop, charge up twice, drift boost, scrape, stumble, fall, shove, barrel, tyres.
-- [ ] **Step 4:** Run `tools/test.sh all` and `tools/test.sh art` (PASS). Commit `feat: hits and drifts you can see and hear`.
+- [x] **Step 1:** Write failing tests: sparks are off at charge level 0 and change colour at 1 and 2; a fall of the player or right beside them flashes, a stumble doesn't; two falls within 1 s flash once; the flash lasts at most 0.12 s, covers at most 40% of the light and never inverts the picture; the shake is at most 0.35 m and gone in 0.4 s; restarting clears flash, shake and sparks; the simulation ticks on during a flash; every new event has a sound.
+- [x] **Step 2:** Run `-testFilter HitEffectTests`. Expected: FAIL.
+- [x] **Step 3:** Implement. New sounds: slide loop, charge up twice, drift boost, scrape, stumble, fall, shove, barrel, tyres.
+- [x] **Step 4:** Run `tools/test.sh all` and `tools/test.sh art` (PASS). Commit `feat: hits and drifts you can see and hear`.
 
 ---
 
 ### Task 10: Hand over — OWNER STOP 2
 
-- [ ] **Step 1:** Run `tools/test.sh all` and `tools/test.sh art`, then `tools/build.sh mac` and the smoke run with Back Alleys added. Expected: all pass, `broken=0`, no exceptions, the slowest 1% above 60 frames a second.
-- [ ] **Step 2:** Record a whole Hard race as pictures, one every 0.5 s, and look through them for riders in walls, unseen obstacles and unfair hits.
-- [ ] **Step 3:** One fresh code review of the branch, by the project's review step, only if the owner agrees to it; otherwise a self-review, and say so.
-- [ ] **Step 4:** Write `docs/playtest/anime-test.md`: how to start, the keys, what to try, five questions (look, board, hits, rival, track), known flaws. Commit.
-- [ ] **Step 5:** Send it to the owner. **Stop.** Tune from their answers, or change direction.
+- [x] **Step 1:** Run `tools/test.sh all` and `tools/test.sh art`, then `tools/build.sh mac` and the smoke run with Back Alleys added. Expected: all pass, `broken=0`, no exceptions, the slowest 1% above 60 frames a second.
+- [x] **Step 2:** Record a whole Hard race as pictures, one every 0.5 s, and look through them for riders in walls, unseen obstacles and unfair hits.
+- [x] **Step 3:** One fresh code review of the branch, by the project's review step, only if the owner agrees to it; otherwise a self-review, and say so.
+- [x] **Step 4:** Write `docs/playtest/anime-test.md`: how to start, the keys, what to try, five questions (look, board, hits, rival, track), known flaws. Commit.
+- [x] **Step 5:** Send it to the owner. **Stop.** Tune from their answers, or change direction.
 
 ## Not in this plan
 

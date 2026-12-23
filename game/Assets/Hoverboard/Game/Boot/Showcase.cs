@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Hoverboard.Game.Art;
@@ -23,6 +24,10 @@ namespace Hoverboard.Game.Boot
         const string Flag = "-showcase";
         const string MenusOnlyFlag = "-menus";
         const string StreetOnlyFlag = "-street";
+        const string AlleyOnlyFlag = "-alley";
+        const string WholeRaceFlag = "-race";
+        const float RacePictureEvery = 0.5f;
+        const float AlleyEvery = 32f;
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
         const float RoadFrom = 5f;
         const float Settle = ChaseCamera.NameSeconds + 0.3f;
@@ -73,12 +78,26 @@ namespace Hoverboard.Game.Boot
             Camera.main.GetComponent<CameraOverlay>().enabled = false;
             var view = Camera.main.fieldOfView;
             bool Asked(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
+            if (Asked(WholeRaceFlag))
+            {
+                yield return WholeRace(folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
             if (Asked(StreetOnlyFlag))
             {
                 Boot.Spectate(Config(TrackLibrary.SkyPark(), 2));
                 // The picture comes up out of black when a race begins.
                 yield return new WaitForSecondsRealtime(Settle);
                 yield return Street(art, Boot.Runner.View(0).gameObject.GetComponent<GeneratedAssets>(), folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (!Asked(MenusOnlyFlag)) yield return Alley(folder);
+            if (Asked(AlleyOnlyFlag))
+            {
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -169,6 +188,99 @@ namespace Hoverboard.Game.Boot
             yield return Shoot(name + "-trick-close.png");
         }
 
+        /// <summary>Two hard rivals race Back Alleys to the end: a picture every half second, and each hit in the log.</summary>
+        IEnumerator WholeRace(string folder)
+        {
+            const float limit = 150f;
+            var track = TrackLibrary.BackAlleys();
+            var config = SmokeRun.Config(track);
+            config.Track = track;
+            Boot.Spectate(config);
+            var sim = Boot.Runner.Sim;
+            void Tell(IReadOnlyList<SimEvent> events)
+            {
+                foreach (var e in events)
+                    if (e.Rider >= 0) Debug.Log($"RACE {sim.Tick / 60f:0.00} rider={e.Rider} s={sim.Rider(e.Rider).S:0} {e.Type} {e.Value}");
+            }
+            Boot.Runner.Ticked += Tell;
+            var from = Time.time;
+            var next = 0;
+            while (sim.Phase != RacePhase.Finished && Time.time - from < limit)
+            {
+                if (Time.time - from >= next * RacePictureEvery)
+                    ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"race-{next++:000}.png"));
+                yield return null;
+            }
+            Boot.Runner.Ticked -= Tell;
+            Debug.Log($"RACE over={sim.Phase == RacePhase.Finished} pictures={next}");
+            // The last picture is still being written.
+            for (var i = 0; i < 3; i++) yield return null;
+        }
+
+        /// <summary>Back Alleys all the way round as the race camera sees it, then from near by.</summary>
+        IEnumerator Alley(string folder)
+        {
+            var track = TrackLibrary.BackAlleys();
+            Time.timeScale = 1f;
+            Boot.Spectate(Config(track, 2));
+            yield return new WaitForSecondsRealtime(Settle);
+            Time.timeScale = 0f;
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            var view = Camera.main.fieldOfView;
+            Camera.main.fieldOfView = CameraModes.RaisedChase.FovDeg;
+            var name = Path.Combine(folder, "alley");
+            var stops = Mathf.CeilToInt(track.LapLength / AlleyEvery);
+            for (var i = 0; i < stops; i++)
+            {
+                var frame = track.Main.Sample(i * AlleyEvery);
+                var at = SimToUnity.ToUnity(frame.Position);
+                var forward = SimToUnity.ToUnity(frame.Forward);
+                cam.position = at - forward * CameraModes.RaisedChase.Back + Vector3.up * CameraModes.RaisedChase.Up;
+                cam.LookAt(at + forward * CameraModes.RaisedChase.LookAhead);
+                yield return Shoot($"{name}-{i:00}.png");
+            }
+            foreach (var kind in (ObstacleKind[])Enum.GetValues(typeof(ObstacleKind)))
+            {
+                var obstacle = track.Obstacles.First(o => o.Kind == kind);
+                var frame = track.Main.Sample(obstacle.S);
+                var at = SimToUnity.ToUnity(frame.Position) + SimToUnity.ToUnity(frame.Right) * obstacle.Lateral;
+                cam.position = at - SimToUnity.ToUnity(frame.Forward) * 9f + SimToUnity.ToUnity(frame.Right) * 3f + Vector3.up * 5f;
+                cam.LookAt(at + Vector3.up * 0.5f);
+                yield return Shoot($"{name}-near-{kind}.png");
+            }
+            Camera.main.fieldOfView = view;
+            yield return Postcards(track, name);
+            yield return Moments(name);
+        }
+
+        /// <summary>The street race as it is played: a drift at each charge, then the picture a fall makes.</summary>
+        IEnumerator Moments(string name)
+        {
+            var chase = Boot.Chase;
+            chase.enabled = true;
+            chase.SetMode(CameraMode.RaisedChase);
+            var charged = 0;
+            void Watch(IReadOnlyList<SimEvent> events)
+            {
+                foreach (var e in events)
+                    if (e.Type == SimEventType.DriftCharged && e.Rider == chase.Target) charged = e.Value;
+            }
+            Boot.Runner.Ticked += Watch;
+            Time.timeScale = 1f;
+            var from = Time.realtimeSinceStartup;
+            for (var level = 1; level <= 2; level++)
+            {
+                while (charged < level && Time.realtimeSinceStartup - from < TimeoutSeconds / 2f) yield return null;
+                if (charged < level) break;
+                yield return new WaitForSeconds(0.15f);
+                yield return Shoot($"{name}-drift-{level}.png");
+            }
+            Boot.Runner.Ticked -= Watch;
+            chase.OnEvents(new[] { new SimEvent(SimEventType.Fell, chase.Target) });
+            yield return Shoot(name + "-flash.png");
+        }
+
         /// <summary>The menus at the sizes they must fit, with records that aren't the player's.</summary>
         IEnumerator Menus(string folder)
         {
@@ -195,6 +307,13 @@ namespace Hoverboard.Game.Boot
                 screens.Target = null;
                 ViewMaterials.Destroy(target);
             }
+            screens.Menu.ChooseTrack(TrackLibrary.All.Count - 1);
+            screens.Show(GameScreen.MainMenu);
+            yield return Shoot(Path.Combine(folder, "MainMenu-alleys.png"));
+            flow.ChooseRace(screens.Menu.Track, RaceMode.Solo, BotDifficulty.Normal);
+            screens.Show(GameScreen.Loadout);
+            yield return Shoot(Path.Combine(folder, "Loadout-alleys.png"));
+            flow.BackToMenu();
             // The tuning panel goes on top of a menu.
             screens.Show(GameScreen.MainMenu);
             var tuning = gameObject.AddComponent<StatDebugPanel>();
@@ -210,10 +329,11 @@ namespace Hoverboard.Game.Boot
         /// <summary>The race display by day and night, then pause and both kinds of results.</summary>
         IEnumerator RaceScreens(ScreenHost screens, GameFlow flow, string folder)
         {
-            foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
+            foreach (var track in TrackLibrary.All)
             {
-                var name = Path.Combine(folder, track.IsNight ? "Race-night" : "Race-day");
-                var config = Config(track, 6);
+                var street = track.Rules == RidingRules.Street;
+                var name = Path.Combine(folder, "Race-" + (street ? track.Id : track.IsNight ? "night" : "day"));
+                var config = Config(track, street ? 2 : 6);
                 Boot.Spectate(config);
                 Boot.Chase.enabled = true;
                 var sim = Boot.Runner.Sim;
@@ -225,6 +345,7 @@ namespace Hoverboard.Game.Boot
                 bool TrickNow() => sim.Rider(Boot.Chase.Target).Trick.WindowOpen && sim.Rider(Boot.Chase.Target).Trick.Slot < 0;
                 while (Time.realtimeSinceStartup - from < 15f && (sim.RaceSeconds < 5f || !TrickNow())) yield return null;
                 yield return Shoot(name + "-trick.png");
+                if (track.ItemBoxes.Count == 0) continue;
                 while (Time.realtimeSinceStartup - from < 25f && sim.Rider(Boot.Chase.Target).HeldItem == ItemType.None)
                     yield return null;
                 yield return Shoot(name + "-item.png");
@@ -233,10 +354,14 @@ namespace Hoverboard.Game.Boot
             screens.Show(GameScreen.Paused);
             yield return Shoot(Path.Combine(folder, "Pause.png"));
 
-            foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
+            foreach (var (track, mode) in new[]
+            {
+                (TrackLibrary.SkyPark(), RaceMode.Solo), (TrackLibrary.SkyPark(), RaceMode.TimeAttack),
+                (TrackLibrary.BackAlleys(), RaceMode.Solo)
+            })
             {
                 flow.BackToMenu();
-                flow.ChooseRace(TrackLibrary.SkyPark(), mode, BotDifficulty.Normal);
+                flow.ChooseRace(track, mode, BotDifficulty.Normal);
                 var riders = flow.ConfirmLoadout(1).Riders;
                 var order = new RiderResult[riders.Count];
                 for (var i = 0; i < order.Length; i++)
@@ -248,7 +373,7 @@ namespace Hoverboard.Game.Boot
                 {
                     var target = new RenderTexture(width, height, 24);
                     screens.Target = target;
-                    yield return Save(target, Path.Combine(folder, $"Results-{mode}-{width}x{height}.png"));
+                    yield return Save(target, Path.Combine(folder, $"Results-{track.Id}-{mode}-{width}x{height}.png"));
                     screens.Target = null;
                     ViewMaterials.Destroy(target);
                 }

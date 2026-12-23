@@ -160,6 +160,70 @@ def hum():
     return finish((motor + shimmer) * (1 + 0.12 * np.sin(TAU * 6 * t)), 0.5)
 
 
+def slide():
+    """A loop of a board scrubbing sideways: a rough hiss, with a hum that wavers."""
+    t = times(1.0)
+    # Only whole waves in the second, so that its end runs into its start.
+    rough = 1 + 0.35 * np.sin(TAU * 23 * t) + 0.2 * np.sin(TAU * 37 * t)
+    hiss = band(noise("slide", len(t)), 700, 3800) * 3
+    return finish(hiss * rough + 0.16 * np.sin(TAU * 310 * t + 2 * np.sin(TAU * 7 * t)), 0.5)
+
+
+def charge(low, high):
+    """The drift has earned a boost: a bright rising zip and a ping on top."""
+    zip_up = sweep(pitch(low) / 2, pitch(low), 0.12, 0.8) * shape(0.12, 0.004, 4)
+    return effect(layers(0.5, (0, zip_up, 0.8), (0.07, tone(pitch(low), 0.4, "square", decay=11), 0.5),
+                         (0.1, tone(pitch(high), 0.4, "bell", decay=9), 0.8)))
+
+
+def drift_boost():
+    t = times(1.0)
+    rush = band(noise("drift boost", len(t)), 400, 5000) * np.minimum(1, t / 0.02) * np.exp(-t * 4.5) * 3
+    return effect(layers(1.0, (0, rush, 1.0), (0, sweep(190, 620, 1.0, 0.35) * shape(1.0, 0.01, 4, 0.2), 0.7),
+                         (0, sweep(120, 42, 0.3, 0.5) * shape(0.3, 0.002, 9), 0.8)))
+
+
+def scrape():
+    t = times(0.4)
+    grind = band(noise("scrape", len(t)), 1300, 6500) * (1 + 0.6 * np.sign(np.sin(TAU * 46 * t))) * 2.5
+    return effect(grind * shape(0.4, 0.006, 7, 0.1) + 0.12 * tone(1870, 0.4, "bell", decay=9))
+
+
+def stumble():
+    return effect(layers(0.55, (0, sweep(190, 80, 0.18) * shape(0.18, 0.002, 14), 1.0), (0, burst("stumble", 0.25, 300, 3200, 20), 0.6),
+                         (0.16, sweep(230, 110, 0.14) * shape(0.14, 0.002, 18), 0.55), (0.2, burst("stumble 2", 0.3, 900, 4500, 16), 0.35)))
+
+
+def fall():
+    """The heavy one: a deep thud, the board's crack, and it clattering away."""
+    return effect(layers(1.3, (0, sweep(120, 30, 0.7, 0.45) * shape(0.7, 0.001, 5), 1.5), (0, burst("fall", 0.35, 60, 1500, 11), 1.1),
+                         (0, burst("fall crack", 0.08, 1500, 9000, 45), 0.9), (0.24, burst("fall 2", 0.3, 400, 3500, 16), 0.55),
+                         (0.24, sweep(150, 70, 0.2) * shape(0.2, 0.002, 14), 0.6), (0.47, burst("fall 3", 0.3, 700, 5000, 18), 0.4),
+                         (0.66, burst("fall 4", 0.25, 900, 6000, 22), 0.28), (0.8, burst("fall 5", 0.2, 900, 6000, 26), 0.2)))
+
+
+def shove():
+    t = times(0.35)
+    swish = band(noise("shove", len(t)), 500, 2600) * np.sin(np.pi * t / 0.35) ** 2 * 1.6
+    return effect(layers(0.35, (0, swish, 0.6), (0.06, sweep(210, 75, 0.2) * shape(0.2, 0.002, 13), 1.0),
+                         (0.06, burst("shove hit", 0.15, 200, 1800, 26), 0.8)))
+
+
+def barrel():
+    """An empty steel drum: a few deep, off-key rings and a thump."""
+    ring = sum(loud * np.sin(TAU * hertz * times(1.1)) * np.exp(-times(1.1) * decay)
+               for hertz, loud, decay in ((146, 1.0, 5), (233, 0.7, 6), (391, 0.5, 8), (642, 0.35, 11), (1130, 0.2, 16)))
+    return effect(layers(1.1, (0, ring, 0.7), (0, burst("barrel", 0.12, 200, 4000, 30), 1.0), (0.42, ring[: RATE // 3], 0.25),
+                         (0.42, burst("barrel 2", 0.1, 500, 4000, 35), 0.35)))
+
+
+def tyres():
+    """Rubber: a low boing with no edge to it."""
+    t = times(0.5)
+    boing = np.sin(TAU * np.cumsum(95 + 38 * np.exp(-t * 7) * np.cos(TAU * 9 * t)) / RATE)
+    return effect(boing * shape(0.5, 0.004, 8, 0.1) + 0.5 * layers(0.5, (0, burst("tyres", 0.2, 80, 700, 18), 1.0)))
+
+
 # --- Music -----------------------------------------------------------------------------------
 
 @lru_cache(maxsize=None)
@@ -267,6 +331,38 @@ def neon():
     return song.done()
 
 
+def alleys():
+    """A chase through the back streets: choked power chords, a galloping bass and a break-beat."""
+    song = Song(144, 36)
+    chords = "Em Em C D Em Em G D  Em Em C D C D Em Em  Am Am Em Em C C D D  Em Em C D C D Em Em  Em C G D".split()
+    roots = {"Em": ("E2", "B2"), "C": ("C2", "G2"), "D": ("D2", "A2"), "G": ("G2", "D3"), "Am": ("A2", "E3")}
+    tune = ["E5:3 G5:3 A5:2 G5:4 E5:4", "B4:3 D5:3 E5:6 -:4", "G5:3 E5:3 C5:2 E5:4 G5:4", "A5:6 F#5:2 D5:8",
+            "E5:3 G5:3 B5:2 A5:4 G5:4", "E5:3 D5:3 B4:6 -:4", "C5:3 E5:3 G5:2 B5:4 A5:4", "F#5:6 A5:2 B5:8"]
+    high = ["C6:6 B5:2 A5:4 E5:4", "A5:6 B5:2 C6:8", "B5:6 A5:2 G5:4 E5:4", "G5:12 -:4",
+            "C6:6 B5:2 G5:4 E5:4", "G5:6 A5:2 C6:8", "D6:6 C6:2 B5:4 A5:4", "A5:4 B5:4 D6:8"]
+    for bar, chord in enumerate(chords):
+        root, fifth = roots[chord]
+        part = min(bar // 8, 4)
+        last = bar >= 32
+        for step in (0, 2, 3, 6, 8, 10, 11, 14):
+            song.note(bar, step, root, 2, "bass", 0.42 if step in (0, 8) else 0.3, decay=6)
+        # The low strings ring on the first beat and are choked after it.
+        for step in (0, 3, 6, 8, 11, 14) if not last else (0, 8):
+            ringing = step == 0 or last
+            for name, up in ((root, 1), (fifth, 1), (root, 2)):
+                name = name[:-1] + str(int(name[-1]) + up)
+                song.note(bar, step, name, 7 if ringing else 2, "saw", 0.15 if ringing else 0.12,
+                          decay=2.5 if ringing else 16)
+        song.drums(bar, "kick", "X.....X...X....." if bar % 2 == 0 else "X..X......X...x.", 0.95)
+        song.drums(bar, "snare", "....X.......X.xX" if bar % 8 == 7 else "....X..x....X...", 0.75)
+        song.drums(bar, "hat", "X.x.X.x.X.x.X.xx" if not last else "X...X...X...X...", 0.34)
+        if part in (1, 3):
+            song.melody(bar, tune[bar % 8], "square", 0.2, decay=2.4, attack=0.008)
+        elif part == 2:
+            song.melody(bar, high[bar % 8], "saw", 0.22, decay=1.4, attack=0.02, release=0.06)
+    return song.done()
+
+
 SOUNDS = {
     "sound-count": partial(tune, ("G4",), 0.1, "square", 0.25),
     "sound-go": go,
@@ -286,10 +382,21 @@ SOUNDS = {
     "sound-lap": partial(tune, ("G5", "D6"), 0.12, "bell", 0.8, 5.0),
     "sound-finish": partial(tune, ("G4", "C5", "E5", "G5", "E5", "G5", "C6"), 0.13, "square", 0.6, 4.0),
     "sound-hum": hum,
+    "sound-slide": slide,
+    "sound-charge-1": partial(charge, "A5", "E6"),
+    "sound-charge-2": partial(charge, "D6", "A6"),
+    "sound-drift-boost": drift_boost,
+    "sound-scrape": scrape,
+    "sound-stumble": stumble,
+    "sound-fall": fall,
+    "sound-shove": shove,
+    "sound-barrel": barrel,
+    "sound-tyres": tyres,
     "music-skypark": skypark,
     "music-neon": neon,
+    "music-alleys": alleys,
 }
-LOOPS = ("sound-hum", "music-skypark", "music-neon")
+LOOPS = ("sound-hum", "sound-slide", "music-skypark", "music-neon", "music-alleys")
 
 
 def save(path, samples):

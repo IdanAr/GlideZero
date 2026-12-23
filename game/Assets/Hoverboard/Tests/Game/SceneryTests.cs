@@ -11,7 +11,7 @@ namespace Hoverboard.Game.Tests
 {
     public class SceneryTests
     {
-        static readonly string[] TrackIds = { "skypark", "neon" };
+        static readonly string[] TrackIds = { "skypark", "neon", "alleys" };
 
         readonly ViewTestObjects _made = new ViewTestObjects();
 
@@ -19,9 +19,10 @@ namespace Hoverboard.Game.Tests
         public void TearDown() => _made.DestroyAll();
 
         static TrackDefinition Track(string id) =>
-            id == "neon" ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark();
+            id == "neon" ? TrackLibrary.NeonDistrict()
+            : id == "alleys" ? TrackLibrary.BackAlleys() : TrackLibrary.SkyPark();
 
-        static SceneryTheme Theme(string id) => id == "neon" ? SceneryThemes.NeonDistrict : SceneryThemes.SkyPark;
+        static SceneryTheme Theme(string id) => SceneryThemes.Of(Track(id));
 
         static (float radius, float height) Size(string id) => SceneryView.SizeOf(ArtLibrary.Load(), id);
 
@@ -165,6 +166,9 @@ namespace Hoverboard.Game.Tests
         public void NeonDistrict_IsDressed() => IsDressed("neon");
 
         [Test]
+        public void BackAlleys_IsDressed() => IsDressed("alleys");
+
+        [Test]
         public void NightSigns_TextStaysBelowBloom()
         {
             var track = Track("neon");
@@ -270,7 +274,7 @@ namespace Hoverboard.Game.Tests
         public void View_DrawsEveryProp(string id)
         {
             var track = Track(id);
-            var look = _made.Add(track.IsNight ? WorldLook.Night() : WorldLook.Day());
+            var look = _made.Add(WorldLook.For(track));
             var root = _made.Add(new GameObject("World"));
             var view = SceneryView.Build(root.transform, root.AddComponent<GeneratedAssets>(), track, look);
             Assert.AreEqual(view.Planned, view.Drawn);

@@ -23,6 +23,7 @@ namespace Hoverboard.Game.Views
         TrackDefinition _track;
         RiderView[] _views;
         Burst[] _bursts;
+        DriftSparks[] _sparks;
         float[] _pulseLeft;
         float[] _pulseSize;
         SlickPuddle.Look _slickLook;
@@ -58,7 +59,9 @@ namespace Hoverboard.Game.Views
             var assets = gameObject.AddComponent<GeneratedAssets>();
             var mesh = assets.Own(Burst.MakeMesh());
             _bursts = new Burst[_views.Length * BurstsPerRider];
-            for (var i = 0; i < _bursts.Length; i++) _bursts[i] = new Burst(transform, assets, mesh, night);
+            for (var i = 0; i < _bursts.Length; i++) _bursts[i] = new Burst(transform, assets, mesh, night, track.Rules == RidingRules.Street);
+            _sparks = new DriftSparks[_views.Length];
+            for (var i = 0; i < _sparks.Length; i++) _sparks[i] = new DriftSparks(transform, assets, _views[i], night);
             _slickLook = new SlickPuddle.Look(assets, night);
             for (var i = 0; i < Puddles; i++) _puddles.Add(new SlickPuddle(transform, _slickLook, i));
             if (localRider >= 0) _ring = new OwnRiderRing(transform, assets, _views[localRider], night);
@@ -78,10 +81,15 @@ namespace Hoverboard.Game.Views
                 case SimEventType.Crashed: return BurstKind.Crash;
                 case SimEventType.TrickLanded: return BurstKind.SmallTrick;
                 case SimEventType.WallHit: return BurstKind.Wall;
+                case SimEventType.ObstacleHit: return BurstKind.Wall;
+                case SimEventType.Stumbled: return BurstKind.Wobble;
+                case SimEventType.Fell: return BurstKind.Crash;
                 case SimEventType.FellOff: return BurstKind.Splash;
                 default: return null;
             }
         }
+
+        internal DriftSparks Sparks(int rider) => _sparks[rider];
 
         /// <summary>Reacts to one tick's events. It reads them now and keeps nothing of the list.</summary>
         public void OnEvents(IReadOnlyList<SimEvent> events)
@@ -94,6 +102,13 @@ namespace Hoverboard.Game.Views
                 {
                     case SimEventType.Shoved:
                         if (e.Other >= 0 && e.Other < _views.Length) _views[e.Other].ShoveAt(_views[e.Rider]);
+                        break;
+                    case SimEventType.DriftStarted:
+                    case SimEventType.DriftEnded:
+                        _sparks[e.Rider].SetLevel(0);
+                        break;
+                    case SimEventType.DriftCharged:
+                        _sparks[e.Rider].SetLevel(e.Value);
                         break;
                     case SimEventType.BoostStarted:
                         Pulse(e.Rider, BoostPulse);
@@ -150,6 +165,7 @@ namespace Hoverboard.Game.Views
                 if (pose != null) pose.localScale = new Vector3(scale, scale, scale);
             }
             for (var i = 0; i < _bursts.Length; i++) _bursts[i].Step(deltaTime);
+            for (var i = 0; i < _sparks.Length; i++) _sparks[i].Step(deltaTime);
             _ring?.Follow();
 
             var hazards = items.Hazards;

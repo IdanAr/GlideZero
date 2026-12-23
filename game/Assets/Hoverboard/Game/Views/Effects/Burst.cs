@@ -26,6 +26,10 @@ namespace Hoverboard.Game.Views
         static readonly int RiseId = Shader.PropertyToID("_Rise");
         static readonly int RingWidthId = Shader.PropertyToID("_RingWidth");
         static readonly int RingLiftId = Shader.PropertyToID("_RingLift");
+        static readonly int SlimId = Shader.PropertyToID("_Slim");
+        static readonly int InkFromId = Shader.PropertyToID("_InkFrom");
+        const float StreetSlim = 0.14f;
+        const float NoInk = 2f;
 
         /// <summary>The sizes after Reach are parts of it.</summary>
         sealed class Style
@@ -51,6 +55,33 @@ namespace Hoverboard.Game.Views
 
         /// <summary>By BurstKind.</summary>
         static readonly Style[] Styles = MakeStyles();
+        /// <summary>By BurstKind, for the street rules: thin sparks and dust, that never hide the rider.</summary>
+        static readonly Style[] StreetStyles = MakeStreetStyles();
+
+        static Style[] MakeStreetStyles()
+        {
+            var styles = MakeStyles();
+            void Set(BurstKind kind, Style style, float reach, float seconds, float shards, float shardSize, float rise, float ringWidth)
+            {
+                style.Reach = reach;
+                style.Seconds = seconds;
+                style.Shards = shards;
+                style.ShardSize = shardSize;
+                style.Rise = rise;
+                style.RingWidth = ringWidth;
+                style.Follows = styles[(int)kind].Follows;
+                styles[(int)kind] = style;
+            }
+
+            // Sizes are for a rider of scale 1; a street rider is twice that.
+            Set(BurstKind.Boost, Of("#FF8A1C", "#FFE14A", "#FFB52E"), 1.5f, 0.35f, 1f, 0.15f, 0.3f, 0.12f);
+            Set(BurstKind.Wobble, Of("#FFFFFF", "#FFE14A", "#FFFFFF"), 1.6f, 0.35f, 1f, 0.14f, 0.8f, 0f);
+            Set(BurstKind.Crash, Of("#FF8A1C", "#FFFFFF", "#FFF3E0"), 3f, 0.5f, 1f, 0.08f, 0.6f, 0.08f);
+            Set(BurstKind.SmallTrick, Of("#EDE6DA", "#FFFFFF", "#EDE6DA"), 1.7f, 0.4f, 0.8f, 0.12f, 0.3f, 0.1f);
+            Set(BurstKind.BigTrick, Of("#FFFFFF", "#FFD21F", "#EDE6DA"), 3f, 0.5f, 1f, 0.08f, 0.4f, 0.1f);
+            Set(BurstKind.Wall, Of("#FFF6C8", "#FFB52E", "#FFFFFF"), 1.5f, 0.3f, 1f, 0.16f, 0.6f, 0f);
+            return styles;
+        }
 
         static Style[] MakeStyles()
         {
@@ -88,6 +119,7 @@ namespace Hoverboard.Game.Views
         readonly Transform _root;
         readonly Material _material;
         readonly bool _night;
+        readonly Style[] _styles;
         Style _style;
         RiderView _followed;
         float _age;
@@ -95,10 +127,16 @@ namespace Hoverboard.Game.Views
         public bool Live { get; private set; }
         public float Left => Live ? _style.Seconds - _age : 0f;
 
-        public Burst(Transform parent, GeneratedAssets assets, Mesh mesh, bool night)
+        public Burst(Transform parent, GeneratedAssets assets, Mesh mesh, bool night, bool street)
         {
             _night = night;
+            _styles = street ? StreetStyles : Styles;
             _material = assets.Own(ViewMaterials.Custom(ViewMaterials.BurstShader, "Burst"));
+            if (street)
+            {
+                _material.SetFloat(SlimId, StreetSlim);
+                _material.SetFloat(InkFromId, NoInk);
+            }
             var go = new GameObject("Burst");
             _root = go.transform;
             _root.SetParent(parent, false);
@@ -113,12 +151,13 @@ namespace Hoverboard.Game.Views
         /// <summary>At its place on the road, which a burst that follows then moves along with the rider's.</summary>
         public void Play(BurstKind kind, RiderView rider, Vector3 at, Vector3 up)
         {
-            _style = Styles[(int)kind];
+            _style = _styles[(int)kind];
             _followed = _style.Follows ? rider : null;
             _age = 0f;
             Live = true;
             _root.SetPositionAndRotation(at, Quaternion.FromToRotation(Vector3.up, up));
-            _root.localScale = Vector3.one * _style.Reach;
+            // A shockwave is as wide as it reaches, whoever sends it.
+            _root.localScale = Vector3.one * (_style.Reach * (kind == BurstKind.Shockwave ? 1f : rider.Scale));
             _material.SetColor(BaseColorId, Lit(_style.Color));
             _material.SetColor(SecondColorId, Lit(_style.Second));
             _material.SetColor(RingColorId, Lit(_style.Ring));

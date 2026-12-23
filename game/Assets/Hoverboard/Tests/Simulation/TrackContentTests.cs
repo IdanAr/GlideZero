@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace Hoverboard.Simulation.Tests
 {
-    /// <summary>The content rules every track of the library keeps, checked per track.</summary>
+    /// <summary>The content rules every classic track of the library keeps, checked per track. Back Alleys has its own tests.</summary>
     public class TrackContentTests
     {
         const float MaxHeight = 6f;
@@ -25,7 +25,8 @@ namespace Hoverboard.Simulation.Tests
 
         static readonly (float angle, float run)[] RequiredRamps = { (15f, 4f), (25f, 6f), (35f, 8f) };
 
-        static IEnumerable<string> TrackIds => TrackLibrary.All.Select(t => t.Id);
+        static IEnumerable<string> TrackIds =>
+            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
 
         static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
 
@@ -67,9 +68,9 @@ namespace Hoverboard.Simulation.Tests
         }
 
         [Test]
-        public void All_IsSkyParkByDayThenNeonDistrictByNight()
+        public void All_IsSkyParkByDay_NeonDistrictByNight_ThenBackAlleys()
         {
-            Assert.That(TrackLibrary.All.Select(t => t.Id), Is.EqualTo(new[] { "skypark", "neon" }));
+            Assert.That(TrackLibrary.All.Select(t => t.Id), Is.EqualTo(new[] { "skypark", "neon", "alleys" }));
             Assert.IsFalse(TrackLibrary.SkyPark().IsNight);
             Assert.IsTrue(TrackLibrary.NeonDistrict().IsNight);
             Assert.AreEqual("Sky Park", TrackLibrary.SkyPark().DisplayName);

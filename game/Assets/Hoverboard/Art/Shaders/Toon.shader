@@ -55,6 +55,12 @@ Shader "Hoverboard/Toon"
             float _OutlinePixels;
             half _Cull;
         CBUFFER_END
+
+        // Set by WorldLook for the whole scene. With an alpha of one, shadows are this colour
+        // and have a hard edge; zero leaves each material its own.
+        float4 _LookShade;
+        // The share of every outline's width that is left out.
+        float _LookThinner;
         ENDHLSL
 
         Pass
@@ -137,10 +143,13 @@ Shader "Hoverboard/Toon"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half facing = dot(normal, sun.direction) * 0.5h + 0.5h;
-                half lit = smoothstep(_ShadeStep - _ShadeSoftness, _ShadeStep + _ShadeSoftness, facing);
+                half soft = lerp(_ShadeSoftness, 0.004h, _LookShade.w);
+                half lit = smoothstep(_ShadeStep - soft, _ShadeStep + soft, facing);
                 // A cast shadow is the same tone as the side turned from the sun.
-                lit *= smoothstep(0.4h, 0.6h, sun.shadowAttenuation);
-                half3 light = sun.color * SUN_SHARE * lerp(_ShadeColor.rgb, 1.0h, lit) + SampleSH(normal);
+                half edge = lerp(0.1h, 0.02h, _LookShade.w);
+                lit *= smoothstep(0.5h - edge, 0.5h + edge, sun.shadowAttenuation);
+                half3 shade = lerp(_ShadeColor.rgb, _LookShade.rgb, _LookShade.w);
+                half3 light = sun.color * SUN_SHARE * lerp(shade, 1.0h, lit) + SampleSH(normal);
 
                 half rim = smoothstep(RIM_START, RIM_END, 1.0h - saturate(dot(normal, view)));
                 half3 rimLight = rim * saturate(normal.y) * _RimStrength * _RimColor.rgb * light;
@@ -209,7 +218,7 @@ Shader "Hoverboard/Toon"
                 onScreen /= max(length(onScreen), 1e-5);
                 // Clip space is 2 high, so this is _OutlinePixels at 1080p at any height.
                 float2 perPixel = 2.0 / 1080.0 * float2(_ScreenParams.y / _ScreenParams.x, 1.0);
-                positionCS.xy += onScreen * perPixel * _OutlinePixels * positionCS.w;
+                positionCS.xy += onScreen * perPixel * _OutlinePixels * (1.0 - _LookThinner) * positionCS.w;
                 return positionCS;
             }
 

@@ -44,7 +44,7 @@ class SoundTests(unittest.TestCase):
             self.assertLess(abs(self.made[name][-1]), 0.01, name)
 
     def test_music_lasts_about_a_minute_and_never_stops(self):
-        for name in ("music-skypark", "music-neon"):
+        for name in ("music-skypark", "music-neon", "music-alleys"):
             samples = self.made[name]
             self.assertAlmostEqual(len(samples) / sounds.RATE, 60, delta=3)
             seconds = samples[: len(samples) // sounds.RATE * sounds.RATE].reshape(-1, sounds.RATE)

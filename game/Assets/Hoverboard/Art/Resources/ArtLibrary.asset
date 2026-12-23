@@ -216,6 +216,38 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: 2518aaa2494844a0b94c73c9d3c648f6, type: 3}
     Radius: 0.8770409
     Height: 1.3000001
+  - Id: prop-alley-barrel
+    Model: {fileID: 919132149155446097, guid: 5727395dab4d04253ba83b9a2423b817, type: 3}
+    Radius: 0.58084273
+    Height: 1.8
+  - Id: prop-alley-tyres
+    Model: {fileID: 919132149155446097, guid: aee7223e03d704393a80a307728227da, type: 3}
+    Radius: 0.6371125
+    Height: 1.5
+  - Id: prop-alley-block
+    Model: {fileID: 919132149155446097, guid: 92e350ac1a96f4150a56bbf1bdebad51, type: 3}
+    Radius: 2.1785047
+    Height: 1.5999999
+  - Id: prop-alley-shed
+    Model: {fileID: 919132149155446097, guid: f39ec17e354b04770bdb71b4255e72b8, type: 3}
+    Radius: 4.3713045
+    Height: 5.4
+  - Id: prop-alley-pipes
+    Model: {fileID: 919132149155446097, guid: bb8ce83703eac4f938c8f53eb137e990, type: 3}
+    Radius: 3.3242385
+    Height: 2.8
+  - Id: prop-alley-crates
+    Model: {fileID: 919132149155446097, guid: c4ed6503aad3c424f96cae9a63958cfa, type: 3}
+    Radius: 1.5391217
+    Height: 3
+  - Id: prop-alley-pole
+    Model: {fileID: 919132149155446097, guid: ff852f66630844ed5b4ab9f76db75f43, type: 3}
+    Radius: 1.1074679
+    Height: 10
+  - Id: prop-alley-building
+    Model: {fileID: 919132149155446097, guid: aa09a7597bc3943fcbfd52869b1d45b5, type: 3}
+    Radius: 5.632194
+    Height: 7.5
   _clips:
   - Clip: 0
     Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}
@@ -398,10 +430,32 @@ MonoBehaviour:
     Sound: {fileID: 8300000, guid: 4a04a6118152144da80d737f0c783371, type: 3}
   - Id: sound-hum
     Sound: {fileID: 8300000, guid: a7bf46bc0074a4424b612e2221902a9a, type: 3}
+  - Id: sound-slide
+    Sound: {fileID: 8300000, guid: c2ea1377528a0451cad83c73c466a73f, type: 3}
+  - Id: sound-charge-1
+    Sound: {fileID: 8300000, guid: cce85086160f44ee880f5eff4735b2d0, type: 3}
+  - Id: sound-charge-2
+    Sound: {fileID: 8300000, guid: bf8859717e84042f0bec7ebd32961614, type: 3}
+  - Id: sound-drift-boost
+    Sound: {fileID: 8300000, guid: a61f3176c6feb437bac4eb82f007be02, type: 3}
+  - Id: sound-scrape
+    Sound: {fileID: 8300000, guid: e2fd98305b0b2464abd8a9af25812bea, type: 3}
+  - Id: sound-stumble
+    Sound: {fileID: 8300000, guid: 66a0608b1af804c0d8554155afc50762, type: 3}
+  - Id: sound-fall
+    Sound: {fileID: 8300000, guid: ea0100c44041b42c09c35070d1463658, type: 3}
+  - Id: sound-shove
+    Sound: {fileID: 8300000, guid: 70e595c8ff2154abbbe102dfef0cef93, type: 3}
+  - Id: sound-barrel
+    Sound: {fileID: 8300000, guid: 1abcc6a47feae413abfb12e34a40e6a1, type: 3}
+  - Id: sound-tyres
+    Sound: {fileID: 8300000, guid: 3853457ebb8814960a832a7d0a0cb307, type: 3}
   - Id: music-skypark
     Sound: {fileID: 8300000, guid: f3189e4cc8cd54e799838ecaff575de6, type: 3}
   - Id: music-neon
     Sound: {fileID: 8300000, guid: 4a3764de6b0da41a1a2445e511d9ade2, type: 3}
+  - Id: music-alleys
+    Sound: {fileID: 8300000, guid: a1e35a4d5746b45a5b4dc79cb8248fca, type: 3}
   _textures:
   - Id: road-day
     Picture: {fileID: 2800000, guid: ab61f445cfc284be98f71537542fdfc6, type: 3}
@@ -431,6 +485,26 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: 7e49b94d6743f4d888ac406f43ba849c, type: 3}
   - Id: checker
     Picture: {fileID: 2800000, guid: 6d8c8ff82306e427b97c8a60e80d9892, type: 3}
+  - Id: road-alley
+    Picture: {fileID: 2800000, guid: b13dc15e90eb145e1a79b7524d5a3e47, type: 3}
+  - Id: barrier-alley
+    Picture: {fileID: 2800000, guid: 826ad65af9b224d8f94206c539ed6d53, type: 3}
+  - Id: ramp-alley
+    Picture: {fileID: 2800000, guid: 45db8a9f78f434b6cbbd109b1de48d4a, type: 3}
+  - Id: yard-alley
+    Picture: {fileID: 2800000, guid: cfb4b291f9c324a70a77b9b248f8eedd, type: 3}
+  - Id: gravel-alley
+    Picture: {fileID: 2800000, guid: 621db2c23e4494c95ac57442a80ba4ea, type: 3}
+  - Id: puddle
+    Picture: {fileID: 2800000, guid: d15f142f2703144649de19fc12fca517, type: 3}
+  - Id: ice
+    Picture: {fileID: 2800000, guid: 97188d98de326427b940b613dc088250, type: 3}
+  - Id: sheet-metal
+    Picture: {fileID: 2800000, guid: be43a59f63bdc4a7d9314408980eafe0, type: 3}
+  - Id: graffiti-a
+    Picture: {fileID: 2800000, guid: 6e2a5abcd90aa49ed9a5bdda11490501, type: 3}
+  - Id: graffiti-b
+    Picture: {fileID: 2800000, guid: 1fd5d259087b249b6a9a255c035047b7, type: 3}
   _pictures:
   - Id: picture-skypark
     Picture: {fileID: 2800000, guid: 2d2dd44d36f344cffbb5020fd594f980, type: 3}
@@ -438,8 +512,12 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: bd559926965a24fa19a813b430267f0e, type: 3}
   - Id: picture-neon
     Picture: {fileID: 2800000, guid: 350c092716bd6451d8cff1edfaabae1c, type: 3}
+  - Id: picture-alleys
+    Picture: {fileID: 2800000, guid: 2195f4e71e06d4eb09e7d88e8dcf6b1d, type: 3}
   - Id: backdrop-neon
     Picture: {fileID: 2800000, guid: 7cafd852d2d9d475cbc1c9e7525b4dce, type: 3}
+  - Id: backdrop-alleys
+    Picture: {fileID: 2800000, guid: 975f249f0273d46719eb38f53f671b8f, type: 3}
   _fonts:
   - Id: font-heading
     Font: {fileID: 12800000, guid: 031fc6c99c7d9458b935fed9b3030652, type: 3}

@@ -123,9 +123,9 @@ namespace Hoverboard.Simulation
         }
 
         public static IReadOnlyList<TrackDefinition> All =>
-            Array.AsReadOnly(new[] { SkyPark(), NeonDistrict() });
+            Array.AsReadOnly(new[] { SkyPark(), NeonDistrict(), BackAlleys() });
 
-        /// <summary>The street track. It isn't among All until it is dressed.</summary>
+        /// <summary>Narrow streets full of obstacles, ridden against one rival by the street rules.</summary>
         public static TrackDefinition BackAlleys() => Simulation.BackAlleys.Build();
 
         static Ramp RampAt(float sStart, float run, float angle) => new Ramp(sStart, sStart + run, angle);

@@ -11,6 +11,7 @@ namespace Hoverboard.Game.Views
             var world = TrackShapes.Group(track, "World");
             var assets = world.gameObject.AddComponent<GeneratedAssets>();
             GroundBuilder.Build(world, assets, definition, look);
+            if (SceneryThemes.Of(definition) == SceneryThemes.Alley) AlleyWalls.Build(world, assets, definition);
             SceneryView.Build(world, assets, definition, look);
         }
     }

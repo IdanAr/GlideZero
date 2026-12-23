@@ -15,10 +15,10 @@ using UnityEngine.Rendering.Universal;
 namespace Hoverboard.Game.Boot
 {
     /// <summary>
-    /// The -smoke run of a built player: a lap of six Hard bots on each track, its frame
-    /// rate logged, then the game quits with 0 if both races finished and 1 otherwise.
+    /// The -smoke run of a built player: a lap of six Hard bots on each track (two on a street track), its frame
+    /// rate logged, then the game quits with 0 if every race finished and 1 otherwise.
     /// It keeps no records and never opens the player's medal file. With -screenshots [dir]
-    /// it also saves a PNG of each camera mid-race on both tracks, into dir or ./artifacts.
+    /// it also saves a PNG of each camera mid-race on each track, into dir or ./artifacts.
     /// </summary>
     public sealed class SmokeRun : MonoBehaviour
     {
@@ -29,6 +29,7 @@ namespace Hoverboard.Game.Boot
         /// <summary>Real seconds between switching camera and the shot: settled, and its name gone.</summary>
         const float ScreenshotSettle = ChaseCamera.NameSeconds + 0.3f;
         const int Riders = 6;
+        const int StreetRiders = 2;
         const uint Seed = 1;
         const float TimeoutSeconds = 180f;
         const float OverallSeconds = 360f;
@@ -54,7 +55,10 @@ namespace Hoverboard.Game.Boot
             return Path.GetFullPath(Path.Combine(workingDirectory, given));
         }
 
-        public static RaceConfig Config(TrackDefinition track, int count = Riders)
+        public static RaceConfig Config(TrackDefinition track) =>
+            Config(track, track.Rules == RidingRules.Street ? StreetRiders : Riders);
+
+        public static RaceConfig Config(TrackDefinition track, int count)
         {
             var riders = new List<RiderEntry>();
             for (var i = 0; i < count; i++)
@@ -73,10 +77,14 @@ namespace Hoverboard.Game.Boot
                 Mode = RaceMode.Solo,
                 Riders = riders,
                 Seed = Seed,
-                Tuning = new TuningSet(),
+                Tuning = TuningSet.For(track.Rules),
                 Tricks = TrickCatalog.Default,
             };
         }
+
+        /// <summary>What a track's pictures start with.</summary>
+        internal static string ShotPrefix(TrackDefinition track) =>
+            track.Rules == RidingRules.Street ? track.Id + "-" : track.IsNight ? "night-" : "";
 
         internal static bool OutOfTime(float seconds) => seconds > OverallSeconds;
 
@@ -110,7 +118,7 @@ namespace Hoverboard.Game.Boot
                 new MedalStore(Path.Combine(Application.temporaryCachePath, "smoke-medals.json")),
                 FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
                 new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
-            foreach (var track in new[] { TrackLibrary.SkyPark(), TrackLibrary.NeonDistrict() })
+            foreach (var track in TrackLibrary.All)
             {
                 var config = Config(track);
                 try
@@ -147,7 +155,7 @@ namespace Hoverboard.Game.Boot
                     if (sim.Tick > countdownTicks) frames.Add(Time.unscaledDeltaTime);
                     if (!shotsDue || sim.RaceSeconds < ScreenshotsFrom) continue;
                     shotsDue = false;
-                    yield return Screenshots(shots, track.IsNight ? "night-" : "");
+                    yield return Screenshots(shots, ShotPrefix(track));
                 }
 
                 var finished = sim.Result != null;

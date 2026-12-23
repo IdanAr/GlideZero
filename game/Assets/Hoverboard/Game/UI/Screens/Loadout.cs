@@ -35,6 +35,8 @@ namespace Hoverboard.Game.UI
         internal VisualElement Root { get; }
         internal Button ConfirmButton { get; }
         internal RiderPreview Preview { get; }
+        /// <summary>The choice of outfit, hidden on a street track: its rider has one.</summary>
+        internal VisualElement Outfits { get; }
 
         /// <param name="preview">Null shows no rider.</param>
         public Loadout(GameFlow flow, ArtLibrary art, RiderPreview preview)
@@ -72,8 +74,9 @@ namespace Hoverboard.Game.UI
             }
             for (var i = 0; i < Stats.Length; i++) MakeBar(right, i);
 
-            ScreenParts.Text(right, "Outfit", "heading", "spaced");
-            row = ScreenParts.Box(right, "row");
+            Outfits = ScreenParts.Box(right, "outfits");
+            ScreenParts.Text(Outfits, "Outfit", "heading", "spaced");
+            row = ScreenParts.Box(Outfits, "row");
             for (var i = 0; i < _outfits.Length; i++)
             {
                 var outfit = i;
@@ -167,11 +170,12 @@ namespace Hoverboard.Game.UI
             _count.text = $"{picks.Length} of 4";
             for (var i = 0; i < _boards.Length; i++)
                 _boards[i].EnableInClassList("picked", Boards.All[i] == _flow.Board);
+            Outfits.style.display = _flow.Rules == RidingRules.Street ? DisplayStyle.None : DisplayStyle.Flex;
             for (var i = 0; i < _outfits.Length; i++) _outfits[i].EnableInClassList("picked", i == _flow.Outfit);
             for (var i = 0; i < _bars.Length; i++)
                 _bars[i].style.width = Length.Percent(100f * Mathf.InverseLerp(BarMin, BarMax, Stats[i].of(_flow.Board)));
             ConfirmButton.SetEnabled(_flow.CanConfirmLoadout);
-            if (Preview != null) Preview.Wear(_flow.Board.Id, _flow.Outfit);
+            if (Preview != null) Preview.Wear(_flow.Board.Id, _flow.OutfitWorn, _flow.Rules);
         }
     }
 }

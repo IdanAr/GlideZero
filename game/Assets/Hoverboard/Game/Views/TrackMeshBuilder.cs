@@ -27,7 +27,8 @@ namespace Hoverboard.Game.Views
             TrackWalls.Build(Group(parent, "Walls"), assets, track, look);
             TrackSurface.Ramps(Group(parent, "Ramps"), assets, track, look);
             TrackSurface.Pads(Group(parent, "BoostPads"), assets, track, look);
-            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track));
+            view.Init(BuildBoxes(Group(parent, "ItemBoxes"), assets, track),
+                ObstacleView.Build(Group(parent, "Obstacles"), assets, track));
             TrackSurface.StartLine(parent, assets, track, look);
             TrackSurface.Shortcuts(Group(parent, "Shortcuts"), assets, track, look);
             TrackSigns.Towers(Group(parent, "StartTowers"), assets, track, look);

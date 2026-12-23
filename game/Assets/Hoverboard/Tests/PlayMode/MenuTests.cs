@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Hoverboard.Game.Boot;
+using Hoverboard.Game.Cameras;
 using Hoverboard.Game.Persistence;
 using Hoverboard.Game.UI;
 using Hoverboard.Simulation;
@@ -321,6 +322,57 @@ namespace Hoverboard.Game.PlayTests
             yield return Frames(3);
             Assert.IsFalse(preview.Cheering);
             Assert.AreEqual((_boot.Flow.Board.Id, _boot.Flow.Outfit), preview.Wearing);
+        }
+
+        [UnityTest]
+        public IEnumerator StreetTrack_ShowsItsOwnRiders_BeforeAndAfterTheRace()
+        {
+            Submit(_boot.Screens.Menu.TrackButton(2));
+            Submit(_boot.Screens.Menu.StartButton);
+            yield return Frames(3);
+            var preview = _boot.Screens.Loadout.Preview;
+            Assert.AreEqual(RidingRules.Street, preview.Rules);
+            Assert.AreEqual((_boot.Flow.Board.Id, 0), preview.Wearing);
+
+            Submit(_boot.Screens.Loadout.ConfirmButton);
+            yield return Frames(3);
+            Assert.AreEqual(2, _boot.Runner.Sim.RiderCount);
+            EndRace();
+            yield return Frames(3);
+            Assert.AreEqual(RidingRules.Street, _boot.Screens.Results.Preview.Rules);
+            Assert.AreEqual((_boot.Runner.Sim.Config.Riders[1].Board.Id, 1), _boot.Screens.Results.Preview.Wearing);
+
+            _boot.BackToMenu();
+            yield return Frames(2);
+            Submit(_boot.Screens.Menu.TrackButton(0));
+            Submit(_boot.Screens.Menu.StartButton);
+            yield return Frames(3);
+            Assert.AreEqual(RidingRules.Classic, preview.Rules);
+        }
+
+        [UnityTest]
+        public IEnumerator Flash_NeverStopsTheRace_AndIsGoneAfterARestart()
+        {
+            Submit(_boot.Screens.Menu.TrackButton(2));
+            Submit(_boot.Screens.Menu.StartButton);
+            yield return Frames(3);
+            Submit(_boot.Screens.Loadout.ConfirmButton);
+            yield return Frames(3);
+            var chase = _boot.GetComponentInChildren<ChaseCamera>();
+            Assert.IsNotNull(chase.GetComponentInChildren<ImpactFlash>(true), "ready before the first fall, which must not stutter");
+            chase.OnEvents(new[] { new SimEvent(SimEventType.Fell, 0) });
+            Assert.IsTrue(chase.Flash.Showing);
+            var tick = _boot.Runner.Sim.Tick;
+            Assert.AreEqual(1f, Time.timeScale);
+            var from = Time.realtimeSinceStartup;
+            while (_boot.Runner.Sim.Tick == tick && Time.realtimeSinceStartup - from < 1f) yield return null;
+            Assert.Greater(_boot.Runner.Sim.Tick, tick);
+
+            chase.ClearEffects();
+            chase.OnEvents(new[] { new SimEvent(SimEventType.Fell, 0) });
+            Assert.IsTrue(chase.Flash.Showing);
+            _boot.Restart();
+            Assert.IsFalse(chase.Flash.Showing);
         }
 
         [UnityTest]

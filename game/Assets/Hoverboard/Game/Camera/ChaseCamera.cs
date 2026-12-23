@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hoverboard.Game.Race;
 using Hoverboard.Game.Views;
 using Hoverboard.Simulation;
@@ -16,7 +17,17 @@ namespace Hoverboard.Game.Cameras
         /// <summary>Seconds the new camera's name stays on screen after a switch.</summary>
         public const float NameSeconds = 2f;
 
+        /// <summary>How near another rider's fall has to be to be felt.</summary>
+        const float BesideMetres = 7f;
+        const float FallShake = 1f;
+        const float NearFallShake = 0.4f;
+        const float StumbleShake = 0.55f;
+        const float ObstacleShake = 0.45f;
+        const float ScrapeShake = 0.22f;
+
         Camera _camera;
+        RaceRunner _runner;
+        ImpactFlash _flash;
         float _headingDeg;
         float _startYawDeg;
         Vector3 _follow;
@@ -25,7 +36,28 @@ namespace Hoverboard.Game.Cameras
         BoostStreaks _streaks;
         float _switchedAt = float.NegativeInfinity;
 
-        public RaceRunner Runner { get; set; }
+        public RaceRunner Runner
+        {
+            get => _runner;
+            set
+            {
+                if (_runner != null) _runner.Ticked -= OnEvents;
+                _runner = value;
+                if (_runner != null) _runner.Ticked += OnEvents;
+            }
+        }
+
+        internal CameraShake Shake { get; } = new CameraShake();
+
+        internal ImpactFlash Flash
+        {
+            get
+            {
+                if (_flash == null) _flash = ImpactFlash.Attach(GetComponent<Camera>());
+                return _flash;
+            }
+        }
+
         public ChaseSettings Settings { get; set; } = ChaseSettings.Default;
         public BoostLook Boost { get; set; } = BoostLook.Default;
         public CameraMode Mode { get; private set; } = CameraModes.Default;
@@ -66,14 +98,53 @@ namespace Hoverboard.Game.Cameras
         }
 
         /// <summary>
-        /// Drops the boost look and takes the streaks off the screen, as when the race being
-        /// followed ends: with no race the camera isn't updated, and they would stay frozen.
+        /// Drops the boost look and takes the streaks, the flash and the shake off the screen,
+        /// as when the race being followed ends: with no race the camera isn't updated, and
+        /// they would stay frozen.
         /// </summary>
-        public void ClearBoost()
+        public void ClearEffects()
         {
+            Shake.Clear();
+            if (_flash != null) _flash.Clear();
             _boostBlend = 0f;
             if (_streaks != null) _streaks.Clear();
         }
+
+        /// <summary>One tick's hits, by the street rules: the player's own, and falls right beside them.</summary>
+        internal void OnEvents(IReadOnlyList<SimEvent> events)
+        {
+            var target = Target;
+            if (target < 0 || Runner.Sim.Config.Track.Rules != RidingRules.Street) return;
+            for (var i = 0; i < events.Count; i++)
+            {
+                var e = events[i];
+                if (e.Rider < 0) continue;
+                var own = e.Rider == target;
+                switch (e.Type)
+                {
+                    // A trick that ends on the ground is a fall as well.
+                    case SimEventType.Fell:
+                    case SimEventType.Crashed:
+                        if (!own && Metres(target, e.Rider) > BesideMetres) break;
+                        Shake.Add(own ? FallShake : NearFallShake);
+                        Flash.TryShow(Time.unscaledTime);
+                        break;
+                    case SimEventType.Stumbled:
+                        if (own) Shake.Add(StumbleShake);
+                        break;
+                    case SimEventType.ObstacleHit:
+                        if (own) Shake.Add(ObstacleShake);
+                        break;
+                    case SimEventType.WallHit:
+                        if (own && HitEvents.IsScrape(events, i)) Shake.Add(ScrapeShake);
+                        break;
+                }
+            }
+        }
+
+        float Metres(int a, int b) => Vector3.Distance(Runner.View(a).transform.position, Runner.View(b).transform.position);
+
+        void OnDestroy() => Runner = null;
 
         void LateUpdate()
         {
@@ -90,7 +161,9 @@ namespace Hoverboard.Game.Cameras
                 var start = Runner.Sim.Config.Track.Main.Sample(0f).Forward;
                 _startYawDeg = ChaseCameraMath.HeadingOf(SimToUnity.ToUnity(start));
                 _follow = riderPos;
-                ClearBoost();
+                // Made now and not at the first fall, where making it could be felt.
+                if (Runner.Sim.Config.Track.Rules == RidingRules.Street) Flash.Clear();
+                ClearEffects();
             }
 
             var dt = Time.deltaTime;
@@ -114,9 +187,12 @@ namespace Hoverboard.Game.Cameras
                     LookingBack);
                 _follow = riderPos;
             }
-            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            // By the real clock, so that both also end while the race is paused.
+            var now = Time.unscaledTime;
+            transform.SetPositionAndRotation(pose.position + pose.rotation * Shake.Offset(now), pose.rotation);
             if (_camera == null) _camera = GetComponent<Camera>();
             _camera.fieldOfView = settings.FovDeg;
+            if (_flash != null) _flash.Draw(now);
 
             // Speed streaks are the player's own: none while watching a bot.
             if (_streaks == null) _streaks = BoostStreaks.Attach(transform);

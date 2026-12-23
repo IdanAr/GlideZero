@@ -77,7 +77,7 @@ namespace Hoverboard.Game.Tests
             }
             Assert.IsNotNull(library.Prop(ItemBoxView.ArtId).Model);
             foreach (SimEventType type in Enum.GetValues(typeof(SimEventType)))
-                if (!GameSounds.Silent.Contains(type)) Assert.IsNotNull(library.Sound(GameSounds.SoundFor(type, 0)));
+                if (!GameSounds.Silent.Contains(type)) Assert.IsNotNull(library.Sound(GameSounds.SoundFor(type, 1)));
         }
 
         [Test]

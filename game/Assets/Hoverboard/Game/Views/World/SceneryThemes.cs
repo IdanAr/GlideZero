@@ -181,7 +181,36 @@ namespace Hoverboard.Game.Views
                 Sign("CANAL WAY", 715f, -1f, "#00F0FF")
             });
 
-        public static SceneryTheme Of(TrackDefinition track) => track.IsNight ? NeonDistrict : SkyPark;
+        public static readonly SceneryTheme Alley = new SceneryTheme(
+            new[]
+            {
+                P("prop-alley-building"), P("prop-alley-shed"), P("prop-alley-pipes"), P("prop-alley-crates"),
+                P("prop-alley-pole"), P("prop-alley-barrel"), P("prop-alley-tyres"), P("prop-alley-block"),
+                P("prop-tree-round"), P("prop-tree-cone")
+            },
+            new[]
+            {
+                // The yards round the line.
+                Z(-60f, new[] { "alley-crates", "alley-barrel", "alley-tyres", "alley-block" },
+                    new[] { "alley-building", "alley-shed", "alley-pole", "alley-crates", "alley-pipes", "alley-building" },
+                    new[] { "alley-building", "alley-shed", "alley-building", "tree-round" }),
+                // The works, inside and round the two hairpins.
+                Z(70f, new[] { "alley-tyres", "alley-barrel", "alley-pipes", "alley-block", "alley-crates" },
+                    new[] { "alley-pipes", "alley-shed", "alley-pole", "alley-crates", "alley-building", "tree-cone" },
+                    new[] { "alley-building", "alley-shed", "alley-building", "tree-cone" }),
+                // The depot, down the row of barrels.
+                Z(230f, new[] { "alley-barrel", "alley-crates", "alley-tyres", "alley-block" },
+                    new[] { "alley-shed", "alley-crates", "alley-pole", "alley-building", "alley-pipes", "alley-shed" },
+                    new[] { "alley-shed", "alley-building", "alley-building", "tree-round" }),
+                // The back streets, from the jump home.
+                Z(400f, new[] { "alley-block", "alley-crates", "alley-barrel", "alley-tyres" },
+                    new[] { "alley-building", "alley-pole", "alley-pipes", "alley-shed", "alley-building", "tree-round" },
+                    new[] { "alley-building", "alley-building", "alley-shed", "tree-round" })
+            },
+            new Landmark[0]);
+
+        public static SceneryTheme Of(TrackDefinition track) =>
+            track.Rules == RidingRules.Street ? Alley : track.IsNight ? NeonDistrict : SkyPark;
 
         static ThemeProp P(string id, bool floats = false) =>
             new ThemeProp { Id = id, Floats = floats };
