@@ -37,6 +37,10 @@ Prompts describe shapes, colours and materials. They never name an artist, studi
 - **A, Toy Park:** chunky toy-like cartoon style, soft rounded inflated shapes, smooth flat colours in two tones, clean dark outline, cheerful and simple
 - **B, Street Ink:** bold street cartoon style, sharp angular shapes with exaggerated tapers, flat colours in two hard-edged tones, thick uneven ink outline, energetic and cheeky
 - **C, Sky Circus:** storybook adventure cartoon style, sweeping curved shapes with crafted wood, canvas and brass details, warm flat colours in two tones, fine dark outline, wondrous and handmade
+- **Mix of A and B (asked for by the owner):** bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky
+  - From A: chunky proportions, light trousers, calm plain grass.
+  - From B: angular shoulders and hair, zigzags as an accent, ink outline, bold neon at night.
+  - To fix when building: no rider colour on the road's walls, and a greyer road, so the orange and blue riders stand out.
 
 ## Working with Meshy's pictures
 

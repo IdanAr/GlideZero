@@ -179,6 +179,62 @@
       "credits": 31,
       "licence": "Meshy paid plan",
       "files": []
+    },
+    {
+      "id": "concept-ab-rider",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Character design sheet of one original hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose with arms away from the body. Proportions 3.5 heads tall, large hands and very large shoes, simple face with a confident cheeky grin and strong eyebrows. A young adult with a big chunky swept-back wedge of teal hair held by a wide cream sweatband, a cropped puffy jacket with a high collar and big bold wedge-shaped shoulder pads, one zigzag stripe across the chest and back, loose cream shorts with angular side panels, huge chunky high-top sneakers with wedge soles. Main colour vivid orange #FF7A1A, support colour cream, accent teal, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light grey background, no text, no logos, no headphones, no fingernails, no fine folds.",
+      "taskId": "01a2a1ff-170f-702c-834e-7a47b333b72f",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/ab-rider.png"
+      ]
+    },
+    {
+      "id": "concept-ab-board",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Thick chunky deck with a blunt wedge-shaped nose, a short notched tail and rounded corners, a fat bumper around the edge, one bold zigzag stripe along the deck, two big chunky hover thrusters underneath with a bright cyan glow. Main colour pale ice white #E8F1FF, support colour teal, accent orange, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
+      "taskId": "01a2a1ff-22e9-757c-b299-403dfc0b0f89",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/ab-board.png"
+      ]
+    },
+    {
+      "id": "concept-ab-day",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "A single solid tabletop diorama model: one rectangular cut-out slab of a racing track through a sunny theme park, the whole slab visible as one object on a plain white background, seen from high above looking steeply down at about 50 degrees. A wide smooth empty calm blue-violet road with chunky low edge walls in white and orange blocks runs up the middle of the slab from the bottom edge to the top edge, bending gently right. On the road, three small riders glued to the model, seen from behind: in the centre one with swept-back teal hair and a puffy orange jacket with wedge-shaped shoulders on a pale chunky floating board without wheels, further up one in blue and one in green. On the slab beside the road: calm plain bright green grass, a few chunky tents with bold pink, orange and blue stripes and pointed tops, a balloon cart, a spinning ride with chunky pointed arms, a slanted food stall, a few round trees and a few wedge-shaped trees, one small plaza with a bold zigzag pattern, a turquoise pond corner. Nothing crosses above the road. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat bright colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. No text, no letters, no logos.",
+      "taskId": "01a2a1ff-2a44-759d-b24b-fa708b0ddc75",
+      "date": "2026-12-23",
+      "credits": 9,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/ab-day.png"
+      ]
+    },
+    {
+      "id": "concept-ab-night",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "The same single solid tabletop diorama slab, same camera angle, same road shape, same three riders and same bold chunky cartoon style with big simple shapes, crisp angular edges and thick clean dark ink outline, now at night. The grass is deep indigo and dark teal, the road is solid very dark blue-violet with thick bright neon tubes along both edge walls, hot pink on one side and cyan on the other. The tents, food stall, cart and spinning ride are outlined with bold neon tubes in pink, orange and cyan, the zigzag plaza pattern glows softly, the pond is dark with sharp coloured reflections. The three riders are lit a little brighter than everything around them, each with a glowing board and a bold short light trail in their own colour: orange, blue, green. Nothing crosses above the road. Plain white background around the slab. No text, no signs with letters, no logos.",
+      "taskId": "01a2a1ff-d34a-71fb-855a-4df600753935",
+      "date": "2026-12-23",
+      "credits": 12,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/concepts/ab-night.png"
+      ]
     }
   ]
 }
