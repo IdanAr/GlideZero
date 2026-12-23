@@ -1,6 +1,6 @@
 # Style guide
 
-One page that every model, texture and picture follows. **Status: draft, waiting for the owner to pick a direction.**
+One page that every model, texture and picture follows. **Approved by the owner on 2026-12-23: the mix of directions A and B.**
 
 ## Rules for every direction
 
@@ -32,15 +32,18 @@ One material per model, except riders: one per outfit piece, plus the body.
 
 Prompts describe shapes, colours and materials. They never name an artist, studio, game, film, brand or real person. A picture that resembles an existing character or brand is dropped.
 
-## Prompt core, by direction
+## Prompt core
 
-- **A, Toy Park:** chunky toy-like cartoon style, soft rounded inflated shapes, smooth flat colours in two tones, clean dark outline, cheerful and simple
-- **B, Street Ink:** bold street cartoon style, sharp angular shapes with exaggerated tapers, flat colours in two hard-edged tones, thick uneven ink outline, energetic and cheeky
-- **C, Sky Circus:** storybook adventure cartoon style, sweeping curved shapes with crafted wood, canvas and brass details, warm flat colours in two tones, fine dark outline, wondrous and handmade
-- **Mix of A and B (asked for by the owner):** bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky
-  - From A: chunky proportions, light trousers, calm plain grass.
-  - From B: angular shoulders and hair, zigzags as an accent, ink outline, bold neon at night.
-  - To fix when building: no rider colour on the road's walls, and a greyer road, so the orange and blue riders stand out.
+Every prompt ends with this, word for word:
+
+> Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. No text, no logos.
+
+- **Riders:** chunky proportions, angular shoulders and hair, zigzags as an accent, light trousers or shorts.
+- **Ground:** calm plain grass. Patterns only in small plazas.
+- **Road:** a calm greyed blue. Its walls carry no rider's colour.
+- **Night:** bold neon tubes on walls, tents and rides.
+
+The pictures are `art/concepts/ab-*.png`. The other files there are the directions that were not chosen.
 
 ## Working with Meshy's pictures
 
