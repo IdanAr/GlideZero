@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hoverboard.Simulation;
 using UnityEngine;
 using static Hoverboard.Game.Views.TrackShapes;
@@ -50,6 +51,23 @@ namespace Hoverboard.Game.Views
                 Block("Cap", look.Post, TowerHeight, 0.35f, TowerWidth + 0.5f);
                 Block("Light", side < 0f ? look.NeonLeft : look.NeonEdge, TowerHeight + 0.35f, 0.3f, TowerWidth * 0.6f);
             }
+        }
+
+        /// <summary>The ground the signs and towers take up, seen from above, for whoever builds beside them.</summary>
+        public static IEnumerable<(Vector2 at, float radius)> Footprints(TrackDefinition track)
+        {
+            (Vector2, float) Round(float s, float lateral, float radius)
+            {
+                var at = Point(track.Main, s, lateral);
+                return (new Vector2(at.x, at.z), radius);
+            }
+
+            var edge = track.Main.Sample(0f).HalfWidth;
+            yield return Round(0f, -(edge + 8f), 7f);
+            yield return Round(0f, edge + 3f, 2.5f);
+            if (track.BoostPads.Count == 0) yield break;
+            var s = track.BoostPads[0].S - BoostSignLead;
+            yield return Round(s, track.Main.Sample(s).HalfWidth + 4f, 3.5f);
         }
 
         static void AddSign(Transform parent, GeneratedAssets assets, TrackPath path, WorldLook look, string name,

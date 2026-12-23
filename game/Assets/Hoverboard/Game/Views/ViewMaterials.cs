@@ -12,6 +12,9 @@ namespace Hoverboard.Game.Views
         const string UnlitShader = "Universal Render Pipeline/Unlit";
         internal const string ToonShader = "Hoverboard/Toon";
 
+        internal const string WaterShader = "Hoverboard/Water";
+        internal const string SkyShader = "Hoverboard/Sky";
+
         /// <summary>What the toon shader's outline pass is switched on and off by.</summary>
         internal const string OutlineLightMode = "SRPDefaultUnlit";
 
@@ -121,11 +124,21 @@ namespace Hoverboard.Game.Views
             if (created != null) Object.DestroyImmediate(created);
         }
 
-        static Material Create(string shaderName, string name, Color color)
+        /// <summary>A material whose colours are set by the names in its shader.</summary>
+        public static Material Custom(string shaderName, string name, params (string property, string html)[] colours)
+        {
+            var material = new Material(Find(shaderName)) { name = name };
+            foreach (var (property, html) in colours) material.SetColor(property, Hex(html));
+            return material;
+        }
+
+        static Material Create(string shaderName, string name, Color color) => Create(Find(shaderName), name, color);
+
+        static Shader Find(string shaderName)
         {
             var shader = Shader.Find(shaderName);
             if (shader == null) throw new InvalidOperationException($"Shader '{shaderName}' is missing.");
-            return Create(shader, name, color);
+            return shader;
         }
 
         static Material Create(Shader shader, string name, Color color)

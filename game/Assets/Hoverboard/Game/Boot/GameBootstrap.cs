@@ -274,6 +274,7 @@ namespace Hoverboard.Game.Boot
             _look = config.Track.IsNight ? WorldLook.Night() : WorldLook.Day();
             _trackView = TrackMeshBuilder.Build(config.Track, _look);
             _trackView.transform.SetParent(transform, false);
+            WorldView.Build(_trackView.transform, config.Track, _look);
             _look.ApplyToScene(_camera, _sun);
 
             _runner.Begin(config, localRider, _trackView);

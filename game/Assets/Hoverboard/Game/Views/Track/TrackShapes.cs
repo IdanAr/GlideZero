@@ -91,6 +91,7 @@ namespace Hoverboard.Game.Views
             if (data.Vertices.Count > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(data.Vertices);
             mesh.SetUVs(0, data.Uvs);
+            if (data.Colors.Count > 0) mesh.SetColors(data.Colors);
             mesh.SetTriangles(data.Triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -108,6 +109,8 @@ namespace Hoverboard.Game.Views
             public readonly List<int> Triangles = new List<int>();
 
             public readonly List<Vector2> Uvs = new List<Vector2>();
+            /// <summary>Only the ground and the water have them.</summary>
+            public readonly List<Color> Colors = new List<Color>();
 
             /// <summary>
             /// A flat-shaded quad from two cross sections: left and right at a, then at b. The

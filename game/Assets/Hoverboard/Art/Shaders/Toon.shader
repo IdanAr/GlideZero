@@ -16,6 +16,13 @@ Shader "Hoverboard/Toon"
         [HDR] _EmissionColor("Emission", Color) = (0, 0, 0, 1)
         _OutlineColor("Outline colour", Color) = (0.05, 0.04, 0.1, 1)
         _OutlinePixels("Outline pixels at 1080p", Range(0, 8)) = 0
+        // For the ground, whose vertex colours say where the second picture lies and how it is lit.
+        [Toggle] _Ground("Is the ground", Float) = 0
+        _PatchMap("Second colour map", 2D) = "white" {}
+        _PatchTiling("Its repeats for each of the first", Float) = 2
+        _PatchRim("Its edge", Color) = (1, 1, 1, 1)
+        _ShoreColor("Shore colour", Color) = (1, 0.9, 0.7, 1)
+        _ShoreLevel("Shore below this height", Float) = -1000
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
 
@@ -35,6 +42,11 @@ Shader "Hoverboard/Toon"
             half4 _RimColor;
             half4 _EmissionColor;
             half4 _OutlineColor;
+            half4 _PatchRim;
+            half4 _ShoreColor;
+            float _ShoreLevel;
+            float _PatchTiling;
+            half _Ground;
             half _ShadeStep;
             half _ShadeSoftness;
             half _RimStrength;
@@ -60,6 +72,7 @@ Shader "Hoverboard/Toon"
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Haze.hlsl"
 
             // How much of the sun's strength reaches the lit tone. It is what level ground
             // gets from a sun 50 degrees up, so colours look the same as on a lit road.
@@ -69,6 +82,8 @@ Shader "Hoverboard/Toon"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_PatchMap);
+            SAMPLER(sampler_PatchMap);
             TEXTURE2D(_EmissionMap);
             SAMPLER(sampler_EmissionMap);
 
@@ -77,6 +92,7 @@ Shader "Hoverboard/Toon"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -86,6 +102,7 @@ Shader "Hoverboard/Toon"
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 half3 normalWS : TEXCOORD2;
+                half4 ground : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -94,6 +111,7 @@ Shader "Hoverboard/Toon"
                 UNITY_SETUP_INSTANCE_ID(input);
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.ground = input.color;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 // Only the part past a whole repeat, or it turns coarse in a long session.
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap) + frac(_Scroll.xy * _Time.y);
@@ -105,6 +123,15 @@ Shader "Hoverboard/Toon"
                 half3 normal = normalize(input.normalWS) * (front ? 1.0h : -1.0h);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                half3 pool = 0.0h;
+                if (_Ground > 0.5h)
+                {
+                    half3 patch = SAMPLE_TEXTURE2D(_PatchMap, sampler_PatchMap, input.uv * _PatchTiling).rgb;
+                    albedo = lerp(albedo, _PatchRim.rgb, step(0.47h, input.ground.r));
+                    albedo = lerp(albedo, patch, step(0.52h, input.ground.r));
+                    albedo = lerp(albedo, _ShoreColor.rgb, step(input.positionWS.y, _ShoreLevel));
+                    pool = input.ground.gba;
+                }
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half facing = dot(normal, sun.direction) * 0.5h + 0.5h;
@@ -131,11 +158,11 @@ Shader "Hoverboard/Toon"
                 light += extraLight / (1.0h + Max3(extraLight.r, extraLight.g, extraLight.b));
                 #endif
 
-                half3 color = albedo * light + rimLight;
+                half3 color = albedo * (light + pool) + rimLight;
                 #if defined(_EMISSION)
                 color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
                 #endif
-                return half4(color, 1.0h);
+                return half4(Haze(color, input.positionWS), 1.0h);
             }
             ENDHLSL
         }

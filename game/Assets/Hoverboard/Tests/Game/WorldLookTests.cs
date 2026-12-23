@@ -13,12 +13,14 @@ namespace Hoverboard.Game.Tests
         readonly ViewTestObjects _made = new ViewTestObjects();
         AmbientMode _ambientMode;
         Color _ambientLight;
+        Material _skybox;
 
         [SetUp]
         public void SetUp()
         {
             _ambientMode = RenderSettings.ambientMode;
             _ambientLight = RenderSettings.ambientLight;
+            _skybox = RenderSettings.skybox;
         }
 
         [TearDown]
@@ -29,6 +31,7 @@ namespace Hoverboard.Game.Tests
             _made.DestroyAll();
             RenderSettings.ambientMode = _ambientMode;
             RenderSettings.ambientLight = _ambientLight;
+            RenderSettings.skybox = _skybox;
         }
 
         (Camera, Light) Scene()
@@ -114,7 +117,7 @@ namespace Hoverboard.Game.Tests
 
             var day = _made.Add(WorldLook.Day());
             day.ApplyToScene(cam, sun);
-            Assert.AreEqual(CameraClearFlags.SolidColor, cam.clearFlags);
+            Assert.AreEqual(CameraClearFlags.Skybox, cam.clearFlags);
             Assert.AreEqual(day.Sky, cam.backgroundColor);
             var daylight = sun.intensity;
             var dayAmbient = RenderSettings.ambientLight;
@@ -190,7 +193,7 @@ namespace Hoverboard.Game.Tests
             foreach (var look in new[] { WorldLook.Day(), WorldLook.Night() })
             {
                 var all = new[] { look.Road, look.Planks, look.PlankEdge, look.Wall, look.Ramp, look.Pad, look.Box,
-                    look.NeonEdge, look.NeonLeft, look.StartLine, look.Post };
+                    look.NeonEdge, look.NeonLeft, look.StartLine, look.Post, look.Ground, look.Water, look.SkyBox, look.StandIn };
                 foreach (var material in all) Assert.IsTrue(material != null);
                 look.DestroyMaterials();
                 foreach (var material in all) Assert.IsTrue(material == null);

@@ -1,0 +1,61 @@
+using System;
+using System.Collections;
+using System.IO;
+using Hoverboard.Game.Boot;
+using Hoverboard.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Hoverboard.Game.PlayTests
+{
+    public class RestartTests
+    {
+        string _directory;
+        GameObject _game;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _directory = Path.Combine(Path.GetTempPath(), "hoverboard-restart-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_directory);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_game != null) Object.DestroyImmediate(_game);
+            Time.timeScale = 1f;
+            Directory.Delete(_directory, true);
+        }
+
+        static (int meshes, int materials, int textures, int objects) Count() =>
+            (Resources.FindObjectsOfTypeAll<Mesh>().Length, Resources.FindObjectsOfTypeAll<Material>().Length,
+                Resources.FindObjectsOfTypeAll<Texture>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length);
+
+        [UnityTest]
+        public IEnumerator TenRestarts_LeaveNothingBehind([Values(false, true)] bool night)
+        {
+            _game = new GameObject("GameBootstrap");
+            _game.SetActive(false);
+            var boot = _game.AddComponent<GameBootstrap>();
+            boot.MedalPath = Path.Combine(_directory, "medals.json");
+            _game.SetActive(true);
+            yield return null;
+
+            boot.Flow.ChooseRace(night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark(), RaceMode.Solo,
+                BotDifficulty.Normal);
+            boot.ConfirmLoadout();
+            var second = default((int, int, int, int));
+            for (var restart = 1; restart <= 10; restart++)
+            {
+                for (var i = 0; i < 3; i++) yield return null;
+                boot.Restart();
+                yield return null;
+                if (restart == 2) second = Count();
+            }
+            Assert.AreEqual(second, Count());
+        }
+    }
+}

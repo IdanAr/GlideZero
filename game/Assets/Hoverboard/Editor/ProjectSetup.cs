@@ -28,7 +28,8 @@ namespace Hoverboard.Editor
         {
             // The game makes its materials in code with Shader.Find, so a build sees no
             // use of these shaders and would strip them.
-            IncludeShaders(LitShader, UnlitShader, TextShader, ViewMaterials.ToonShader);
+            IncludeShaders(LitShader, UnlitShader, TextShader, ViewMaterials.ToonShader,
+                ViewMaterials.WaterShader, ViewMaterials.SkyShader);
 
             // Materials in Resources keep the variants those materials are made with.
             Directory.CreateDirectory(KeepFolder);
@@ -42,6 +43,9 @@ namespace Hoverboard.Editor
             KeepToon("Toon", 0f, 0f);
             KeepToon("ToonEmissive", 1.5f, 0f);
             KeepToon("ToonOutlined", 0f, 2f);
+            // The scenery is drawn many at once.
+            KeepToon("ToonInstanced", 0f, 1f, instanced: true);
+            KeepToon("ToonInstancedEmissive", 1.5f, 1f, instanced: true);
             KeepMaterial("Unlit", UnlitShader);
             var translucent = KeepMaterial("UnlitTranslucent", UnlitShader);
             ViewMaterials.MakeTranslucent(translucent);
@@ -81,11 +85,13 @@ namespace Hoverboard.Editor
             return material;
         }
 
-        static void KeepToon(string name, float emission, float outlinePixels)
+        static void KeepToon(string name, float emission, float outlinePixels, bool instanced = false)
         {
             var path = $"{KeepFolder}/{name}.mat";
-            if (AssetDatabase.LoadAssetAtPath<Material>(path) == null)
-                AssetDatabase.CreateAsset(ViewMaterials.Toon(name, Color.white, emission, outlinePixels), path);
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            var material = ViewMaterials.Toon(name, Color.white, emission, outlinePixels);
+            material.enableInstancing = instanced;
+            AssetDatabase.CreateAsset(material, path);
         }
 
         static void KeepNightBloom()
