@@ -134,6 +134,70 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: 84a3cdc91ca5446adac32fc58172351d, type: 3}
     Radius: 1.5437412
     Height: 2
+  - Id: prop-arcade-hall
+    Model: {fileID: 919132149155446097, guid: 5e0b3a5b9afbe4032a1ab94f46489333, type: 3}
+    Radius: 5.298782
+    Height: 9
+  - Id: prop-lit-wheel
+    Model: {fileID: 919132149155446097, guid: d5a1fa323aca14dce9e0d79088fac8c1, type: 3}
+    Radius: 6.2980843
+    Height: 14
+  - Id: prop-drop-tower
+    Model: {fileID: 919132149155446097, guid: 94681da49de60440ebcd6215074d0db2, type: 3}
+    Radius: 4.446983
+    Height: 15.999999
+  - Id: prop-food-stall
+    Model: {fileID: 919132149155446097, guid: 3d8de2ce7e42a4d4c9c928d8a795bbe0, type: 3}
+    Radius: 2.2601795
+    Height: 4.2000003
+  - Id: prop-claw-kiosk
+    Model: {fileID: 919132149155446097, guid: c5a38fadd79024058941d4d3c6ca0c77, type: 3}
+    Radius: 2.0185094
+    Height: 3.9
+  - Id: prop-canal-jetty
+    Model: {fileID: 919132149155446097, guid: 52e3d9b4dd81540aa9989b02cc717858, type: 3}
+    Radius: 2.275757
+    Height: 2.4
+  - Id: prop-vending-wall
+    Model: {fileID: 919132149155446097, guid: ca009c4409f0841cba239793d83df8af, type: 3}
+    Radius: 2.0004735
+    Height: 3
+  - Id: prop-photo-booth
+    Model: {fileID: 919132149155446097, guid: bf9f41d08cf3749bcb4e732134ac51c5, type: 3}
+    Radius: 1.4427823
+    Height: 3.4
+  - Id: prop-sign-tower
+    Model: {fileID: 919132149155446097, guid: ee2b4fdb3cf8e4071a84e4978fee8dc0, type: 3}
+    Radius: 1.8103982
+    Height: 6
+  - Id: prop-neon-palm
+    Model: {fileID: 919132149155446097, guid: a0bd909836a6e48a48f321ef503d7149, type: 3}
+    Radius: 2.0091536
+    Height: 4.4
+  - Id: prop-lantern-string
+    Model: {fileID: 919132149155446097, guid: 06c758f75103c4bd38a5d333eb27387f, type: 3}
+    Radius: 2.7275095
+    Height: 3.6
+  - Id: prop-crate-stack
+    Model: {fileID: 919132149155446097, guid: 605e68881a6a442009c91f7111ef727d, type: 3}
+    Radius: 1.5856729
+    Height: 2.3999999
+  - Id: prop-barrier-light
+    Model: {fileID: 919132149155446097, guid: 7b7b4328f799a48bb914d2fa9a65474e, type: 3}
+    Radius: 0.4580253
+    Height: 2
+  - Id: prop-stool-set
+    Model: {fileID: 919132149155446097, guid: 9fbcc95c2ec9d4ee7b1b9287fe84dfac, type: 3}
+    Radius: 1.1412673
+    Height: 1.5
+  - Id: prop-canal-boat
+    Model: {fileID: 919132149155446097, guid: 73c38e466e6a743d6aada93db4545d21, type: 3}
+    Radius: 2.5481868
+    Height: 2.6000001
+  - Id: prop-vent-box
+    Model: {fileID: 919132149155446097, guid: 4eb691a63d8634e35a3c0712ed4c97ee, type: 3}
+    Radius: 1.086943
+    Height: 2.2
   _clips:
   - Clip: 0
     Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}

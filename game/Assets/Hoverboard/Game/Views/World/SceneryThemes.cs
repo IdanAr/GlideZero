@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hoverboard.Simulation;
 using UnityEngine;
 
 namespace Hoverboard.Game.Views
@@ -11,6 +12,18 @@ namespace Hoverboard.Game.Views
         public float Height;
         /// <summary>It belongs on the water, and nowhere else.</summary>
         public bool Floats;
+        /// <summary>Borrowed from a day track, so it stands dark at night while the others are lit.</summary>
+        public bool FromTheDay;
+    }
+
+    /// <summary>A sign with a word on it, beside the road.</summary>
+    sealed class ThemeSign
+    {
+        public string Text;
+        public string Colour;
+        public float S;
+        /// <summary>Minus one is left of the road.</summary>
+        public float Side;
     }
 
     /// <summary>A strip along both sides of the road, in metres from the wall, and what stands in it.</summary>
@@ -54,12 +67,15 @@ namespace Hoverboard.Game.Views
         /// <summary>In the order they come along the track; the last one runs over the line to the first.</summary>
         public IReadOnlyList<SceneryZone> Zones { get; }
         public IReadOnlyList<Landmark> Landmarks { get; }
+        public IReadOnlyList<ThemeSign> Signs { get; }
 
-        public SceneryTheme(ThemeProp[] props, SceneryZone[] zones, Landmark[] landmarks)
+        public SceneryTheme(ThemeProp[] props, SceneryZone[] zones, Landmark[] landmarks,
+            params ThemeSign[] signs)
         {
             foreach (var prop in props) _props.Add(prop.Id, prop);
             Zones = zones;
             Landmarks = landmarks;
+            Signs = signs;
         }
 
         public IEnumerable<string> PropIds => _props.Keys;
@@ -133,29 +149,50 @@ namespace Hoverboard.Game.Views
                 P("prop-neon-palm", 1.4f, 4f), P("prop-lantern-string", 1.5f, 3f), P("prop-crate-stack", 0.9f, 1.6f),
                 P("prop-barrier-light", 0.6f, 1f), P("prop-stool-set", 0.9f, 1f), P("prop-canal-boat", 1.5f, 1.4f, true),
                 P("prop-vent-box", 0.8f, 1.2f), P("prop-arcade-sign", 1.5f, 3f),
-                P("prop-tree-round", 1.5f, 3.6f), P("prop-tree-cone", 1.2f, 4.2f), P("prop-bench", 0.9f, 0.9f)
+                FromTheDay("prop-tree-round", 1.5f, 3.6f), FromTheDay("prop-tree-cone", 1.2f, 4.2f),
+                FromTheDay("prop-bench", 0.9f, 0.9f)
             },
             new[]
             {
-                Z(0f, new[]
-                    {
-                        "crate-stack", "barrier-light", "stool-set", "vent-box", "bench", "lantern-string", "vending-wall",
-                        "photo-booth", "arcade-sign"
-                    },
-                    new[]
-                    {
-                        "neon-palm", "food-stall", "claw-kiosk", "sign-tower", "tree-round", "tree-cone", "canal-jetty",
-                        "canal-boat", "vending-wall"
-                    },
-                    new[] { "neon-palm", "tree-round", "tree-cone", "sign-tower" })
+                // The arcades, round the line.
+                Z(-80f, new[] { "vending-wall", "barrier-light", "arcade-sign", "stool-set", "bench", "photo-booth", "crate-stack" },
+                    new[] { "claw-kiosk", "sign-tower", "neon-palm", "photo-booth", "arcade-sign", "vending-wall", "food-stall" },
+                    new[] { "neon-palm", "sign-tower", "tree-round", "claw-kiosk" }),
+                // The back alleys, through the bends.
+                Z(120f, new[] { "crate-stack", "vent-box", "barrier-light", "vending-wall", "lantern-string", "bench" },
+                    new[] { "crate-stack", "vent-box", "sign-tower", "tree-cone", "photo-booth", "tree-round", "neon-palm" },
+                    new[] { "tree-cone", "tree-round", "sign-tower", "neon-palm" }),
+                // The night market, down the avenue.
+                Z(420f, new[] { "lantern-string", "stool-set", "barrier-light", "crate-stack", "bench", "vending-wall", "arcade-sign" },
+                    new[] { "food-stall", "lantern-string", "claw-kiosk", "stool-set", "sign-tower", "photo-booth", "neon-palm" },
+                    new[] { "neon-palm", "food-stall", "tree-round", "sign-tower" }),
+                // The canal.
+                Z(680f, new[] { "barrier-light", "bench", "lantern-string", "crate-stack", "stool-set", "vent-box", "vending-wall" },
+                    new[] { "canal-boat", "neon-palm", "canal-jetty", "tree-round", "food-stall", "canal-boat", "tree-cone", "sign-tower" },
+                    new[] { "neon-palm", "canal-boat", "tree-round", "tree-cone" })
             },
             new[]
             {
-                L("prop-arcade-hall", 30f, -19f), L("prop-lit-wheel", 170f, -19f), L("prop-drop-tower", 420f, -17f)
+                L("prop-arcade-hall", 34f, -20f), L("prop-lit-wheel", 685f, -26f), L("prop-drop-tower", 300f, -22f),
+                L("prop-lit-wheel", 150f, 22f), L("prop-arcade-hall", 520f, 20f)
+            },
+            new[]
+            {
+                Sign("ARCADE", 58f, -1f, "#FFD23D"), Sign("BACK ALLEY", 225f, 1f, "#7CFF4F"),
+                Sign("NIGHT MARKET", 440f, -1f, "#FF8A1F"), Sign("NOODLES", 560f, 1f, "#FFD23D"),
+                Sign("CANAL WAY", 715f, -1f, "#00F0FF")
             });
+
+        public static SceneryTheme Of(TrackDefinition track) => track.IsNight ? NeonDistrict : SkyPark;
 
         static ThemeProp P(string id, float radius, float height, bool floats = false) =>
             new ThemeProp { Id = id, Radius = radius, Height = height, Floats = floats };
+
+        static ThemeProp FromTheDay(string id, float radius, float height) =>
+            new ThemeProp { Id = id, Radius = radius, Height = height, FromTheDay = true };
+
+        static ThemeSign Sign(string text, float s, float side, string colour) =>
+            new ThemeSign { Text = text, S = s, Side = side, Colour = colour };
 
         /// <summary>The ids come without their "prop-".</summary>
         static SceneryZone Z(float from, params string[][] props)

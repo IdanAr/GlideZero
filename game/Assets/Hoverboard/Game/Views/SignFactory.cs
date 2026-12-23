@@ -61,6 +61,10 @@ namespace Hoverboard.Game.Views
             return new Vector2(panel.x * 0.5f + Bar, panel.y * 0.5f + Bar);
         }
 
+        /// <summary>The same for a sign that isn't made yet.</summary>
+        internal static float HalfWidth(string text) =>
+            (TextWidth(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), text) + Padding) * 0.5f + Bar;
+
         static float TextWidth(Font font, string text)
         {
             font.RequestCharactersInTexture(text, FontSize);

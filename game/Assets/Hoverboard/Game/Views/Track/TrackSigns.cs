@@ -20,12 +20,19 @@ namespace Hoverboard.Game.Views
         // Leaning back toward the race camera, which looks down on them.
         const float Lean = 35f;
         const float PostWidth = 0.25f;
+        const float ThemeSignScale = 2f;
+        // From the ground to the top of one, a little over.
+        internal const float ThemeSignHeight = 3.5f;
 
         public static void Build(Transform parent, GeneratedAssets assets, TrackDefinition track, WorldLook look)
         {
             var trackColor = ViewMaterials.Hex(look.IsNight ? "#00F0FF" : "#FF3D7F");
             AddSign(parent, assets, track.Main, look, "TrackName", track.DisplayName, trackColor, 0f, -1f,
                 TowerClearance + TowerWidth + 2.6f, 2.2f);
+
+            foreach (var sign in SceneryThemes.Of(track).Signs)
+                AddSign(parent, assets, track.Main, look, sign.Text, sign.Text, ViewMaterials.Hex(sign.Colour),
+                    sign.S, sign.Side, Clearance, ThemeSignScale);
 
             if (track.BoostPads.Count == 0) return;
             var boostColor = ViewMaterials.Hex(look.IsNight ? "#FF2BD6" : "#FF8A00");
@@ -65,9 +72,17 @@ namespace Hoverboard.Game.Views
             var edge = track.Main.Sample(0f).HalfWidth;
             yield return Round(0f, -(edge + 8f), 7f);
             yield return Round(0f, edge + 3f, 2.5f);
+            foreach (var sign in SceneryThemes.Of(track).Signs) yield return Footprint(track, sign);
             if (track.BoostPads.Count == 0) yield break;
             var s = track.BoostPads[0].S - BoostSignLead;
             yield return Round(s, track.Main.Sample(s).HalfWidth + 4f, 3.5f);
+        }
+
+        public static (Vector2 at, float radius) Footprint(TrackDefinition track, ThemeSign sign)
+        {
+            var half = SignFactory.HalfWidth(sign.Text) * ThemeSignScale;
+            var at = Point(track.Main, sign.S, sign.Side * (track.Main.Sample(sign.S).HalfWidth + Clearance + half));
+            return (new Vector2(at.x, at.z), half + 0.3f);
         }
 
         static void AddSign(Transform parent, GeneratedAssets assets, TrackPath path, WorldLook look, string name,

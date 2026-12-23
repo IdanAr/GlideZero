@@ -14,6 +14,7 @@ Shader "Hoverboard/Toon"
         _RimStrength("Rim strength", Range(0, 1)) = 0
         _EmissionMap("Emission map", 2D) = "white" {}
         [HDR] _EmissionColor("Emission", Color) = (0, 0, 0, 1)
+        _GlowFrom("Only paint this bright glows", Range(0, 1)) = 0
         _OutlineColor("Outline colour", Color) = (0.05, 0.04, 0.1, 1)
         _OutlinePixels("Outline pixels at 1080p", Range(0, 8)) = 0
         // For the ground, whose vertex colours say where the second picture lies and how it is lit.
@@ -50,6 +51,7 @@ Shader "Hoverboard/Toon"
             half _ShadeStep;
             half _ShadeSoftness;
             half _RimStrength;
+            half _GlowFrom;
             float _OutlinePixels;
             half _Cull;
         CBUFFER_END
@@ -160,7 +162,9 @@ Shader "Hoverboard/Toon"
 
                 half3 color = albedo * (light + pool) + rimLight;
                 #if defined(_EMISSION)
-                color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
+                half3 glow = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb;
+                glow *= _GlowFrom > 0.0h ? smoothstep(_GlowFrom, _GlowFrom + 0.1h, Max3(glow.r, glow.g, glow.b)) : 1.0h;
+                color += glow * _EmissionColor.rgb;
                 #endif
                 return half4(Haze(color, input.positionWS), 1.0h);
             }

@@ -16,6 +16,8 @@ namespace Hoverboard.Game.Views
         const int MostAtOnce = 500;
         // The same on every visit: a player learns a track by its landmarks.
         public const uint Seed = 1;
+        // Under the road's edges and the riders, which matter more.
+        const float NightGlow = 1.4f;
 
         sealed class Batch
         {
@@ -42,7 +44,7 @@ namespace Hoverboard.Game.Views
         {
             _instancing = SystemInfo.supportsInstancing;
             var library = ArtLibrary.Load();
-            var theme = look.IsNight ? SceneryThemes.NeonDistrict : SceneryThemes.SkyPark;
+            var theme = SceneryThemes.Of(track);
 
             var plan = SceneryPlanner.Plan(track, theme, id => SizeOf(library, theme, id), Seed);
             Planned = plan.Count;
@@ -57,7 +59,7 @@ namespace Hoverboard.Game.Views
                 {
                     var root = made.Model.transform.worldToLocalMatrix;
                     foreach (var filter in made.Model.GetComponentsInChildren<MeshFilter>())
-                        Add(filter.sharedMesh, Instanced(filter.GetComponent<MeshRenderer>().sharedMaterial),
+                        Add(filter.sharedMesh, Instanced(filter.GetComponent<MeshRenderer>().sharedMaterial, theme.Prop(prop.PropId)),
                             place * root * filter.transform.localToWorldMatrix, prop.Position);
                 }
                 else
@@ -65,16 +67,17 @@ namespace Hoverboard.Game.Views
                     var (radius, height) = SizeOf(library, theme, prop.PropId);
                     // The largest square inside the circle the prop needs.
                     var size = new Vector3(radius * 1.41f, height, radius * 1.41f);
-                    Add(box, Instanced(look.StandIn),
+                    Add(box, Instanced(look.StandIn, null),
                         place * Matrix4x4.TRS(Vector3.up * (height * 0.5f), Quaternion.identity, size), prop.Position);
                 }
                 Drawn++;
             }
 
-            Material Instanced(Material source)
+            Material Instanced(Material source, ThemeProp of)
             {
                 if (materials.TryGetValue(source, out var copy)) return copy;
-                copy = assets.Own(new Material(source) { enableInstancing = true });
+                copy = assets.Own(look.IsNight && of != null ? AtNight(source, of) : new Material(source));
+                copy.enableInstancing = true;
                 materials.Add(source, copy);
                 return copy;
             }
@@ -110,6 +113,15 @@ namespace Hoverboard.Game.Views
         {
             var made = library != null ? library.Prop(id) : null;
             return made != null ? (made.Radius, made.Height) : (theme.Prop(id).Radius, theme.Prop(id).Height);
+        }
+
+        /// <summary>What was made for the night lights up. What comes from the day turns blue and dark.</summary>
+        public static Material AtNight(Material source, ThemeProp prop)
+        {
+            if (!prop.FromTheDay) return ViewMaterials.NeonPaint(source, NightGlow);
+            var material = new Material(source);
+            material.color = ViewMaterials.Hex("#8E86D8");
+            return material;
         }
 
         static Bounds Around(Bounds mesh, Matrix4x4 place) =>

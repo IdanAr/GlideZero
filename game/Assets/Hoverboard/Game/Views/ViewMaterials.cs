@@ -20,6 +20,8 @@ namespace Hoverboard.Game.Views
 
         /// <summary>The rim that lifts outlined things off the ground. Flat ground has none.</summary>
         const float OutlinedRimStrength = 0.35f;
+        // In linear light: over the lightest purple of the bodies, under every colour of the tubes.
+        const float NeonGlowFrom = 0.7f;
 
         /// <summary>A lit stand-in material. An intensity above zero makes it glow in its own colour.</summary>
         public static Material Lit(string name, Color color, float emission = 0f)
@@ -68,6 +70,14 @@ namespace Hoverboard.Game.Views
             material.EnableKeyword("_EMISSION");
             material.SetTexture("_EmissionMap", material.mainTexture);
             material.SetColor("_EmissionColor", Color.white * strength);
+            return material;
+        }
+
+        /// <summary>A copy whose brightest paint is lit, like neon tubes on a dark body.</summary>
+        public static Material NeonPaint(Material source, float strength)
+        {
+            var material = Glowing(source, strength);
+            material.SetFloat("_GlowFrom", NeonGlowFrom);
             return material;
         }
 

@@ -1362,6 +1362,311 @@
         "art/source/prop-duck-boat/picture.png",
         "art/source/prop-duck-boat/raw.glb"
       ]
+    },
+    {
+      "id": "prop-arcade-hall",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 9,
+      "triangles": 12000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One small arcade hall building as a single object, three-quarter view from slightly above. A wide chunky block with a stepped angular roof, a big dark open doorway, two large round windows glowing cyan, one thick hot pink neon tube running around the roof edge, a giant simple joystick with a yellow ball standing on the roof, and one completely blank dark panel above the door. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-ae1e-776c-8bc4-bb621d39bbfd, 01a2a274-928c-774d-997d-04294c4a6c12",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-arcade-hall/picture.png",
+        "art/source/prop-arcade-hall/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-lit-wheel",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 14,
+      "triangles": 16000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture, first model of two, spokes added by tools/art/wheel_spokes.py",
+      "prompt": "One small ferris wheel as a single object, three-quarter view from slightly above. One very thick round wheel rim as a hot pink neon tube, six very thick straight cyan spokes, eight big chunky round closed cabins in yellow and purple fixed on the rim, held by two thick angular dark legs on one flat dark base. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-bdb2-7683-8257-9dee31c60cd5, 01a2a274-993f-720f-80b0-323ce6964578, 01a2a278-a7a5-71d6-9d2e-e4b9a471f050",
+      "date": "2026-12-23",
+      "credits": 49,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-lit-wheel/picture.png",
+        "art/source/prop-lit-wheel/raw.glb",
+        "art/source/prop-lit-wheel/meshy.glb"
+      ]
+    },
+    {
+      "id": "prop-drop-tower",
+      "kind": "prop",
+      "size": "landmark",
+      "heightMetres": 16,
+      "triangles": 12000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One theme park drop tower ride as a single object, three-quarter view from slightly above. One tall thick solid square column with wide chevron bands of cyan neon tube, a chunky ring of eight big orange seats around the column at half its height, a wide angular base, and a big hot pink glowing star shape on top. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-c46b-736b-bb9d-ce47a4ad0ef7, 01a2a274-9fd2-71f6-9f65-e43506490e03",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-drop-tower/picture.png",
+        "art/source/prop-drop-tower/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-food-stall",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 4.2,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One night market noodle stall as a single object, three-quarter view from slightly above. A boxy stall with a wide counter, a slanted awning in dark purple and orange stripes edged with one thick yellow neon tube, and one giant chunky noodle bowl with two thick chopsticks standing on its roof. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-caa8-72bd-bb5b-1ccb2ac00502, 01a2a274-a62a-7048-a7be-359f48e20d9b",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-food-stall/picture.png",
+        "art/source/prop-food-stall/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-claw-kiosk",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.9,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One giant claw machine kiosk as a single object, three-quarter view from slightly above. A tall chunky cabinet with solid flat cyan glowing window panels, a big pile of simple round pink and yellow toy balls shown behind the front window, a slanted control shelf with one big yellow joystick ball, and a wide roof edged with one thick hot pink neon tube. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-d156-7426-a5f4-8323d20c8f61, 01a2a274-ad42-749e-813f-5187cbbc0482",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-claw-kiosk/picture.png",
+        "art/source/prop-claw-kiosk/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-canal-jetty",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 2.4,
+      "triangles": 3500,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One short floating canal jetty as a single object, three-quarter view from slightly above. A low chunky square raft of five thick dark purple planks on two fat round floats, one thick cyan neon tube around the edge, and four short thick corner posts each with a round glowing yellow lamp ball. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-d909-7568-87ca-61373ac1e293, 01a2a274-b4ad-7228-af65-161fe8c65de5",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-canal-jetty/picture.png",
+        "art/source/prop-canal-jetty/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-vending-wall",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.0,
+      "triangles": 4000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "Three drink vending machines joined side by side as a single object, three-quarter view from slightly above. Three chunky upright boxes with rounded tops, each with one large flat glowing window, the first cyan, the second hot pink, the third yellow, with two rows of big simple dark bottle shapes in each window, all standing on one thick dark base. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-e240-7462-92ce-c940fb1e18e3, 01a2a274-bad5-749e-9e3a-a09396e5f45c",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-vending-wall/picture.png",
+        "art/source/prop-vending-wall/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-photo-booth",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.4,
+      "triangles": 4500,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One photo booth as a single object, three-quarter view from slightly above. A chunky rounded box with a short thick orange curtain half covering a dark opening, one large round glowing pink lamp ring on its side, a thick cyan neon tube along the roof edge, and one giant simple camera shape on the roof. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-e8ee-761e-bdfe-a13cd2092839, 01a2a274-c20b-763b-8964-09067813af67",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-photo-booth/picture.png",
+        "art/source/prop-photo-booth/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-sign-tower",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 6.0,
+      "triangles": 5000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One tower of blank night signs as a single object, three-quarter view from slightly above. One very thick square post on a wide angular base, carrying four big chunky panels stacked at different angles, a round one, an arrow-shaped one, a wide one and a square one, every panel completely empty dark indigo with one thick neon tube frame in hot pink, cyan, yellow and lime green. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-ef8c-7072-a8e7-592718160010, 01a2a274-c98b-76d0-ab45-2f818256ba1e",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-sign-tower/picture.png",
+        "art/source/prop-sign-tower/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-neon-palm",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 4.4,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One artificial neon palm tree as a single object, three-quarter view from slightly above. A thick slightly curved dark purple trunk with four wide hot pink glowing rings, six very thick simple angular leaves in bright lime green neon, and a round heavy dark base. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-f593-744d-9ffd-9a3335f4e592, 01a2a274-cfd2-72f6-9208-bd1595e832b4",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-neon-palm/picture.png",
+        "art/source/prop-neon-palm/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-lantern-string",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 3.6,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One lantern stand as a single object, three-quarter view from slightly above. Two thick dark posts on heavy square bases joined by one thick straight bar at the top, with three very big round chunky paper lanterns fixed directly under the bar, glowing orange, hot pink and yellow. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a272-fc7e-72f9-a463-db98ed08f015, 01a2a274-d6f1-7202-aa95-692a6565c086",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-lantern-string/picture.png",
+        "art/source/prop-lantern-string/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-crate-stack",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.4,
+      "triangles": 1500,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One stack of three chunky cargo crates as a single object, three-quarter view from slightly above. Two big square crates side by side and one smaller crate turned on top, in purple, teal and orange, with thick angular corner guards and one thick cyan glowing stripe around each crate. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a273-0317-7447-913a-0af8e064ce9e, 01a2a274-ddf7-76fb-8e8f-12846b0692b9",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-crate-stack/picture.png",
+        "art/source/prop-crate-stack/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-barrier-light",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.0,
+      "triangles": 1000,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One short street bollard lamp as a single object, three-quarter view from slightly above. A fat short angular dark purple post with two wide orange bands, and one very big round glowing yellow lamp dome on top. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a273-0c65-7549-9e89-fa2e9d34a6e0, 01a2a274-e542-7634-8902-7bb1be7b8dfc",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-barrier-light/picture.png",
+        "art/source/prop-barrier-light/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-stool-set",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.5,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One round street table with three stools as a single object, three-quarter view from slightly above. A chunky round table on one thick leg, its top edged with one thick hot pink neon tube, and three fat round stools with orange seats close around it, all on one flat round dark base. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a273-1351-70ad-a833-ddaf872b401f, 01a2a274-ee99-774b-84c5-98e19f540981",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-stool-set/picture.png",
+        "art/source/prop-stool-set/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-canal-boat",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.6,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One small canal boat as a single object, three-quarter view from slightly above. A short fat wooden boat in dark purple with a wide orange stripe, a curved roof over the middle on four thick posts, one thick cyan neon tube along each side, and one big round glowing yellow lantern at the front. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a273-1b83-77c3-83e6-abd4258e8b0f, 01a2a274-f4ca-7506-8877-0ce88dc92120",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-canal-boat/picture.png",
+        "art/source/prop-canal-boat/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-vent-box",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.2,
+      "triangles": 1500,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One street ventilation box as a single object, three-quarter view from slightly above. A chunky metal box in dark teal with a large round fan opening on the front glowing hot pink from inside, three thick angular slats on the side, and one fat bent pipe on top. Body painted in dark indigo and deep purple, and only the light tubes and lamps in bright pure neon colours. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain light background, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a273-25f1-72a7-aed0-803d7d900188, 01a2a274-fc38-7393-9b79-ada30e1d0983",
+      "date": "2026-12-23",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-vent-box/picture.png",
+        "art/source/prop-vent-box/raw.glb"
+      ]
     }
   ]
 }

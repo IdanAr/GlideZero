@@ -162,6 +162,68 @@ namespace Hoverboard.Game.Tests
         [Test]
         public void SkyPark_IsDressed() => IsDressed("skypark");
 
+        [Test]
+        public void NeonDistrict_IsDressed() => IsDressed("neon");
+
+        [Test]
+        public void NightSigns_TextStaysBelowBloom()
+        {
+            var track = Track("neon");
+            var parent = _made.Add(new GameObject("Signs"));
+            var look = WorldLook.Night();
+            try
+            {
+                TrackSigns.Build(parent.transform, parent.AddComponent<GeneratedAssets>(), track, look);
+                var texts = parent.GetComponentsInChildren<TextMesh>();
+                Assert.GreaterOrEqual(SceneryThemes.NeonDistrict.Signs.Count, 3);
+                foreach (var sign in SceneryThemes.NeonDistrict.Signs)
+                    Assert.IsTrue(texts.Any(text => text.text == sign.Text), sign.Text);
+                foreach (var text in texts)
+                {
+                    var material = text.GetComponent<MeshRenderer>().sharedMaterial;
+                    Assert.Less(ViewTestObjects.MaxChannel(material.color * text.color), 1f, text.text);
+                    Assert.IsFalse(material.IsKeywordEnabled("_EMISSION"), text.text);
+                }
+            }
+            finally
+            {
+                look.DestroyMaterials();
+            }
+        }
+
+        [Test]
+        public void ThemeSigns_KeepOffTheRoadAndOutOfSightLines()
+        {
+            var track = Track("neon");
+            foreach (var sign in SceneryThemes.NeonDistrict.Signs)
+            {
+                var (at, radius) = TrackSigns.Footprint(track, sign);
+                var foot = new Vector3(at.x, 0f, at.y);
+                foot.y = GroundBuilder.HeightAt(track, at.x, at.y);
+                Assert.Greater(DistanceToRoads(track, foot), radius, sign.Text);
+                Assert.IsFalse(SightLine.Blocks(track, foot, radius, TrackSigns.ThemeSignHeight), sign.Text);
+                Assert.IsTrue(TrackSigns.Footprints(track).Any(taken => taken.at == at), "props keep clear of it");
+            }
+        }
+
+        [Test]
+        public void NightProps_OnlyTheirBrightPaintGlows()
+        {
+            var source = ViewMaterials.Toon("Prop", Color.white);
+            var glowing = ViewMaterials.NeonPaint(source, 2f);
+            try
+            {
+                Assert.IsTrue(glowing.IsKeywordEnabled("_EMISSION"));
+                Assert.Greater(glowing.GetFloat("_GlowFrom"), 0.5f, "dark and pale paint stays unlit");
+                Assert.Zero(source.GetFloat("_GlowFrom"));
+            }
+            finally
+            {
+                ViewMaterials.Destroy(source);
+                ViewMaterials.Destroy(glowing);
+            }
+        }
+
         /// <summary>Every prop has its model, and the roadside is full and varied all the way round.</summary>
         static void IsDressed(string id)
         {

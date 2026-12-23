@@ -24,7 +24,6 @@ namespace Hoverboard.Game.Boot
         const float TimeoutSeconds = 60f;
         /// <summary>How long to wait for a rider to be in the middle of a trick.</summary>
         const float TrickTimeoutSeconds = 25f;
-        const float NightGlow = 1.6f;
         static readonly (RiderClip clip, float time)[] Moves =
         {
             (RiderClip.LeanLeft, 0f), (RiderClip.LeanRight, 0f), (RiderClip.Boost, 0f), (RiderClip.Crash, 0f),
@@ -275,9 +274,9 @@ namespace Hoverboard.Game.Boot
         static Transform Prop(PropArt prop, Transform parent, bool night, GeneratedAssets assets)
         {
             var made = Instantiate(prop.Model, parent, false);
-            if (night && prop.Id.Contains("sign"))
+            if (night && SceneryThemes.NeonDistrict.PropIds.Contains(prop.Id))
                 foreach (var part in made.GetComponentsInChildren<Renderer>())
-                    part.sharedMaterial = assets.Own(ViewMaterials.Glowing(part.sharedMaterial, NightGlow));
+                    part.sharedMaterial = assets.Own(SceneryView.AtNight(part.sharedMaterial, SceneryThemes.NeonDistrict.Prop(prop.Id)));
             return made.transform;
         }
 
