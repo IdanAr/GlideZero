@@ -10,7 +10,7 @@ from test_clean import TOOLS
 sys.path.insert(0, str(TOOLS))
 import textures  # noqa: E402
 
-FOLDER = TOOLS.parents[1] / "game/Assets/Hoverboard/Art/Textures"
+FOLDER = TOOLS.parents[1] / "game/Assets/GlideZero/Art/Textures"
 
 
 def brightness(picture):

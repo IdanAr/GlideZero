@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 RATE = 44100
-FOLDER = "game/Assets/Hoverboard/Art/Sounds"
+FOLDER = "game/Assets/GlideZero/Art/Sounds"
 EFFECT_PEAK = 0.7
 # Under the effects, so that a crash is still heard over a chorus.
 MUSIC_PEAK = 0.5

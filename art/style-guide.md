@@ -3,8 +3,8 @@
 ## The anime direction (from 2026-12-23)
 
 The owner played the cartoon style below and turned it down as childish. New riders follow this section. The pictures are
-`art/concepts/street-rider*.png`; the owner called the characters great (2026-12-23) and wants them, and their boards, bigger in the
-race without moving the camera: twice the stage 1b size (`art/concepts/rider-size.png`).
+`art/concepts/anime/street-rider*.png`; the owner called the characters great (2026-12-23) and wants them, and their boards, bigger in the
+race without moving the camera: twice the stage 1b size (`art/concepts/anime/rider-size.png`).
 
 - **Body:** about seven heads tall, long legs, sharp face, a serious young adult, normal hands and shoes. Never cute or toy-like.
 - **Hair and clothes:** layered hair; an open street jacket and loose trousers that can swing in the wind. Riders differ in
@@ -61,7 +61,7 @@ Every prompt ends with this, word for word:
 - **Road:** a calm greyed blue. Its walls carry no rider's colour.
 - **Night:** bold neon tubes on walls, tents and rides.
 
-The pictures are `art/concepts/ab-*.png`. The other files there are the directions that were not chosen.
+The pictures are `art/concepts/stage-1b/ab-*.png`. The other files there are the directions that were not chosen.
 
 ## Working with Meshy's pictures
 

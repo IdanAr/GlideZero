@@ -6,7 +6,7 @@ The riding is the same as in the last playtest. What changed is everything you s
 
 ## Opening the game (Mac)
 
-The game is `Hoverboard.app`, in the `builds/mac` folder of the project copy this stage was built in.
+The game is `GlideZero.app`, in the `builds/mac` folder of the project copy this stage was built in.
 
 The first time, **right-click it and choose Open** (it isn't signed by Apple). If your Mac still refuses, go to
 System Settings → Privacy & Security and click **Open Anyway**.

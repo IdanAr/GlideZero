@@ -408,7 +408,7 @@ RIGS = {fit_outfit.RIG: (first_skeleton, MOVES, "clip"), street.RIG: (street.ske
 
 
 def main(root, rig_name):
-    folder = root / "game/Assets/Hoverboard/Art/Riders"
+    folder = root / "game/Assets/GlideZero/Art/Riders"
     folder.mkdir(parents=True, exist_ok=True)
     skeleton, moves, start = RIGS[rig_name]
     for name, (seconds, at) in moves.items():

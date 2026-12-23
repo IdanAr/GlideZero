@@ -8,7 +8,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 PROBE = Path(__file__).with_name("blender_probe.py")
-PROPS = "game/Assets/Hoverboard/Art/Props"
+PROPS = "game/Assets/GlideZero/Art/Props"
 ENTRY = {
     "id": "test-ball", "kind": "prop", "size": "small", "tool": "script", "model": "", "prompt": "",
     "taskId": "", "date": "2026-12-23", "credits": 0, "licence": "Made for this project",
@@ -93,7 +93,7 @@ class CleanBoardTests(unittest.TestCase):
             (root / "art/manifest.json").write_text(json.dumps({"assets": [entry]}))
             finish(probe("make_board", raw))
             finish(start(TOOLS / "run.sh", "clean", "test-board", root=root))
-            finish(probe("measure", root / "game/Assets/Hoverboard/Art/Boards/test-board.fbx", root / "out.json"))
+            finish(probe("measure", root / "game/Assets/GlideZero/Art/Boards/test-board.fbx", root / "out.json"))
             model = json.loads((root / "out.json").read_text())
 
         # 3 long becomes 1.8, so everything is 0.6 times its size.
@@ -113,7 +113,7 @@ class CleanBoardTests(unittest.TestCase):
             (root / "art/manifest.json").write_text(json.dumps({"assets": [entry]}))
             finish(probe("make_board", raw))
             finish(start(TOOLS / "run.sh", "clean", "test-board", root=root))
-            finish(probe("measure", root / "game/Assets/Hoverboard/Art/Boards/test-board.fbx", root / "out.json"))
+            finish(probe("measure", root / "game/Assets/GlideZero/Art/Boards/test-board.fbx", root / "out.json"))
             model = json.loads((root / "out.json").read_text())
         for expected, low, high in zip((0.7, 1.8, 0.26), model["low"], model["high"]):
             self.assertAlmostEqual(expected, high - low, places=3)

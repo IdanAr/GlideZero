@@ -37,7 +37,7 @@ def main(root, asset_id):
     place(model, item)
     smooth(model)
 
-    folder = root / "game/Assets/Hoverboard/Art" / FOLDERS[item["kind"]]
+    folder = root / "game/Assets/GlideZero/Art" / FOLDERS[item["kind"]]
     folder.mkdir(parents=True, exist_ok=True)
     was, now = save_texture(model, asset_id, item["texturePixels"], folder / f"{asset_id}.png")
     export(model, folder / f"{asset_id}.fbx")

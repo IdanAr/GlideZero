@@ -13,8 +13,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 # must neither count towards the total nor fail the run.
 assemblies_for() {
   case "$1" in
-    EditMode) echo "Hoverboard.Simulation.Tests;Hoverboard.Game.Tests" ;;
-    PlayMode) echo "Hoverboard.Game.PlayTests" ;;
+    EditMode) echo "GlideZero.Simulation.Tests;GlideZero.Game.Tests" ;;
+    PlayMode) echo "GlideZero.Game.PlayTests" ;;
   esac
 }
 

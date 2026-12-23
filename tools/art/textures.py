@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDER = ROOT / "game/Assets/Hoverboard/Art/Textures"
+FOLDER = ROOT / "game/Assets/GlideZero/Art/Textures"
 SMOOTH = 3  # Samples each way per pixel, which softens the edges of shapes.
 
 

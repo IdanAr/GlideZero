@@ -7,7 +7,7 @@ from pathlib import Path
 from test_clean import TOOLS, finish, probe, start
 
 REPO = TOOLS.parents[1]
-RIDERS = "game/Assets/Hoverboard/Art/Riders"
+RIDERS = "game/Assets/GlideZero/Art/Riders"
 IDS = [item["id"] for item in json.loads((REPO / "art/manifest.json").read_text())["assets"]
        if item.get("rig") == "street_rig" and item["kind"] == "outfit"]
 BODY = {"Hips", "Spine", "Spine2", "Neck", "Head", "LeftArm", "RightHand", "LeftUpLeg", "RightFoot"}

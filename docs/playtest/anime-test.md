@@ -7,7 +7,7 @@ You ride in orange. The rival is in blue.
 
 ## Starting it (Mac)
 
-1. Open `Hoverboard.app`. The first time, **right-click it and choose Open**, because it isn't signed by Apple. If your
+1. Open `GlideZero.app`. The first time, **right-click it and choose Open**, because it isn't signed by Apple. If your
    Mac still refuses, go to System Settings → Privacy & Security and click **Open Anyway**.
 2. In the menu, pick **Back Alleys** (the third card) and a level: Easy, Normal or Hard.
 3. Press **START**, then **RACE**.

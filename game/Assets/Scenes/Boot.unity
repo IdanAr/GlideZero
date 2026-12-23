@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ec3311f034818465dbda822687a93fdc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Hoverboard.Game::Hoverboard.Game.Boot.GameBootstrap
+  m_EditorClassIdentifier: GlideZero.Game::GlideZero.Game.Boot.GameBootstrap
 --- !u!4 &118018038
 Transform:
   m_ObjectHideFlags: 0

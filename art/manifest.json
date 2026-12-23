@@ -11,7 +11,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/a-board.png"
+        "art/concepts/stage-1b/a-board.png"
       ]
     },
     {
@@ -25,7 +25,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/a-day.png"
+        "art/concepts/stage-1b/a-day.png"
       ]
     },
     {
@@ -39,7 +39,7 @@
       "credits": 12,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/a-night.png"
+        "art/concepts/stage-1b/a-night.png"
       ]
     },
     {
@@ -53,7 +53,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/a-rider.png"
+        "art/concepts/stage-1b/a-rider.png"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/b-board.png"
+        "art/concepts/stage-1b/b-board.png"
       ]
     },
     {
@@ -81,7 +81,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/b-day.png"
+        "art/concepts/stage-1b/b-day.png"
       ]
     },
     {
@@ -95,7 +95,7 @@
       "credits": 12,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/b-night.png"
+        "art/concepts/stage-1b/b-night.png"
       ]
     },
     {
@@ -109,7 +109,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/b-rider.png"
+        "art/concepts/stage-1b/b-rider.png"
       ]
     },
     {
@@ -123,7 +123,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/c-board.png"
+        "art/concepts/stage-1b/c-board.png"
       ]
     },
     {
@@ -137,7 +137,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/c-day.png"
+        "art/concepts/stage-1b/c-day.png"
       ]
     },
     {
@@ -151,7 +151,7 @@
       "credits": 12,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/c-night.png"
+        "art/concepts/stage-1b/c-night.png"
       ]
     },
     {
@@ -165,7 +165,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/c-rider.png"
+        "art/concepts/stage-1b/c-rider.png"
       ]
     },
     {
@@ -191,7 +191,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/ab-rider.png"
+        "art/concepts/stage-1b/ab-rider.png"
       ]
     },
     {
@@ -205,7 +205,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/ab-board.png"
+        "art/concepts/stage-1b/ab-board.png"
       ]
     },
     {
@@ -219,7 +219,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/ab-day.png"
+        "art/concepts/stage-1b/ab-day.png"
       ]
     },
     {
@@ -233,7 +233,7 @@
       "credits": 12,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/ab-night.png"
+        "art/concepts/stage-1b/ab-night.png"
       ]
     },
     {
@@ -1237,7 +1237,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/road-day.png"
+        "game/Assets/GlideZero/Art/Textures/road-day.png"
       ]
     },
     {
@@ -1252,7 +1252,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/road-night.png"
+        "game/Assets/GlideZero/Art/Textures/road-night.png"
       ]
     },
     {
@@ -1267,7 +1267,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/planks-day.png"
+        "game/Assets/GlideZero/Art/Textures/planks-day.png"
       ]
     },
     {
@@ -1282,7 +1282,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/planks-night.png"
+        "game/Assets/GlideZero/Art/Textures/planks-night.png"
       ]
     },
     {
@@ -1297,7 +1297,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/grass-day.png"
+        "game/Assets/GlideZero/Art/Textures/grass-day.png"
       ]
     },
     {
@@ -1312,7 +1312,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/grass-night.png"
+        "game/Assets/GlideZero/Art/Textures/grass-night.png"
       ]
     },
     {
@@ -1327,7 +1327,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/paving-day.png"
+        "game/Assets/GlideZero/Art/Textures/paving-day.png"
       ]
     },
     {
@@ -1342,7 +1342,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/paving-night.png"
+        "game/Assets/GlideZero/Art/Textures/paving-night.png"
       ]
     },
     {
@@ -1357,7 +1357,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/barrier-day.png"
+        "game/Assets/GlideZero/Art/Textures/barrier-day.png"
       ]
     },
     {
@@ -1372,7 +1372,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/barrier-night.png"
+        "game/Assets/GlideZero/Art/Textures/barrier-night.png"
       ]
     },
     {
@@ -1387,7 +1387,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/ramp-day.png"
+        "game/Assets/GlideZero/Art/Textures/ramp-day.png"
       ]
     },
     {
@@ -1402,7 +1402,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/ramp-night.png"
+        "game/Assets/GlideZero/Art/Textures/ramp-night.png"
       ]
     },
     {
@@ -1417,7 +1417,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/pad.png"
+        "game/Assets/GlideZero/Art/Textures/pad.png"
       ]
     },
     {
@@ -1432,7 +1432,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/checker.png"
+        "game/Assets/GlideZero/Art/Textures/checker.png"
       ]
     },
     {
@@ -2209,8 +2209,8 @@
       "files": [
         "art/source/font-baloo2/Baloo2.ttf",
         "art/source/font-baloo2/OFL.txt",
-        "game/Assets/Hoverboard/Art/Fonts/Baloo2-OFL.txt",
-        "game/Assets/Hoverboard/Art/Fonts/font-heading.ttf"
+        "game/Assets/GlideZero/Art/Fonts/Baloo2-OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/font-heading.ttf"
       ]
     },
     {
@@ -2226,8 +2226,8 @@
       "files": [
         "art/source/font-baloo2/Baloo2.ttf",
         "art/source/font-baloo2/OFL.txt",
-        "game/Assets/Hoverboard/Art/Fonts/Baloo2-OFL.txt",
-        "game/Assets/Hoverboard/Art/Fonts/font-body.ttf"
+        "game/Assets/GlideZero/Art/Fonts/Baloo2-OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/font-body.ttf"
       ]
     },
     {
@@ -2241,7 +2241,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/picture-skypark.png"
+        "game/Assets/GlideZero/Art/Pictures/picture-skypark.png"
       ]
     },
     {
@@ -2255,7 +2255,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/backdrop-skypark.png"
+        "game/Assets/GlideZero/Art/Pictures/backdrop-skypark.png"
       ]
     },
     {
@@ -2269,7 +2269,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/picture-neon.png"
+        "game/Assets/GlideZero/Art/Pictures/picture-neon.png"
       ]
     },
     {
@@ -2283,7 +2283,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/picture-alleys.png"
+        "game/Assets/GlideZero/Art/Pictures/picture-alleys.png"
       ]
     },
     {
@@ -2297,7 +2297,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/backdrop-neon.png"
+        "game/Assets/GlideZero/Art/Pictures/backdrop-neon.png"
       ]
     },
     {
@@ -2311,7 +2311,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Pictures/backdrop-alleys.png"
+        "game/Assets/GlideZero/Art/Pictures/backdrop-alleys.png"
       ]
     },
     {
@@ -2325,7 +2325,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-count.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-count.wav"
       ]
     },
     {
@@ -2339,7 +2339,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-go.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-go.wav"
       ]
     },
     {
@@ -2353,7 +2353,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-jump.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-jump.wav"
       ]
     },
     {
@@ -2367,7 +2367,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-land.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-land.wav"
       ]
     },
     {
@@ -2381,7 +2381,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-crash.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-crash.wav"
       ]
     },
     {
@@ -2395,7 +2395,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-wall.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-wall.wav"
       ]
     },
     {
@@ -2409,7 +2409,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-splash.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-splash.wav"
       ]
     },
     {
@@ -2423,7 +2423,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-respawn.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-respawn.wav"
       ]
     },
     {
@@ -2437,7 +2437,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-boost.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-boost.wav"
       ]
     },
     {
@@ -2451,7 +2451,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-pickup.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-pickup.wav"
       ]
     },
     {
@@ -2465,7 +2465,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-use.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-use.wav"
       ]
     },
     {
@@ -2479,7 +2479,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-shockwave.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-shockwave.wav"
       ]
     },
     {
@@ -2493,7 +2493,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-shield.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-shield.wav"
       ]
     },
     {
@@ -2507,7 +2507,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-wobble.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-wobble.wav"
       ]
     },
     {
@@ -2521,7 +2521,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-spin.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-spin.wav"
       ]
     },
     {
@@ -2535,7 +2535,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-lap.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-lap.wav"
       ]
     },
     {
@@ -2549,7 +2549,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-finish.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-finish.wav"
       ]
     },
     {
@@ -2563,7 +2563,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-hum.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-hum.wav"
       ]
     },
     {
@@ -2577,7 +2577,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-slide.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-slide.wav"
       ]
     },
     {
@@ -2591,7 +2591,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-charge-1.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-charge-1.wav"
       ]
     },
     {
@@ -2605,7 +2605,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-charge-2.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-charge-2.wav"
       ]
     },
     {
@@ -2619,7 +2619,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-drift-boost.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-drift-boost.wav"
       ]
     },
     {
@@ -2633,7 +2633,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-scrape.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-scrape.wav"
       ]
     },
     {
@@ -2647,7 +2647,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-stumble.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-stumble.wav"
       ]
     },
     {
@@ -2661,7 +2661,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-fall.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-fall.wav"
       ]
     },
     {
@@ -2675,7 +2675,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-shove.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-shove.wav"
       ]
     },
     {
@@ -2689,7 +2689,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-barrel.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-barrel.wav"
       ]
     },
     {
@@ -2703,7 +2703,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-tyres.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-tyres.wav"
       ]
     },
     {
@@ -2717,7 +2717,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-puddle.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-puddle.wav"
       ]
     },
     {
@@ -2731,7 +2731,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/sound-ice.wav"
+        "game/Assets/GlideZero/Art/Sounds/sound-ice.wav"
       ]
     },
     {
@@ -2745,7 +2745,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/music-skypark.wav"
+        "game/Assets/GlideZero/Art/Sounds/music-skypark.wav"
       ]
     },
     {
@@ -2759,7 +2759,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/music-neon.wav"
+        "game/Assets/GlideZero/Art/Sounds/music-neon.wav"
       ]
     },
     {
@@ -2773,7 +2773,7 @@
       "credits": 0,
       "licence": "Made for this project",
       "files": [
-        "game/Assets/Hoverboard/Art/Sounds/music-alleys.wav"
+        "game/Assets/GlideZero/Art/Sounds/music-alleys.wav"
       ]
     },
     {
@@ -2787,7 +2787,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-1-street.png"
+        "art/concepts/anime/anime-1-street.png"
       ]
     },
     {
@@ -2801,7 +2801,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-2-neon.png"
+        "art/concepts/anime/anime-2-neon.png"
       ]
     },
     {
@@ -2815,7 +2815,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-3-sky.png"
+        "art/concepts/anime/anime-3-sky.png"
       ]
     },
     {
@@ -2829,7 +2829,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-4-retro.png"
+        "art/concepts/anime/anime-4-retro.png"
       ]
     },
     {
@@ -2843,7 +2843,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-1-street-track.png"
+        "art/concepts/anime/anime-1-street-track.png"
       ]
     },
     {
@@ -2857,7 +2857,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-2-neon-track.png"
+        "art/concepts/anime/anime-2-neon-track.png"
       ]
     },
     {
@@ -2871,7 +2871,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-3-sky-track.png"
+        "art/concepts/anime/anime-3-sky-track.png"
       ]
     },
     {
@@ -2885,7 +2885,7 @@
       "credits": 9,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/anime-4-retro-track.png"
+        "art/concepts/anime/anime-4-retro-track.png"
       ]
     },
     {
@@ -2927,7 +2927,7 @@
       "credits": 12,
       "licence": "Meshy paid plan",
       "files": [
-        "art/concepts/street-rider-drift.png"
+        "art/concepts/anime/street-rider-drift.png"
       ]
     },
     {
@@ -3108,7 +3108,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/road-alley.png"
+        "game/Assets/GlideZero/Art/Textures/road-alley.png"
       ]
     },
     {
@@ -3123,7 +3123,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/barrier-alley.png"
+        "game/Assets/GlideZero/Art/Textures/barrier-alley.png"
       ]
     },
     {
@@ -3138,7 +3138,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/ramp-alley.png"
+        "game/Assets/GlideZero/Art/Textures/ramp-alley.png"
       ]
     },
     {
@@ -3153,7 +3153,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/yard-alley.png"
+        "game/Assets/GlideZero/Art/Textures/yard-alley.png"
       ]
     },
     {
@@ -3168,7 +3168,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/gravel-alley.png"
+        "game/Assets/GlideZero/Art/Textures/gravel-alley.png"
       ]
     },
     {
@@ -3183,7 +3183,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/puddle.png"
+        "game/Assets/GlideZero/Art/Textures/puddle.png"
       ]
     },
     {
@@ -3198,7 +3198,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/ice.png"
+        "game/Assets/GlideZero/Art/Textures/ice.png"
       ]
     },
     {
@@ -3213,7 +3213,7 @@
       "licence": "Made for this project",
       "files": [
         "tools/art/textures.py",
-        "game/Assets/Hoverboard/Art/Textures/sheet-metal.png"
+        "game/Assets/GlideZero/Art/Textures/sheet-metal.png"
       ]
     },
     {
@@ -3229,7 +3229,7 @@
       "files": [
         "tools/art/textures.py",
         "art/source/wall-graffiti/picture.png",
-        "game/Assets/Hoverboard/Art/Textures/graffiti-a.png"
+        "game/Assets/GlideZero/Art/Textures/graffiti-a.png"
       ]
     },
     {
@@ -3245,7 +3245,7 @@
       "files": [
         "tools/art/textures.py",
         "art/source/wall-graffiti/picture.png",
-        "game/Assets/Hoverboard/Art/Textures/graffiti-b.png"
+        "game/Assets/GlideZero/Art/Textures/graffiti-b.png"
       ]
     }
   ]

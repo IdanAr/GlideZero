@@ -6,7 +6,7 @@ The art is simple stand-in shapes. Judge the feel, not the looks.
 
 ## Opening the game (Mac)
 
-The game is at `builds/mac/Hoverboard.app`.
+The game is at `builds/mac/GlideZero.app`.
 
 The first time, **right-click it and choose Open** (it isn't signed by Apple). If your Mac still refuses, go to
 System Settings → Privacy & Security and click **Open Anyway**.

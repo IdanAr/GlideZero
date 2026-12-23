@@ -49,7 +49,7 @@ def main(root, asset_id):
     item = manifest.entry(root, asset_id)
     if item["kind"] not in ("rider", "outfit"):
         raise SystemExit(f"{asset_id}: a {item['kind']} is not worn")
-    folder = root / "game/Assets/Hoverboard/Art/Riders"
+    folder = root / "game/Assets/GlideZero/Art/Riders"
     folder.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
 

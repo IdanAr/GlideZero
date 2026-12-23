@@ -6,15 +6,12 @@ set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
-# Unity names the program inside the app after the product, "Hoverboard (codename)".
-# It is run from the command line, so it is plain "Hoverboard". The app must be
-# signed again after the change, which is done outside the repo: where iCloud
-# Drive syncs the folder, it adds attributes that codesign refuses, and "name 2"
-# copies of rebuilt files.
+# Signs the app outside the repo: where iCloud Drive syncs the folder, it adds
+# attributes that codesign refuses, and "name 2" copies of rebuilt files.
 finish_mac_app() {
   local app="$1" stage copy
   stage="$(mktemp -d)" || return 1
-  copy="$stage/Hoverboard.app"
+  copy="$stage/GlideZero.app"
   if ! mv "$app" "$copy"; then
     rmdir "$stage"
     return 1
@@ -35,14 +32,8 @@ finish_mac_app() {
   rmdir "$stage"
 }
 
-# Renames the program and signs the app, in the staging folder.
 sign_staged_app() {
-  local copy="$1" program
-  program="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$copy/Contents/Info.plist")" || return 1
-  if [[ "$program" != "Hoverboard" ]]; then
-    mv "$copy/Contents/MacOS/$program" "$copy/Contents/MacOS/Hoverboard" || return 1
-    /usr/libexec/PlistBuddy -c 'Set :CFBundleExecutable Hoverboard' "$copy/Contents/Info.plist" || return 1
-  fi
+  local copy="$1"
   xattr -cr "$copy" && codesign --force --sign - "$copy" && codesign --verify --deep --strict "$copy"
 }
 
@@ -76,7 +67,7 @@ build() {
   rm -rf "$root/builds/$name"
 
   "$unity" -batchmode -quit -projectPath "$root/game" \
-    -executeMethod "Hoverboard.Editor.BuildScript.$method" -logFile "$log"
+    -executeMethod "GlideZero.Editor.BuildScript.$method" -logFile "$log"
   local rc=$?
 
   if [[ "$rc" != "0" || ! -e "$root/$output" ]]; then
@@ -86,7 +77,7 @@ build() {
   fi
 
   if [[ "$name" == "mac" ]] && ! finish_mac_app "$root/$output"; then
-    echo "mac: FAILED, could not rename and sign $output" >&2
+    echo "mac: FAILED, could not sign $output" >&2
     return 1
   fi
 
@@ -96,8 +87,8 @@ build() {
   echo "$name: $root/$output ($(du -sh "$sized" | cut -f1 | tr -d ' '))"
 }
 
-mac() { build BuildMac mac builds/mac/Hoverboard.app; }
-win() { build BuildWindows win builds/win/Hoverboard.exe; }
+mac() { build BuildMac mac builds/mac/GlideZero.app; }
+win() { build BuildWindows win builds/win/GlideZero.exe; }
 
 if ! copies="$("$root/tools/check-duplicates.sh")"; then
   echo "iCloud made duplicate files; remove them first" >&2
