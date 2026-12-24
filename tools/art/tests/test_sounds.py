@@ -44,11 +44,34 @@ class SoundTests(unittest.TestCase):
             self.assertLess(abs(self.made[name][-1]), 0.01, name)
 
     def test_music_lasts_about_a_minute_and_never_stops(self):
-        for name in ("music-skypark", "music-neon", "music-alleys"):
+        for name in ("music-skypark", "music-neon", "music-alleys", "music-neon-city"):
             samples = self.made[name]
             self.assertAlmostEqual(len(samples) / sounds.RATE, 60, delta=3)
             seconds = samples[: len(samples) // sounds.RATE * sounds.RATE].reshape(-1, sounds.RATE)
             self.assertGreater(np.sqrt((seconds ** 2).mean(axis=1)).min(), 0.02, name)
+
+    def test_the_city_is_harder_than_neon_and_calmer_than_the_alleys(self):
+        """By how loud it is all through, and by how much of it is in the bright, biting pitches."""
+        def loud(name):
+            return np.sqrt((self.made[name] ** 2).mean())
+
+        def bite(name):
+            power = np.abs(np.fft.rfft(self.made[name])) ** 2
+            hertz = np.fft.rfftfreq(len(self.made[name]), 1 / sounds.RATE)
+            return power[hertz > 2000].sum() / power.sum()
+
+        for measure in (loud, bite):
+            self.assertLess(measure("music-neon"), measure("music-neon-city"), measure.__name__)
+            self.assertLess(measure("music-neon-city"), measure("music-alleys"), measure.__name__)
+
+    def test_a_laser_cracks_and_a_wall_thuds(self):
+        def middle(name):
+            power = np.abs(np.fft.rfft(self.made[name])) ** 2
+            hertz = np.fft.rfftfreq(len(self.made[name]), 1 / sounds.RATE)
+            return (hertz * power).sum() / power.sum()
+
+        self.assertGreater(middle("sound-laser"), 4 * middle("sound-wall"))
+        self.assertLessEqual(len(self.made["sound-laser"]) / sounds.RATE, 0.6)
 
     def test_saved_as_a_file_unity_reads(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -231,6 +231,15 @@ def ice():
                          (0.05, burst("ice crack 2", 0.05, 2500, 9000, 60), 0.6), (0, hiss, 0.8)))
 
 
+def laser():
+    """Hit by a beam: a dry electric crack, and a buzz that jumps about and dies."""
+    t = times(0.5)
+    buzz = np.sign(np.sin(TAU * 118 * t + 5 * np.sin(TAU * 31 * t))) * (np.sin(TAU * 47 * t) > -0.3)
+    return effect(layers(0.5, (0, burst("laser", 0.09, 1500, 10000, 40), 1.3), (0, sweep(2600, 180, 0.12, 0.4) * shape(0.12, 0.001, 18), 0.8),
+                         (0.01, band(buzz, 200, 5200) * shape(0.5, 0.004, 9, 0.1), 0.6), (0.11, burst("laser 2", 0.05, 2500, 10000, 60), 0.6),
+                         (0.19, burst("laser 3", 0.04, 2500, 10000, 70), 0.35)))
+
+
 def tyres():
     """Rubber: a low boing with no edge to it."""
     t = times(0.5)
@@ -377,6 +386,43 @@ def alleys():
     return song.done()
 
 
+def neon_city():
+    """A chase through a city at night: a driving bass in sixteenths, a cold run of notes and a tune that climbs."""
+    song = Song(132, 32)
+    chords = "Am Am F G Am Am F Em  Am F C G Am F Em Em  Dm Dm Am Am F G Em Em  Am F C G Am F G Am".split()
+    first = ["A4:3 C5:3 E5:2 D5:4 C5:4", "A4:3 C5:3 F5:6 -:4", "G5:3 E5:3 C5:2 D5:4 E5:4", "D5:6 B4:2 G4:8",
+             "A4:3 C5:3 E5:2 A5:4 G5:4", "F5:3 E5:3 C5:6 -:4", "B4:3 E5:3 G5:2 B5:4 A5:4", "G#5:12 -:4"]
+    second = ["A5:6 F5:2 D5:8", "A5:4 G5:4 F5:4 E5:4", "E5:6 C5:2 A4:8", "C5:4 E5:4 A5:8",
+              "C6:6 A5:2 F5:8", "B5:6 G5:2 D5:8", "E5:4 G5:4 B5:8", "G#5:8 B5:8"]
+    for bar, chord in enumerate(chords):
+        root, notes = CHORDS[chord]
+        notes = notes.split()
+        part = bar // 8
+        # Off the beat between the kicks, and up an octave at the end of each half bar.
+        for step in range(16):
+            if step % 4:
+                up = 1 if step in (7, 15) else 0
+                song.note(bar, step, root[:-1] + str(int(root[-1]) + up), 1, "bass", 0.42 if step % 4 == 2 else 0.3, decay=7)
+        for name in notes:
+            song.note(bar, 0, name, 16, "saw", 0.06, attack=0.2, decay=0.4, release=0.3)
+            if part in (1, 3):
+                for step in (0, 6, 12):
+                    song.note(bar, step, name, 2, "saw", 0.09, decay=11)
+        run = [notes[0], notes[2], notes[1], notes[2], notes[0], notes[1]]
+        for step in range(16):
+            name = run[(bar * 16 + step) % 6]
+            song.note(bar, step, name[:-1] + str(int(name[-1]) + 1), 1, "square", 0.1 if part else 0.075, decay=16)
+        song.drums(bar, "kick", "X...X...X...X..." if part != 2 or bar % 8 > 3 else "X.......X.......", 0.92)
+        if part or bar > 3:
+            song.drums(bar, "snare", "....X.......X..x" if bar % 4 < 3 else "....X.......X.xX", 0.7)
+        song.drums(bar, "hat", "x.X.x.X.x.X.x.Xx", 0.32)
+        if part in (1, 3):
+            song.melody(bar, first[bar % 8], "saw", 0.24, attack=0.012, decay=1.6, release=0.06)
+        elif part == 2:
+            song.melody(bar, second[bar % 8], "square", 0.17, attack=0.01, decay=1.8)
+    return song.done()
+
+
 SOUNDS = {
     "sound-count": partial(tune, ("G4",), 0.1, "square", 0.25),
     "sound-go": go,
@@ -406,13 +452,15 @@ SOUNDS = {
     "sound-shove": shove,
     "sound-barrel": barrel,
     "sound-tyres": tyres,
+    "sound-laser": laser,
     "sound-puddle": puddle,
     "sound-ice": ice,
     "music-skypark": skypark,
     "music-neon": neon,
     "music-alleys": alleys,
+    "music-neon-city": neon_city,
 }
-LOOPS = ("sound-hum", "sound-slide", "music-skypark", "music-neon", "music-alleys")
+LOOPS = ("sound-hum", "sound-slide", "music-skypark", "music-neon", "music-alleys", "music-neon-city")
 
 
 def save(path, samples):

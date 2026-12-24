@@ -297,6 +297,16 @@ namespace GlideZero.Game.Tests
             Assert.IsNull(GameSounds.SoundFor(SimEventType.DriftEnded, 0), "nothing was paid");
         }
 
+        [TestCase(ObstacleKind.Laser, "sound-laser")]
+        [TestCase(ObstacleKind.SlidingBarrier, "sound-wall")]
+        public void TimedHazards_SoundLikeThemselves(ObstacleKind kind, string sound)
+        {
+            var track = TrackLibrary.NeonCity();
+            var hit = Enumerable.Range(0, track.Obstacles.Count).First(i => track.Obstacles[i].Kind == kind);
+            Assert.AreEqual(sound, GameSounds.SoundFor(SimEventType.ObstacleHit, hit, track));
+            Assert.IsNotNull(ArtLibrary.Load().Sound(sound));
+        }
+
         [Test]
         public void Scrape_IsAWallHitThatOnlyGrazes()
         {

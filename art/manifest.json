@@ -2329,7 +2329,7 @@
       "model": "Showcase.Postcards",
       "prompt": "",
       "taskId": "",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "credits": 0,
       "licence": "Made for this project",
       "files": [
@@ -2371,7 +2371,7 @@
       "model": "Showcase.Postcards",
       "prompt": "",
       "taskId": "",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "credits": 0,
       "licence": "Made for this project",
       "files": [
@@ -2771,6 +2771,20 @@
       ]
     },
     {
+      "id": "sound-laser",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Hit by a laser beam: a dry electric crack and a dying buzz",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Sounds/sound-laser.wav"
+      ]
+    },
+    {
       "id": "sound-puddle",
       "kind": "sound",
       "tool": "tools/art/sounds.py",
@@ -2831,7 +2845,7 @@
       "kind": "sound",
       "tool": "tools/art/sounds.py",
       "model": "Written in code, no samples",
-      "prompt": "60 s loop, 112 beats a minute in A minor: a night drive on synths, tune written for this project",
+      "prompt": "58 s loop, 132 beats a minute in A minor: a chase through a city at night on a driving bass and a cold run of notes, tune written for this project",
       "taskId": "",
       "date": "2026-12-24",
       "credits": 0,

@@ -145,6 +145,7 @@ namespace GlideZero.Game.Audio
             {
                 case ObstacleKind.Barrel: return "sound-barrel";
                 case ObstacleKind.TyreStack: return "sound-tyres";
+                case ObstacleKind.Laser: return "sound-laser";
                 default: return SoundFor(type, value);
             }
         }

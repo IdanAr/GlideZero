@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GlideZero.Editor;
@@ -78,6 +79,21 @@ namespace GlideZero.Game.Tests
             Assert.IsNotNull(library.Prop(ItemBoxView.ArtId).Model);
             foreach (SimEventType type in Enum.GetValues(typeof(SimEventType)))
                 if (!GameSounds.Silent.Contains(type)) Assert.IsNotNull(library.Sound(GameSounds.SoundFor(type, 1)));
+        }
+
+        [TestCase("picture-")]
+        [TestCase("backdrop-")]
+        public void EveryTrack_HasPicturesOfItsOwn(string kind)
+        {
+            var library = ArtLibrary.Load();
+            foreach (var track in TrackLibrary.All) Assert.IsNotNull(library.Picture(kind + track.Id), track.Id);
+            var seen = new Dictionary<string, string>();
+            foreach (var file in Directory.GetFiles(Path.Combine(Application.dataPath, "GlideZero/Art/Pictures"), kind + "*.png"))
+            {
+                var bytes = Convert.ToBase64String(File.ReadAllBytes(file));
+                Assert.IsFalse(seen.TryGetValue(bytes, out var other), $"{file} is the same as {other}");
+                seen[bytes] = file;
+            }
         }
 
         [Test]
