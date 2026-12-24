@@ -17,19 +17,15 @@ namespace GlideZero.Game.Tests
         public void ABetterMedal_PaysAlsoTheOnesBelow(Medal before, Medal now, int coins) =>
             Assert.AreEqual(coins, Coins.ForMedals(before, now));
 
-        [Test]
-        public void ABetterPlace_AndHarderRivals_PayMore()
+        [TestCase(BotDifficulty.Easy, new[] { 75, 70, 65, 60, 55, 50 })]
+        [TestCase(BotDifficulty.Normal, new[] { 100, 90, 80, 70, 60, 50 })]
+        [TestCase(BotDifficulty.Hard, new[] { 130, 115, 100, 80, 65, 50 })]
+        public void ARace_PaysForThePlaceAndTheRivals(BotDifficulty level, int[] coins)
         {
-            foreach (BotDifficulty level in Enum.GetValues(typeof(BotDifficulty)))
-                for (var place = 1; place <= 6; place++)
-                {
-                    var coins = Coins.ForPlace(place, level);
-                    Assert.AreEqual(0, coins % 5, "a round number");
-                    if (place < 6) Assert.Greater(coins, Coins.ForPlace(place + 1, level));
-                    if (level != BotDifficulty.Hard) Assert.Greater(Coins.ForPlace(place, level + 1), coins);
-                }
-            Assert.Throws<ArgumentOutOfRangeException>(() => Coins.ForPlace(0, BotDifficulty.Easy));
-            Assert.Throws<ArgumentOutOfRangeException>(() => Coins.ForPlace(7, BotDifficulty.Easy));
+            for (var place = 1; place <= coins.Length; place++)
+                Assert.AreEqual(coins[place - 1], Coins.ForPlace(place, level), $"place {place}");
+            Assert.Throws<ArgumentOutOfRangeException>(() => Coins.ForPlace(0, level));
+            Assert.Throws<ArgumentOutOfRangeException>(() => Coins.ForPlace(7, level));
         }
     }
 }

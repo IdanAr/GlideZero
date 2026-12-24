@@ -24,7 +24,7 @@
 - Paths are under `game/Assets/GlideZero/` unless they start with `art/`, `tools/`, `docs/` or `artifacts/`.
 - **0 art credits**, no downloads.
 - A piece gives +5 of its stat; 45 points are a full stat. A full stat is worth about 2.0 s in 2 minutes; a board at most 1.0 s against Allround. Clothes have no downside, and a full set has no extra bonus.
-- Prices: top 400, trousers 300, shoes 300. Places pay 100/80/65/50/40/30, x1, x1.25 or x1.5 for Easy, Normal and Hard, to the nearest 5 (halves up). Medals pay once per track: bronze 50, silver 100, gold 200, and a better medal also pays those below it.
+- Prices: top 400, trousers 300, shoes 300. Places pay 75/70/65/60/55/50 on Easy, 100/90/80/70/60/50 on Normal and 130/115/100/80/65/50 on Hard (changed after task 4 step 5). Medals pay once per track: bronze 50, silver 100, gold 200, and a better medal also pays those below it.
 - Clothes count only in races on street tracks. In Time Attack they show but don't count. On Sky Park they do neither.
 - Medals and best times stay as they are.
 - Heads are free and never change how a rider rides.
@@ -185,6 +185,17 @@ Ids are `slipstream-top`, `kickstart-legs`, `counterweight-shoes` and so on. Nam
 
 - [ ] **Step 5:** `EconomyTests` plays whole player lives with the real `Coins`, `PieceCatalog` and `Locker`: a beginner (Easy, mostly 4th to 6th), an average player (Normal, mostly 2nd to 4th), an expert (Hard, mostly 1st to 3rd), 500 lives each, medals included. Wanted: the first purchase after 2 to 6 races for everybody; never more than 8 races between two purchases; everything owned after 20 to 60 races; an expert at most 2.5 times as fast as a beginner; Easy never pays better than the harder level a player can hold their own on. Print the table into this plan. Change prices or payouts if it fails, and tell the owner. Say plainly when players run out of things to want.
 
+**Measured on 2026-12-24.** Places and medals come from 200 real races for each player, level and street track (`PlayerPlacesTests`). The approved payouts failed five of the six checks: a beginner waited up to 13 races, an average player got 99 coins a race on Easy but 56 against Normal rivals, and an expert earned more on Normal than on Hard. The payouts were changed, the prices were not. Each cell is lowest / average / highest of 500 lives:
+
+| Player | Races until something can be bought | Longest wait between two purchases | Races and Time Attacks until everything is owned | Coins a race on Easy / Normal / Hard |
+|---|---|---|---|---|
+| Beginner, Easy | 4 / 5.3 / 6 | 6 / 7.4 / 8 | 54 / 57.7 / 61 | 57 / 50 / 50 |
+| Average, Normal | 3 / 4.1 / 5 | 5 / 6.7 / 8 | 43 / 48.7 / 54 | 75 / 62 / 53 |
+| Expert, Hard | 3 / 3.5 / 4 | 3 / 4.1 / 6 | 21 / 24.4 / 29 | 75 / 96 / 100 |
+
+- **Players run out of things to want** after about 25 plays (an expert, roughly an hour) to 60 plays (a beginner, two to three hours). Until levels and stronger sets come, coins then buy nothing. The locker counts races and all coins ever earned, so levels can credit them.
+- One gap is left: the average player here wins almost every Easy race and comes fourth or fifth on Normal, so Easy still pays them a little more. That is the step between the two levels of rivals, not the coins. It ends as soon as they reach third place on Normal.
+
 ---
 
 ### Task 5: Racing with it
@@ -200,7 +211,7 @@ GameFlow.Locker;  GameFlow.CoinsEarned -> (int race, int medals)
 GameFlow.TestStats   // RiderStats?, instead of PlayerStats: set only by the debug panel, null otherwise
 ```
 
-- [ ] **Step 1:** Failing tests, coins: Easy 100/80/65/50/40/30, Normal 125/100/80/65/50/40, Hard 150/120/100/75/60/45. A finished race pays once; leaving, restarting early, not finishing, tuned physics and test stats pay nothing; Sky Park pays; Time Attack pays only for new medals.
+- [ ] **Step 1:** Failing tests, coins: as in the constraints. A finished race pays once; leaving, restarting early, not finishing, tuned physics and test stats pay nothing; Sky Park pays; Time Attack pays only for new medals.
 - [ ] **Step 2:** Failing tests, stats: on street tracks in Solo the player's entry has the stats of what is worn; in Time Attack and on Sky Park it has none; test stats replace them and save no medal.
 - [ ] **Step 3:** Failing tests, rivals, for 1,000 seeds: every rival wears three known pieces, so 15 points; no two of the six share a top in the same colours; no head more than twice; the same seed gives the same clothes; choosing clothes takes nothing from the race's own random numbers.
 - [ ] **Step 4:** Implement. At start, medals already held are paid for the tracks in the game. PASS. Then 64 races of six on each street track: with everybody at 15 points, falls and finishing order stay within what they are today (falls at most 10% more), and `Medals_FollowTheHardRival` is unchanged. Commit `feat(equipment): clothes count and races pay`.

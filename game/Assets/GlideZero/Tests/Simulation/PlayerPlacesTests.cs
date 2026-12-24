@@ -44,7 +44,7 @@ namespace GlideZero.Simulation.Tests
             return places;
         }
 
-        [TestCase(40), Explicit("Prints the numbers EconomyTests lives by")]
+        [TestCase(200), Explicit("Prints the numbers EconomyTests lives by")]
         public void PlacesAndMedals(int races)
         {
             foreach (var track in TrackLibrary.All.Where(track => track.Rules == RidingRules.Street))

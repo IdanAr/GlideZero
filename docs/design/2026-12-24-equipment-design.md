@@ -98,12 +98,16 @@ stronger than anybody else. Rivals keep the Allround board.
 
 | Place | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Coins | 100 | 80 | 65 | 50 | 40 | 30 |
+| Against Easy rivals | 75 | 70 | 65 | 60 | 55 | 50 |
+| Normal | 100 | 90 | 80 | 70 | 60 | 50 |
+| Hard | 130 | 115 | 100 | 80 | 65 | 50 |
 
-- Easy rivals pay x1, Normal x1.25, Hard x1.5, rounded to the nearest 5. Leaving a race or not finishing pays nothing.
+- *Changed on 2026-12-24:* the approved amounts were 100/80/65/50/40/30, x1.25 on Normal and x1.5 on Hard. 1,500 simulated player lives showed that they paid good players for staying
+  on Easy and let beginners wait up to 13 races. Now last place always pays 50, and third place against harder rivals pays at least what winning a level below does.
+- Leaving a race or not finishing pays nothing.
 - **Medals pay once each:** bronze 50, silver 100, gold 200 on every track. A gold at the first try pays all three. Medals won before this update are paid at its first start.
 - **Prices:** a top 400, trousers 300, shoes 300. The nine pieces not owned at the start cost 3,000.
-- So a player who usually comes third against Normal rivals buys something after about 4 races, and owns everything after about 25 to 40.
+- So everybody can buy something after 4 to 6 races, and owns everything after about 25 (an expert) to 60 plays (a beginner).
 
 **Races pay coins, Time Attack gives medals.** Medals and best times already come only from Time Attack. There clothes show but don't count, and boards do, so
 times stay comparable. Medals and best times stay as they are. The next goal on the home screen names Time Attack.
