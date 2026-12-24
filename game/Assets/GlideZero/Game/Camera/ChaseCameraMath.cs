@@ -28,7 +28,7 @@ namespace GlideZero.Game.Cameras
     /// <summary>How the camera opens up while its rider boosts, in degrees, metres and seconds.</summary>
     public readonly struct BoostLook
     {
-        /// <summary>Degrees added to the field of view at full boost.</summary>
+        /// <summary>Degrees added to a 60° field of view at full boost.</summary>
         public float WidenDeg { get; }
         /// <summary>Metres the camera drops back, and rises, at full boost.</summary>
         public float PullBack { get; }
@@ -52,6 +52,9 @@ namespace GlideZero.Game.Cameras
     /// <summary>The chase camera's pose, apart from any scene object so that it tests in edit mode.</summary>
     public static class ChaseCameraMath
     {
+        /// <summary>The view of cameras B and C, which the boost look, the streaks and the rain are made for.</summary>
+        const float UsualFovDeg = 60f;
+
         /// <summary>
         /// Turns headingDeg (a yaw, 0 along +Z) toward the track's forward, then places the
         /// camera behind and above the rider along it, looking a little ahead of them.
@@ -133,13 +136,27 @@ namespace GlideZero.Game.Cameras
             return x * x * (3f - 2f * x);
         }
 
-        /// <summary>The settings with the boost's wider view and pulled-back camera, by the blend.</summary>
+        /// <summary>
+        /// The settings with the boost's wider view and pulled-back camera, by the blend. A narrow
+        /// view widens by as large a share of itself, or a boost would throw the camera far out.
+        /// </summary>
         public static ChaseSettings WithBoost(in ChaseSettings s, float blend, in BoostLook b)
         {
             var e = Ease(blend);
             return new ChaseSettings(s.Back + b.PullBack * e, s.Up + b.Rise * e, s.LookAhead,
-                s.FovDeg + b.WidenDeg * e, s.HeadingLerpPer60Hz);
+                s.FovDeg + b.WidenDeg * e * s.FovDeg / UsualFovDeg, s.HeadingLerpPer60Hz);
         }
+
+        /// <summary>How many times further off a camera with this view sees a thing as big as a 60° one does.</summary>
+        public static float Reach(float fovDeg) =>
+            Mathf.Tan(UsualFovDeg / 2f * Mathf.Deg2Rad) / Mathf.Tan(fovDeg / 2f * Mathf.Deg2Rad);
+
+        /// <summary>
+        /// Where a 60° camera would see as much of what the camera looks at, distance metres off:
+        /// for what falls or flies between the camera and the road.
+        /// </summary>
+        public static Vector3 NearEye(Vector3 position, Quaternion rotation, float distance, float fovDeg) =>
+            position + rotation * Vector3.forward * (distance * Mathf.Max(0f, 1f - 1f / Reach(fovDeg)));
 
         /// <summary>The yaw, in degrees, of a direction.</summary>
         public static float HeadingOf(Vector3 forward) => Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;

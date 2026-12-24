@@ -77,6 +77,7 @@ Common to every engine option, and therefore decided:
   - **Look back (user):** holding B or pressing the right stick in faces backwards from the same raised position.
   - **Rear markers (user):** an arrow in their colour, with the distance, for the 2 nearest riders behind, only within 20 m and only when out of view.
   - Camera A (quarter view) and camera C (the lower chase, with the starting values above) remain as switchable alternatives for now.
+  - **Camera A shows at least twice the road it first did (user, 2026-12-24, after playing the menus):** 90 m back, 128 m up, 22° vertical field of view; the rider stays in the middle and the view never turns. The user's example is a video of the 2004 game. Only its framing was followed: a fixed diagonal view from far off, with about a second of road ahead. Camera B stays the default.
 - **World: a bright cartoon world (user)** with saturated colours, theme-park rides, balloons, tents and trees. Every world also has **at least one neon night track (user)**.
 - **Night readability rules:**
   - Sign text is never bloomed. Text sits on a dark panel and only the frame glows **(user)**.

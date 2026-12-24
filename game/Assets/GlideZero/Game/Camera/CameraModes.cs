@@ -20,10 +20,12 @@ namespace GlideZero.Game.Cameras
         public const int Count = 3;
 
         /// <summary>
-        /// A: 20 m back and 28 m up, looking at the rider, so about 55° down, with a narrower view
-        /// so that the riders round them stay big enough to read.
+        /// A: 90 m back and 128 m up, looking at the rider, so about 55° down. From that far off, with
+        /// so narrow a view, a road's edges run all but side by side and the picture reaches about
+        /// as far towards the camera as away from it. The camera never turns, so the road comes
+        /// from every side: there is always more than a second of it ahead.
         /// </summary>
-        public static ChaseSettings QuarterView => new ChaseSettings(20f, 28f, 0f, 40f, 0.06f);
+        public static ChaseSettings QuarterView => new ChaseSettings(90f, 128f, 0f, 22f, 0.06f);
 
         /// <summary>The share of the way, in 1/60 s, the quarter view's point moves toward the rider.</summary>
         public const float QuarterFollowPer60Hz = 0.15f;

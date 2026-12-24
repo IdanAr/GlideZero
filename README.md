@@ -6,7 +6,7 @@
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1194%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1201%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
@@ -351,11 +351,11 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,194 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,201 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 1,139 tests of the simulation and the game code
+tools/test.sh editmode    # 1,145 tests of the simulation and the game code
 tools/test.sh playmode    # 55 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```

@@ -17,6 +17,9 @@ namespace GlideZero.Game.Cameras
         /// <summary>Seconds the new camera's name stays on screen after a switch.</summary>
         public const float NameSeconds = 2f;
 
+        /// <summary>From the rider to the furthest corner of camera A's picture, and a little over.</summary>
+        const float ShadowsBeyondMetres = 65f;
+
         /// <summary>How near another rider's fall has to be to be felt.</summary>
         const float BesideMetres = 7f;
         const float FallShake = 1f;
@@ -70,6 +73,9 @@ namespace GlideZero.Game.Cameras
         /// <summary>True while the camera is looking back.</summary>
         public bool LookingBack => Mode != CameraMode.QuarterView && LookBack;
 
+        /// <summary>Where the rain falls round: here, or nearer the road when the camera is far off.</summary>
+        internal Vector3 NearEye { get; private set; }
+
         /// <summary>0 to 1: how far into the boost look the camera is.</summary>
         public float BoostBlend => _boostBlend;
 
@@ -110,6 +116,7 @@ namespace GlideZero.Game.Cameras
             if (_flash != null) _flash.Clear();
             _boostBlend = 0f;
             if (_streaks != null) _streaks.Clear();
+            ShadowReach.Restore();
         }
 
         /// <summary>One tick's hits, by the street rules: the player's own, and falls right beside them.</summary>
@@ -151,6 +158,8 @@ namespace GlideZero.Game.Cameras
         }
 
         float Metres(int a, int b) => Vector3.Distance(Runner.View(a).transform.position, Runner.View(b).transform.position);
+
+        void OnDisable() => ShadowReach.Restore();
 
         void OnDestroy() => Runner = null;
 
@@ -200,12 +209,17 @@ namespace GlideZero.Game.Cameras
             transform.SetPositionAndRotation(pose.position + pose.rotation * Shake.Offset(now), pose.rotation);
             if (_camera == null) _camera = GetComponent<Camera>();
             _camera.fieldOfView = settings.FovDeg;
+            var distance = new Vector2(settings.Back + settings.LookAhead, settings.Up).magnitude;
+            NearEye = ChaseCameraMath.NearEye(transform.position, pose.rotation, distance, settings.FovDeg);
+            if (Mode == CameraMode.QuarterView) ShadowReach.AtLeast(distance + ShadowsBeyondMetres);
+            else ShadowReach.Restore();
             if (_flash != null) _flash.Draw(now);
 
             // Speed streaks are the player's own: none while watching a bot.
             if (_streaks == null) _streaks = BoostStreaks.Attach(transform);
             var local = Runner.LocalRider >= 0 && target == Runner.LocalRider;
-            _streaks.Show(local ? ChaseCameraMath.Ease(_boostBlend) : 0f, dt);
+            _streaks.Show(local ? ChaseCameraMath.Ease(_boostBlend) : 0f, dt,
+                ChaseCameraMath.Reach(CameraModes.Settings(Mode).FovDeg));
         }
     }
 }

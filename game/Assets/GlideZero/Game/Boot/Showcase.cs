@@ -34,8 +34,11 @@ namespace GlideZero.Game.Boot
         const string RacingOnlyFlag = "-racing";
         const string AlleyOnlyFlag = "-alley";
         const string CityOnlyFlag = "-city";
-        /// <summary>A whole race on Back Alleys, or with -city on Neon city.</summary>
+        /// <summary>A whole race on Back Alleys, or with -city on Neon city, or with -sky on Sky Park.</summary>
         const string WholeRaceFlag = "-race";
+        const string SkyOnlyFlag = "-sky";
+        /// <summary>With -race: seen from camera A.</summary>
+        const string QuarterFlag = "-quarter";
         const float RacePictureEvery = 0.5f;
         const float AlleyEvery = 32f;
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
@@ -90,7 +93,9 @@ namespace GlideZero.Game.Boot
             bool Asked(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
             if (Asked(WholeRaceFlag))
             {
-                yield return WholeRace(Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : TrackLibrary.BackAlleys(), folder);
+                if (Asked(QuarterFlag)) Boot.Chase.SetMode(CameraMode.QuarterView);
+                yield return WholeRace(Asked(CityOnlyFlag) ? TrackLibrary.NeonCity()
+                    : Asked(SkyOnlyFlag) ? TrackLibrary.SkyPark() : TrackLibrary.BackAlleys(), folder);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -233,12 +238,19 @@ namespace GlideZero.Game.Boot
                     if (e.Rider >= 0) Debug.Log($"RACE {sim.Tick / 60f:0.00} rider={e.Rider} s={sim.Rider(e.Rider).S:0} {e.Type} {e.Value}");
             }
             Boot.Runner.Ticked += Tell;
+            // As fast as it can go, so that the log tells what a camera costs.
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            var frames = Time.frameCount;
             var from = Time.time;
             var next = 0;
             while (sim.Phase != RacePhase.Finished && Time.time - from < limit)
             {
                 if (Time.time - from >= next * RacePictureEvery)
+                {
                     ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"race-{next++:000}.png"));
+                    if (next % 20 == 0) Debug.Log($"RACE {next} pictures, {(Time.frameCount - frames) / (Time.time - from):0} frames a second");
+                }
                 yield return null;
             }
             Boot.Runner.Ticked -= Tell;

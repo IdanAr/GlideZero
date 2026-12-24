@@ -106,6 +106,41 @@ namespace GlideZero.Game.PlayTests
             };
         }
 
+        /// <summary>Camera A is far off: shadows and rain have to reach the road from there, and only then.</summary>
+        [UnityTest]
+        public IEnumerator CameraA_FarOff_KeepsShadowsAndRainOnTheRoad()
+        {
+            var track = TrackLibrary.NeonCity().WithLaps(1);
+            BuildScene(track);
+            _runner.Begin(Config(track, 2, 0), -1, _trackView);
+            yield return null;
+            var usual = ShadowReach.Metres;
+            Assert.AreEqual(_camera.transform.position, _chase.NearEye, "B is near already");
+
+            _chase.SetMode(CameraMode.QuarterView);
+            yield return null;
+            yield return null;
+            var rider = _runner.View(_chase.Target).transform.position;
+            var away = Vector3.Distance(_camera.transform.position, rider);
+            Assert.Greater(ShadowReach.Metres, away + 40f, "shadows to the top of the picture");
+            Assert.Less(Vector3.Distance(_chase.NearEye, rider), away / 2f, "rain near the road");
+
+            _chase.SetMode(CameraMode.RaisedChase);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(usual, ShadowReach.Metres, "as before in B");
+
+            _chase.SetMode(CameraMode.QuarterView);
+            yield return null;
+            yield return null;
+            _chase.ClearEffects();
+            Assert.AreEqual(usual, ShadowReach.Metres, "as before when the race is left");
+            yield return null;
+            yield return null;
+            Object.DestroyImmediate(_camera.gameObject);
+            Assert.AreEqual(usual, ShadowReach.Metres, "as before with no race camera");
+        }
+
         [UnityTest]
         public IEnumerator SixBots_OneLapSkyPark_FinishesAndRaisesRaceFinished()
         {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using GlideZero.Game.Art;
+using GlideZero.Game.Cameras;
 using GlideZero.Simulation;
 using UnityEngine;
 using static GlideZero.Game.Views.TrackShapes;
@@ -56,6 +57,8 @@ namespace GlideZero.Game.Views
         const float LeastBeyond = 7f;
         const float Parapet = 0.5f;
         const float ParapetWidth = 0.35f;
+        // Of the road's edge, for what camera A sees over a roof.
+        const float ClearOfRoad = 0.5f;
         // Into the ground, which isn't level under a building.
         const float Sunk = 1.5f;
         const float LightWidth = 0.3f;
@@ -89,6 +92,10 @@ namespace GlideZero.Game.Views
             var blocks = new List<Block>();
             var stretches = Mathf.FloorToInt(track.LapLength / StretchMetres);
             var number = 0;
+            // The ground that a metre of height hides, the way camera A looks.
+            var start = SimToUnity.ToUnity(track.Main.Sample(0f).Forward);
+            var quarter = CameraModes.QuarterView;
+            var behindPerMetreUp = new Vector3(start.x, 0f, start.z).normalized * (quarter.Back / quarter.Up);
             foreach (var side in new[] { -1f, 1f })
                 for (var i = 0; i < stretches; i++)
                 {
@@ -142,9 +149,23 @@ namespace GlideZero.Game.Views
                 bool Fits(float height)
                 {
                     if (middle.y + height > top) return false;
+                    if (HidesRoadFromCameraA(height)) return false;
                     foreach (var (foot, radius) in new Block(middle, facing, new Vector3(width, height, Depth), false, 0).Rounds())
                         if (SightLine.Blocks(track, foot, radius, height)) return false;
                     return true;
+                }
+
+                // Camera A never turns, so whatever a building hides from it is hidden on every lap.
+                bool HidesRoadFromCameraA(float height)
+                {
+                    for (var up = height; up > 0f; up -= StoreyMetres)
+                        for (var x = -0.5f; x <= 0.5f; x += 0.125f)
+                            for (var z = -0.5f; z <= 0.5f; z += 0.25f)
+                            {
+                                var hidden = middle + facing * new Vector3(x * width, 0f, z * Depth) + behindPerMetreUp * up;
+                                if (map.Beyond(hidden.x, hidden.z) < ClearOfRoad) return true;
+                            }
+                    return false;
                 }
             }
         }

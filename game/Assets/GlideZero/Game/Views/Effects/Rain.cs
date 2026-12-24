@@ -1,3 +1,4 @@
+using GlideZero.Game.Cameras;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -72,7 +73,12 @@ namespace GlideZero.Game.Views
         void LateUpdate()
         {
             var eye = Camera.main;
-            if (eye != null) Follow(eye.transform.position, eye.transform.forward);
+            if (eye == null) return;
+            // Round a race camera that is far off, the rain would fall out of its picture.
+            var at = eye.TryGetComponent<ChaseCamera>(out var chase) && chase.isActiveAndEnabled && chase.Target >= 0
+                ? chase.NearEye
+                : eye.transform.position;
+            Follow(at, eye.transform.forward);
         }
 
         internal void Follow(Vector3 eye, Vector3 forward)

@@ -74,7 +74,6 @@ namespace GlideZero.Game.Cameras
 
             _emit = new ParticleSystem.EmitParams
             {
-                velocity = new Vector3(0f, 0f, -Speed),
                 startLifetime = Distance / Speed,
                 startSize = Size,
                 startColor = StreakColor,
@@ -91,7 +90,8 @@ namespace GlideZero.Game.Cameras
         }
 
         /// <summary>Emits this frame's share of streaks, none at intensity 0.</summary>
-        public void Show(float intensity, float dt)
+        /// <param name="reach">How much further off the view's edges are than a 60° camera's (ChaseCameraMath.Reach).</param>
+        public void Show(float intensity, float dt, float reach = 1f)
         {
             Intensity = Mathf.Clamp01(intensity);
             if (Intensity <= 0f || dt <= 0f)
@@ -108,7 +108,8 @@ namespace GlideZero.Game.Cameras
                 _angle = Mathf.Repeat(_angle + GoldenAngle, 2f * Mathf.PI);
                 _spread = Mathf.Repeat(_spread + 0.618034f, 1f);
                 var radius = Mathf.Lerp(InnerRadius, OuterRadius, _spread);
-                _emit.position = new Vector3(Mathf.Cos(_angle) * radius, Mathf.Sin(_angle) * radius * Squash, Distance);
+                _emit.position = new Vector3(Mathf.Cos(_angle) * radius, Mathf.Sin(_angle) * radius * Squash, Distance * reach);
+                _emit.velocity = new Vector3(0f, 0f, -Speed * reach);
                 _particles.Emit(_emit, 1);
             }
         }

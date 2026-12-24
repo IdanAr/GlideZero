@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using GlideZero.Game.Art;
+using GlideZero.Game.Cameras;
 using GlideZero.Game.Views;
 using GlideZero.Simulation;
 using NUnit.Framework;
@@ -268,6 +269,32 @@ namespace GlideZero.Game.Tests
                     Assert.Greater(RoadMap.Of(Track).Beyond(foot.x, foot.z), radius + 3f, "never over a road");
                     Assert.IsFalse(SightLine.Blocks(Track, foot, radius, block.Size.y), $"{block.Size} at {foot}");
                 }
+        }
+
+        /// <summary>Camera A looks the same way all race long, so what is hidden from it is hidden on every lap.</summary>
+        [Test]
+        public void Buildings_NeverHideTheRoad_FromCameraA()
+        {
+            var s = CameraModes.QuarterView;
+            var forward = SimToUnity.ToUnity(Track.Main.Sample(0f).Forward);
+            var ahead = new Vector3(forward.x, 0f, forward.z).normalized;
+            var map = RoadMap.Of(Track);
+            var hiding = new List<string>();
+            foreach (var block in CityWalls.Blocks(Track))
+            {
+                var deepest = float.MaxValue;
+                for (var x = -0.5f; x <= 0.5f; x += 0.125f)
+                    for (var z = -0.5f; z <= 0.5f; z += 0.125f)
+                        for (var up = 0f; up <= block.Size.y; up += 1f)
+                        {
+                            // The ground right behind this bit of the building, as A sees it.
+                            var hidden = block.Middle + block.Facing * new Vector3(x * block.Size.x, 0f, z * block.Size.z)
+                                + ahead * (up * s.Back / s.Up);
+                            deepest = Mathf.Min(deepest, map.Beyond(hidden.x, hidden.z));
+                        }
+                if (deepest < 0f) hiding.Add($"{block.Size.y} m high at {block.Middle}: {-deepest:F1} m of road");
+            }
+            Assert.IsEmpty(hiding, $"{hiding.Count} of {CityWalls.Blocks(Track).Count}: {string.Join("; ", hiding)}");
         }
 
         [Test]

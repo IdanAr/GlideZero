@@ -51,3 +51,11 @@ Any words are fine, also "I don't know". The first thing you think of is usually
 ## What it cost
 
 Nothing: no Meshy credits. The boards were made by a script. The two letter styles are free fonts, Barlow and Barlow Condensed.
+
+## The owner's verdict, 2026-12-24
+
+- "Everything seem great, and feeling nice. The menu is getting a real and nice identity!" Step 2 is accepted.
+- One fix asked for: camera A was too close to see the road, obstacles, jumps and shortcuts coming; zoom out at least twice, like the 2004 game in the video they sent. Done the same day:
+  - Camera A shows 2.4 times as much from side to side, and 2.7 times as much of a road that comes towards the camera, where it was worst.
+  - Boost streaks, rain and shadows were made for a near camera; they now follow camera A out. A boost widens every camera by about the same share.
+  - Ten of Neon city's buildings hid up to 3.6 m of the road from camera A on every lap. They are now lower, also in the other cameras.

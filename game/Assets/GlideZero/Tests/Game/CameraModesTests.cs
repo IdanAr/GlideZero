@@ -86,8 +86,93 @@ namespace GlideZero.Game.Tests
                 Assert.AreEqual(yaw, rotation.eulerAngles.y, 1e-2f, $"frame {i}");
                 Assert.AreEqual(55f, Pitch(rotation), 1.5f, $"frame {i}");
             }
-            Assert.AreEqual(28f, s.Up, 2f);
-            Assert.AreEqual(20f, s.Back, 2f);
+        }
+
+        /// <summary>Where a point is in the picture: x and y from -1 to 1 are in it.</summary>
+        static Vector2 InPicture((Vector3 position, Quaternion rotation) pose, float fovDeg, Vector3 point)
+        {
+            var local = Quaternion.Inverse(pose.rotation) * (point - pose.position);
+            var tan = Mathf.Tan(fovDeg / 2f * Mathf.Deg2Rad);
+            return local.z <= 0f ? Vector2.one * 99f : new Vector2(local.x / (local.z * tan * 16f / 9f), local.y / (local.z * tan));
+        }
+
+        /// <summary>Metres of level ground from the rider to the picture's edge, going one way.</summary>
+        static float GroundSeen(ChaseSettings s, Vector3 way)
+        {
+            var follow = Vector3.zero;
+            var pose = ChaseCameraMath.QuarterView(Vector3.zero, ref follow, 0f, 0f, in s, CameraModes.QuarterFollowPer60Hz);
+            var metres = 0f;
+            while (metres < 500f)
+            {
+                var at = InPicture(pose, s.FovDeg, way * (metres + 0.1f));
+                if (Mathf.Abs(at.x) > 1f || Mathf.Abs(at.y) > 1f) break;
+                metres += 0.1f;
+            }
+            return metres;
+        }
+
+        /// <summary>The owner's words after playing the menus: zoom out at least twice.</summary>
+        [Test]
+        public void A_ShowsAtLeastTwiceTheRoadItFirstDid_EveryWay()
+        {
+            var first = new ChaseSettings(20f, 28f, 0f, 40f, 0.06f);
+            foreach (var way in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+            {
+                var was = GroundSeen(first, way);
+                var now = GroundSeen(CameraModes.QuarterView, way);
+                TestContext.WriteLine($"{way}: {was:F1} m, now {now:F1} m");
+                Assert.GreaterOrEqual(now, 2f * was, way.ToString());
+            }
+        }
+
+        /// <summary>Seen from far off, so that a road is as wide at the top of the picture as at the bottom.</summary>
+        [Test]
+        public void A_SeesTheRoadsEdgesAllButSideBySide()
+        {
+            var s = CameraModes.QuarterView;
+            var follow = Vector3.zero;
+            var pose = ChaseCameraMath.QuarterView(Vector3.zero, ref follow, 0f, 0f, in s, CameraModes.QuarterFollowPer60Hz);
+            float Width(float z) => InPicture(pose, s.FovDeg, new Vector3(8f, 0f, z)).x - InPicture(pose, s.FovDeg, new Vector3(-8f, 0f, z)).x;
+            Assert.Greater(Width(25f) / Width(-25f), 0.75f);
+        }
+
+        /// <summary>Whichever way it turns, on every track: the camera never turns with it.</summary>
+        [Test]
+        public void A_ShowsTheRoadAhead_ForASecondAtTopSpeed()
+        {
+            var s = CameraModes.QuarterView;
+            foreach (var track in TrackLibrary.All)
+            {
+                var speed = TuningSet.For(track.Rules).BaseMaxSpeed;
+                var yaw = ChaseCameraMath.HeadingOf(SimToUnity.ToUnity(track.Main.Sample(0f).Forward));
+                var follow = SimToUnity.ToUnity(track.Main.Sample(0f).Position);
+                for (var along = 0f; along < track.LapLength; along += speed * Dt)
+                {
+                    var pose = ChaseCameraMath.QuarterView(SimToUnity.ToUnity(track.Main.Sample(along).Position), ref follow,
+                        yaw, Dt, in s, CameraModes.QuarterFollowPer60Hz);
+                    var ahead = SimToUnity.ToUnity(track.Main.Sample(Mathf.Repeat(along + speed, track.LapLength)).Position);
+                    var at = InPicture(pose, s.FovDeg, ahead);
+                    Assert.IsTrue(Mathf.Abs(at.x) <= 1f && Mathf.Abs(at.y) <= 1f, $"{track.Id} at {along:F0} m: {at}");
+                }
+            }
+        }
+
+        /// <summary>What falls and flies past is made for a 60° camera; A sees it as if it were one.</summary>
+        [Test]
+        public void A_FarOff_HasRainAndStreaksWhereANearCameraWould()
+        {
+            Assert.AreEqual(1f, ChaseCameraMath.Reach(CameraModes.RaisedChase.FovDeg), 1e-4f);
+            Assert.AreEqual(1f, ChaseCameraMath.Reach(ChaseSettings.Default.FovDeg), 1e-4f);
+            var s = CameraModes.QuarterView;
+            var follow = Vector3.zero;
+            var pose = ChaseCameraMath.QuarterView(Vector3.zero, ref follow, 0f, 0f, in s, CameraModes.QuarterFollowPer60Hz);
+            var distance = pose.position.magnitude;
+            var near = ChaseCameraMath.NearEye(pose.position, pose.rotation, distance, s.FovDeg);
+            Assert.Less(OffCentre(near, pose.rotation, Vector3.zero), 0.1f, "on the same line of sight");
+            Assert.AreEqual(distance * Mathf.Tan(s.FovDeg / 2f * Mathf.Deg2Rad), near.magnitude * Mathf.Tan(30f * Mathf.Deg2Rad), 0.01f,
+                "as much of the road in the picture");
+            var b = CameraModes.RaisedChase;
+            Assert.AreEqual(Vector3.one, ChaseCameraMath.NearEye(Vector3.one, Quaternion.identity, 28f, b.FovDeg + 12f), "a near camera stays put");
         }
 
         [Test]
@@ -183,7 +268,10 @@ namespace GlideZero.Game.Tests
             {
                 var s = CameraModes.Settings(mode);
                 var boosted = ChaseCameraMath.WithBoost(in s, 1f, in b);
-                Assert.AreEqual(s.FovDeg + b.WidenDeg, boosted.FovDeg, 1e-4f, mode.ToString());
+                // As much wider in the picture, whatever the camera's own view.
+                var wider = Mathf.Tan(boosted.FovDeg / 2f * Mathf.Deg2Rad) / Mathf.Tan(s.FovDeg / 2f * Mathf.Deg2Rad);
+                Assert.That(wider, Is.InRange(1.18f, 1.28f), mode.ToString());
+                if (mode != CameraMode.QuarterView) Assert.AreEqual(s.FovDeg + b.WidenDeg, boosted.FovDeg, 1e-4f, mode.ToString());
                 Assert.Greater(boosted.Back, s.Back, mode.ToString());
             }
         }
