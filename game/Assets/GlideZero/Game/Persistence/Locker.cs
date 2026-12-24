@@ -55,6 +55,8 @@ namespace GlideZero.Game.Persistence
         /// <summary>Raised after every change, once it is saved.</summary>
         public event Action Changed;
 
+        /// <summary>What went wrong when the file was loaded.</summary>
+        public FileTrouble Trouble => _file?.Trouble ?? FileTrouble.None;
         public int Coins => _data.coins;
         public int RacesFinished => _data.racesFinished;
         /// <summary>All coins ever earned, spent or not.</summary>
@@ -91,7 +93,7 @@ namespace GlideZero.Game.Persistence
             var coins = Equipment.Coins.ForMedals(paid == null ? Medal.None : (Medal)paid.medal, medal);
             if (coins == 0) return 0;
             if (paid == null) _data.medals.Add(paid = new Paid { track = trackId });
-            paid.medal = (int)medal;
+            paid.medal = Math.Min((int)medal, (int)Medal.Gold);
             Add(coins);
             Keep();
             return coins;

@@ -159,6 +159,19 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(500, Load().Coins);
         }
 
+        /// <summary>From a later version, or changed by hand: the game still starts.</summary>
+        [Test]
+        public void MedalsThatCantBe_AreTheNearestThatCan()
+        {
+            var locker = Started();
+            Assert.AreEqual(350, locker.PayMedals("alleys", (Medal)4));
+            Assert.AreEqual(0, locker.PayMedals("alleys", Medal.Gold));
+            Assert.AreEqual(0, locker.PayMedals("alleys", (Medal)9));
+            Assert.AreEqual(0, locker.PayMedals("neon-city", (Medal)(-3)));
+            File.WriteAllText(_path, Regex.Replace(File.ReadAllText(_path), "\"medal\": \\d+", "\"medal\": -2"));
+            Assert.AreEqual(50, Load().PayMedals("alleys", Medal.Bronze));
+        }
+
         [TestCase("")]
         [TestCase("{not json")]
         [TestCase("{\"coins\": 500, \"own")]
@@ -169,6 +182,8 @@ namespace GlideZero.Game.Tests
             var locker = Load();
             Assert.AreEqual((0, false), (locker.Coins, locker.Started));
             Assert.AreEqual(content, File.ReadAllText(_path + ".corrupt"));
+            Assert.AreEqual(FileTrouble.Damaged, locker.Trouble);
+            Assert.AreEqual(FileTrouble.None, Load().Trouble, "told once");
         }
 
         [Test]
@@ -182,6 +197,7 @@ namespace GlideZero.Game.Tests
                 LogAssert.Expect(LogType.Warning, new Regex("could not be read"));
                 locker = Load();
             }
+            Assert.AreEqual(FileTrouble.Unreadable, locker.Trouble);
             LogAssert.Expect(LogType.Warning, new Regex("not saved"));
             locker.Start("slipstream");
             Assert.IsTrue(locker.Started, "it counts until the game closes");

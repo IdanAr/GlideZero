@@ -132,15 +132,29 @@ namespace GlideZero.Game.Boot
             else if (Current == GameScreen.Paused) Current = GameScreen.Racing;
         }
 
+        /// <summary>
+        /// The player is over the line in a race against rivals. Their place is sure, so it is
+        /// paid now: nobody has to wait for the last rival to keep their coins.
+        /// </summary>
+        public void PlayerFinished(int place)
+        {
+            Require(GameScreen.Racing, GameScreen.Paused);
+            if (Mode != RaceMode.Solo || Place > 0) return;
+            Place = place;
+            if (NotCounted) return;
+            CoinsEarned = (Coins.ForPlace(place, BotLevel), 0);
+            Locker.EarnRace(CoinsEarned.race);
+        }
+
         public void RaceEnded(RaceResult r)
         {
             if (r == null) throw new ArgumentNullException(nameof(r));
             // Paused too: the race can end in the very frame the pause was pressed.
             Require(GameScreen.Racing, GameScreen.Paused);
             Result = r;
-            Current = GameScreen.Results;
             for (var i = 0; i < r.Order.Count; i++)
                 if (r.Order[i].Rider == PlayerRider && !r.Order[i].Dnf) Finished(i + 1, r.Order[i].Seconds);
+            Current = GameScreen.Results;
         }
 
         /// <summary>The chosen race again, from any screen of a race.</summary>
@@ -155,14 +169,12 @@ namespace GlideZero.Game.Boot
 
         void Finished(int place, float seconds)
         {
-            Place = place;
             if (Mode == RaceMode.Solo)
             {
-                if (NotCounted) return;
-                CoinsEarned = (Coins.ForPlace(place, BotLevel), 0);
-                Locker.EarnRace(CoinsEarned.race);
+                PlayerFinished(place);
                 return;
             }
+            Place = place;
             EarnedMedal = MedalRules.Evaluate(seconds, Track.MedalSeconds);
             if (NotCounted) return;
             NewBest = _medals != null && _medals.Record(Track.RecordId, seconds, EarnedMedal);

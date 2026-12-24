@@ -104,7 +104,7 @@ namespace GlideZero.Game.UI
             var left = ScreenParts.Box(Root, "panel", "rider-who");
             ScreenParts.Text(left, "YOUR RIDER", "heading");
             _lines = AllLines.Select(line => new RowList.Line(left, () => Open(line))).ToArray();
-            ScreenParts.Text(left, "Pick a line to change it. Rivals dress from the same sets. Against the clock and on Sky Park, clothes only change your looks.",
+            ScreenParts.Text(left, "Pick a line to change it. Rivals dress from the same sets. Against the clock, clothes only change your looks. On Sky Park you ride as its old rider.",
                 "quiet-text", "rider-note");
 
             _right = ScreenParts.Box(Root, "panel", "rider-gear");

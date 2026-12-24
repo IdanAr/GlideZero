@@ -67,6 +67,7 @@ namespace GlideZero.Game.Tests
             _locker.TryBuy(PieceOf("slipstream", Slot.Top));
             _flow.Equipped.Wear(PieceOf("slipstream", Slot.Top), 1);
             _flow.Equipped.Ride(Boards.Carver);
+            StringAssert.Contains("On Sky Park you ride as its old rider.", string.Join("|", Texts(_tab.Root)));
             void Says(RiderLine line, params string[] texts) => CollectionAssert.AreEqual(texts, Texts(_tab.LineButton(line)), line.ToString());
             Says(RiderLine.Head, "Kei", "Head, looks only");
             Says(RiderLine.Top, "Slipstream jacket", "Top, Speed +5");

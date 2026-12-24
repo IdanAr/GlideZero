@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using GlideZero.Game.Boot;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Inputs;
 using GlideZero.Simulation;
 using NUnit.Framework;
@@ -92,6 +94,34 @@ namespace GlideZero.Game.PlayTests
             yield return null;
             Assert.AreEqual(GameScreen.MainMenu, flow.Current);
             Assert.IsNull(boot.Runner.Sim);
+        }
+
+        /// <summary>Over the line and away, without waiting for the rivals.</summary>
+        [UnityTest]
+        public IEnumerator LeavingAfterTheFinish_KeepsTheCoins([Values(false, true)] bool restart)
+        {
+            var boot = Boot();
+            var flow = boot.Flow;
+            yield return null;
+            flow.Choose(TrackLibrary.SkyPark().WithLaps(1), RaceMode.Solo, BotDifficulty.Easy);
+            boot.StartRace();
+            boot.GetComponentInChildren<PlayerInputReader>().enabled = false;
+            var brain = new BotBrain(0, BotProfile.For(BotDifficulty.Hard), 1);
+            var latch = boot.Runner.Latch;
+            var frames = 0;
+            while (boot.Runner.Sim.Rider(0).FinishTick < 0 && frames++ < Timeout)
+            {
+                var input = brain.Think(boot.Runner.Sim);
+                latch.SetAxes(input.Steer, input.Throttle, input.Brake);
+                yield return null;
+            }
+            yield return null;
+            Assert.AreEqual(GameScreen.Racing, flow.Current, "the rivals are still riding");
+            var place = 1 + Enumerable.Range(1, 5).Count(i => boot.Runner.Sim.Rider(i).FinishTick >= 0);
+            if (restart) boot.Restart();
+            else boot.BackToMenu();
+            yield return null;
+            Assert.AreEqual((Coins.ForPlace(place, BotDifficulty.Easy), 1), (flow.Locker.Coins, flow.Locker.RacesFinished));
         }
 
         [UnityTest]

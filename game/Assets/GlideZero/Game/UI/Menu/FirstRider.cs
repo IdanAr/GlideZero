@@ -22,6 +22,7 @@ namespace GlideZero.Game.UI
         readonly RowList _sets;
         readonly ArtLibrary _art;
         readonly Label _paid;
+        readonly Label _trouble;
         int _head;
         int _set;
 
@@ -61,6 +62,7 @@ namespace GlideZero.Game.UI
             _heads.Pressed += ChooseHead;
             ScreenParts.Text(left, "Heads only change your looks. You can swap everything later in the Rider tab.", "quiet-text", "rider-note");
             _paid = ScreenParts.Text(left, "", "rider-note", "medals-paid");
+            _trouble = ScreenParts.Text(left, "", "rider-note", "medals-paid");
 
             var right = ScreenParts.Box(Root, "panel", "rider-gear");
             ScreenParts.Text(right, "YOUR FIRST SET IS FREE", "heading");
@@ -122,6 +124,13 @@ namespace GlideZero.Game.UI
             var stats = _flow.Equipped.Pieces.StatsOf(Set.Pieces);
             Bars.Show("HOW YOU RIDE", stats, stats, _flow.Equipped.Board);
             _paid.text = $"The medals you already have paid {_flow.Locker.Coins} coins.";
+            _trouble.text = _flow.Locker.Trouble switch
+            {
+                FileTrouble.Damaged => "Your coins and clothes could not be loaded: their file is damaged. It is kept beside the new one.",
+                FileTrouble.Unreadable => "Your coins and clothes could not be loaded. Close the game and start it again: until then nothing you earn or buy is saved.",
+                _ => "",
+            };
+            _trouble.style.display = _trouble.text == "" ? DisplayStyle.None : DisplayStyle.Flex;
             _paid.style.display = _flow.Locker.Coins > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

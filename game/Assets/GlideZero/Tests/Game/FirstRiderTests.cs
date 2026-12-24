@@ -51,6 +51,15 @@ namespace GlideZero.Game.Tests
             part.Query<TextElement>().Where(IsShown).ToList().Select(text => text.text).Where(text => text != ""));
 
         [Test]
+        public void ADamagedFile_IsNoSilentNewStart()
+        {
+            StringAssert.DoesNotContain("damaged", AllText(Start().First.Root));
+            System.IO.File.WriteAllText(File("locker.json"), "{half a fi");
+            UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("corrupt"));
+            StringAssert.Contains("Your coins and clothes could not be loaded: their file is damaged. It is kept beside the new one.", AllText(Start().First.Root));
+        }
+
+        [Test]
         public void ItLiesOverTheMenu_AndNothingSkipsIt()
         {
             var hub = Start();

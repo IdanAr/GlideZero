@@ -136,6 +136,8 @@ namespace GlideZero.Game.Boot
         {
             if (_unattended) return;
 
+            PayAtTheLine();
+
             // Button clicks come from the screens and presses from input callbacks; both are
             // acted on here, where objects can safely come and go.
             var action = _pending;
@@ -152,6 +154,17 @@ namespace GlideZero.Game.Boot
             // The menu plays the music of the track chosen there.
             Sounds.Show(_screen, Flow.Track.Id);
             _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
+        }
+
+        /// <summary>Before anything else is acted on, so that leaving in the same moment costs nothing.</summary>
+        void PayAtTheLine()
+        {
+            if (Flow.Place > 0 || Flow.Current != GameScreen.Racing && Flow.Current != GameScreen.Paused) return;
+            var sim = _runner.Sim;
+            if (sim == null || sim.Rider(LocalRider).FinishTick < 0) return;
+            var place = 1;
+            while (sim.Standings[place - 1] != LocalRider) place++;
+            Flow.PlayerFinished(place);
         }
 
         // Esc in the menu is its way back.

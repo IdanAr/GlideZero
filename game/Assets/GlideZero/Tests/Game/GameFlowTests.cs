@@ -324,6 +324,45 @@ namespace GlideZero.Game.Tests
             }
         }
 
+        /// <summary>The place is sure once the player is over the line, so nobody has to wait for the last rival.</summary>
+        [Test]
+        public void TheFinishLine_Pays_WhateverThePlayerDoesNext()
+        {
+            foreach (var next in new Action<GameFlow>[]
+            {
+                flow => flow.RaceEnded(Placed(2)), flow => flow.BackToMenu(), flow => flow.Restart(2), flow => { }, flow => flow.PlayerFinished(2),
+            })
+            {
+                var flow = Chosen();
+                flow.Start(1);
+                flow.PlayerFinished(2);
+                Assert.AreEqual((90, 1), (flow.Locker.Coins, flow.Locker.RacesFinished));
+                next(flow);
+                Assert.AreEqual((90, 1), (flow.Locker.Coins, flow.Locker.RacesFinished));
+                if (flow.Current != GameScreen.Results) continue;
+                Assert.AreEqual((2, (90, 0)), (flow.Place, flow.CoinsEarned));
+                flow.Restart(3);
+                flow.PlayerFinished(6);
+                Assert.AreEqual(140, flow.Locker.Coins, "the next race pays again");
+            }
+        }
+
+        [Test]
+        public void TheFinishLine_PaysNothing_WithTestStatsOrAgainstTheClock()
+        {
+            var flow = Chosen();
+            flow.BotsUseMyStats = true;
+            flow.Start(1);
+            flow.PlayerFinished(1);
+            Assert.AreEqual(0, flow.Locker.RacesFinished);
+            flow = Chosen(RaceMode.TimeAttack);
+            flow.Start(1);
+            flow.PlayerFinished(1);
+            Assert.AreEqual((0, 0), (flow.Locker.Coins, flow.Locker.RacesFinished));
+            flow.RaceEnded(Finish(TrackLibrary.SkyPark().MedalSeconds[2]));
+            Assert.AreEqual(50, flow.Locker.Coins, "its medal is paid at the end");
+        }
+
         [Test]
         public void ARaceThatDoesntCount_PaysNothing()
         {

@@ -37,7 +37,8 @@ namespace GlideZero.Game.Equipment
         public static int ForMedals(Medal before, Medal now)
         {
             var coins = 0;
-            for (var medal = (int)before + 1; medal <= (int)now; medal++) coins += Medals[medal];
+            // A file can say what no medal is.
+            for (var medal = Math.Max((int)before, 0) + 1; medal <= Math.Min((int)now, Medals.Length - 1); medal++) coins += Medals[medal];
             return coins;
         }
     }

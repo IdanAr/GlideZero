@@ -4,6 +4,15 @@ using UnityEngine;
 
 namespace GlideZero.Game.Persistence
 {
+    public enum FileTrouble
+    {
+        None,
+        /// <summary>It was kept aside, and a new one started.</summary>
+        Damaged,
+        /// <summary>It is left alone, and nothing is saved until the game starts again.</summary>
+        Unreadable,
+    }
+
     /// <summary>
     /// A small JSON file of the player's. Saves go through a temporary file, so a crash can't
     /// leave half a file behind. A damaged file is kept aside, and one that can't be read is
@@ -16,7 +25,10 @@ namespace GlideZero.Game.Persistence
         // The file is there but couldn't be read: saving would replace it with what little
         // is known now, so nothing is saved until the game starts again.
         bool _readFailed;
+        bool _keptAside;
         bool _warnedNotSaved;
+
+        public FileTrouble Trouble => _readFailed ? FileTrouble.Unreadable : _keptAside ? FileTrouble.Damaged : FileTrouble.None;
 
         /// <param name="what">What the file is called in warnings: "medal file".</param>
         public SafeFile(string path, string what)
@@ -57,6 +69,7 @@ namespace GlideZero.Game.Persistence
             {
                 if (File.Exists(backup)) File.Delete(backup);
                 File.Move(_path, backup);
+                _keptAside = true;
                 Debug.LogWarning($"The {_what} is corrupt ({reason}). It is kept as {backup}.");
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
