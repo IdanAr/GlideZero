@@ -24,6 +24,30 @@ namespace GlideZero.Simulation
             }
         }
 
+        /// <summary>The same by the street rules, where the ball is one more thing to get. The leader has nobody to throw it at.</summary>
+        public static ItemType PickStreet(int position, int riderCount, ref SimRandom rng)
+        {
+            var group = riderCount <= 1 ? Middle : (position - 1) * Groups / riderCount;
+            var roll = rng.Range(0, TotalWeight);
+
+            // Shares of Shockwave, Slick, Shield and Lightning; Boost takes the rest.
+            if (position == 1 && riderCount > 1) return Share(roll, 20, 40, 40, 0);
+            switch (group)
+            {
+                case Front: return Share(roll, 20, 35, 30, 15);
+                case Back: return Share(roll, 25, 10, 10, 25);
+                default: return Share(roll, 20, 20, 20, 20);
+            }
+        }
+
+        static ItemType Share(int roll, int shockwave, int slick, int shield, int lightning)
+        {
+            if ((roll -= shockwave) < 0) return ItemType.Shockwave;
+            if ((roll -= slick) < 0) return ItemType.Slick;
+            if ((roll -= shield) < 0) return ItemType.Shield;
+            return roll < lightning ? ItemType.Lightning : ItemType.Boost;
+        }
+
         static ItemType At(int roll, int shockwaveEnd, int slickEnd, int shieldEnd)
         {
             if (roll < shockwaveEnd) return ItemType.Shockwave;

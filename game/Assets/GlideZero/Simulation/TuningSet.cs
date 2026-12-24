@@ -180,6 +180,22 @@ namespace GlideZero.Simulation
         public float ShieldSeconds = 15f;
         public float BoostItemSeconds = 1.5f;
 
+        // Perks (street rules)
+        /// <summary>From the press to the wave; 0 for at once.</summary>
+        public float ShockwaveWindupSeconds = 0f;
+        /// <summary>m/s sideways a wave throws riders aside at.</summary>
+        public float ShockwaveShoveSpeed = 5f;
+        /// <summary>Seconds after a perk's hit, or a shield's block, in which no other perk hits.</summary>
+        public float PerkProtectionSeconds = 0f;
+        /// <summary>A new slick does nothing to anyone this long; to its owner, for SlickArmSeconds.</summary>
+        public float SlickArmForAllSeconds = 0f;
+        public float LightningHitChance = 0.75f;
+        public float LightningSpeedFactor = 0.5f;
+        /// <summary>How fast the ball flies, within the least and most seconds it may take.</summary>
+        public float LightningMetresPerSecond = 80f;
+        public float LightningLeastSeconds = 0.5f;
+        public float LightningMostSeconds = 1.5f;
+
         /// <summary>
         /// The street rules: slower than the classic ones, sharper to steer, and sliding.
         /// Riders are twice as big, so they need more room.
@@ -199,6 +215,14 @@ namespace GlideZero.Simulation
             HeavyHits = true,
             // Long races, and falls: a bronze ride against Hard rivals must still count.
             FinishTimeoutSeconds = 60f,
+            PickupRadius = 1.8f,
+            ShockwaveRadius = 10f,
+            ShockwaveWindupSeconds = 0.5f,
+            PerkProtectionSeconds = 2f,
+            SlickArmForAllSeconds = 0.6f,
+            SpinSpeedFactor = 0.65f,
+            ShieldSeconds = 8f,
+            BoostItemSeconds = 2f,
         };
 
         /// <summary>The shipped numbers of a kind of track.</summary>

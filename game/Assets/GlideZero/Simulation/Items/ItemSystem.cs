@@ -10,6 +10,11 @@ namespace GlideZero.Simulation
         ShieldBlocked,
         Wobbled,
         SpunOut,
+        ShockwaveFired,
+        Stumbled,
+        LightningHit,
+        LightningMissed,
+        DriftEnded,
     }
 
     /// <summary>
@@ -19,8 +24,11 @@ namespace GlideZero.Simulation
     public sealed class ItemSystem
     {
         const int HazardCapacity = 32;
+        const int BallCapacity = 16;
         const float MaxPickupHeight = 2f;
         const float SlickDropBehind = 2f;
+        /// <summary>Nearer to the line of the wave's user than this, a rider goes where there is more room.</summary>
+        const float ShockwaveInLine = 0.5f;
 
         readonly TrackDefinition _track;
         readonly TuningSet _t;
@@ -28,8 +36,11 @@ namespace GlideZero.Simulation
         /// <summary>Seconds until each box is back; 0 while it is there.</summary>
         readonly float[] _boxTimers;
         readonly List<Hazard> _hazards = new List<Hazard>(HazardCapacity);
+        readonly List<LightningBall> _balls = new List<LightningBall>(BallCapacity);
 
         public IReadOnlyList<Hazard> Hazards => _hazards;
+        /// <summary>The lightning balls in the air.</summary>
+        public IReadOnlyList<LightningBall> Balls => _balls;
 
         public ItemSystem(TrackDefinition track, TuningSet t, bool enabled)
         {
@@ -55,9 +66,11 @@ namespace GlideZero.Simulation
 
             for (var i = 0; i < riders.Length; i++)
                 if (inputs[i].UseItem)
-                    Use(riders, i, outEvents);
+                    Use(riders, i, standings, ref rng, outEvents);
 
+            FireWaves(riders, dt, outEvents);
             HitHazards(riders, outEvents);
+            FlyBalls(riders, dt, outEvents);
 
             for (var i = 0; i < riders.Length; i++)
                 PickUp(ref riders[i], i, riders.Length, standings, ref rng, outEvents);
@@ -77,6 +90,17 @@ namespace GlideZero.Simulation
                 h.Add(hazard.Age);
                 h.Add(hazard.Owner);
             }
+
+            h.Add(_balls.Count);
+            for (var i = 0; i < _balls.Count; i++)
+            {
+                var ball = _balls[i];
+                h.Add(ball.User);
+                h.Add(ball.Target);
+                h.Add(ball.Left);
+                h.Add(ball.Flight);
+                h.Add(ball.Hits);
+            }
         }
 
         void CountTimers(RiderState[] riders, float dt)
@@ -85,6 +109,7 @@ namespace GlideZero.Simulation
             {
                 riders[i].ShieldTimer = SimConstants.CountDown(riders[i].ShieldTimer, dt);
                 if (riders[i].ShieldTimer <= 0f) riders[i].ShieldUp = false;
+                riders[i].PerkProtection = SimConstants.CountDown(riders[i].PerkProtection, dt);
             }
 
             for (var i = 0; i < _boxTimers.Length; i++)
@@ -102,12 +127,16 @@ namespace GlideZero.Simulation
             }
         }
 
-        void Use(RiderState[] riders, int user,
+        void Use(RiderState[] riders, int user, IReadOnlyList<int> standings, ref SimRandom rng,
             List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
         {
             ref var r = ref riders[user];
             var item = r.HeldItem;
             if (item == ItemType.None || r.IsIncapacitated) return;
+
+            // With nobody ahead the ball stays in hand.
+            var target = item == ItemType.Lightning ? OnePlaceAhead(riders, user, standings) : -1;
+            if (item == ItemType.Lightning && target < 0) return;
 
             r.HeldItem = ItemType.None;
             outEvents.Add((ItemHit.Used, user, -1, item));
@@ -115,7 +144,8 @@ namespace GlideZero.Simulation
             switch (item)
             {
                 case ItemType.Shockwave:
-                    Shockwave(riders, user, outEvents);
+                    if (_t.ShockwaveWindupSeconds > 0f) r.ShockwaveTimer = _t.ShockwaveWindupSeconds;
+                    else Shockwave(riders, user, outEvents);
                     break;
                 case ItemType.Slick:
                     DropSlick(in r, user);
@@ -127,6 +157,138 @@ namespace GlideZero.Simulation
                 case ItemType.Boost:
                     r.BoostActiveTimer += _t.BoostItemSeconds;
                     break;
+                case ItemType.Lightning:
+                    ThrowBall(riders, user, target, ref rng);
+                    break;
+            }
+        }
+
+        /// <summary>The rider one place ahead who is still racing, or -1.</summary>
+        internal static int OnePlaceAhead(RiderState[] riders, int rider, IReadOnlyList<int> standings)
+        {
+            var position = PositionOf(rider, standings);
+            if (position == 1) return -1;
+            var ahead = standings[position - 2];
+            return riders[ahead].FinishTick >= 0 ? -1 : ahead;
+        }
+
+        void ThrowBall(RiderState[] riders, int user, int target, ref SimRandom rng)
+        {
+            var metres = MathF.Abs(riders[target].Progress - riders[user].Progress);
+            var flight = Math.Clamp(metres / _t.LightningMetresPerSecond, _t.LightningLeastSeconds, _t.LightningMostSeconds);
+            _balls.Add(new LightningBall
+            {
+                User = user,
+                Target = target,
+                Left = flight,
+                Flight = flight,
+                Hits = rng.NextFloat() < _t.LightningHitChance,
+            });
+        }
+
+        void FlyBalls(RiderState[] riders, float dt,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            var b = 0;
+            while (b < _balls.Count)
+            {
+                var ball = _balls[b];
+                ball.Left = SimConstants.CountDown(ball.Left, dt);
+                _balls[b] = ball;
+                ref var r = ref riders[ball.Target];
+                var harmless = !ball.Hits || IsSafe(in r);
+                // It hangs over a rider in the air, or being shoved, until it can hit them.
+                if (ball.Left > 0f || (!harmless && (r.Airborne || r.ShovedTimer > 0f)))
+                {
+                    b++;
+                    continue;
+                }
+
+                _balls.RemoveAt(b);
+                if (harmless)
+                {
+                    outEvents.Add((ItemHit.LightningMissed, ball.Target, ball.User, ItemType.Lightning));
+                }
+                else if (!Blocks(ref r, ball.Target, ball.User, ItemType.Lightning, outEvents))
+                {
+                    r.Speed *= _t.LightningSpeedFactor;
+                    Unbalance(ref r, ball.Target, outEvents);
+                    outEvents.Add((ItemHit.LightningHit, ball.Target, ball.User, ItemType.Lightning));
+                }
+            }
+        }
+
+        /// <summary>By the street rules: down, just up, just hit by a perk, or finished. No perk does anything to them.</summary>
+        static bool IsSafe(in RiderState r) => r.CrashTimer > 0f || r.RespawnTimer > 0f || r.FallProtection > 0f
+            || r.PerkProtection > 0f || r.FinishTick >= 0;
+
+        /// <summary>A raised shield takes the hit, breaks, and keeps the next perk off for a while.</summary>
+        bool Blocks(ref RiderState r, int rider, int other, ItemType item,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            if (!r.ShieldUp) return false;
+            BreakShield(ref r);
+            r.PerkProtection = _t.PerkProtectionSeconds;
+            outEvents.Add((ItemHit.ShieldBlocked, rider, other, item));
+            return true;
+        }
+
+        void Unbalance(ref RiderState r, int rider,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            var drifting = r.DriftSide != 0;
+            HitRules.Stumble(ref r, _t);
+            Protect(ref r, rider, drifting, outEvents);
+        }
+
+        void Protect(ref RiderState r, int rider, bool wasDrifting,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            r.PerkProtection = _t.PerkProtectionSeconds;
+            // Its value is the boost paid, which is none.
+            if (wasDrifting) outEvents.Add((ItemHit.DriftEnded, rider, -1, ItemType.None));
+        }
+
+        /// <summary>Sets off the waves whose warning is over. A user who went down meanwhile loses theirs.</summary>
+        void FireWaves(RiderState[] riders, float dt,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            for (var i = 0; i < riders.Length; i++)
+            {
+                if (riders[i].ShockwaveTimer <= 0f) continue;
+                if (riders[i].IsIncapacitated)
+                {
+                    riders[i].ShockwaveTimer = 0f;
+                    continue;
+                }
+
+                riders[i].ShockwaveTimer = SimConstants.CountDown(riders[i].ShockwaveTimer, dt);
+                if (riders[i].ShockwaveTimer > 0f) continue;
+                outEvents.Add((ItemHit.ShockwaveFired, i, -1, ItemType.Shockwave));
+                ShoveAside(riders, i, outEvents);
+            }
+        }
+
+        /// <summary>The street wave: throws riders on the same road aside, away from its user.</summary>
+        void ShoveAside(RiderState[] riders, int user,
+            List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
+        {
+            for (var i = 0; i < riders.Length; i++)
+            {
+                ref var r = ref riders[i];
+                if (i == user || r.PathId != riders[user].PathId || r.Airborne || r.ShovedTimer > 0f || IsSafe(in r)) continue;
+
+                var along = r.S - riders[user].S;
+                if (r.PathId == 0) along = Shortest(along);
+                var across = r.Lateral - riders[user].Lateral;
+                if (along * along + across * across > _t.ShockwaveRadius * _t.ShockwaveRadius) continue;
+                if (Blocks(ref r, i, user, ItemType.Shockwave, outEvents)) continue;
+
+                var side = MathF.Abs(across) >= ShockwaveInLine ? across : -r.Lateral;
+                var drifting = r.DriftSide != 0;
+                RiderContact.Throw(ref r, side < 0f ? -_t.ShockwaveShoveSpeed : _t.ShockwaveShoveSpeed, _t);
+                Protect(ref r, i, drifting, outEvents);
+                outEvents.Add((ItemHit.Stumbled, i, user, ItemType.Shockwave));
             }
         }
 
@@ -184,14 +346,10 @@ namespace GlideZero.Simulation
                     continue;
                 }
 
-                if (riders[victim].ShieldUp)
+                if (!Blocks(ref riders[victim], victim, hazard.Owner, ItemType.Slick, outEvents))
                 {
-                    BreakShield(ref riders[victim]);
-                    outEvents.Add((ItemHit.ShieldBlocked, victim, hazard.Owner, ItemType.Slick));
-                }
-                else
-                {
-                    riders[victim].SpinTimer = _t.SpinSeconds;
+                    if (_t.HeavyHits) Unbalance(ref riders[victim], victim, outEvents);
+                    else riders[victim].SpinTimer = _t.SpinSeconds;
                     riders[victim].Speed *= _t.SpinSpeedFactor;
                     outEvents.Add((ItemHit.SpunOut, victim, hazard.Owner, ItemType.Slick));
                 }
@@ -202,11 +360,13 @@ namespace GlideZero.Simulation
         /// <summary>The first grounded rider on the hazard, or -1. A rider who fell off can't trigger it.</summary>
         int FirstOver(RiderState[] riders, in Hazard hazard)
         {
+            if (hazard.Age < _t.SlickArmForAllSeconds - SimConstants.TimerEpsilon) return -1;
             var armed = hazard.Age >= _t.SlickArmSeconds - SimConstants.TimerEpsilon;
             for (var i = 0; i < riders.Length; i++)
             {
                 if (riders[i].Airborne || riders[i].RespawnTimer > 0f
                     || (i == hazard.Owner && !armed)) continue;
+                if (_t.HeavyHits && (IsSafe(in riders[i]) || riders[i].ShovedTimer > 0f)) continue;
                 if (Touches(in riders[i], hazard.PathId, hazard.S, hazard.Lateral)) return i;
             }
             return -1;
@@ -218,13 +378,17 @@ namespace GlideZero.Simulation
             if (r.PathId != 0 || r.HeldItem != ItemType.None
                 || r.Height - _track.GroundHeight(0, r.S) >= MaxPickupHeight)
                 return;
+            if (_t.HeavyHits && r.FinishTick >= 0) return;
 
             for (var i = 0; i < _boxTimers.Length; i++)
             {
                 var box = _track.ItemBoxes[i];
                 if (!BoxActive(i) || !Touches(in r, 0, box.S, box.Lateral)) continue;
 
-                r.HeldItem = ItemTable.Pick(PositionOf(rider, standings), riderCount, ref rng);
+                var position = PositionOf(rider, standings);
+                r.HeldItem = _t.HeavyHits
+                    ? ItemTable.PickStreet(position, riderCount, ref rng)
+                    : ItemTable.Pick(position, riderCount, ref rng);
                 _boxTimers[i] = _t.ItemBoxRespawnSeconds;
                 outEvents.Add((ItemHit.PickedUp, rider, -1, r.HeldItem));
                 return;

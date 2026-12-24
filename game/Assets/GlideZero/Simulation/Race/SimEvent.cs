@@ -36,6 +36,12 @@ namespace GlideZero.Simulation
         SlidOnIce,
         /// <summary>Came into a puddle.</summary>
         HitWater,
+        /// <summary>The shockwave itself. By the street rules ItemUsed is only the start of its warning.</summary>
+        ShockwaveFired,
+        /// <summary>A lightning ball reached this rider. Other threw it.</summary>
+        LightningHit,
+        /// <summary>A lightning ball flew past this rider or did nothing to them. Other threw it.</summary>
+        LightningMissed,
     }
 
     /// <summary>Something that happened during one tick, for sound, effects and the screen.</summary>

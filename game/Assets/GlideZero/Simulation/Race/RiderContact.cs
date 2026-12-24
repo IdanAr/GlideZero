@@ -53,7 +53,8 @@ namespace GlideZero.Simulation
             return r.DriftSide != 0 && MathF.Sign(toward) == r.DriftSide ? push * t.ShoveDriftFactor : push;
         }
 
-        static void Throw(ref RiderState r, float sideways, TuningSet t)
+        /// <summary>Thrown aside and off balance: hitting something hard now is a fall.</summary>
+        internal static void Throw(ref RiderState r, float sideways, TuningSet t)
         {
             r.Speed *= t.ShovedSpeedFactor;
             HitRules.Stumble(ref r, t);

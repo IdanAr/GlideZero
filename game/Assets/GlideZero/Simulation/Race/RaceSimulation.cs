@@ -207,6 +207,8 @@ namespace GlideZero.Simulation
             h.Add((int)r.IceSide);
             h.Add(r.WetTimer);
             h.Add(r.ShieldTimer);
+            h.Add(r.ShockwaveTimer);
+            h.Add(r.PerkProtection);
             h.Add(r.BoostStored);
             h.Add(r.BoostActiveTimer);
             h.Add((int)r.HeldItem);
@@ -306,6 +308,11 @@ namespace GlideZero.Simulation
                 case ItemHit.ShieldBlocked: return SimEventType.ShieldBlocked;
                 case ItemHit.Wobbled: return SimEventType.Wobbled;
                 case ItemHit.SpunOut: return SimEventType.SpunOut;
+                case ItemHit.ShockwaveFired: return SimEventType.ShockwaveFired;
+                case ItemHit.Stumbled: return SimEventType.Stumbled;
+                case ItemHit.LightningHit: return SimEventType.LightningHit;
+                case ItemHit.LightningMissed: return SimEventType.LightningMissed;
+                case ItemHit.DriftEnded: return SimEventType.DriftEnded;
                 default: throw new ArgumentOutOfRangeException(nameof(hit));
             }
         }

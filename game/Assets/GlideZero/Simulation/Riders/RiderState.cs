@@ -8,6 +8,8 @@ namespace GlideZero.Simulation
         Slick,
         Shield,
         Boost,
+        /// <summary>A ball that flies at the rider one place ahead. Street rules only.</summary>
+        Lightning,
     }
 
     /// <summary>The trick a rider is attempting on the current jump, if any.</summary>
@@ -92,6 +94,10 @@ namespace GlideZero.Simulation
         /// <summary>Seconds the board still has little grip after water; full while in it.</summary>
         public float WetTimer;
         public float ShieldTimer;
+        /// <summary>Until the shockwave this rider set off goes; 0 for none.</summary>
+        public float ShockwaveTimer;
+        /// <summary>No perk hits this rider while it runs (street rules).</summary>
+        public float PerkProtection;
 
         // Boost and items
         public float BoostStored;

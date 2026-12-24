@@ -41,6 +41,7 @@ namespace GlideZero.Game.Audio
                 SimEventType.EnteredShortcut, SimEventType.RaceOver,
                 // The slide is heard for as long as it lasts.
                 SimEventType.DriftStarted,
+                SimEventType.LightningMissed,
             };
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
@@ -131,6 +132,8 @@ namespace GlideZero.Game.Audio
                 case SimEventType.ShieldBlocked: return "sound-shield";
                 case SimEventType.Wobbled: return "sound-wobble";
                 case SimEventType.SpunOut: return "sound-spin";
+                case SimEventType.ShockwaveFired: return "sound-shockwave";
+                case SimEventType.LightningHit: return "sound-spin";
                 case SimEventType.LapCompleted: return "sound-lap";
                 case SimEventType.Finished: return "sound-finish";
                 default: return null;
