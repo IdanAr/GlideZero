@@ -6,7 +6,7 @@
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1066%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1190%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
@@ -65,6 +65,7 @@ Key differentiators:
 
 ### Boards & Riders
 - Three boards that ride differently: **Allround**, **Rocket** (faster, less grip) and **Carver** (more grip, slower).
+- Your rider, colours, board and tricks are remembered. The rider in the menu is always the one you race with.
 - Four street riders, **Kei**, **Rin**, **Taro** and **Sora**, in two colours each, for Back Alleys and Neon City. Three outfits on Sky Park.
 - Hair, jackets and trousers move with the ride.
 
@@ -79,6 +80,8 @@ Key differentiators:
 
 ### Cameras & Menus
 - Three cameras to switch between, and a look-back view.
+- One menu with four tabs: **Play** (solo or against the clock, your next medal, the track and START), **Rider** (rider, colours, board and tricks, shown on the rider at once), **Records** and **Settings**.
+- Every track has its map, its facts and your best time. The row of tracks gets filters by itself once there are more than six.
 - Menus work with a mouse, a keyboard or a controller, with separate volumes for music and effects.
 
 ---
@@ -96,6 +99,8 @@ Key differentiators:
 | Switch camera | C | D-pad up |
 | Look back (hold) | B | Press the right stick in |
 | Pause | Esc | Start |
+| Menu: tab before / after | Q / E | Left / right shoulder |
+| Menu: choose / back | Enter / Esc | A / B (Xbox names) |
 
 Two helpers for development: `F1` (or Select) opens the tuning panel, and `F3` shows the frame rate.
 
@@ -249,7 +254,7 @@ ArtPostprocessor (Unity)   gives every model the same toon material
 ```
 
 - **One look:** all models share one toon shader, so assets from different sources look like one game. [`art/style-guide.md`](art/style-guide.md) describes the look.
-- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 224 entries.
+- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 235 entries.
 - **Sounds and most textures** are made by scripts in this repository. The current sounds and music are placeholders.
 
 | Command | What it does |
@@ -257,6 +262,7 @@ ArtPostprocessor (Unity)   gives every model the same toon material
 | `tools/art/run.sh clean <id>` | Turns a raw model into a finished one |
 | `tools/art/run.sh fit-outfit <id>` | Does the same for a rider or an outfit, on the shared skeleton |
 | `tools/art/run.sh clips` | Makes the riders' moves |
+| `tools/art/run.sh boards` | Makes the three boards |
 | `tools/art/run.sh sounds` | Makes the sound effects and music |
 | `tools/art/run.sh check` | Checks the manifest |
 
@@ -281,7 +287,7 @@ GlideZero/
 │       ├── Game/                # What the player sees and hears
 │       │   ├── Audio/  Camera/  Input/  UI/
 │       │   ├── Boot/            # Start-up, game flow, smoke run, showcase
-│       │   ├── Persistence/     # Saved medals and best times
+│       │   ├── Persistence/     # Saved medals, best times and what is equipped
 │       │   ├── Race/            # Runs the simulation inside Unity
 │       │   └── Views/           # Riders, tracks, scenery and effects
 │       ├── Art/                 # Finished models, pictures, shaders, fonts and sounds
@@ -345,12 +351,12 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,066 Unity tests** and **76 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,190 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 1,026 tests of the simulation and the game code
-tools/test.sh playmode    # 40 tests that run the game
+tools/test.sh editmode    # 1,139 tests of the simulation and the game code
+tools/test.sh playmode    # 51 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```
 
@@ -397,4 +403,4 @@ Each stage starts with a design in `docs/design/` and a plan in `docs/plans/`, a
 
 No open-source license has been chosen yet, so all rights are reserved. (c) 2026 [IdanAr](https://github.com/IdanAr).
 
-The Baloo 2 font is licensed separately, under the SIL Open Font License 1.1.
+The Baloo 2, Barlow and Barlow Condensed fonts are licensed separately, under the SIL Open Font License 1.1.
