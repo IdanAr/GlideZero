@@ -323,11 +323,12 @@ namespace GlideZero.Simulation
         void DropSlick(in RiderState r, int owner)
         {
             var s = r.S - SlickDropBehind;
+            s = r.PathId == 0 ? _track.Main.Wrap(s) : MathF.Max(0f, s);
             _hazards.Add(new Hazard
             {
                 PathId = r.PathId,
-                S = r.PathId == 0 ? _track.Main.Wrap(s) : MathF.Max(0f, s),
-                Lateral = r.Lateral,
+                S = s,
+                Lateral = _t.HeavyHits ? SlickSpot.Lateral(_track, _t, r.PathId, s, r.Lateral) : r.Lateral,
                 Owner = owner,
             });
         }

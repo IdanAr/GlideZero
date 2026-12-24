@@ -57,6 +57,11 @@ namespace GlideZero.Simulation
             o.Add(Block(lap.At(gap, middle + 12f), 5.7f));
             o.Add(Flat(ObstacleKind.Puddle, lap.At(weave, 40f), 0f, 5f, 3f));
 
+            // On the way to the barrels, and past the blocks: never where a jump or a boost ends.
+            var boxes = new List<ItemBoxSlot>();
+            TrackLibrary.Row(boxes, lap.At(barrels, 15f), 6f, 2f);
+            TrackLibrary.Row(boxes, lap.At(gap, middle + 28f), 6f, 2f);
+
             return new TrackDefinition("alleys", "Back Alleys", false, lap.Build(HalfWidth), Laps,
                 new[]
                 {
@@ -68,7 +73,7 @@ namespace GlideZero.Simulation
                     new BoostPad(lap.At(jump, 6f), 4f, -3f, 3f),
                     new BoostPad(lap.At(home, 6f), 4f, -3f, 3f),
                 },
-                new ItemBoxSlot[0], new Shortcut[0], new[] { 113f, 121f, 132f }, o, RidingRules.Street, "alleys-2",
+                boxes, new Shortcut[0], new[] { 113f, 121f, 132f }, o, RidingRules.Street, "alleys-2",
                 TrackLevel.Medium, TrackWorld.Street);
         }
 

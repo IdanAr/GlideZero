@@ -18,7 +18,7 @@ namespace GlideZero.Simulation.Tests
             Assert.AreEqual(RidingRules.Street, Track.Rules);
             Assert.IsTrue(Track.IsNight);
             Assert.AreEqual(3, Track.Laps);
-            Assert.IsEmpty(Track.ItemBoxes);
+            Assert.AreEqual(12, Track.ItemBoxes.Count);
         }
 
         [Test]

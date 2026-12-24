@@ -41,7 +41,7 @@ namespace GlideZero.Simulation
             lap.Turn(20f, -75f);
             lap.Straight(10f);
             lap.Turn(20f, 150f);
-            lap.Straight(10f);
+            var firstSwing = lap.Straight(10f);
             lap.Turn(20f, -75f);
             var down = lap.Straight(116f);
             lap.Turn(17f, 90f);
@@ -55,7 +55,7 @@ namespace GlideZero.Simulation
             lap.Turn(22f, -70f);
             var square = lap.Straight(18f);
             lap.Turn(22f, -70f);
-            lap.Straight(10f);
+            var secondSwing = lap.Straight(10f);
             lap.Turn(22f, 70f);
             var last = lap.Straight(40f);
             lap.Turn(18f, 90f);
@@ -74,6 +74,12 @@ namespace GlideZero.Simulation
             Gate(o, lap.At(avenue, 36f), 0f);
             Gate(o, lap.At(down, 102f), 1f);
 
+            // One on the avenue, and one in each swing: whoever takes a shortcut gives up a perk for it.
+            var boxes = new List<ItemBoxSlot>();
+            TrackLibrary.Row(boxes, lap.At(avenue, 52f), 6f, 2f);
+            TrackLibrary.Row(boxes, lap.At(firstSwing, 5f), 6f, 2f);
+            TrackLibrary.Row(boxes, lap.At(secondSwing, 5f), 6f, 2f);
+
             return new TrackDefinition("neon-city", "Neon City", true, main, Laps,
                 new[]
                 {
@@ -83,7 +89,7 @@ namespace GlideZero.Simulation
                     new Ramp(lap.At(home, 14f), lap.At(home, 20f), 20f),
                 },
                 new[] { new BoostPad(lap.At(down, 22f), 4f, -3f, 3f) },
-                new ItemBoxSlot[0],
+                boxes,
                 new[]
                 {
                     TrackLibrary.Cut(main, lap.At(corner, 7f), lap.At(down, 4f), 3f, 7f, 3.5f, 16f, 16f),

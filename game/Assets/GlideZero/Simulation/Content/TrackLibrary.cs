@@ -137,7 +137,7 @@ namespace GlideZero.Simulation
         static BoostPad Pad(float s) => new BoostPad(s, 4f, -3f, 3f);
 
         /// <summary>Four boxes across: at ±outer and ±inner.</summary>
-        static void Row(List<ItemBoxSlot> boxes, float s, float outer, float inner)
+        internal static void Row(List<ItemBoxSlot> boxes, float s, float outer, float inner)
         {
             boxes.Add(new ItemBoxSlot(s, -outer));
             boxes.Add(new ItemBoxSlot(s, -inner));
