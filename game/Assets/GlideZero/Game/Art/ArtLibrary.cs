@@ -25,6 +25,16 @@ namespace GlideZero.Game.Art
         public GameObject Model;
         /// <summary>The skeleton it is on, which says which clips move it.</summary>
         public string Rig = ArtLibrary.ClassicRig;
+        /// <summary>Every set of colours it comes in. The first is the model's own.</summary>
+        public ColourArt[] Colours = Array.Empty<ColourArt>();
+    }
+
+    [Serializable]
+    public sealed class ColourArt
+    {
+        public string DisplayName;
+        public Color MainColor;
+        public Texture2D Picture;
     }
 
     [Serializable]

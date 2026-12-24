@@ -313,7 +313,7 @@ namespace GlideZero.Game.PlayTests
             var preview = _boot.Screens.Results.Preview;
             Assert.IsTrue(preview.isActiveAndEnabled);
             Assert.IsTrue(preview.Cheering);
-            Assert.AreEqual((riders[5].Board.Id, riders[5].Outfit), preview.Wearing);
+            Assert.AreEqual((riders[5].Board.Id, riders[5].Outfit, 0), preview.Wearing);
 
             // And the player's own choice is back on the loadout.
             _boot.BackToMenu();
@@ -321,7 +321,7 @@ namespace GlideZero.Game.PlayTests
             Submit(_boot.Screens.Menu.StartButton);
             yield return Frames(3);
             Assert.IsFalse(preview.Cheering);
-            Assert.AreEqual((_boot.Flow.Board.Id, _boot.Flow.Outfit), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Board.Id, _boot.Flow.Outfit, 0), preview.Wearing);
         }
 
         [UnityTest]
@@ -332,15 +332,24 @@ namespace GlideZero.Game.PlayTests
             yield return Frames(3);
             var preview = _boot.Screens.Loadout.Preview;
             Assert.AreEqual(RidingRules.Street, preview.Rules);
-            Assert.AreEqual((_boot.Flow.Board.Id, 0), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Board.Id, 0, 0), preview.Wearing);
+
+            // Each choice is on the rider in the same frame.
+            Submit(_boot.Screens.Loadout.CharacterButton(1));
+            Assert.AreEqual((_boot.Flow.Board.Id, 1, 0), preview.Wearing);
+            Submit(_boot.Screens.Loadout.ColourButton(1));
+            Assert.AreEqual((_boot.Flow.Board.Id, 1, 1), preview.Wearing);
+            Submit(_boot.Screens.Loadout.BoardButton(1));
+            Assert.AreEqual((Boards.All[1].Id, 1, 1), preview.Wearing);
 
             Submit(_boot.Screens.Loadout.ConfirmButton);
             yield return Frames(3);
-            Assert.AreEqual(2, _boot.Runner.Sim.RiderCount);
+            Assert.AreEqual(6, _boot.Runner.Sim.RiderCount);
             EndRace();
             yield return Frames(3);
             Assert.AreEqual(RidingRules.Street, _boot.Screens.Results.Preview.Rules);
-            Assert.AreEqual((_boot.Runner.Sim.Config.Riders[1].Board.Id, 1), _boot.Screens.Results.Preview.Wearing);
+            var winner = _boot.Runner.Sim.Config.Riders[5];
+            Assert.AreEqual((winner.Board.Id, winner.Outfit, winner.Colours), _boot.Screens.Results.Preview.Wearing);
 
             _boot.BackToMenu();
             yield return Frames(2);
@@ -623,7 +632,7 @@ namespace GlideZero.Game.PlayTests
             Assert.AreEqual(2, _boot.Flow.Outfit);
             Assert.AreSame(Boards.All[1], _boot.Flow.Board);
             Assert.AreNotSame(first, preview.Model);
-            Assert.AreEqual((Boards.All[1].Id, 2), preview.Wearing);
+            Assert.AreEqual((Boards.All[1].Id, 2, 0), preview.Wearing);
 
             var turn = preview.Model.transform.rotation;
             yield return new WaitForSecondsRealtime(0.2f);

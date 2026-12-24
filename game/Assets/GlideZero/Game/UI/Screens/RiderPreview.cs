@@ -32,7 +32,7 @@ namespace GlideZero.Game.UI
 
         internal RenderTexture Picture { get; private set; }
         internal RiderModel Model { get; private set; }
-        internal (string board, int outfit) Wearing { get; private set; }
+        internal (string board, int outfit, int colours) Wearing { get; private set; }
         /// <summary>Whose outfits: the street track has riders of its own.</summary>
         internal RidingRules Rules { get; private set; }
 
@@ -123,13 +123,14 @@ namespace GlideZero.Game.UI
                 assets.Own(ViewMaterials.Toon(discName, ViewMaterials.Hex(colour)));
         }
 
-        internal void Wear(string board, int outfit, RidingRules rules = RidingRules.Classic)
+        internal void Wear(string boardId, int outfit, int colours, RidingRules rules)
         {
-            if (Model != null && Wearing == (board, outfit) && Rules == rules) return;
+            var wanted = (boardId, outfit, colours);
+            if (Model != null && Wearing == wanted && Rules == rules) return;
             Rules = rules;
-            Wearing = (board, outfit);
+            Wearing = wanted;
             if (Model != null) DestroyImmediate(Model.gameObject);
-            Model = RiderModel.Create(_turntable, _art, outfit, board, rules);
+            Model = RiderModel.Create(_turntable, _art, outfit, boardId, rules, colours);
             Pose(0f);
         }
 

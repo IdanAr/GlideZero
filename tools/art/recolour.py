@@ -15,21 +15,23 @@ def rgb(colour):
     return np.array([int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)], dtype=np.float32)
 
 
-def apply(pixels, triangles, changes):
+def apply(pixels, triangles, changes, outside=False):
     """
     Pixels is height x width x 4, bottom row first. Triangles are each piece's, as corners
-    from 0 to 1 across the picture.
+    from 0 to 1 across the picture. With outside, the paint that no triangle covers changes
+    with every piece, however far from it.
     """
     unknown = set(changes) - set(triangles)
     if unknown:
         raise SystemExit(f"no piece called {', '.join(sorted(unknown))} to recolour")
     covered = {piece: cover(corners, pixels.shape[:2]) for piece, corners in triangles.items()}
+    bare = ~np.logical_or.reduce(list(covered.values())) if outside else False
     for piece, colours in changes.items():
         others = np.zeros(pixels.shape[:2], dtype=bool)
         for other, area in covered.items():
             if other != piece:
                 others |= area
-        area = grown(covered[piece], MARGIN) & ~(others & ~covered[piece])
+        area = grown(covered[piece], MARGIN) & ~(others & ~covered[piece]) | bare
         paint = pixels[area][:, :3]
         result = paint.copy()
         for old, new in colours.items():

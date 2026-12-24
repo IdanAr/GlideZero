@@ -64,6 +64,22 @@ namespace GlideZero.Simulation.Tests
             return run;
         }
 
+        /// <summary>What a rider wears is for the eye alone.</summary>
+        [Test]
+        public void Look_ChangesNothingInTheRace()
+        {
+            var ends = new List<ulong>();
+            foreach (var (outfit, colours) in new[] { (0, 0), (3, 1) })
+            {
+                var config = BotConfig(3, TrackLibrary.BackAlleys(), H, N, E, H, N, E);
+                config.Tuning = TuningSet.Street();
+                config.Riders[0].Outfit = outfit;
+                config.Riders[0].Colours = colours;
+                ends.Add(Run(config, 40 * 60).Hashes.Last());
+            }
+            Assert.AreEqual(ends[0], ends[1]);
+        }
+
         static bool FinishedBefore(RaceSimulation sim, int rider)
         {
             var finish = sim.Rider(rider).FinishTick;

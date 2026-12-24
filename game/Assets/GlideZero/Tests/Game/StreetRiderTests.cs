@@ -27,12 +27,12 @@ namespace GlideZero.Game.Tests
         static RiderPose Pick(RiderState r, int stumbles = 1, RiderShove shove = default) =>
             RiderPoseMath.Pick(in r, in r, 1f, TrickCatalog.Default, Alleys, stumbles, shove);
 
-        RiderView Make(TrackDefinition track, int outfit = 0, bool night = false)
+        RiderView Make(TrackDefinition track, int outfit = 0, bool night = false, int colours = 0)
         {
             var view = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
             view.Init(track, new RiderEntry
             {
-                Name = "rider", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Outfit = outfit
+                Name = "rider", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Outfit = outfit, Colours = colours
             }, 0, night);
             return view;
         }
@@ -64,6 +64,44 @@ namespace GlideZero.Game.Tests
             }
             Assert.AreNotEqual(art.StreetOutfits[0].MainColor, art.StreetOutfits[1].MainColor);
             foreach (var outfit in art.Outfits) Assert.AreEqual(ArtLibrary.ClassicRig, outfit.Rig, outfit.Id);
+        }
+
+        [Test]
+        public void EveryStreetRider_HasASecondSetOfColours()
+        {
+            var art = ArtLibrary.Load();
+            foreach (var outfit in art.StreetOutfits)
+            {
+                Assert.AreEqual(2, outfit.Colours.Length, outfit.Id);
+                Assert.AreEqual(outfit.MainColor, outfit.Colours[0].MainColor, outfit.Id);
+                foreach (var colours in outfit.Colours)
+                {
+                    Assert.IsNotEmpty(colours.DisplayName, outfit.Id);
+                    Assert.IsNotNull(colours.Picture, outfit.Id);
+                }
+            }
+            CollectionAssert.AllItemsAreUnique(art.StreetOutfits.SelectMany(outfit => outfit.Colours).Select(c => c.MainColor));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SecondColours_AreOnTheRider_AndNotOnTheBoard(bool night)
+        {
+            var art = ArtLibrary.Load();
+            var pictures = new List<Texture>();
+            for (var colours = 0; colours < 2; colours++)
+            {
+                var view = Make(Alleys, 1, night, colours);
+                var body = view.GetComponentsInChildren<SkinnedMeshRenderer>().Single(skin => skin.name == "Body");
+                Assert.AreSame(art.StreetOutfits[1].Colours[colours].Picture, body.sharedMaterial.mainTexture);
+                if (night) Assert.AreSame(body.sharedMaterial.mainTexture, body.sharedMaterial.GetTexture("_EmissionMap"));
+                Assert.AreEqual(art.StreetOutfits[1].Colours[colours].MainColor, view.BodyColor);
+                var board = view.GetComponentInChildren<RiderModel>().Board.GetComponentInChildren<Renderer>();
+                pictures.Add(board.sharedMaterial.mainTexture);
+            }
+            Assert.AreSame(pictures[0], pictures[1]);
+            Assert.AreSame(art.StreetOutfits[1].Colours[0].Picture, art.StreetOutfits[1].Model
+                .GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.mainTexture, "the model's own is as it was");
         }
 
         [Test]

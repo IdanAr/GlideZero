@@ -83,7 +83,7 @@ namespace GlideZero.Game.Tests
         [Test]
         public void EveryShippedFile_IsInTheManifest()
         {
-            var ids = ArtManifest.Load().assets.Select(entry => entry.id).ToArray();
+            var ids = ArtManifest.Load().assets.SelectMany(entry => entry.Files).ToArray();
             // Written for this project, not made by a tool. The licence belongs to the fonts.
             var ours = new[] { ".meta", ".shader", ".hlsl", ".asset", ".txt" };
             var art = Path.Combine(Application.dataPath, "GlideZero/Art");

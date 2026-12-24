@@ -19,27 +19,53 @@ MonoBehaviour:
     MainColor: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
     Model: {fileID: 919132149155446097, guid: 30b7cd9db85354401a1e2192d2550d4e, type: 3}
     Rig: hb_rig
+    Colours:
+    - DisplayName: 
+      MainColor: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
+      Picture: {fileID: 2800000, guid: d3ad0c7a2ecb041099f2024f6c7b67a8, type: 3}
   - Id: outfit-blue
     DisplayName: Splash
     MainColor: {r: 0.18039216, g: 0.54509807, b: 1, a: 1}
     Model: {fileID: 919132149155446097, guid: d4970183b2309433ebe55b4ffbb3b72c, type: 3}
     Rig: hb_rig
+    Colours:
+    - DisplayName: 
+      MainColor: {r: 0.18039216, g: 0.54509807, b: 1, a: 1}
+      Picture: {fileID: 2800000, guid: db38ebc63f7c44b8dae763ed6a105783, type: 3}
   - Id: outfit-green
     DisplayName: Bolt
     MainColor: {r: 0.23921569, g: 0.8627451, b: 0.3529412, a: 1}
     Model: {fileID: 919132149155446097, guid: b0e66844676a844b8b8b8a2fef168fd3, type: 3}
     Rig: hb_rig
+    Colours:
+    - DisplayName: 
+      MainColor: {r: 0.23921569, g: 0.8627451, b: 0.3529412, a: 1}
+      Picture: {fileID: 2800000, guid: 7b10117a2971e4acf87bb86766f4cccc, type: 3}
   _streetOutfits:
   - Id: outfit-street-orange
     DisplayName: Kei
     MainColor: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
     Model: {fileID: 919132149155446097, guid: f16d38bffdcf54768b1d896e04e56b52, type: 3}
     Rig: street_rig
+    Colours:
+    - DisplayName: Orange
+      MainColor: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
+      Picture: {fileID: 2800000, guid: 671250a8a03b24dd5b409121bd38a427, type: 3}
+    - DisplayName: Red
+      MainColor: {r: 0.8784314, g: 0.14901961, b: 0.23529412, a: 1}
+      Picture: {fileID: 2800000, guid: f9e25006c10624752b071008df322814, type: 3}
   - Id: outfit-street-blue
     DisplayName: Rin
     MainColor: {r: 0.18431373, g: 0.41960785, b: 1, a: 1}
     Model: {fileID: 919132149155446097, guid: 65594c7df85bc49d8974fec47c71014d, type: 3}
     Rig: street_rig
+    Colours:
+    - DisplayName: Blue
+      MainColor: {r: 0.18431373, g: 0.41960785, b: 1, a: 1}
+      Picture: {fileID: 2800000, guid: 7a684e1e82693493cb01ba107c6f95b4, type: 3}
+    - DisplayName: Violet
+      MainColor: {r: 0.5568628, g: 0.3019608, b: 1, a: 1}
+      Picture: {fileID: 2800000, guid: 15f0f0514bfb64b619522f38eb6bfd49, type: 3}
   _boards:
   - Id: board-allround
     Model: {fileID: 919132149155446097, guid: 279d88f7c63d74e53ab6f077b0251873, type: 3}

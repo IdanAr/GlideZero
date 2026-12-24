@@ -123,13 +123,14 @@ namespace GlideZero.Game.Views
 
             var assets = gameObject.AddComponent<GeneratedAssets>();
             var art = ArtLibrary.Load();
-            BodyColor = art.Outfit(entry.Outfit, track.Rules).MainColor;
+            var outfit = art.Outfit(entry.Outfit, track.Rules);
+            BodyColor = entry.Colours < outfit.Colours.Length ? outfit.Colours[entry.Colours].MainColor : outfit.MainColor;
             BoardColor = BoardColorOf(entry.Board);
 
             _pose = new GameObject("Pose").transform;
             _pose.SetParent(transform, false);
 
-            _model = RiderModel.Create(_pose, art, entry.Outfit, entry.Board?.Id, track.Rules);
+            _model = RiderModel.Create(_pose, art, entry.Outfit, entry.Board?.Id, track.Rules, entry.Colours, assets);
             _model.transform.localPosition = new Vector3(0f, DeckHeight - RideHeight, 0f);
             if (night) _model.Glow(ModelNightGlow, assets);
 

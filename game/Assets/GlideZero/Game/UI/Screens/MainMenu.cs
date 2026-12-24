@@ -66,10 +66,10 @@ namespace GlideZero.Game.UI
 
             var side = ScreenParts.Box(middle, "panel", "menu-side");
             ScreenParts.Text(side, "Race", "heading");
-            _solo = ScreenParts.Button(side, "", () => Choose(RaceMode.Solo), "choice");
+            _solo = ScreenParts.Button(side, "Solo vs 5 rivals", () => Choose(RaceMode.Solo), "choice");
             _timeAttack = ScreenParts.Button(side, "Time Attack", () => Choose(RaceMode.TimeAttack), "choice");
             _bots = ScreenParts.Box(side, "bots");
-            ScreenParts.Text(_bots, "Bot level", "heading");
+            ScreenParts.Text(_bots, "Rival level", "heading");
             var row = ScreenParts.Box(_bots, "row");
             for (var i = 0; i < Levels.Length; i++)
             {
@@ -138,7 +138,6 @@ namespace GlideZero.Game.UI
         void ShowChoices()
         {
             for (var i = 0; i < _cards.Length; i++) _cards[i].Button.EnableInClassList("picked", i == _track);
-            _solo.text = Track.Rules == RidingRules.Street ? "Solo vs 1 rival" : "Solo vs 5 bots";
             _solo.EnableInClassList("picked", Mode == RaceMode.Solo);
             _timeAttack.EnableInClassList("picked", Mode == RaceMode.TimeAttack);
             for (var i = 0; i < _levels.Length; i++) _levels[i].EnableInClassList("picked", i == (int)BotLevel);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GlideZero.Game.Persistence;
+using GlideZero.Game.Race;
 using GlideZero.Simulation;
 
 namespace GlideZero.Game.Boot
@@ -23,9 +24,6 @@ namespace GlideZero.Game.Boot
         const int LoadoutSize = 4;
         const int BotCount = 5;
         const int PlayerRider = 0;
-        // On a street track: the player in the first colour, the rival in the second.
-        const int StreetPlayerOutfit = 0;
-        const int StreetRivalOutfit = 1;
 
         static readonly int[] DefaultLoadout = { 0, 1, 2, 4 };
 
@@ -36,13 +34,19 @@ namespace GlideZero.Game.Boot
         public static readonly IReadOnlyList<int> BotLoadout = Array.AsReadOnly(new[] { 1, 4, 6, 7 });
 
         readonly MedalStore _medals;
+        readonly int _streetCharacters;
         /// <summary>One set of numbers for each kind of rules, in the order of RidingRules.</summary>
         readonly TuningSet[] _tunings =
             { TuningSet.For(RidingRules.Classic), TuningSet.For(RidingRules.Street) };
         readonly List<int> _picks = new List<int>(DefaultLoadout);
 
         /// <param name="medals">Where Time Attack records go; null to keep none.</param>
-        public GameFlow(MedalStore medals = null) => _medals = medals;
+        /// <param name="streetCharacters">How many riders the street tracks have.</param>
+        public GameFlow(MedalStore medals = null, int streetCharacters = StreetLooks.Characters)
+        {
+            _medals = medals;
+            _streetCharacters = streetCharacters;
+        }
 
         public GameScreen Current { get; private set; } = GameScreen.MainMenu;
         public TrackDefinition Track { get; private set; }
@@ -54,10 +58,14 @@ namespace GlideZero.Game.Boot
         /// <summary>A copy of the picked tricks, in trick key order.</summary>
         public int[] Loadout => _picks.ToArray();
         public BoardDefinition Board { get; set; } = Boards.Allround;
-        /// <summary>0 to 2. Street tracks have colours of their own.</summary>
+        /// <summary>0 to 2, for the classic tracks. Street tracks have riders of their own.</summary>
         public int Outfit { get; set; }
+        /// <summary>Who the player is on the street tracks, and in which of their two colours.</summary>
+        public int StreetOutfit { get; set; }
+        public int StreetColours { get; set; }
         /// <summary>What the player wears on the chosen track.</summary>
-        public int OutfitWorn => Rules == RidingRules.Street ? StreetPlayerOutfit : Outfit;
+        public int OutfitWorn => Rules == RidingRules.Street ? StreetOutfit : Outfit;
+        public int ColoursWorn => Rules == RidingRules.Street ? StreetColours : 0;
         public bool CanConfirmLoadout => Tricks.ValidateLoadout(Loadout);
 
         // The debug panel's inputs. Each applies to the next config built.
@@ -162,19 +170,22 @@ namespace GlideZero.Game.Boot
                     Board = Board,
                     Loadout = Loadout,
                     Outfit = OutfitWorn,
+                    Colours = ColoursWorn,
                 },
             };
+            var looks = StreetLooks.Rivals(StreetOutfit, StreetColours, _streetCharacters, BotCount);
             if (Mode == RaceMode.Solo)
-                for (var i = 1; i <= (street ? 1 : BotCount); i++)
+                for (var i = 1; i <= BotCount; i++)
                     riders.Add(new RiderEntry
                     {
-                        Name = street ? "Rival" : $"Bot {i}",
+                        Name = street ? $"Rival {i}" : $"Bot {i}",
                         Stats = BotsUseMyStats ? PlayerStats : default,
                         Board = Boards.Allround,
                         Loadout = ToArray(BotLoadout),
                         IsBot = true,
                         Difficulty = BotLevel,
-                        Outfit = street ? StreetRivalOutfit : i % 3,
+                        Outfit = street ? looks[i - 1].outfit : i % 3,
+                        Colours = street ? looks[i - 1].colours : 0,
                     });
 
             Result = null;

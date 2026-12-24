@@ -27,13 +27,14 @@ namespace GlideZero.Game.Tests
                 SmokeRun.ScreenshotFolder(new[] { "game", "-screenshots", "/abs/dir" }, "/work"));
         }
 
-        /// <summary>Two there, as in the game, and by the street rules' own numbers.</summary>
+        /// <summary>Six there too, as in the game, and by the street rules' own numbers.</summary>
         [Test]
-        public void Config_OnAStreetTrack_IsTheRiderAndTheRival()
+        public void Config_OnAStreetTrack_IsSixDifferentRiders()
         {
             var config = SmokeRun.Config(TrackLibrary.BackAlleys());
             config.Validate();
-            Assert.AreEqual(2, config.Riders.Count);
+            Assert.AreEqual(6, config.Riders.Count);
+            CollectionAssert.AllItemsAreUnique(config.Riders.Select(rider => (rider.Outfit, rider.Colours)));
             Assert.IsTrue(config.Tuning.EqualsDefaults(RidingRules.Street));
         }
 

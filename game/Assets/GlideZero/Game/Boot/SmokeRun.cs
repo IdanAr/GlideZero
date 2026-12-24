@@ -7,6 +7,7 @@ using GlideZero.Game.Audio;
 using GlideZero.Game.Cameras;
 using GlideZero.Game.Diagnostics;
 using GlideZero.Game.Persistence;
+using GlideZero.Game.Race;
 using GlideZero.Game.UI;
 using GlideZero.Simulation;
 using UnityEngine;
@@ -15,7 +16,7 @@ using UnityEngine.Rendering.Universal;
 namespace GlideZero.Game.Boot
 {
     /// <summary>
-    /// The -smoke run of a built player: a lap of six Hard bots on each track (two on a street track), its frame
+    /// The -smoke run of a built player: a lap of six Hard bots on each track, its frame
     /// rate logged, then the game quits with 0 if every race finished and 1 otherwise.
     /// It keeps no records and never opens the player's medal file. With -screenshots [dir]
     /// it also saves a PNG of each camera mid-race on each track, into dir or ./artifacts.
@@ -29,7 +30,6 @@ namespace GlideZero.Game.Boot
         /// <summary>Real seconds between switching camera and the shot: settled, and its name gone.</summary>
         const float ScreenshotSettle = ChaseCamera.NameSeconds + 0.3f;
         const int Riders = 6;
-        const int StreetRiders = 2;
         const uint Seed = 1;
         const float TimeoutSeconds = 180f;
         const float OverallSeconds = 360f;
@@ -56,10 +56,12 @@ namespace GlideZero.Game.Boot
         }
 
         public static RaceConfig Config(TrackDefinition track) =>
-            Config(track, track.Rules == RidingRules.Street ? StreetRiders : Riders);
+            Config(track, Riders);
 
         public static RaceConfig Config(TrackDefinition track, int count)
         {
+            var street = track.Rules == RidingRules.Street;
+            var looks = StreetLooks.Rivals(0, 0, StreetLooks.Characters, Riders - 1);
             var riders = new List<RiderEntry>();
             for (var i = 0; i < count; i++)
                 riders.Add(new RiderEntry
@@ -69,7 +71,8 @@ namespace GlideZero.Game.Boot
                     Loadout = new[] { 0, 1, 2, 4 },
                     IsBot = true,
                     Difficulty = BotDifficulty.Hard,
-                    Outfit = i % 3,
+                    Outfit = !street ? i % 3 : i == 0 ? 0 : looks[i - 1].outfit,
+                    Colours = !street || i == 0 ? 0 : looks[i - 1].colours,
                 });
             return new RaceConfig
             {

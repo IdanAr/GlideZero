@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using GlideZero.Game.Boot;
 using GlideZero.Game.Persistence;
+using GlideZero.Game.Race;
 using GlideZero.Simulation;
 using NUnit.Framework;
 
@@ -100,20 +101,66 @@ namespace GlideZero.Game.Tests
             }
         }
 
-        [Test]
-        public void Street_IsADuel_InTheTwoColours()
+        static GameFlow OnTheStreet(GameFlow flow, RaceMode mode = RaceMode.Solo)
         {
-            var flow = new GameFlow { Outfit = 2 };
-            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Hard);
+            flow.ChooseRace(TrackLibrary.BackAlleys(), mode, BotDifficulty.Hard);
+            return flow;
+        }
+
+        [Test]
+        public void Street_IsARaceOfSix()
+        {
+            var flow = OnTheStreet(new GameFlow { StreetOutfit = 1, StreetColours = 1 });
             var config = flow.ConfirmLoadout(1);
 
             config.Validate();
-            Assert.AreEqual(2, config.Riders.Count);
-            Assert.AreEqual(0, config.Riders[0].Outfit);
-            Assert.AreEqual(1, config.Riders[1].Outfit);
-            Assert.AreEqual("Rival", config.Riders[1].Name);
-            Assert.AreEqual(BotDifficulty.Hard, config.Riders[1].Difficulty);
-            Assert.AreEqual(2, flow.Outfit, "the choice for the other tracks is kept");
+            Assert.AreEqual(6, config.Riders.Count);
+            Assert.AreEqual((1, 1), (config.Riders[0].Outfit, config.Riders[0].Colours));
+            var looks = StreetLooks.Rivals(1, 1, 4, 5);
+            for (var i = 1; i < 6; i++)
+            {
+                var rival = config.Riders[i];
+                Assert.IsTrue(rival.IsBot);
+                Assert.AreEqual($"Rival {i}", rival.Name);
+                Assert.AreEqual(BotDifficulty.Hard, rival.Difficulty);
+                Assert.AreSame(Boards.Allround, rival.Board);
+                Assert.AreEqual(looks[i - 1], (rival.Outfit, rival.Colours));
+            }
+        }
+
+        [Test]
+        public void Street_UsesOnlyTheCharactersThereAre()
+        {
+            var config = OnTheStreet(new GameFlow(null, 2)).ConfirmLoadout(1);
+            foreach (var rider in config.Riders) Assert.That(rider.Outfit, Is.InRange(0, 1));
+        }
+
+        [Test]
+        public void Street_TimeAttack_StaysAlone()
+        {
+            var config = OnTheStreet(new GameFlow { StreetOutfit = 1 }, RaceMode.TimeAttack).ConfirmLoadout(1);
+            config.Validate();
+            Assert.AreEqual(1, config.Riders.Count);
+            Assert.AreEqual(1, config.Riders[0].Outfit);
+        }
+
+        [Test]
+        public void StreetChoice_IsKeptApartFromTheClassicOne()
+        {
+            var flow = OnTheStreet(new GameFlow { Outfit = 2 });
+            flow.StreetOutfit = 3;
+            flow.StreetColours = 1;
+            Assert.AreEqual((3, 1), (flow.OutfitWorn, flow.ColoursWorn));
+
+            flow.BackToMenu();
+            AtLoadout(flow: flow);
+            Assert.AreEqual((2, 0), (flow.OutfitWorn, flow.ColoursWorn));
+            var player = flow.ConfirmLoadout(1).Riders[0];
+            Assert.AreEqual((2, 0), (player.Outfit, player.Colours));
+
+            flow.BackToMenu();
+            OnTheStreet(flow);
+            Assert.AreEqual((3, 1), (flow.OutfitWorn, flow.ColoursWorn));
         }
 
         [Test]

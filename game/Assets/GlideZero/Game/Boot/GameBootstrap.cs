@@ -91,11 +91,12 @@ namespace GlideZero.Game.Boot
             if (_unattended) return;
 
             var medals = new MedalStore(MedalPath);
-            Flow = new GameFlow(medals);
+            var art = ArtLibrary.Load();
+            Flow = new GameFlow(medals, art.StreetOutfits.Count);
             _seed = unchecked((uint)Environment.TickCount);
 
             var sound = new SoundSettings(Path.Combine(Path.GetDirectoryName(MedalPath), "sound.json"));
-            Sounds = GameSounds.Create(transform, _runner, sound, ArtLibrary.Load());
+            Sounds = GameSounds.Create(transform, _runner, sound, art);
             _runner.Ticked += events => Sounds.OnEvents(events, LocalRider);
             Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase, sound);
             Screens.Menu.StartPressed += () => _pending = StartFromMenu;

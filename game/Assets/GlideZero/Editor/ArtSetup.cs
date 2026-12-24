@@ -42,9 +42,10 @@ namespace GlideZero.Editor
             {
                 Id = entry.id,
                 DisplayName = entry.displayName,
-                MainColor = Colour(entry),
+                MainColor = Colour(entry.id, entry.mainColor),
                 Model = Model("Riders", entry.id),
-                Rig = entry.Rig
+                Rig = entry.Rig,
+                Colours = Colours(entry, id => Load<Texture2D>($"{folder}/Riders/{id}.png"))
             }).ToArray();
             var boards = Of("board").Select(entry =>
                 new BoardArt { Id = entry.id, Model = Model("Boards", entry.id) }).ToArray();
@@ -96,10 +97,23 @@ namespace GlideZero.Editor
             throw new InvalidOperationException($"{id} is not the id of a RiderClip for {rig}.");
         }
 
-        static Color Colour(ArtManifest.Entry entry)
+        static ColourArt[] Colours(ArtManifest.Entry entry, Func<string, Texture2D> picture) =>
+            entry.colourways.Select((way, i) => new ColourArt
+            {
+                DisplayName = way.displayName,
+                MainColor = Colour(entry.id, way.mainColor),
+                Picture = picture(entry.ColourwayFile(i))
+            }).Prepend(new ColourArt
+            {
+                DisplayName = entry.colourName,
+                MainColor = Colour(entry.id, entry.mainColor),
+                Picture = picture(entry.id)
+            }).ToArray();
+
+        static Color Colour(string id, string html)
         {
-            if (!ColorUtility.TryParseHtmlString(entry.mainColor, out var colour))
-                throw new InvalidOperationException($"{entry.id}: mainColor '{entry.mainColor}' is not a colour.");
+            if (!ColorUtility.TryParseHtmlString(html, out var colour))
+                throw new InvalidOperationException($"{id}: mainColor '{html}' is not a colour.");
             return colour;
         }
 

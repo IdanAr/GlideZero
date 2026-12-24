@@ -379,7 +379,25 @@
           "#CDBBA5",
           "#B09A80"
         ]
-      }
+      },
+      "colourName": "Orange",
+      "colourways": [
+        {
+          "displayName": "Red",
+          "mainColor": "#E0263C",
+          "changes": {
+            "jacket": {
+              "#F06A10": "#E0263C"
+            },
+            "shirt": {
+              "#F06A10": "#E0263C"
+            },
+            "trousers": {
+              "#F06A10": "#E0263C"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "outfit-street-blue",
@@ -425,7 +443,25 @@
           "#CFCFD4",
           "#AFB0B8"
         ]
-      }
+      },
+      "colourName": "Blue",
+      "colourways": [
+        {
+          "displayName": "Violet",
+          "mainColor": "#8E4DFF",
+          "changes": {
+            "jacket": {
+              "#1046D8": "#8E4DFF"
+            },
+            "shirt": {
+              "#1046D8": "#8E4DFF"
+            },
+            "trousers": {
+              "#1046D8": "#8E4DFF"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "board-allround",

@@ -81,6 +81,32 @@ class ManifestTests(unittest.TestCase):
         self.assert_rejected("rig", self.changed(kind="outfit", size=None, triangles=9000, displayName="Kei",
                                                  mainColor="#FF7A1A", rig="other_rig"))
 
+    def street_rider(self, **colourway):
+        way = {"displayName": "Red", "mainColor": "#E0263C", "changes": {"jacket": {"#F06A10": "#E0263C"}}}
+        way.update(colourway)
+        return self.changed(kind="outfit", size=None, rig="street_rig", heightMetres=1.8, displayName="Kei",
+                            mainColor="#FF7A1A", colourName="Orange", colours={"jacket": ["#F06A10"]},
+                            colourways=[{key: value for key, value in way.items() if value is not None}])
+
+    def test_manifest_accepts_a_colourway(self):
+        self.assertEqual([], self.problems(self.street_rider()))
+
+    def test_manifest_rejects_a_colourway_without_a_colour(self):
+        self.assert_rejected("mainColor", self.street_rider(mainColor=None))
+        self.assert_rejected("mainColor", self.street_rider(mainColor="red"))
+
+    def test_manifest_rejects_a_colourway_without_a_name_or_a_change(self):
+        self.assert_rejected("displayName", self.street_rider(displayName=None))
+        self.assert_rejected("changes", self.street_rider(changes=None))
+
+    def test_manifest_rejects_a_colourway_of_a_material_the_outfit_has_not(self):
+        self.assert_rejected("cape", self.street_rider(changes={"cape": {"#F06A10": "#E0263C"}}))
+
+    def test_manifest_rejects_colourways_without_a_name_for_the_first_colours(self):
+        rider = self.street_rider()
+        del rider["colourName"]
+        self.assert_rejected("colourName", rider)
+
 
 if __name__ == "__main__":
     unittest.main()

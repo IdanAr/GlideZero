@@ -32,8 +32,10 @@ namespace GlideZero.Game.Views
         /// <summary>The board's model, its deck at the transform. Tricks move it apart from the rider.</summary>
         public Transform Board { get; private set; }
 
-        public static RiderModel Create(Transform pose, ArtLibrary art, int outfit, string boardId,
-            RidingRules rules = RidingRules.Classic)
+        /// <param name="colours">Which of the outfit's sets of colours, 0 for the model's own.</param>
+        /// <param name="assets">Who owns what other colours need made; null for the rider itself.</param>
+        internal static RiderModel Create(Transform pose, ArtLibrary art, int outfit, string boardId,
+            RidingRules rules = RidingRules.Classic, int colours = 0, GeneratedAssets assets = null)
         {
             // All of it is found before anything is made.
             var board = art.Board(boardId);
@@ -41,9 +43,18 @@ namespace GlideZero.Game.Views
             var clips = Array.ConvertAll(Moves, clip => art.Clip(clip, worn.Rig));
             var made = Instantiate(worn.Model, pose, false);
             made.name = "Model";
+            if (colours != 0 && colours < worn.Colours.Length)
+                Recolour(made, worn.Colours[colours].Picture, assets != null ? assets : made.AddComponent<GeneratedAssets>());
             var model = made.AddComponent<RiderModel>();
             model.Build(clips, board, worn.Rig);
             return model;
+        }
+
+        /// <summary>The same material with another picture on it. The board isn't there yet, and keeps its own.</summary>
+        static void Recolour(GameObject made, Texture2D picture, GeneratedAssets assets)
+        {
+            foreach (var part in made.GetComponentsInChildren<Renderer>())
+                part.sharedMaterial = assets.Own(new Material(part.sharedMaterial) { mainTexture = picture });
         }
 
         void Build(AnimationClip[] clips, GameObject board, string rig)

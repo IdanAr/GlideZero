@@ -69,30 +69,44 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Menu_SaysHowManyRivalsTheTrackHas()
+        public void Menu_SaysRivals()
         {
             var menu = new MainMenu(TrackLibrary.All, new MedalStore(_path), ArtLibrary.Load(), new SoundSettings(_path + ".sound"));
-            Assert.AreEqual("Solo vs 5 bots", menu.ModeButton(RaceMode.Solo).text);
-            menu.ChooseTrack(2);
-            Assert.AreEqual("Solo vs 1 rival", menu.ModeButton(RaceMode.Solo).text);
-            menu.ChooseTrack(0);
-            Assert.AreEqual("Solo vs 5 bots", menu.ModeButton(RaceMode.Solo).text);
+            for (var i = 0; i < TrackLibrary.All.Count; i++)
+            {
+                menu.ChooseTrack(i);
+                Assert.AreEqual("Solo vs 5 rivals", menu.ModeButton(RaceMode.Solo).text);
+                CollectionAssert.Contains(Texts(menu.Root), "Rival level");
+            }
         }
 
-        /// <summary>The street track has one rider in two colours: nothing to choose, so nothing is offered.</summary>
+        /// <summary>Each kind of track offers its own riders, and keeps its own choice.</summary>
         [Test]
-        public void Loadout_OffersOutfits_OnlyWhereTheyAreWorn()
+        public void Loadout_OnAStreetTrack_OffersEveryCharacterAndBothColours()
         {
-            var flow = new GameFlow { Outfit = 2 };
+            var art = ArtLibrary.Load();
+            var flow = new GameFlow(null, art.StreetOutfits.Count) { Outfit = 2, StreetOutfit = 1, StreetColours = 1 };
             flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Normal);
-            var loadout = new Loadout(flow, ArtLibrary.Load(), null);
+            var loadout = new Loadout(flow, art, null);
             loadout.Refresh();
             Assert.AreEqual(DisplayStyle.None, loadout.Outfits.style.display.value);
+            Assert.AreEqual(DisplayStyle.Flex, loadout.StreetRiders.style.display.value);
+            for (var i = 0; i < art.StreetOutfits.Count; i++)
+            {
+                CollectionAssert.Contains(Texts(loadout.CharacterButton(i)), art.StreetOutfits[i].DisplayName);
+                Assert.AreEqual(i == 1, loadout.CharacterButton(i).ClassListContains("picked"));
+            }
+            for (var i = 0; i < 2; i++)
+            {
+                CollectionAssert.Contains(Texts(loadout.ColourButton(i)), art.StreetOutfits[1].Colours[i].DisplayName);
+                Assert.AreEqual(i == 1, loadout.ColourButton(i).ClassListContains("picked"));
+            }
 
             flow.BackToMenu();
             flow.ChooseRace(TrackLibrary.SkyPark(), RaceMode.Solo, BotDifficulty.Normal);
             loadout.Refresh();
             Assert.AreEqual(DisplayStyle.Flex, loadout.Outfits.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, loadout.StreetRiders.style.display.value);
             Assert.IsTrue(loadout.OutfitButton(2).ClassListContains("picked"));
         }
 

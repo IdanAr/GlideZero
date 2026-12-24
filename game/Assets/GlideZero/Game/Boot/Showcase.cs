@@ -318,7 +318,7 @@ namespace GlideZero.Game.Boot
             File.Delete(records);
             var medals = new MedalStore(records);
             medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
-            var flow = new GameFlow();
+            var flow = new GameFlow(null, ArtLibrary.Load().StreetOutfits.Count);
             var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
                 new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
             foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })
@@ -643,14 +643,17 @@ namespace GlideZero.Game.Boot
             {
                 var name = Path.Combine(folder, art.StreetOutfits[i].Id);
                 Camera.main.fieldOfView = CloseView;
-                var stand = Holder(Stand);
-                for (var turn = 0; turn < 4; turn++)
-                    StreetRider(art, i, Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
-                        new RiderPose(RiderClip.Ride, 0f, 0f, true));
                 cam.position = Stand + new Vector3(0f, 4.2f, -10.5f);
                 cam.LookAt(Stand + new Vector3(0f, 1.1f, 0f));
-                yield return Shoot(name + ".png");
-                ViewMaterials.Destroy(stand.gameObject);
+                for (var colours = 0; colours < art.StreetOutfits[i].Colours.Length; colours++)
+                {
+                    var stand = Holder(Stand);
+                    for (var turn = 0; turn < 4; turn++)
+                        StreetRider(art, i, Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
+                            new RiderPose(RiderClip.Ride, 0f, 0f, true), colours);
+                    yield return Shoot(colours == 0 ? name + ".png" : $"{name}-{colours + 1}.png");
+                    ViewMaterials.Destroy(stand.gameObject);
+                }
 
                 for (var page = 0; page * columns < StreetMoves.Length; page++)
                 {
@@ -687,10 +690,10 @@ namespace GlideZero.Game.Boot
         }
 
         /// <summary>Held still in a move, with hair and clothes blown as they are at speed.</summary>
-        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move)
+        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move, int colours = 0)
         {
             const float step = 1f / 60f;
-            var rider = RiderModel.Create(place, art, outfit, "allround", RidingRules.Street);
+            var rider = RiderModel.Create(place, art, outfit, "allround", RidingRules.Street, colours);
             var at = new Vector3(0f, RiderView.DeckHeight, 0f);
             for (var left = 45; left >= 0; left--)
             {

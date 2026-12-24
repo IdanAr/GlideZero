@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GlideZero.Game.Art;
 using UnityEngine;
 
@@ -9,6 +11,13 @@ namespace GlideZero.Editor
     [Serializable]
     public sealed class ArtManifest
     {
+        [Serializable]
+        public sealed class Colourway
+        {
+            public string displayName;
+            public string mainColor;
+        }
+
         [Serializable]
         public sealed class Entry
         {
@@ -23,7 +32,17 @@ namespace GlideZero.Editor
             public int triangles;
             public int texturePixels;
 
+            /// <summary>What the outfit's own colours are called, when it comes in others too.</summary>
+            public string colourName;
+            public Colourway[] colourways = Array.Empty<Colourway>();
+
             public string Rig => string.IsNullOrEmpty(rig) ? ArtLibrary.ClassicRig : rig;
+
+            /// <summary>The picture of the second colours is number 2.</summary>
+            public string ColourwayFile(int colourway) => $"{id}-{colourway + 2}";
+
+            /// <summary>The names of the files made for it.</summary>
+            public IEnumerable<string> Files => colourways.Select((_, i) => ColourwayFile(i)).Prepend(id);
 
             public bool IsModel => kind == "rider" || kind == "outfit" || kind == "board" || kind == "prop";
         }

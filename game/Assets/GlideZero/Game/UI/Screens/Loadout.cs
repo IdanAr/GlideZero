@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GlideZero.Game.Art;
 using GlideZero.Game.Boot;
+using GlideZero.Game.Race;
 using GlideZero.Simulation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -26,6 +27,11 @@ namespace GlideZero.Game.UI
         readonly Label[] _keys;
         readonly Button[] _boards;
         readonly Button[] _outfits = new Button[3];
+        readonly Button[] _characters;
+        readonly Button[] _colours = new Button[StreetLooks.ColoursEach];
+        readonly VisualElement[] _swatches = new VisualElement[StreetLooks.ColoursEach];
+        readonly Label[] _colourNames = new Label[StreetLooks.ColoursEach];
+        readonly ArtLibrary _art;
         readonly VisualElement[] _bars = new VisualElement[Stats.Length];
         readonly Label _count;
 
@@ -35,13 +41,16 @@ namespace GlideZero.Game.UI
         internal VisualElement Root { get; }
         internal Button ConfirmButton { get; }
         internal RiderPreview Preview { get; }
-        /// <summary>The choice of outfit, hidden on a street track: its rider has one.</summary>
+        /// <summary>The choice of outfit, on the classic tracks.</summary>
         internal VisualElement Outfits { get; }
+        /// <summary>The choice of rider and of their colours, on the street tracks.</summary>
+        internal VisualElement StreetRiders { get; }
 
         /// <param name="preview">Null shows no rider.</param>
         public Loadout(GameFlow flow, ArtLibrary art, RiderPreview preview)
         {
             _flow = flow;
+            _art = art;
             Preview = preview;
             Root = new VisualElement { name = "Loadout" };
             Root.AddToClassList("screen");
@@ -87,6 +96,25 @@ namespace GlideZero.Game.UI
                 ScreenParts.Text(_outfits[i], worn.DisplayName, "outfit-name");
             }
 
+            StreetRiders = ScreenParts.Box(right, "outfits");
+            ScreenParts.Text(StreetRiders, "Rider", "heading", "spaced");
+            row = ScreenParts.Box(StreetRiders, "row");
+            _characters = new Button[art.StreetOutfits.Count];
+            for (var i = 0; i < _characters.Length; i++)
+            {
+                var character = i;
+                _characters[i] = ScreenParts.Button(row, "", () => ChooseCharacter(character), "choice", "character");
+                ScreenParts.Text(_characters[i], art.StreetOutfits[i].DisplayName, "character-name");
+            }
+            row = ScreenParts.Box(StreetRiders, "row");
+            for (var i = 0; i < _colours.Length; i++)
+            {
+                var colours = i;
+                _colours[i] = ScreenParts.Button(row, "", () => ChooseColours(colours), "choice", "colours");
+                _swatches[i] = ScreenParts.Box(_colours[i], "swatch", "small");
+                _colourNames[i] = ScreenParts.Text(_colours[i], "", "outfit-name");
+            }
+
             var foot = ScreenParts.Box(page, "foot");
             ScreenParts.Button(foot, "Back", () => BackPressed?.Invoke(), "quiet");
             ScreenParts.Text(foot, "Esc or B to go back", "hint");
@@ -97,6 +125,8 @@ namespace GlideZero.Game.UI
         internal Button TrickButton(int trick) => _tricks[trick];
         internal Button BoardButton(int board) => _boards[board];
         internal Button OutfitButton(int outfit) => _outfits[outfit];
+        internal Button CharacterButton(int character) => _characters[character];
+        internal Button ColourButton(int colours) => _colours[colours];
 
         /// <summary>Call when the screen comes up: the rider may have been the last race's winner.</summary>
         internal void Refresh()
@@ -157,6 +187,30 @@ namespace GlideZero.Game.UI
             ShowChoices();
         }
 
+        void ChooseCharacter(int character)
+        {
+            _flow.StreetOutfit = character;
+            ShowChoices();
+        }
+
+        void ChooseColours(int colours)
+        {
+            _flow.StreetColours = colours;
+            ShowChoices();
+        }
+
+        void ShowStreetRiders()
+        {
+            for (var i = 0; i < _characters.Length; i++) _characters[i].EnableInClassList("picked", i == _flow.StreetOutfit);
+            var worn = _art.Outfit(_flow.StreetOutfit, RidingRules.Street);
+            for (var i = 0; i < _colours.Length; i++)
+            {
+                _colours[i].EnableInClassList("picked", i == _flow.StreetColours);
+                _swatches[i].style.backgroundColor = worn.Colours[i].MainColor;
+                _colourNames[i].text = worn.Colours[i].DisplayName;
+            }
+        }
+
         void ShowChoices()
         {
             var picks = _flow.Loadout;
@@ -170,12 +224,15 @@ namespace GlideZero.Game.UI
             _count.text = $"{picks.Length} of 4";
             for (var i = 0; i < _boards.Length; i++)
                 _boards[i].EnableInClassList("picked", Boards.All[i] == _flow.Board);
-            Outfits.style.display = _flow.Rules == RidingRules.Street ? DisplayStyle.None : DisplayStyle.Flex;
+            var street = _flow.Rules == RidingRules.Street;
+            Outfits.style.display = street ? DisplayStyle.None : DisplayStyle.Flex;
+            StreetRiders.style.display = street ? DisplayStyle.Flex : DisplayStyle.None;
+            ShowStreetRiders();
             for (var i = 0; i < _outfits.Length; i++) _outfits[i].EnableInClassList("picked", i == _flow.Outfit);
             for (var i = 0; i < _bars.Length; i++)
                 _bars[i].style.width = Length.Percent(100f * Mathf.InverseLerp(BarMin, BarMax, Stats[i].of(_flow.Board)));
             ConfirmButton.SetEnabled(_flow.CanConfirmLoadout);
-            if (Preview != null) Preview.Wear(_flow.Board.Id, _flow.OutfitWorn, _flow.Rules);
+            if (Preview != null) Preview.Wear(_flow.Board.Id, _flow.OutfitWorn, _flow.ColoursWorn, _flow.Rules);
         }
     }
 }

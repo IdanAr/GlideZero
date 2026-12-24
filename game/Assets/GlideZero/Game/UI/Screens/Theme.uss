@@ -231,6 +231,10 @@
 .stat-even { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background-color: var(--ink); }
 .outfit { height: 176px; align-items: center; justify-content: center; }
 .swatch { width: 76px; height: 76px; border-radius: 38px; border-width: 5px; border-color: var(--ink); }
+.character { flex-grow: 1; flex-basis: 0; height: 74px; padding: 0; align-items: center; justify-content: center; }
+.character-name { font-size: 27px; -unity-text-align: middle-center; }
+.colours { flex-grow: 1; flex-basis: 0; height: 92px; flex-direction: row; align-items: center; justify-content: center; }
+.swatch.small { width: 52px; height: 52px; border-radius: 26px; margin-right: 14px; }
 .outfit-name { font-size: 28px; height: 44px; -unity-text-align: middle-center; }
 
 /* Race display: only at the edges. The middle half across and 60% down is the road's. */

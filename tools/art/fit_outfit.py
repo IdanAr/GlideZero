@@ -7,7 +7,7 @@ Legs and Shoes. Each cut is the shortest loop around the neck, the waist or an a
 import math
 import os
 import sys
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 import bmesh
@@ -58,7 +58,7 @@ def main(root, asset_id):
         clean.smooth(body)
         meshes = [body]
     elif item.get("rig") == street.RIG:
-        rig, body = street.fit(root, item)
+        rig, body, made = street.fit(root, item)
         meshes = [body]
     else:
         meshes, rig = fit(root, item)
@@ -71,7 +71,11 @@ def main(root, asset_id):
         for polygon in mesh.data.polygons:
             polygon.material_index = 0
     if item.get("recolour"):
-        repaint(folder / f"{asset_id}.png", meshes, item["recolour"])
+        picture = folder / f"{asset_id}.png"
+        repaint(picture, picture, {mesh.name: corners(mesh) for mesh in meshes}, item["recolour"])
+    for number, way in enumerate(item.get("colourways", []), 2):
+        repaint(folder / f"{asset_id}.png", folder / f"{asset_id}-{number}.png", by_material(body, made), way["changes"],
+                outside=True)
     export(rig, meshes, folder / f"{asset_id}.fbx")
 
     total = sum(map(clean.triangles, meshes))
@@ -81,19 +85,32 @@ def main(root, asset_id):
           + ", ".join(f"{m.name} {clean.triangles(m)}" for m in meshes))
 
 
-def repaint(path, meshes, changes):
+def corners(mesh):
+    """Each triangle's three places in the picture."""
+    places = np.empty(len(mesh.data.loops) * 2, dtype=np.float32)
+    mesh.data.uv_layers.active.data.foreach_get("uv", places)
+    return places.reshape(-1, 3, 2)
+
+
+def by_material(body, made):
+    """The same, sorted by what most of a triangle's points are made of."""
+    if len(made) != len(body.data.vertices):
+        raise SystemExit(f"{len(made)} materials for {len(body.data.vertices)} points")
+    of = np.array([Counter(made[v] for v in p.vertices).most_common(1)[0][0] for p in body.data.polygons])
+    places = corners(body)
+    return {material: places[of == material] for material in sorted(set(of))}
+
+
+def repaint(path, result, triangles, changes, outside=False):
     image = bpy.data.images.load(str(path))
     width, height = image.size
     pixels = np.empty(width * height * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
-    triangles = {}
-    for mesh in meshes:
-        corners = np.empty(len(mesh.data.loops) * 2, dtype=np.float32)
-        mesh.data.uv_layers.active.data.foreach_get("uv", corners)
-        triangles[mesh.name] = corners.reshape(-1, 3, 2)
-    recolour.apply(pixels.reshape(height, width, 4), triangles, changes)
+    recolour.apply(pixels.reshape(height, width, 4), triangles, changes, outside)
     image.pixels.foreach_set(pixels)
+    image.filepath_raw = str(result)
     image.save()
+    bpy.data.images.remove(image)
 
 
 def load_base(root, item):

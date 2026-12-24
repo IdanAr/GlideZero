@@ -80,6 +80,7 @@ def _entry_problems(item, root):
         for key in ("displayName", "mainColor"):
             if not item.get(key):
                 yield f"{key} is missing"
+        yield from _colourway_problems(item)
     rig = item.get("rig", RIGS[0])
     if rig not in RIGS:
         yield f"rig '{rig}' is not one of {', '.join(RIGS)}"
@@ -96,6 +97,23 @@ def _entry_problems(item, root):
             yield f"{key} is missing or not above 0"
         elif item[key] > limit:
             yield f"{key} {item[key]} is over the limit of {limit}"
+
+
+def _colourway_problems(item):
+    """The other colours a street rider can be had in, each with a picture of its own."""
+    ways = item.get("colourways", [])
+    if ways and not item.get("colourName"):
+        yield "colourName is missing: the first colours need a name too"
+    for number, way in enumerate(ways, 2):
+        if not way.get("displayName"):
+            yield f"colourway {number}: displayName is missing"
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", way.get("mainColor") or ""):
+            yield f"colourway {number}: mainColor must be like #E0263C"
+        if not way.get("changes"):
+            yield f"colourway {number}: changes is missing"
+        for material in way.get("changes") or {}:
+            if material not in item.get("colours", {}):
+                yield f"colourway {number}: the outfit has no {material} to change"
 
 
 def _positive(value):

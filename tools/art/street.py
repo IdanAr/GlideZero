@@ -33,7 +33,7 @@ def fit(root, item):
     finish(rig, hem_of(body, made) if item["id"] == FIRST else hem_of_first(root))
     loosen(body, made, rig, hem_of(body, made))
     fit_outfit.hang(body, rig)
-    return rig, body
+    return rig, body, made
 
 
 def skeleton(root):
