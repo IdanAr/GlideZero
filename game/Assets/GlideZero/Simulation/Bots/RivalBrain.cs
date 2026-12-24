@@ -62,6 +62,19 @@ namespace GlideZero.Simulation
         const float ShoveSeconds = 0.6f;
         const float ShoveRestSeconds = 2.5f;
 
+        // Hazards that follow the race clock
+        /// <summary>Metres ahead it looks for them: no further than the player sees.</summary>
+        const float HazardAhead = 40f;
+        /// <summary>Seconds it may be early or late at one.</summary>
+        const float HazardMargin = 0.25f;
+        const int HazardSamples = 5;
+        const float HazardLeastSpeed = 8f;
+        /// <summary>Metres it keeps from one, past its own half width: it swings about that far as it settles.</summary>
+        const float HazardClearance = 0.7f;
+        const int MostInARow = 4;
+        /// <summary>It is beside its way through when this share of the metres to the hazard is left over.</summary>
+        const float HazardReturnShare = 0.3f;
+
         // Boost and getting going again
         const float BoostStraight = 45f;
         const float BoostCurvature = 0.02f;
@@ -86,6 +99,9 @@ namespace GlideZero.Simulation
         float _speedCap = float.MaxValue;
         bool _driftWanted;
         bool _drawn;
+        /// <summary>Where across the road it passes the next hazard, NaN when none is near, and where that one is.</summary>
+        float _passAt = float.NaN;
+        float _passS;
 
         float _driftRest;
         float _shoveTimer;
@@ -180,6 +196,69 @@ namespace GlideZero.Simulation
                 if (MathF.Abs(along) < ShoveAlong && MathF.Abs(across) < ShoveAcross) ConsiderShove(in r, in other, across);
                 else if (along > 0f && along < PassAhead && other.Speed < r.Speed) GoRound(in r, in other, along);
             }
+            DodgeHazards(sim, in r, track);
+        }
+
+        /// <summary>
+        /// Picks the nearest way past the next row of lasers and barriers, as it will be when the
+        /// rider gets there. It keeps to the one it picked before for as long as that is free.
+        /// </summary>
+        void DodgeHazards(RaceSimulation sim, in RiderState r, TrackDefinition track)
+        {
+            var next = -1;
+            var along = HazardAhead;
+            for (var k = 0; k < track.Obstacles.Count; k++)
+            {
+                if (!track.Obstacles[k].IsTimed) continue;
+                var d = track.AlongFrom(r.S, track.Obstacles[k].S);
+                if (d < 0f || d >= along) continue;
+                along = d;
+                next = k;
+            }
+            if (next < 0 || r.PathId != 0)
+            {
+                _passAt = float.NaN;
+                return;
+            }
+
+            var s = track.Obstacles[next].S;
+            var there = sim.RaceSeconds + along / MathF.Max(HazardLeastSpeed, r.Speed);
+            var keep = sim.Config.Tuning.RiderHalfWidth + HazardClearance;
+            Span<float> from = stackalloc float[MostInARow];
+            Span<float> to = stackalloc float[MostInARow];
+            var n = 0;
+            for (var k = next; k < track.Obstacles.Count && n < MostInARow; k++)
+            {
+                var o = track.Obstacles[k];
+                if (!o.IsTimed || o.S != s) continue;
+                from[n] = float.MaxValue;
+                to[n] = float.MinValue;
+                for (var i = 0; i < HazardSamples; i++)
+                {
+                    var time = MathF.Max(0f, there + HazardMargin * (2f * i / (HazardSamples - 1) - 1f));
+                    if (!o.IsOn(time)) continue;
+                    var lateral = o.At(time).Lateral;
+                    from[n] = MathF.Min(from[n], lateral - o.HalfWidth - keep);
+                    to[n] = MathF.Max(to[n], lateral + o.HalfWidth + keep);
+                }
+                if (from[n] < to[n]) n++;
+            }
+
+            // Straight on if that is free, or else just past one side of one of them.
+            var goal = _line.Lateral(s) + _offset;
+            if (!float.IsNaN(_passAt) && _passS == s) goal = _passAt;
+            goal = Math.Clamp(goal, _line.Low(s), _line.High(s));
+            var best = float.NaN;
+            for (var c = -1; c < 2 * n; c++)
+            {
+                var place = c < 0 ? goal : c % 2 == 0 ? from[c / 2] : to[c / 2];
+                if (c >= 0 && (place < _line.Low(s) || place > _line.High(s))) continue;
+                var free = true;
+                for (var k = 0; k < n; k++) free &= place <= from[k] || place >= to[k];
+                if (free && !(MathF.Abs(place - goal) >= MathF.Abs(best - goal))) best = place;
+            }
+            _passAt = float.IsNaN(best) ? goal : best;
+            _passS = s;
         }
 
         /// <summary>The fastest from which every bend of the line ahead can still be braked for.</summary>
@@ -249,15 +328,26 @@ namespace GlideZero.Simulation
             var goal = Math.Clamp(_line.Lateral(ahead) + _offset, _line.Low(ahead), _line.High(ahead));
             goal = Math.Clamp(goal, _line.Low(r.S), _line.High(r.S));
             var back = MathF.Max(LeastReturn, r.Speed * ReturnSeconds);
+            var bend = _line.Curvature(ahead);
+            var turn = MathF.Atan(_line.Slope(ahead));
+            // On the way past a hazard it keeps to one place across the road, not to the line.
+            var left = float.IsNaN(_passAt) ? -1f : track.AlongFrom(r.S, _passS);
+            if (left > 0f)
+            {
+                goal = Math.Clamp(_passAt, _line.Low(r.S), _line.High(r.S));
+                back = MathF.Max(LeastReturn, MathF.Min(back, left * HazardReturnShare));
+                bend = track.Main.Sample(track.Main.Wrap(ahead)).Curvature;
+                turn = 0f;
+            }
             var most = MaxReturnDegrees / Degrees;
             // From where it will be by then: as it is going, or, sliding round a bend, along the line.
             var slope = r.DriftSide != 0 ? _line.Slope(r.S) : MathF.Tan(r.Heading);
             var off = goal - (r.Lateral + slope * along);
-            var heading = MathF.Atan(_line.Slope(ahead)) + Math.Clamp(MathF.Atan(off / back), -most, most);
+            var heading = turn + Math.Clamp(MathF.Atan(off / back), -most, most);
             if (_shoveTimer > 0f && !r.Airborne) heading = _shoveSide * ShoveDegrees / Degrees;
 
             // Rad/s the travel should turn at, in the world.
-            var rate = _line.Curvature(ahead) * r.Speed + (heading - r.Heading) * HeadingGain;
+            var rate = bend * r.Speed + (heading - r.Heading) * HeadingGain;
 
             if (r.DriftSide != 0)
             {

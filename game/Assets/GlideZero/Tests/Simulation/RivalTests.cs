@@ -16,6 +16,8 @@ namespace GlideZero.Simulation.Tests
             public int Falls;
             public int WallHits;
             public int ObstacleHits;
+            /// <summary>Hits on the hazards that follow the race clock, of those.</summary>
+            public int TimedHits;
             public float TopSpeed;
             public float LongestStop;
             public ulong Hash;
@@ -24,7 +26,8 @@ namespace GlideZero.Simulation.Tests
         }
 
         static readonly TrackDefinition Track = TrackLibrary.BackAlleys();
-        static readonly Dictionary<(BotDifficulty, uint), Run> Runs = new Dictionary<(BotDifficulty, uint), Run>();
+        static readonly TrackDefinition City = TrackLibrary.NeonCity();
+        static readonly Dictionary<(string, BotDifficulty, uint), Run> Runs = new Dictionary<(string, BotDifficulty, uint), Run>();
 
         static RiderEntry Rider(BotDifficulty d) => new RiderEntry
         {
@@ -32,21 +35,23 @@ namespace GlideZero.Simulation.Tests
         };
 
         /// <summary>The rival by itself: only a player's entry may race alone, so its brain drives one.</summary>
-        static (RaceSimulation sim, RivalBrain brain) Solo(BotDifficulty d, uint seed, TuningSet tuning)
+        static (RaceSimulation sim, RivalBrain brain) Solo(BotDifficulty d, uint seed, TuningSet tuning,
+            TrackDefinition track = null)
         {
+            track ??= Track;
             var rider = Rider(d);
             rider.IsBot = false;
             var sim = new RaceSimulation(new RaceConfig
             {
-                Track = Track, Mode = RaceMode.TimeAttack, Riders = new[] { rider }, Seed = seed,
+                Track = track, Mode = RaceMode.TimeAttack, Riders = new[] { rider }, Seed = seed,
                 Tuning = tuning, Tricks = TrickCatalog.Default,
             });
-            return (sim, new RivalBrain(0, RivalProfile.For(d), unchecked(seed * 7919u), new RivalLine(Track, tuning)));
+            return (sim, new RivalBrain(0, RivalProfile.For(d), unchecked(seed * 7919u), new RivalLine(track, tuning)));
         }
 
-        static Run Alone(BotDifficulty d, uint seed, TuningSet tuning = null)
+        static Run Alone(BotDifficulty d, uint seed, TuningSet tuning = null, TrackDefinition track = null)
         {
-            var (sim, brain) = Solo(d, seed, tuning ?? TuningSet.Street());
+            var (sim, brain) = Solo(d, seed, tuning ?? TuningSet.Street(), track);
             var inputs = new RiderInput[1];
             var run = new Run();
             var stopped = 0f;
@@ -62,25 +67,32 @@ namespace GlideZero.Simulation.Tests
                 {
                     if (e.Type == SimEventType.Fell) run.Falls++;
                     if (e.Type == SimEventType.WallHit) run.WallHits++;
-                    if (e.Type == SimEventType.ObstacleHit) run.ObstacleHits++;
+                    if (e.Type == SimEventType.ObstacleHit)
+                    {
+                        run.ObstacleHits++;
+                        if (sim.Config.Track.Obstacles[e.Value].IsTimed) run.TimedHits++;
+                    }
                     if (e.Type == SimEventType.DriftStarted) run.Drifts.Add(r.S);
                 }
             }
             if (sim.Result != null && !sim.Result.Order[0].Dnf) run.Seconds = sim.Result.Order[0].Seconds;
             run.Hash = sim.ComputeHash();
-            TestContext.WriteLine($"{d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
-                + $"obstacles {run.ObstacleHits}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}");
+            TestContext.WriteLine($"{sim.Config.Track.Id} {d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
+                + $"obstacles {run.ObstacleHits}, of those timed {run.TimedHits}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}");
             return run;
         }
 
         /// <summary>By the shipped rules; each is driven once.</summary>
-        static Run Shipped(BotDifficulty d, uint seed)
+        static Run Shipped(BotDifficulty d, uint seed, TrackDefinition track = null)
         {
-            if (!Runs.TryGetValue((d, seed), out var run)) Runs[(d, seed)] = run = Alone(d, seed);
+            track ??= Track;
+            var key = (track.Id, d, seed);
+            if (!Runs.TryGetValue(key, out var run)) Runs[key] = run = Alone(d, seed, track: track);
             return run;
         }
 
-        static IEnumerable<Run> All(BotDifficulty d) => Enumerable.Range(1, Seeds).Select(seed => Shipped(d, (uint)seed));
+        static IEnumerable<Run> All(BotDifficulty d, TrackDefinition track = null) =>
+            Enumerable.Range(1, Seeds).Select(seed => Shipped(d, (uint)seed, track));
 
         /// <summary>The two hairpins, as stretches of the lap a drift for them starts in.</summary>
         static List<(float from, float to)> Hairpins()
@@ -105,14 +117,16 @@ namespace GlideZero.Simulation.Tests
             foreach (var run in All(BotDifficulty.Hard)) Assert.That(run.Seconds, Is.InRange(105f, 120f));
         }
 
-        [Test]
-        public void Levels_AreApart()
+        [TestCase("alleys")]
+        [TestCase("neon-city")]
+        public void Levels_AreApart(string id)
         {
+            var track = TrackLibrary.All.Single(t => t.Id == id);
             for (uint seed = 1; seed <= Seeds; seed++)
             {
-                var hard = Shipped(BotDifficulty.Hard, seed).Seconds;
-                var normal = Shipped(BotDifficulty.Normal, seed).Seconds;
-                var easy = Shipped(BotDifficulty.Easy, seed).Seconds;
+                var hard = Shipped(BotDifficulty.Hard, seed, track).Seconds;
+                var normal = Shipped(BotDifficulty.Normal, seed, track).Seconds;
+                var easy = Shipped(BotDifficulty.Easy, seed, track).Seconds;
                 Assert.GreaterOrEqual(normal - hard, 2f, $"normal after hard, seed {seed}");
                 Assert.GreaterOrEqual(easy - normal, 2f, $"easy after normal, seed {seed}");
             }
@@ -134,12 +148,30 @@ namespace GlideZero.Simulation.Tests
             foreach (var run in All(BotDifficulty.Hard)) Assert.LessOrEqual(run.Falls, 1);
         }
 
-        [TestCase(BotDifficulty.Easy)]
-        [TestCase(BotDifficulty.Normal)]
-        [TestCase(BotDifficulty.Hard)]
-        public void NeverGetsStuck(BotDifficulty d)
+        [Test]
+        public void City_HardRarelyMeetsAHazard()
         {
-            foreach (var run in All(d))
+            Assert.LessOrEqual(All(BotDifficulty.Hard, City).Average(r => r.TimedHits), 1.0);
+            Assert.LessOrEqual(All(BotDifficulty.Hard, City).Average(r => r.Falls), 0.5);
+        }
+
+        [Test]
+        public void City_EasyMeetsThemMoreThanHard() =>
+            Assert.Greater(All(BotDifficulty.Easy, City).Sum(r => r.TimedHits), All(BotDifficulty.Hard, City).Sum(r => r.TimedHits));
+
+        [Test]
+        public void City_HardTouchesWallsLittle() =>
+            Assert.LessOrEqual(All(BotDifficulty.Hard, City).Average(r => r.WallHits), 2.0);
+
+        [TestCase(BotDifficulty.Easy, "alleys")]
+        [TestCase(BotDifficulty.Normal, "alleys")]
+        [TestCase(BotDifficulty.Hard, "alleys")]
+        [TestCase(BotDifficulty.Easy, "neon-city")]
+        [TestCase(BotDifficulty.Normal, "neon-city")]
+        [TestCase(BotDifficulty.Hard, "neon-city")]
+        public void NeverGetsStuck(BotDifficulty d, string id)
+        {
+            foreach (var run in All(d, TrackLibrary.All.Single(t => t.Id == id)))
             {
                 Assert.IsFalse(float.IsNaN(run.Seconds));
                 Assert.Less(run.LongestStop, 2.5f);
@@ -253,10 +285,11 @@ namespace GlideZero.Simulation.Tests
                 (hard.ReactionSeconds, hard.LineNoise, hard.CornerShare, hard.DriftChance, hard.ShoveChance));
         }
 
-        [Test]
-        public void Think_AllocatesNothing()
+        [TestCase("alleys")]
+        [TestCase("neon-city")]
+        public void Think_AllocatesNothing(string id)
         {
-            var (sim, brain) = Solo(BotDifficulty.Hard, 1, TuningSet.Street());
+            var (sim, brain) = Solo(BotDifficulty.Hard, 1, TuningSet.Street(), TrackLibrary.All.Single(t => t.Id == id));
             var inputs = new RiderInput[1];
             void Ride(int ticks)
             {

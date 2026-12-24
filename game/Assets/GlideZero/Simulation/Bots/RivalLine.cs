@@ -5,7 +5,8 @@ namespace GlideZero.Simulation
 {
     /// <summary>
     /// The line round a street track: as smooth as the road allows, through the best gap of
-    /// every row of obstacles. Worked out once, when a race is set up.
+    /// every row of obstacles that stand still; what moves is for the rider to dodge. Worked out
+    /// once, when a race is set up.
     /// </summary>
     public sealed class RivalLine
     {
@@ -139,6 +140,7 @@ namespace GlideZero.Simulation
             for (var k = 0; k < track.Obstacles.Count && n + 1 < MaxEdges; k++)
             {
                 var o = track.Obstacles[k];
+                if (o.IsTimed) continue;
                 if (MathF.Abs(track.AlongFrom(o.S, s)) > o.HalfLength + RowReach) continue;
                 // Kept in order across the road.
                 var at = n;
