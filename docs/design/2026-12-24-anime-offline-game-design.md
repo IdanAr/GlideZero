@@ -209,6 +209,8 @@ Claude's proposals, not yet decided:
 - **When:** its own design and step after perks. Step 2 gets everything ready for it: one saved set that a list of worn pieces can join, and handling bars that show the
   rider's real numbers, whatever they come from. No empty boxes until there is something to put in them.
 
+**Update:** [the equipment design](2026-12-24-equipment-design.md) takes over from here. A test showed that today's riders can be cut into pieces after all.
+
 **A cost to know about.** Today's four riders are each one solid model, so their clothes can't be swapped. A rider that players dress themselves needs new art: one
 shared body, heads and hair, and clothes as separate pieces. Step 4 plans art credits for two more riders of the solid kind. It is better to decide before then whether to put
 those credits into the rider that players dress.
