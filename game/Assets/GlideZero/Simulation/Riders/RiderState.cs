@@ -120,6 +120,10 @@ namespace GlideZero.Simulation
         /// <summary>Crashed, spun out or respawning: the rider's presses are ignored.</summary>
         public bool IsIncapacitated => CrashTimer > 0f || SpinTimer > 0f || RespawnTimer > 0f;
 
+        /// <summary>By the street rules: down, just up, just hit by a perk, or finished. No perk does anything to them.</summary>
+        public bool IsSafeFromPerks => CrashTimer > 0f || RespawnTimer > 0f || FallProtection > 0f
+            || PerkProtection > 0f || FinishTick >= 0;
+
         /// <summary>A rider standing still in a grid slot behind the line.</summary>
         public static RiderState AtGrid(TrackDefinition track, int slot)
         {

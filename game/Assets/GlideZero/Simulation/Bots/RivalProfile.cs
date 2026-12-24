@@ -18,8 +18,18 @@ namespace GlideZero.Simulation
         /// <summary>The chance of taking a shortcut it comes to.</summary>
         public readonly float ShortcutChance;
 
+        /// <summary>The chance of steering for a perk box it comes to.</summary>
+        public readonly float BoxChance;
+        /// <summary>The chance of using a perk at a good moment. Else it holds it a while and just uses it.</summary>
+        public readonly float PerkChance;
+        /// <summary>Seconds before it uses a new perk.</summary>
+        public readonly float PerkDelay;
+        /// <summary>The chance of going round a slick in its way.</summary>
+        public readonly float SlickSight;
+
         public RivalProfile(float reactionSeconds, float lineNoise, float cornerShare, float driftChance,
-            float shoveChance, float shortcutChance)
+            float shoveChance, float shortcutChance, float boxChance = 0f, float perkChance = 0f, float perkDelay = 0f,
+            float slickSight = 0f)
         {
             ReactionSeconds = reactionSeconds;
             LineNoise = lineNoise;
@@ -27,15 +37,19 @@ namespace GlideZero.Simulation
             DriftChance = driftChance;
             ShoveChance = shoveChance;
             ShortcutChance = shortcutChance;
+            BoxChance = boxChance;
+            PerkChance = perkChance;
+            PerkDelay = perkDelay;
+            SlickSight = slickSight;
         }
 
         public static RivalProfile For(BotDifficulty d)
         {
             switch (d)
             {
-                case BotDifficulty.Easy: return new RivalProfile(0.30f, 1.2f, 0.80f, 0.4f, 0.1f, 0.1f);
-                case BotDifficulty.Normal: return new RivalProfile(0.18f, 0.6f, 0.92f, 0.8f, 0.5f, 0.5f);
-                case BotDifficulty.Hard: return new RivalProfile(0.08f, 0.2f, 1.0f, 1.0f, 0.9f, 0.9f);
+                case BotDifficulty.Easy: return new RivalProfile(0.30f, 1.2f, 0.80f, 0.4f, 0.1f, 0.1f, 0.4f, 0.4f, 2f, 0.5f);
+                case BotDifficulty.Normal: return new RivalProfile(0.18f, 0.6f, 0.92f, 0.8f, 0.5f, 0.5f, 0.7f, 0.7f, 1f, 0.8f);
+                case BotDifficulty.Hard: return new RivalProfile(0.08f, 0.2f, 1.0f, 1.0f, 0.9f, 0.9f, 0.9f, 0.95f, 0.4f, 0.95f);
                 default: throw new ArgumentOutOfRangeException(nameof(d));
             }
         }

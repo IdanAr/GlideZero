@@ -98,6 +98,7 @@ namespace GlideZero.Simulation
         readonly RivalProfile _profile;
         readonly RivalRoute _route;
         readonly BotTricks _tricks;
+        readonly RivalPerks _perks;
         readonly int _reactionTicks;
         readonly float _wanderPeriod;
         readonly float _wanderPhase;
@@ -130,6 +131,7 @@ namespace GlideZero.Simulation
             _route = route ?? throw new ArgumentNullException(nameof(route));
             _tricks = new BotTricks(riderIndex, TrickErrorChance);
             _rng = new SimRandom(seed);
+            _perks = new RivalPerks(riderIndex, profile, route, seed);
             for (var k = 0; k < RngWarmUp; k++) _rng.NextUInt();
             _reactionTicks = Math.Max(1, (int)MathF.Round(profile.ReactionSeconds * SimConstants.TickRate));
             _wanderPeriod = _rng.Range(WanderMinPeriod, WanderMaxPeriod);
@@ -158,6 +160,7 @@ namespace GlideZero.Simulation
             {
                 _ticksToLook = _reactionTicks;
                 Look(sim, in r, track);
+                input.UseItem = _perks.Use(sim, in r, _reactionTicks * SimConstants.Dt);
             }
             Ride(sim, in r, track, ref input);
             Boost(in r, ref input);
@@ -201,6 +204,7 @@ namespace GlideZero.Simulation
             else if (!_drawn) _driftWanted = _rng.NextFloat() < _profile.DriftChance;
             _drawn = bends;
 
+            var wentRound = false;
             for (var i = 0; i < sim.RiderCount; i++)
             {
                 if (i == _index) continue;
@@ -209,8 +213,11 @@ namespace GlideZero.Simulation
                 var along = track.AlongFrom(r.S, other.S);
                 var across = other.Lateral - r.Lateral;
                 if (MathF.Abs(along) < ShoveAlong && MathF.Abs(across) < ShoveAcross) ConsiderShove(in r, in other, along, across);
-                else if (along > 0f && along < PassAhead && other.Speed < r.Speed) GoRound(in r, in other, along);
+                else if (along > 0f && along < PassAhead && other.Speed < r.Speed) wentRound |= GoRound(in r, in other, along);
             }
+            // A box is not worth riding into somebody for; a slick is worth leaving any line for.
+            if (!wentRound) _perks.Fetch(sim, in r, _taking, ref _offset);
+            _perks.Avoid(sim, in r, _taking, ref _offset);
             Dodge(sim, in r, track, hazard);
         }
 
@@ -231,7 +238,7 @@ namespace GlideZero.Simulation
         }
 
         /// <summary>The first obstacle of the next row of lasers and barriers within so many metres, or -1.</summary>
-        static int NextHazard(in RiderState r, TrackDefinition track, float metres)
+        internal static int NextHazard(in RiderState r, TrackDefinition track, float metres)
         {
             var next = -1;
             for (var k = 0; k < track.Obstacles.Count; k++)
@@ -346,14 +353,15 @@ namespace GlideZero.Simulation
         }
 
         /// <summary>Moves the line beside a slower rider, to the side with more room.</summary>
-        void GoRound(in RiderState r, in RiderState other, float along)
+        bool GoRound(in RiderState r, in RiderState other, float along)
         {
             var there = Ahead(in r, along);
             var line = there.Lateral + _offset;
-            if (MathF.Abs(line - other.Lateral) >= PassRoom) return;
+            if (MathF.Abs(line - other.Lateral) >= PassRoom) return false;
             var right = there.High - other.Lateral;
             var left = other.Lateral - there.Low;
             _offset += other.Lateral + (right > left ? PassRoom : -PassRoom) - line;
+            return true;
         }
 
         void Ride(RaceSimulation sim, in RiderState r, TrackDefinition track, ref RiderInput input)

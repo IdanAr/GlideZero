@@ -196,7 +196,7 @@ namespace GlideZero.Simulation
                 ball.Left = SimConstants.CountDown(ball.Left, dt);
                 _balls[b] = ball;
                 ref var r = ref riders[ball.Target];
-                var harmless = !ball.Hits || IsSafe(in r);
+                var harmless = !ball.Hits || r.IsSafeFromPerks;
                 // It hangs over a rider in the air, or being shoved, until it can hit them.
                 if (ball.Left > 0f || (!harmless && (r.Airborne || r.ShovedTimer > 0f)))
                 {
@@ -217,10 +217,6 @@ namespace GlideZero.Simulation
                 }
             }
         }
-
-        /// <summary>By the street rules: down, just up, just hit by a perk, or finished. No perk does anything to them.</summary>
-        static bool IsSafe(in RiderState r) => r.CrashTimer > 0f || r.RespawnTimer > 0f || r.FallProtection > 0f
-            || r.PerkProtection > 0f || r.FinishTick >= 0;
 
         /// <summary>A raised shield takes the hit, breaks, and keeps the next perk off for a while.</summary>
         bool Blocks(ref RiderState r, int rider, int other, ItemType item,
@@ -276,7 +272,7 @@ namespace GlideZero.Simulation
             for (var i = 0; i < riders.Length; i++)
             {
                 ref var r = ref riders[i];
-                if (i == user || r.PathId != riders[user].PathId || r.Airborne || r.ShovedTimer > 0f || IsSafe(in r)) continue;
+                if (i == user || r.PathId != riders[user].PathId || r.Airborne || r.ShovedTimer > 0f || r.IsSafeFromPerks) continue;
 
                 var along = r.S - riders[user].S;
                 if (r.PathId == 0) along = Shortest(along);
@@ -367,7 +363,7 @@ namespace GlideZero.Simulation
             {
                 if (riders[i].Airborne || riders[i].RespawnTimer > 0f
                     || (i == hazard.Owner && !armed)) continue;
-                if (_t.HeavyHits && (IsSafe(in riders[i]) || riders[i].ShovedTimer > 0f)) continue;
+                if (_t.HeavyHits && (riders[i].IsSafeFromPerks || riders[i].ShovedTimer > 0f)) continue;
                 if (Touches(in riders[i], hazard.PathId, hazard.S, hazard.Lateral)) return i;
             }
             return -1;

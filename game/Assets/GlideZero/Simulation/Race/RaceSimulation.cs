@@ -102,6 +102,8 @@ namespace GlideZero.Simulation
 
         /// <summary>Rider indices, leader first.</summary>
         public IReadOnlyList<int> Standings => _standingsView;
+        /// <summary>The rider a lightning ball of this one would fly at: one place ahead and still racing, or -1.</summary>
+        public int OnePlaceAhead(int i) => ItemSystem.OnePlaceAhead(_riders, i, _standings);
         public ItemSystem Items { get; }
         public ObstacleSystem Obstacles { get; }
         /// <summary>What the last step did. The next step clears it.</summary>
