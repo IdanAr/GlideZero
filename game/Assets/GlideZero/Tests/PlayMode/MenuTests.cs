@@ -522,6 +522,32 @@ namespace GlideZero.Game.PlayTests
             Assert.AreEqual((_boot.Flow.Equipped.Board.Id, RiderLook.Whole(0), RidingRules.Street), stage.Wearing);
         }
 
+        [UnityTest]
+        public IEnumerator Results_ShowTheCoins_WithRoomForThem([Values(0, 1, 2, 3)] int size, [Values(RaceMode.Solo, RaceMode.TimeAttack)] RaceMode mode)
+        {
+            _screen = new RenderTexture(Sizes[size].x, Sizes[size].y, 24);
+            _boot.Screens.Target = _screen;
+            Race(mode);
+            yield return Frames(2);
+            EndRace();
+            yield return Frames(4);
+            var root = _boot.Screens.Results.Root;
+            var coins = root.Q(className: "results-coins");
+            Assert.IsTrue(IsShown(coins));
+            var parts = new[] { root.Q(className: "results-title"), root.Q(className: "results-panel"), coins,
+                root.Q(className: "results-menu"), root.Q(className: "results-again") };
+            for (var i = 0; i < parts.Length; i++)
+                for (var j = 0; j < i; j++)
+                    Assert.IsFalse(parts[i].worldBound.Overlaps(parts[j].worldBound), $"{i} {parts[i].worldBound} and {j} {parts[j].worldBound}");
+
+            // The same medal again pays nothing, and the place against rivals pays again.
+            _boot.Restart();
+            yield return Frames(2);
+            EndRace();
+            yield return Frames(4);
+            Assert.AreEqual(mode == RaceMode.Solo, IsShown(coins));
+        }
+
         /// <summary>The owner's rule: the menu never shows another rider or board than the one you race with.</summary>
         [UnityTest]
         public IEnumerator EveryChoice_IsOnTheRiderAtOnce_KeptAndRaced()

@@ -343,11 +343,16 @@
     padding: 0 26px;
     -unity-text-align: middle-left;
 }
-.results-panel { left: 72px; top: 232px; width: 960px; min-height: 200px; }
+.results-left { position: absolute; left: 72px; top: 232px; width: 960px; }
+.results-panel { position: relative; min-height: 200px; }
+.results-coins { position: relative; margin-top: 24px; height: 120px; flex-direction: row; align-items: center; }
+.big-coin { width: 44px; height: 44px; border-radius: 22px; margin-right: 16px; border-width: 5px; }
+.coins-earned { -unity-font: var(--narrow); -unity-font-definition: var(--narrow); font-size: 64px; margin-right: 40px; }
+.coins-why { font-size: 26px; }
 .results-rider { position: absolute; left: 1000px; top: 60px; width: 860px; height: 860px; background-size: contain; background-position: center; background-repeat: no-repeat; }
 .results-again { left: 1428px; top: 906px; width: 420px; height: 120px; }
 .results-menu { position: absolute; left: 72px; top: 960px; width: 260px; height: 66px; }
-.result { flex-direction: row; align-items: center; height: 82px; padding: 0 22px; font-size: 34px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.04); }
+.result { flex-direction: row; align-items: center; height: 70px; padding: 0 22px; font-size: 34px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.04); }
 .result.own { background-color: var(--orange); color: var(--night); }
 .result-place { width: 70px; -unity-font: var(--narrow); -unity-font-definition: var(--narrow); font-size: 44px; }
 .result-name { flex-grow: 1; }

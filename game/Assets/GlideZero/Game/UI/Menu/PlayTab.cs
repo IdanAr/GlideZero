@@ -168,7 +168,7 @@ namespace GlideZero.Game.UI
             }
             var (track, medal, seconds, best) = goal.Value;
             _goal.text = $"{medal} on {track.DisplayName}: {HudMath.FormatTime(seconds)}";
-            _goalBest.text = best == null ? "No time yet" : $"Your best: {HudMath.FormatTime(best.Value)}";
+            _goalBest.text = best == null ? "In Time Attack. No time yet" : $"In Time Attack. Your best: {HudMath.FormatTime(best.Value)}";
             _goalFill.style.width = Length.Percent(100f * NextGoal.Progress(track, medal, best));
         }
     }

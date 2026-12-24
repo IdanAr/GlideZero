@@ -204,6 +204,7 @@ namespace GlideZero.Game.Tests
             var hub = Make();
             var texts = string.Join("|", Texts(hub.Play.Goal));
             StringAssert.Contains($"Bronze on Sky Park: {HudMath.FormatTime(TrackLibrary.All[0].MedalSeconds[2])}", texts);
+            StringAssert.Contains("In Time Attack. No time yet", texts);
             StringAssert.Contains("Medals: 0 of 9", texts);
 
             var alleys = TrackLibrary.All[1];
@@ -211,7 +212,7 @@ namespace GlideZero.Game.Tests
             hub.Refresh();
             texts = string.Join("|", Texts(hub.Play.Goal));
             StringAssert.Contains($"Gold on Back Alleys: {HudMath.FormatTime(alleys.MedalSeconds[0])}", texts);
-            StringAssert.Contains($"Your best: {HudMath.FormatTime(alleys.MedalSeconds[0] + 0.5f)}", texts);
+            StringAssert.Contains($"In Time Attack. Your best: {HudMath.FormatTime(alleys.MedalSeconds[0] + 0.5f)}", texts);
             StringAssert.Contains("Medals: 2 of 9", texts);
 
             foreach (var track in TrackLibrary.All) _medals.Record(track.RecordId, 10f, Medal.Gold);
