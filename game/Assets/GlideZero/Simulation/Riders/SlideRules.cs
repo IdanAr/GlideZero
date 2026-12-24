@@ -47,8 +47,8 @@ namespace GlideZero.Simulation
         }
 
         /// <summary>The share of top speed left while the board slides.</summary>
-        public static float SpeedShare(in RiderState r, TuningSet t) =>
-            1f - (r.DriftSide != 0 || r.Straightening ? t.DriftSpeedLoss : t.SlideSpeedLoss)
+        public static float SpeedShare(in RiderState r, in RiderTuning tune, TuningSet t) =>
+            1f - (r.DriftSide != 0 || r.Straightening ? tune.DriftSpeedLoss : t.SlideSpeedLoss)
             * MathF.Sin(MathF.Abs(r.Slip));
 
         /// <summary>The share of the greatest slip at which a sliding board already slows at the full SlideDecel.</summary>

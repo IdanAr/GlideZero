@@ -83,6 +83,23 @@ RiderContact.Resolve(ref a, ref b, side, t, in RiderTuning tuneA, in RiderTuning
 - [ ] **Step 5:** Tune `...AtFullStat` numbers and the multipliers of Rocket and Carver only. Rocket stays the fastest and the worst in bends, Carver the reverse. `Boards_NoBoardBeatsAnotherOnEveryMultiplier` and Sky Park's 1.5% stay green. If cornering can't reach 1.4 within a cut of 0.8, ledger what it reaches and lower the other three to match, so that sets stay equal.
 - [ ] **Step 6:** PASS, write the table of measured values into this plan, commit `balance: four equal stats, three fair boards`.
 
+**Measured** (seconds gained in 2 minutes against no stats on Allround; no perks, no shortcuts; stats 300 races, boards 1,000 races for each number; "good" and "learner" are the two test riders):
+
+| | Back Alleys good / learner | Neon city good / learner | Mean |
+|---|---|---|---|
+| Speed 45 | +2.1 / +2.0 | +1.7 / +1.9 | **+1.9** |
+| Acceleration 45 | -0.2 / +1.9 | +1.2 / +3.6 | **+1.6** |
+| Cornering 45 | +0.2 / +1.7 | +2.9 / +1.9 | **+1.7** |
+| Balance 45 | +0.6 / +2.8 | +0.7 / +3.9 | **+2.0** |
+| Speed 15 (a first set) | +0.8 / +1.1 | +0.6 / +1.2 | **+0.9** |
+| Acceleration 15 | +0.6 / +1.0 | +0.5 / +1.3 | **+0.8** |
+| Cornering 15 | +0.6 / +1.0 | +0.8 / +1.0 | **+0.8** |
+| Balance 15 | +0.3 / +0.8 | +0.2 / +1.9 | **+0.8** |
+| Rocket | -0.7 / +0.7 | +1.1 / -0.3 | alleys 0.0, neon +0.4 |
+| Carver | -1.1 / +0.3 | -0.1 / +0.5 | alleys -0.4, neon +0.2 |
+
+Balance helps whoever still falls: a learner gets three to six times as much from it as a good rider. On Back Alleys a good rider gets next to nothing from *full* acceleration or cornering; look at that again before sets stronger than 15 points are made.
+
 ---
 
 ### Task 2: The riders, cut into clothes

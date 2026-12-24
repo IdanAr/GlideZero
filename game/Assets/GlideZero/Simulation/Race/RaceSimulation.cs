@@ -72,6 +72,7 @@ namespace GlideZero.Simulation
             {
                 var entry = config.Riders[i];
                 _riders[i] = RiderState.AtGrid(_track, i);
+                _riders[i].Balance = StatModel.Clamp01(entry.Stats.Balance);
                 _tunings[i] = StatModel.Derive(entry.Stats, entry.Board, _t);
                 _loadouts[i] = (int[])entry.Loadout.Clone();
                 _standings[i] = i;
@@ -198,6 +199,7 @@ namespace GlideZero.Simulation
             h.Add(r.VerticalVelocity);
             h.Add(r.Airborne);
             h.Add(r.Progress);
+            h.Add(r.Balance);
             h.Add(r.CrashTimer);
             h.Add(r.WobbleTimer);
             h.Add(r.SpinTimer);

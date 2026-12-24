@@ -86,7 +86,7 @@ namespace GlideZero.Simulation
             var slowing = t.CoastDecel;
             if (t.Slides)
             {
-                maxSpeed *= SlideRules.SpeedShare(in r, t);
+                maxSpeed *= SlideRules.SpeedShare(in r, in tune, t);
                 slowing = SlideRules.Slowing(in r, t);
             }
 

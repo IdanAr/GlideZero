@@ -188,15 +188,37 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(RiderClip.Fall, Pick(r).Clip);
             Assert.AreEqual(0f, Pick(r).Time01, 1e-4f);
 
-            r.CrashTimer = RiderPoseMath.GetUpSeconds + 0.01f;
+            r.CrashTimer = Street.CrashSeconds * RiderPoseMath.GetUpShare + 0.01f;
             Assert.AreEqual(RiderClip.Fall, Pick(r).Clip);
             Assert.Greater(Pick(r).Time01, 0.95f);
 
-            r.CrashTimer = RiderPoseMath.GetUpSeconds - 0.01f;
+            r.CrashTimer = Street.CrashSeconds * RiderPoseMath.GetUpShare - 0.01f;
             Assert.AreEqual(RiderClip.GetUp, Pick(r).Clip);
             Assert.Less(Pick(r).Time01, 0.05f);
             r.CrashTimer = 0.001f;
             Assert.Greater(Pick(r).Time01, 0.95f);
+        }
+
+        /// <summary>Balance makes falls and stumbles shorter: the whole move is shown, only faster.</summary>
+        [Test]
+        public void Pick_ShorterFallAndStumble_AreStillWhole()
+        {
+            var r = Riding(4f);
+            r.Balance = 1f;
+            var falls = HitRules.FallSeconds(in r, Street);
+            r.CrashTimer = falls;
+            Assert.AreEqual(RiderClip.Fall, Pick(r).Clip);
+            Assert.AreEqual(0f, Pick(r).Time01, 1e-4f);
+            r.CrashTimer = falls * RiderPoseMath.GetUpShare + 0.001f;
+            Assert.AreEqual(RiderClip.Fall, Pick(r).Clip);
+            Assert.Greater(Pick(r).Time01, 0.95f);
+            r.CrashTimer = falls * RiderPoseMath.GetUpShare - 0.001f;
+            Assert.AreEqual(RiderClip.GetUp, Pick(r).Clip);
+            Assert.Less(Pick(r).Time01, 0.05f);
+
+            r.CrashTimer = 0f;
+            r.StumbleTimer = HitRules.StumbleSeconds(in r, Street);
+            Assert.AreEqual(0f, Pick(r).Time01, 1e-4f);
         }
 
         [TestCase(1, RiderClip.ShoveRight)]

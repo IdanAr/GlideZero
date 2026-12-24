@@ -32,7 +32,7 @@ namespace GlideZero.Simulation
                     Fall(ref r, t);
                     break;
                 case HitResult.Stumble:
-                    r.Speed *= t.StumbleSpeedFactor;
+                    r.Speed *= 1f - (1f - t.StumbleSpeedFactor) * Recovery(in r, t);
                     Stumble(ref r, t);
                     break;
                 default:
@@ -62,7 +62,7 @@ namespace GlideZero.Simulation
         public static void Stumble(ref RiderState r, TuningSet t)
         {
             LoseTheLine(ref r, t);
-            if (r.StumbleTimer <= 0f) r.StumbleTimer = t.StumbleSeconds;
+            if (r.StumbleTimer <= 0f) r.StumbleTimer = StumbleSeconds(in r, t);
         }
 
         static void Fall(ref RiderState r, TuningSet t)
@@ -70,10 +70,17 @@ namespace GlideZero.Simulation
             LoseTheLine(ref r, t);
             r.StumbleTimer = 0f;
             r.ShovedTimer = 0f;
-            r.CrashTimer = t.CrashSeconds;
+            r.CrashTimer = FallSeconds(in r, t);
             // It starts counting once the rider is up again.
             r.FallProtection = t.FallProtectionSeconds;
         }
+
+        /// <summary>How long a stumble and a fall take this rider.</summary>
+        public static float StumbleSeconds(in RiderState r, TuningSet t) => t.StumbleSeconds * Recovery(in r, t);
+        public static float FallSeconds(in RiderState r, TuningSet t) => t.CrashSeconds * Recovery(in r, t);
+
+        /// <summary>The share of a hit's cost that is left for this rider: all of it without balance.</summary>
+        static float Recovery(in RiderState r, TuningSet t) => 1f - t.RecoveryCutAtFullStat * r.Balance;
 
         /// <summary>Ends whatever the board was in the middle of.</summary>
         internal static void LoseTheLine(ref RiderState r, TuningSet t)

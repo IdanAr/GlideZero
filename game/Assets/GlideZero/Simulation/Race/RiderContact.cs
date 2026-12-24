@@ -58,7 +58,7 @@ namespace GlideZero.Simulation
         {
             r.Speed *= t.ShovedSpeedFactor;
             HitRules.Stumble(ref r, t);
-            RiderMotor.SetSideways(ref r, sideways, t);
+            RiderMotor.SetSideways(ref r, sideways * (1f - t.ShoveCutAtFullStat * r.Balance), t);
             r.ShovedTimer = t.ShovedSeconds;
         }
     }

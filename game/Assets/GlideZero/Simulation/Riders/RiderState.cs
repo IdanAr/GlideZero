@@ -76,6 +76,9 @@ namespace GlideZero.Simulation
         /// <summary>Unwrapped main-equivalent metres since the line.</summary>
         public float Progress;
 
+        /// <summary>The rider's balance stat, 0 to 1, the same all race: how soon they are up again and how hard to shove.</summary>
+        public float Balance;
+
         // Timers, in seconds left
         public float CrashTimer;
         public float WobbleTimer;

@@ -62,14 +62,23 @@ namespace GlideZero.Simulation.Tests
         }
 
         [Test]
+        public void Derive_Cornering_CutsWhatADriftCosts()
+        {
+            var t = TuningSet.Street();
+            Assert.AreEqual(t.DriftSpeedLoss, StatModel.Derive(default, Boards.Allround, t).DriftSpeedLoss, Tolerance);
+            Assert.AreEqual(t.DriftSpeedLoss * (1f - t.DriftLossCutAtFullStat),
+                StatModel.Derive(new RiderStats { Cornering = 1f }, Boards.Allround, t).DriftSpeedLoss, Tolerance);
+        }
+
+        [Test]
         public void Derive_AppliesEachBoardMultiplier()
         {
             var tuning = StatModel.Derive(default, Boards.Rocket, new TuningSet());
 
-            Assert.AreEqual(28f * 1.03f, tuning.MaxSpeed, Tolerance);
-            Assert.AreEqual(9f * 0.92f, tuning.Accel, Tolerance);
-            Assert.AreEqual(6f * 0.85f, tuning.Grip, Tolerance);
-            Assert.AreEqual(30f * 0.90f, tuning.MaxLateralAccel, Tolerance);
+            Assert.AreEqual(28f * Boards.Rocket.MaxSpeedMul, tuning.MaxSpeed, Tolerance);
+            Assert.AreEqual(9f * Boards.Rocket.AccelMul, tuning.Accel, Tolerance);
+            Assert.AreEqual(6f * Boards.Rocket.GripMul, tuning.Grip, Tolerance);
+            Assert.AreEqual(30f * Boards.Rocket.LateralAccelMul, tuning.MaxLateralAccel, Tolerance);
         }
 
         [Test]
@@ -122,6 +131,18 @@ namespace GlideZero.Simulation.Tests
                     if (ma[i] != mb[i]) differing++;
                 Assert.GreaterOrEqual(differing, 2, $"{a.Id} vs {b.Id}");
             }
+        }
+
+        [Test]
+        public void Boards_KeepTheirCharacters()
+        {
+            foreach (var other in new[] { Boards.Allround, Boards.Carver })
+            {
+                Assert.Greater(Boards.Rocket.MaxSpeedMul, other.MaxSpeedMul, "Rocket is the fastest");
+                Assert.Less(Boards.Rocket.LateralAccelMul, other.LateralAccelMul, "and turns worst");
+            }
+            Assert.Less(Boards.Carver.MaxSpeedMul, Boards.Allround.MaxSpeedMul, "Carver is slower");
+            Assert.Greater(Boards.Carver.LateralAccelMul, Boards.Allround.LateralAccelMul, "and turns best");
         }
 
         [Test]

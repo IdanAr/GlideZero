@@ -64,7 +64,7 @@ namespace GlideZero.Simulation
                 return TrickOutcome.Landed;
             }
 
-            r.CrashTimer = t.CrashSeconds;
+            r.CrashTimer = HitRules.FallSeconds(in r, t);
             r.Speed *= t.CrashSpeedFactor;
             r.BoostActiveTimer = 0f;
             return TrickOutcome.Crashed;

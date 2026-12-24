@@ -23,11 +23,12 @@ namespace GlideZero.Simulation
                     * board.LateralAccelMul,
                 LandingTolerance = t.LandingToleranceBase
                     + (t.LandingToleranceAtFullBalance - t.LandingToleranceBase) * balance,
+                DriftSpeedLoss = t.DriftSpeedLoss * (1f - t.DriftLossCutAtFullStat * cornering),
             };
         }
 
         // NaN fails every comparison, so it falls into the first branch and becomes 0.
-        static float Clamp01(float v)
+        internal static float Clamp01(float v)
         {
             if (!(v > 0f)) return 0f;
             return v < 1f ? v : 1f;

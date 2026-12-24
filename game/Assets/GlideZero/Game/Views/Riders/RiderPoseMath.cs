@@ -50,13 +50,12 @@ namespace GlideZero.Game.Views
         const float BrakeDecel = 9f;
         const float LeastTurn = 0.06f;
         const float FullLeanTurn = 1.3f;
-        /// <summary>The end of a street rider's fall, spent getting back on the board.</summary>
-        public const float GetUpSeconds = 0.45f;
-        static readonly float StreetFallSeconds = TuningSet.Street().CrashSeconds - GetUpSeconds;
-        static readonly float StreetIceSeconds = TuningSet.Street().IceSeconds;
+        /// <summary>The share of a street rider's fall, at its end, spent getting back on the board.</summary>
+        public const float GetUpShare = 0.45f;
+        static readonly TuningSet Street = TuningSet.Street();
+        static readonly float StreetIceSeconds = Street.IceSeconds;
         /// <summary>Where in a stumble the arms are out, as they stay on ice.</summary>
         const float ArmsOut = 0.35f;
-        static readonly float StreetStumbleSeconds = TuningSet.Street().StumbleSeconds;
 
         /// <summary>
         /// The first that is so, hits before tricks before riding. The state doesn't hold the
@@ -67,14 +66,14 @@ namespace GlideZero.Game.Views
             TrackDefinition track, int stumbleSide = 1, RiderShove shove = default)
         {
             if (cur.CrashTimer > 0f)
-                return track.Rules == RidingRules.Street ? Fall(cur.CrashTimer) : Loop(RiderClip.Crash);
+                return track.Rules == RidingRules.Street ? Fall(cur.CrashTimer / HitRules.FallSeconds(in cur, Street)) : Loop(RiderClip.Crash);
             if (cur.SpinTimer > 0f) return Loop(RiderClip.SpinOut);
             if (IsPerforming(in cur, tricks) && TryClipOf(tricks[cur.Trick.TrickIndex].Id, out var trick))
                 return new RiderPose(trick, TrickProgress(in prev, in cur, t), 0f, false);
             if (cur.WobbleTimer > 0f) return Loop(RiderClip.Wobble);
             if (cur.StumbleTimer > 0f)
                 return new RiderPose(stumbleSide > 0 ? RiderClip.StumbleRight : RiderClip.StumbleLeft,
-                    Mathf.Clamp01(1f - cur.StumbleTimer / StreetStumbleSeconds), 0f, false);
+                    Mathf.Clamp01(1f - cur.StumbleTimer / HitRules.StumbleSeconds(in cur, Street)), 0f, false);
             if (shove.Side != 0)
                 return new RiderPose(shove.Side > 0 ? RiderClip.ShoveRight : RiderClip.ShoveLeft, shove.Time01, 0f, false);
             if (cur.Airborne) return Loop(RiderClip.Air);
@@ -96,10 +95,10 @@ namespace GlideZero.Game.Views
             return Loop(RiderClip.Ride);
         }
 
-        /// <summary>Off the board and onto the road, then up again for the last of it.</summary>
-        static RiderPose Fall(float left) => left > GetUpSeconds
-            ? new RiderPose(RiderClip.Fall, Mathf.Clamp01(1f - (left - GetUpSeconds) / StreetFallSeconds), 0f, false)
-            : new RiderPose(RiderClip.GetUp, 1f - left / GetUpSeconds, 0f, false);
+        /// <summary>Off the board and onto the road, then up again for the last of it. left is the share still to come.</summary>
+        static RiderPose Fall(float left) => left > GetUpShare
+            ? new RiderPose(RiderClip.Fall, Mathf.Clamp01((1f - left) / (1f - GetUpShare)), 0f, false)
+            : new RiderPose(RiderClip.GetUp, 1f - left / GetUpShare, 0f, false);
 
         internal static bool IsPerforming(in RiderState r, TrickCatalog tricks) =>
             r.Trick.Performing && r.Trick.Slot >= 0 && r.Trick.Duration > 0f

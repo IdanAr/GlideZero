@@ -32,10 +32,10 @@ namespace GlideZero.Simulation
             new BoardDefinition("allround", "Allround", 1f, 1f, 1f, 1f);
 
         public static BoardDefinition Rocket { get; } =
-            new BoardDefinition("rocket", "Rocket", 1.03f, 0.92f, 0.85f, 0.90f);
+            new BoardDefinition("rocket", "Rocket", 1.027f, 0.91f, 0.86f, 0.92f);
 
         public static BoardDefinition Carver { get; } =
-            new BoardDefinition("carver", "Carver", 0.97f, 1.05f, 1.20f, 1.12f);
+            new BoardDefinition("carver", "Carver", 0.987f, 1.02f, 1.20f, 1.12f);
 
         // Declared after the boards: static initialisers run in declaration order.
         public static IReadOnlyList<BoardDefinition> All { get; } =

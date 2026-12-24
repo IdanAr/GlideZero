@@ -8,5 +8,7 @@ namespace GlideZero.Simulation
         public float Grip;
         public float MaxLateralAccel;
         public float LandingTolerance;
+        /// <summary>The share of top speed a drift takes, sideways.</summary>
+        public float DriftSpeedLoss;
     }
 }

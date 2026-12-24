@@ -71,6 +71,8 @@ namespace GlideZero.Simulation
         public float DriftSwingDegrees = 240f;
         /// <summary>As SlideSpeedLoss, in a drift.</summary>
         public float DriftSpeedLoss = 0.25f;
+        /// <summary>The share of DriftSpeedLoss that full cornering takes away.</summary>
+        public float DriftLossCutAtFullStat = 0.55f;
         /// <summary>The steering must be centred this long to end a drift.</summary>
         public float DriftLetGoSeconds = 0.1f;
         /// <summary>Seconds of drifting round a bend that earn the first and the second boost, and those boosts' seconds.</summary>
@@ -124,6 +126,9 @@ namespace GlideZero.Simulation
         public float ShoveLeastSpeed = 2f;
         public float ShoveDriftFactor = 1.5f;
         public float ShovedSpeedFactor = 0.85f;
+        /// <summary>The share of a stumble's and a fall's seconds and of a stumble's lost speed, and of a shove's push, that full balance takes away.</summary>
+        public float RecoveryCutAtFullStat = 0.6f;
+        public float ShoveCutAtFullStat = 0.4f;
         /// <summary>Riders touch when closer than twice this side by side; one behind the other, twice BumpRadius.</summary>
         public float BumpHalfWidth = 0.95f;
 
@@ -213,6 +218,10 @@ namespace GlideZero.Simulation
             Slides = true,
             KickDrift = true,
             HeavyHits = true,
+            // So that a full stat of any kind is worth about 2 s in 2 minutes: see StatWorthTests.
+            MaxSpeedBonusAtFullStat = 0.018f,
+            AccelBonusAtFullStat = 0.46f,
+            LateralAccelBonusAtFullStat = 0.08f,
             // Long races, and falls: a bronze ride against Hard rivals must still count.
             FinishTimeoutSeconds = 60f,
             PickupRadius = 1.8f,
