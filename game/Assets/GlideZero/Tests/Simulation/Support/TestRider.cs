@@ -12,10 +12,22 @@ namespace GlideZero.Simulation.Tests
     /// </summary>
     public static class TestRider
     {
-        /// <summary>Ticks a learner's hands are behind their eyes, on top of the brain's own lateness.</summary>
-        const int LateTicks = 5;
-        /// <summary>The most a learner steers wrong, and the seconds before that changes.</summary>
-        const float WrongSteer = 0.25f;
+        /// <summary>Somebody at the controls: what they mean to do, and how well their hands do it.</summary>
+        public sealed class Hands
+        {
+            public string Name;
+            public RivalProfile Mind;
+            /// <summary>Ticks the hands are behind the eyes, on top of the mind's own lateness.</summary>
+            public int LateTicks;
+            /// <summary>The most they steer wrong.</summary>
+            public float WrongSteer;
+        }
+
+        static readonly Hands Good = new Hands { Name = "good", Mind = new RivalProfile(0.12f, 0.6f, 0.97f, 1f, 0f, 0f) };
+        static readonly Hands Learner = new Hands
+            { Name = "learner", Mind = new RivalProfile(0.25f, 1f, 0.88f, 0.7f, 0f, 0f), LateTicks = 5, WrongSteer = 0.25f };
+
+        /// <summary>Seconds before a wrong steer changes.</summary>
         const float WrongSeconds = 0.5f;
         const float LongestRace = 420f;
         const int Threads = 8;
@@ -28,52 +40,63 @@ namespace GlideZero.Simulation.Tests
             public Ride(float seconds, int falls, int stumbles) => (Seconds, Falls, Stumbles) = (seconds, falls, stumbles);
         }
 
-        static RivalProfile Profile(bool learner) => learner
-            ? new RivalProfile(0.25f, 1f, 0.88f, 0.7f, 0f, 0f)
-            : new RivalProfile(0.12f, 0.6f, 0.97f, 1f, 0f, 0f);
-
-        public static Ride Race(TrackDefinition track, RiderStats stats, BoardDefinition board, bool learner, uint seed,
+        public static Ride Race(TrackDefinition track, RiderStats stats, BoardDefinition board, Hands hands, uint seed,
             RivalRoute route, TuningSet tuning)
         {
-            var sim = new RaceSimulation(new RaceConfig
+            var rider = new RiderEntry { Name = "Test", Board = board, Stats = stats, Loadout = new[] { 1, 4, 6, 7 } };
+            return Race(track, RaceMode.TimeAttack, new[] { rider }, hands, seed, route, tuning, out _);
+        }
+
+        /// <summary>The first rider is the one tested. The others, if any, are the game's own rivals.</summary>
+        public static Ride Race(TrackDefinition track, RaceMode mode, RiderEntry[] riders, Hands hands, uint seed,
+            RivalRoute route, TuningSet tuning, out int place)
+        {
+            var config = new RaceConfig
             {
-                Track = track, Mode = RaceMode.TimeAttack, Seed = seed, Tuning = tuning, Tricks = TrickCatalog.Default,
-                Riders = new[] { new RiderEntry { Name = "Test", Board = board, Stats = stats, Loadout = new[] { 1, 4, 6, 7 } } },
-            });
-            var brain = new RivalBrain(0, Profile(learner), unchecked(seed * 7919u), route);
+                Track = track, Mode = mode, Seed = seed, Tuning = tuning, Tricks = TrickCatalog.Default, Riders = riders,
+            };
+            var sim = new RaceSimulation(config);
+            var rivals = new BotController(config);
+            var brain = new RivalBrain(0, hands.Mind, unchecked(seed * 7919u), route);
             var random = new Random((int)seed);
-            var late = new Queue<RiderInput>(Enumerable.Repeat(RiderInput.Neutral, learner ? LateTicks : 0));
-            var inputs = new RiderInput[1];
+            var late = new Queue<RiderInput>(Enumerable.Repeat(RiderInput.Neutral, hands.LateTicks));
+            var inputs = new RiderInput[riders.Length];
             float wrong = 0f, wanted = 0f;
             int falls = 0, stumbles = 0;
             for (var n = 0; n < SimConstants.TickRate * LongestRace && sim.Phase != RacePhase.Finished; n++)
             {
+                rivals.FillInputs(sim, inputs);
                 late.Enqueue(brain.Think(sim));
                 inputs[0] = late.Dequeue();
-                if (learner)
+                if (hands.WrongSteer > 0f)
                 {
-                    if (n % (int)(WrongSeconds * SimConstants.TickRate) == 0) wanted = ((float)random.NextDouble() * 2f - 1f) * WrongSteer;
+                    if (n % (int)(WrongSeconds * SimConstants.TickRate) == 0) wanted = ((float)random.NextDouble() * 2f - 1f) * hands.WrongSteer;
                     wrong += (wanted - wrong) * 0.1f;
                     inputs[0].Steer = Math.Clamp(inputs[0].Steer + wrong, -1f, 1f);
                 }
                 sim.Step(inputs);
                 foreach (var e in sim.EventsThisTick)
-                    if (e.Type == SimEventType.Fell || e.Type == SimEventType.Crashed) falls++;
+                    if (e.Rider != 0) continue;
+                    else if (e.Type == SimEventType.Fell || e.Type == SimEventType.Crashed) falls++;
                     else if (e.Type == SimEventType.Stumbled) stumbles++;
             }
-            var done = sim.Phase == RacePhase.Finished && !sim.Result.Order[0].Dnf;
-            return new Ride(done ? sim.Result.Order[0].Seconds : float.NaN, falls, stumbles);
+            var at = sim.Phase == RacePhase.Finished ? sim.Result.Order.ToList().FindIndex(row => row.Rider == 0 && !row.Dnf) : -1;
+            place = at + 1;
+            return new Ride(at >= 0 ? sim.Result.Order[at].Seconds : float.NaN, falls, stumbles);
         }
 
         /// <summary>The same seeds for everything measured, so that luck is shared.</summary>
         public static Ride[] Races(TrackDefinition track, RiderStats stats, BoardDefinition board, bool learner, int count,
+            TuningSet tuning = null) => Races(track, stats, board, learner ? Learner : Good, count, tuning);
+
+        public static Ride[] Races(TrackDefinition track, RiderStats stats, BoardDefinition board, Hands hands, int count,
             TuningSet tuning = null)
         {
             var t = tuning ?? TuningSet.Street();
             var route = new RivalRoute(track, t);
             var rides = new Ride[count];
             Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Threads },
-                i => rides[i] = Race(track, stats, board, learner, (uint)i + 1, route, t));
+                i => rides[i] = Race(track, stats, board, hands, (uint)i + 1, route, t));
             return rides;
         }
 

@@ -120,7 +120,7 @@ namespace GlideZero.Game.UI
             return spot;
         }
 
-        public void Wear(EquippedSet set) => Wear(set.Board.Id, RiderLook.Whole(set.CharacterIndex, set.Colours), RidingRules.Street);
+        public void Wear(EquippedSet set) => Wear(set.Board.Id, set.Look, RidingRules.Street);
 
         internal void Wear(string boardId, RiderLook look, RidingRules rules)
         {

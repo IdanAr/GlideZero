@@ -1,5 +1,6 @@
 using System.Linq;
 using GlideZero.Game.Art;
+using GlideZero.Game.Boot;
 using GlideZero.Game.Persistence;
 using GlideZero.Game.UI;
 using GlideZero.Game.Views;
@@ -20,7 +21,7 @@ namespace GlideZero.Game.Tests
         public void SetUp()
         {
             var art = ArtLibrary.Load();
-            _set = new EquippedSet(null, art.StreetOutfits.Select(outfit => outfit.Id).ToArray(), TrickCatalog.Default);
+            _set = EquippedSet.Load(null);
             _stage = MenuStage.Create(_made.Add(new GameObject("Menu")).transform, art, TrickCatalog.Default, null);
             _stage.Wear(_set);
         }
@@ -47,7 +48,7 @@ namespace GlideZero.Game.Tests
         {
             AssertStands("at first");
             Assert.AreEqual(("allround", RiderLook.Whole(0, 0), RidingRules.Street), _stage.Wearing);
-            _set.Wear(_set.Characters[2], 1);
+            Showcase.Dress(_set, 2, 1);
             _stage.Wear(_set);
             Assert.AreEqual(("allround", RiderLook.Whole(2, 1), RidingRules.Street), _stage.Wearing);
             _set.Ride(Boards.Carver);
@@ -98,7 +99,7 @@ namespace GlideZero.Game.Tests
         {
             _stage.ShowTrick(7);
             Run(after);
-            _set.Wear(_set.Characters[1], 0);
+            Showcase.Dress(_set, 1, 0);
             _set.Ride(Boards.Rocket);
             _stage.Wear(_set);
             _stage.Step(0.02f);

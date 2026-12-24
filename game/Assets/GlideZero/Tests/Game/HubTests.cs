@@ -294,7 +294,7 @@ namespace GlideZero.Game.Tests
         public void Rider_OffersEveryRiderColourBoardAndTrick_AndMarksWhatIsEquipped()
         {
             var art = ArtLibrary.Load();
-            _flow.Equipped.Wear(art.StreetOutfits[2].Id, 1);
+            Showcase.Dress(_flow.Equipped, 2, 1);
             _flow.Equipped.Ride(Boards.All[1]);
             var hub = Make();
             hub.Show(Tab.Rider);

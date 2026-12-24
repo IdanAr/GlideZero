@@ -5,6 +5,7 @@ using GlideZero.Game.Art;
 using GlideZero.Game.Audio;
 using GlideZero.Game.Cameras;
 using GlideZero.Game.Inputs;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Persistence;
 using GlideZero.Game.Race;
 using GlideZero.Game.UI;
@@ -94,7 +95,7 @@ namespace GlideZero.Game.Boot
 
             var medals = new MedalStore(MedalPath);
             var art = ArtLibrary.Load();
-            Flow = new GameFlow(medals, EquippedSet.Load(Beside("equipped.json")));
+            Flow = new GameFlow(medals, EquippedSet.Load(Beside("equipped.json"), new Locker(Beside("locker.json"), PieceCatalog.Default)));
             _seed = unchecked((uint)Environment.TickCount);
 
             var sound = new SoundSettings(Beside("sound.json"));

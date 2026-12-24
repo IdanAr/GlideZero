@@ -109,7 +109,7 @@ namespace GlideZero.Game.Tests
         static EquippedSet Wearing(int character, int colours)
         {
             var set = EquippedSet.Load(null);
-            set.Wear(set.Characters[character], colours);
+            Showcase.Dress(set, character, colours);
             return set;
         }
 
@@ -138,13 +138,6 @@ namespace GlideZero.Game.Tests
                 Assert.AreSame(Boards.Allround, rival.Board);
                 Assert.AreEqual(RiderLook.Whole(looks[i - 1].outfit, looks[i - 1].colours), rival.Look);
             }
-        }
-
-        [Test]
-        public void Street_UsesOnlyTheCharactersThereAre()
-        {
-            var config = OnTheStreet(new GameFlow(null, new EquippedSet(null, new[] { "one", "two" }, TrickCatalog.Default))).Start(1);
-            foreach (var rider in config.Riders) Assert.That(rider.Look.Head, Is.InRange(0, 1));
         }
 
         [Test]

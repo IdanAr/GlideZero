@@ -449,10 +449,10 @@ namespace GlideZero.Game.Boot
             menu.Show(Tab.Rider);
             yield return AtSizes(screens, folder, "Rider-three-tricks");
             flow.Equipped.ToggleTrick(7);
-            for (var character = 0; character < flow.Equipped.Characters.Count; character++)
+            for (var character = 0; character < flow.Equipped.Heads.Count; character++)
                 for (var board = 0; board < Boards.All.Count; board++)
                 {
-                    flow.Equipped.Wear(flow.Equipped.Characters[character], board % 2);
+                    Dress(flow.Equipped, character, board % 2);
                     flow.Equipped.Ride(Boards.All[board]);
                     menu.Show(Tab.Rider);
                     yield return AtSizes(screens, folder, $"Rider-{character}-{board}");
@@ -491,6 +491,21 @@ namespace GlideZero.Game.Boot
             }
             QualitySettings.vSyncCount = before;
             menu.Show(Tab.Play);
+        }
+
+        /// <summary>One rider as they were made, buying what isn't owned. For pictures and tests: it is no way to play.</summary>
+        internal static void Dress(EquippedSet set, int rider, int colours)
+        {
+            set.WearHead(set.Heads[rider]);
+            foreach (var piece in set.Pieces.Sets.Single(made => made.Outfit == set.Head).Pieces)
+            {
+                if (set.Piece(piece.Slot) != piece && !set.Locker.Owns(piece))
+                {
+                    set.Locker.EarnRace(piece.Price);
+                    set.Locker.TryBuy(piece);
+                }
+                set.Wear(piece, colours);
+            }
         }
 
         static IEnumerator AtSizes(ScreenHost screens, string folder, string name)

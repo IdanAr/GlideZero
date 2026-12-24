@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Persistence;
 using GlideZero.Game.Race;
 using GlideZero.Simulation;
@@ -59,7 +60,7 @@ namespace GlideZero.Game.Boot
         /// always the first, until it is made anew.
         /// </summary>
         public RiderLook LookWorn => Rules == RidingRules.Street
-            ? RiderLook.Whole(Equipped.CharacterIndex, Equipped.Colours)
+            ? Equipped.Look
             : RiderLook.Whole(0);
 
         // The debug panel's inputs. Each applies to the next config built.
@@ -159,7 +160,7 @@ namespace GlideZero.Game.Boot
                     Look = LookWorn,
                 },
             };
-            var looks = StreetLooks.Rivals(Equipped.CharacterIndex, Equipped.Colours, Equipped.Characters.Count, BotCount);
+            var looks = StreetLooks.Rivals(Equipped.HeadIndex, Equipped.Colours(Slot.Top), Equipped.Heads.Count, BotCount);
             if (Mode == RaceMode.Solo)
                 for (var i = 1; i <= BotCount; i++)
                     riders.Add(new RiderEntry

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using GlideZero.Game.Boot;
 using GlideZero.Game.Cameras;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Persistence;
 using GlideZero.Game.UI;
 using GlideZero.Simulation;
@@ -277,10 +278,10 @@ namespace GlideZero.Game.PlayTests
             _boot.Screens.Target = _screen;
             var menu = _boot.Screens.Menu;
             var equipped = _boot.Flow.Equipped;
-            foreach (var character in equipped.Characters)
+            for (var character = 0; character < equipped.Heads.Count; character++)
                 foreach (var board in Boards.All)
                 {
-                    equipped.Wear(character, 0);
+                    Showcase.Dress(equipped, character, 0);
                     equipped.Ride(board);
                     foreach (var tab in new[] { Tab.Play, Tab.Rider })
                     {
@@ -313,7 +314,7 @@ namespace GlideZero.Game.PlayTests
             var early = default((int, int, int, int));
             for (var round = 1; round <= 100; round++)
             {
-                equipped.Wear(equipped.Characters[round % equipped.Characters.Count], round / 4 % 2);
+                Showcase.Dress(equipped, round % equipped.Heads.Count, round / 4 % 2);
                 equipped.Ride(Boards.All[round % Boards.All.Count]);
                 for (var tab = 0; tab < 4; tab++) menu.Next();
                 menu.Play.PickTrack();
@@ -324,7 +325,7 @@ namespace GlideZero.Game.PlayTests
                 // The same rider and board as in the last round, after each has been up once.
                 if (round == 28) early = Made();
             }
-            equipped.Wear(equipped.Characters[28 % equipped.Characters.Count], 28 / 4 % 2);
+            Showcase.Dress(equipped, 28 % equipped.Heads.Count, 28 / 4 % 2);
             equipped.Ride(Boards.All[28 % Boards.All.Count]);
             yield return null;
             Assert.AreEqual(early, Made());
@@ -478,8 +479,9 @@ namespace GlideZero.Game.PlayTests
             Assert.AreEqual(("allround", RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
             Submit(menu.Rider.BoardButton(1));
             Assert.AreEqual((Boards.All[1].Id, RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
-            var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"));
-            Assert.AreEqual((1, 1, Boards.All[1]), (kept.CharacterIndex, kept.Colours, kept.Board));
+            var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"),
+                new Locker(Path.Combine(_directory, "locker.json"), PieceCatalog.Default));
+            Assert.AreEqual((RiderLook.Whole(1, 1), Boards.All[1]), (kept.Look, kept.Board));
 
             menu.Show(Tab.Play);
             yield return Frames(3);
@@ -1010,10 +1012,10 @@ namespace GlideZero.Game.PlayTests
                 Mathf.Max(one.xMax, two.xMax), Mathf.Max(one.yMax, two.yMax));
             var outside = new List<string>();
             foreach (var board in Boards.All)
-                foreach (var character in equipped.Characters)
+                for (var character = 0; character < equipped.Heads.Count; character++)
                 {
                     var all = default(Rect);
-                    equipped.Wear(character, 0);
+                    Showcase.Dress(equipped, character, 0);
                     equipped.Ride(board);
                     for (var trick = 0; trick < _boot.Flow.Tricks.All.Count; trick++)
                     {

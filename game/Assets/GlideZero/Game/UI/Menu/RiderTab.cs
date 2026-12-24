@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using GlideZero.Game.Art;
 using GlideZero.Game.Boot;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Race;
 using GlideZero.Simulation;
 using UnityEngine;
@@ -39,7 +40,7 @@ namespace GlideZero.Game.UI
         readonly Label _count;
 
         /// <summary>While there aren't enough tricks to race: the first that isn't picked, so that one more press picks it.</summary>
-        internal override Button Default => _flow.Equipped.Ready ? _characters[_flow.Equipped.CharacterIndex]
+        internal override Button Default => _flow.Equipped.Ready ? _characters[_flow.Equipped.HeadIndex]
             : _tricks[Enumerable.Range(0, _tricks.Length).First(trick => !_flow.Equipped.Tricks.Contains(trick))];
         internal override bool ShowsRider => true;
 
@@ -101,7 +102,7 @@ namespace GlideZero.Game.UI
                 if (move.direction == NavigationMoveEvent.Direction.Right && left.Contains(button))
                     Select(move, _boards[Boards.All.ToList().IndexOf(flow.Equipped.Board)]);
                 else if (move.direction == NavigationMoveEvent.Direction.Left && right.Contains(button) && Array.IndexOf(_boards, button) <= 0)
-                    Select(move, _characters[flow.Equipped.CharacterIndex]);
+                    Select(move, _characters[flow.Equipped.HeadIndex]);
             });
 
             flow.Equipped.Changed += Show;
@@ -138,12 +139,13 @@ namespace GlideZero.Game.UI
 
         void ChooseCharacter(int character)
         {
-            if (InMenu) _flow.Equipped.Wear(_flow.Equipped.Characters[character], _flow.Equipped.Colours);
+            if (InMenu) _flow.Equipped.WearHead(_flow.Equipped.Heads[character]);
         }
 
         void ChooseColours(int colours)
         {
-            if (InMenu) _flow.Equipped.Wear(_flow.Equipped.Character, colours);
+            if (!InMenu) return;
+            foreach (Slot slot in Enum.GetValues(typeof(Slot))) _flow.Equipped.Wear(_flow.Equipped.Piece(slot), colours);
         }
 
         void Show()
@@ -151,13 +153,13 @@ namespace GlideZero.Game.UI
             var equipped = _flow.Equipped;
             for (var i = 0; i < _characters.Length; i++)
             {
-                _characters[i].EnableInClassList("picked", i == equipped.CharacterIndex);
-                _characterSwatches[i].style.backgroundColor = _art.StreetOutfits[i].Colours[equipped.Colours].MainColor;
+                _characters[i].EnableInClassList("picked", i == equipped.HeadIndex);
+                _characterSwatches[i].style.backgroundColor = _art.StreetOutfits[i].MainColor;
             }
-            var worn = _art.Outfit(equipped.CharacterIndex, RidingRules.Street);
+            var worn = _art.Outfit(equipped.Look.Top.Outfit, RidingRules.Street);
             for (var i = 0; i < _colours.Length; i++)
             {
-                _colours[i].EnableInClassList("picked", i == equipped.Colours);
+                _colours[i].EnableInClassList("picked", i == equipped.Colours(Slot.Top));
                 _swatches[i].style.backgroundColor = worn.Colours[i].MainColor;
                 _colourNames[i].text = worn.Colours[i].DisplayName;
             }
