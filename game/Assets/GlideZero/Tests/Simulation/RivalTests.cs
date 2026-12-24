@@ -85,8 +85,7 @@ namespace GlideZero.Simulation.Tests
             }
             if (sim.Result != null && !sim.Result.Order[0].Dnf) run.Seconds = sim.Result.Order[0].Seconds - wait;
             run.Hash = sim.ComputeHash();
-            if (print) TestContext.WriteLine($"{sim.Config.Track.Id} {d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
-                + $"obstacles {run.ObstacleHits}, of those timed {run.TimedHits}, shortcuts {run.Shortcuts}, off them {run.FallsOff}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}");
+            if (print) TestContext.WriteLine(Told(sim.Config.Track, d, seed, run));
             return run;
         }
 
@@ -99,8 +98,26 @@ namespace GlideZero.Simulation.Tests
             return run;
         }
 
-        static IEnumerable<Run> All(BotDifficulty d, TrackDefinition track = null) =>
-            Enumerable.Range(1, Seeds).Select(seed => Shipped(d, (uint)seed, track));
+        static IEnumerable<Run> All(BotDifficulty d, TrackDefinition track = null)
+        {
+            var on = track ?? Track;
+            var missing = Enumerable.Range(1, Seeds).Select(seed => (uint)seed)
+                .Where(seed => !Runs.ContainsKey((on.Id, d, seed))).ToArray();
+            var runs = new Run[missing.Length];
+            // Each ride is a race of its own, so they can go side by side. Only the test's own thread may print.
+            Parallel.For(0, runs.Length, new ParallelOptions { MaxDegreeOfParallelism = 6 },
+                i => runs[i] = Alone(d, missing[i], track: on, print: false));
+            for (var i = 0; i < runs.Length; i++)
+            {
+                Runs[(on.Id, d, missing[i])] = runs[i];
+                TestContext.WriteLine(Told(on, d, missing[i], runs[i]));
+            }
+            return Enumerable.Range(1, Seeds).Select(seed => Runs[(on.Id, d, (uint)seed)]).ToArray();
+        }
+
+        static string Told(TrackDefinition track, BotDifficulty d, uint seed, Run run) =>
+            $"{track.Id} {d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
+            + $"obstacles {run.ObstacleHits}, of those timed {run.TimedHits}, shortcuts {run.Shortcuts}, off them {run.FallsOff}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}";
 
         /// <summary>The two hairpins, as stretches of the lap a drift for them starts in.</summary>
         static List<(float from, float to)> Hairpins()
@@ -130,6 +147,7 @@ namespace GlideZero.Simulation.Tests
         public void Levels_AreApart(string id)
         {
             var track = TrackLibrary.All.Single(t => t.Id == id);
+            foreach (BotDifficulty d in Enum.GetValues(typeof(BotDifficulty))) All(d, track);
             for (uint seed = 1; seed <= Seeds; seed++)
             {
                 var hard = Shipped(BotDifficulty.Hard, seed, track).Seconds;
@@ -269,9 +287,10 @@ namespace GlideZero.Simulation.Tests
         /// <summary>Two riders side by side on the straight home, the player next to the wall. How often is the player shoved?</summary>
         static int Shoves(BotDifficulty d)
         {
-            var shoves = 0;
-            for (uint seed = 1; seed <= 20; seed++)
+            var shoves = new int[20];
+            Parallel.For(0, shoves.Length, new ParallelOptions { MaxDegreeOfParallelism = 6 }, at =>
             {
+                var seed = (uint)at + 1;
                 var config = new RaceConfig
                 {
                     Track = Track, Mode = RaceMode.Solo, Seed = seed, Tuning = TuningSet.Street(),
@@ -296,10 +315,10 @@ namespace GlideZero.Simulation.Tests
                     bots.FillInputs(sim, inputs);
                     sim.Step(inputs);
                     foreach (var e in sim.EventsThisTick)
-                        if (e.Type == SimEventType.Shoved && e.Rider == 0) shoves++;
+                        if (e.Type == SimEventType.Shoved && e.Rider == 0) shoves[at]++;
                 }
-            }
-            return shoves;
+            });
+            return shoves.Sum();
         }
 
         [Test]
