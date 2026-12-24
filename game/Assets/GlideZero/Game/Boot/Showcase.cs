@@ -24,6 +24,7 @@ namespace GlideZero.Game.Boot
         const string Flag = "-showcase";
         const string MenusOnlyFlag = "-menus";
         const string StreetOnlyFlag = "-street";
+        const string StandOnlyFlag = "-stand";
         const string AlleyOnlyFlag = "-alley";
         const string CityOnlyFlag = "-city";
         /// <summary>A whole race on Back Alleys, or with -city on Neon city.</summary>
@@ -83,6 +84,13 @@ namespace GlideZero.Game.Boot
             if (Asked(WholeRaceFlag))
             {
                 yield return WholeRace(Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : TrackLibrary.BackAlleys(), folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(StandOnlyFlag))
+            {
+                yield return Stands(art, folder);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -697,6 +705,37 @@ namespace GlideZero.Game.Boot
                 ViewMaterials.Destroy(far.gameObject);
             }
             Camera.main.fieldOfView = view;
+        }
+
+        /// <summary>The menu's rider: everybody with every board, in their second colours, and through a trick.</summary>
+        IEnumerator Stands(ArtLibrary art, string folder)
+        {
+            var stage = MenuStage.Create(transform, art, TrickCatalog.Default, FindAnyObjectByType<Light>());
+            stage.gameObject.SetActive(true);
+            stage.GetComponentInChildren<Camera>().backgroundColor = ViewMaterials.Hex("#39404E");
+            IEnumerator Picture(string name)
+            {
+                for (var i = 0; i < 2; i++) yield return null;
+                yield return Save(stage.Picture, Path.Combine(folder, name + ".png"));
+            }
+            for (var outfit = 0; outfit < art.StreetOutfits.Count; outfit++)
+            {
+                foreach (var board in Boards.All)
+                {
+                    stage.Wear(board.Id, outfit, 0, RidingRules.Street);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Picture($"stand-{outfit}-{board.Id}");
+                }
+                stage.Wear(BoardOf(outfit).Id, outfit, 1, RidingRules.Street);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Picture($"stand-{outfit}-second");
+            }
+            stage.ShowTrick(2);
+            for (var i = 0; !stage.Standing; i++)
+            {
+                yield return Picture($"trick-{i:00}");
+                yield return new WaitForSecondsRealtime(0.12f);
+            }
         }
 
         /// <summary>Held still in a move, with hair and clothes blown as they are at speed.</summary>

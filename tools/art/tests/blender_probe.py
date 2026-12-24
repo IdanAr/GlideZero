@@ -109,9 +109,18 @@ def skins(path, out):
             most=max(map(len, weights)), least_sum=min(sum(w.values()) for w in weights),
             most_sum=max(sum(w.values()) for w in weights), bones=sorted({b for w in weights for b in w}),
             low=[min(p[i] for p in points) for i in range(3)], high=[max(p[i] for p in points) for i in range(3)],
-            rig=next((m.object.name for m in item.modifiers if m.type == "ARMATURE"), None))
+            rig=next((m.object.name for m in item.modifiers if m.type == "ARMATURE"), None),
+            hair=hair(item, weights))
     with open(out, "w") as f:
         json.dump(dict(rig=rig.name, bones=bones, meshes=meshes, chin=chin(), crown=max(m["high"][2] for m in meshes.values())), f)
+
+
+def hair(item, weights):
+    """The places in the picture of each triangle that swings with the hair."""
+    places = item.data.uv_layers.active.data
+    swing = [sum(w for bone, w in own.items() if bone.startswith("Loose_Hair")) for own in weights]
+    return [[round(x, 5) for corner in p.loop_indices for x in places[corner].uv]
+            for p in item.data.polygons if min(swing[v] for v in p.vertices) > 0.2]
 
 
 def chin():

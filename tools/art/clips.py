@@ -1,4 +1,4 @@
-"""Makes every move of the riders: tools/art/run.sh clips [hb_rig|street_rig]
+"""Makes every move of the riders: tools/art/run.sh clips [hb_rig|street_rig] [move]
 
 Each move is a few poses with the time between them filled in. A pose says where the hips,
 the board, the feet and the arms are, and the legs are bent to fit. The game itself turns the
@@ -39,6 +39,7 @@ RIDE = dict(
     toes_down=0, loose=0,                                 # loose: the feet don't turn with the board
     board=(0, 0, 0), board_tilt=0, board_bend=0, board_yaw=0,
     roll=0, somersault=0,                                 # rider and board together
+    curl=0,                                               # how far the fingers are bent
 )
 
 
@@ -261,6 +262,25 @@ SHOVE_LEFT = pose(S_RIDE, hips=(0, -0.42, 0.58), yaw=44, bend=-10, chest_yaw=30,
                   left=(0.25, -0.75, 0.20), left_fore=(0.55, 0.40, 0.55),
                   right=(-0.45, -0.90, 0.05), right_fore=(-0.10, -0.95, 0.15))
 
+# Beside the board, not on it: yaw 90 faces the front. The feet go where the board is, so it stays
+# under them here. The game puts it at the right side, and the right hand on its edge.
+STAND = pose(hips=(-0.02, 0, 0.985), yaw=90, bend=0, tilt=-4, chest_yaw=9, chest_bend=-2, chest_tilt=6,
+             look=97, look_bend=-1,
+             left=(-0.22, -0.40, -0.90), left_fore=(0.28, -0.18, -0.94),
+             right=(-0.30, 0.42, -0.86), right_fore=(0.42, 0.30, -0.85),
+             foot_left=(0.07, -0.23, 0, 106), foot_right=(-0.07, 0.13, 0, 84), curl=28)
+
+
+def at_ease(base, breaths=2):
+    """A loop of slow breaths, with the weight going from one leg to the other once."""
+    def at(time):
+        sway, breath = math.sin(time * math.tau), (1 - math.cos(time * math.tau * breaths)) / 2
+        return nudged(base, hips=(0, 0.014 * sway, -0.003 * abs(sway) ** 2), tilt=1.2 * sway, chest_tilt=-1.6 * sway,
+                      chest_bend=-1.8 * breath, look=3.0 * sway, look_bend=0.8 * breath,
+                      left=(0, -0.02 * breath, 0), left_fore=(0.02 * breath, -0.02 * breath, 0))
+    return at
+
+
 STREET_MOVES = {
     **MOVES,
     "ride": (2, breathing(S_RIDE)),
@@ -277,6 +297,7 @@ STREET_MOVES = {
     "get-up": (0.45, keys((0, DOWN), (0.5, PUSH_UP), (1, S_RIDE))),
     "shove-left": (0.35, keys((0, S_RIDE), (0.3, SHOVE_LEFT), (0.5, SHOVE_LEFT), (1, S_RIDE))),
     "shove-right": (0.35, keys((0, S_RIDE), (0.3, SHOVE_RIGHT), (0.5, SHOVE_RIGHT), (1, S_RIDE))),
+    "stand": (6, at_ease(STAND)),
 }
 
 
@@ -337,6 +358,10 @@ class Body:
                 spin = done[side][0 if bone.endswith("UpLeg") else 1] @ self.rest[bone].to_quaternion()
             elif bone.endswith("Foot"):
                 spin = done["Left" if bone.startswith("Left") else "Right"][2] @ self.rest[bone].to_quaternion()
+            elif bone.endswith("HandMiddle4") and p["curl"]:
+                # The thumb is at the front of a hanging hand, and the palm towards the body.
+                inwards = -p["curl"] if bone.startswith("Left") else p["curl"]
+                spin = spin @ self.rest[bone].to_quaternion().inverted() @ around(FORWARD, inwards) @ self.rest[bone].to_quaternion()
             done[bone] = Matrix.Translation(at) @ spin.to_matrix().to_4x4()
         return done
 
@@ -407,10 +432,12 @@ def first_skeleton(root):
 RIGS = {fit_outfit.RIG: (first_skeleton, MOVES, "clip"), street.RIG: (street.skeleton, STREET_MOVES, "clip-street")}
 
 
-def main(root, rig_name):
+def main(root, rig_name, only=None):
     folder = root / "game/Assets/GlideZero/Art/Riders"
     folder.mkdir(parents=True, exist_ok=True)
     skeleton, moves, start = RIGS[rig_name]
+    if only:
+        moves = {only: moves[only]}
     for name, (seconds, at) in moves.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         rig = skeleton(root)
@@ -433,4 +460,4 @@ def main(root, rig_name):
 
 
 if __name__ == "__main__":
-    main(Path(os.environ["ART_ROOT"]), sys.argv[sys.argv.index("--") + 1])
+    main(Path(os.environ["ART_ROOT"]), *sys.argv[sys.argv.index("--") + 1:])

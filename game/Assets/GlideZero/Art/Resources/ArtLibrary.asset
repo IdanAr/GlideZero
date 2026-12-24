@@ -463,6 +463,9 @@ MonoBehaviour:
   - Clip: 16
     Animation: {fileID: -623603649343465320, guid: 7dad7f9dc72b241209aba9e2d1b2f97c, type: 3}
     Rig: street_rig
+  - Clip: 28
+    Animation: {fileID: -623603649343465320, guid: 95dd8a6b473b74110a87e82a72281ca5, type: 3}
+    Rig: street_rig
   - Clip: 22
     Animation: {fileID: -623603649343465320, guid: 1d01009ae48a0426aacf45aa197530c7, type: 3}
     Rig: street_rig

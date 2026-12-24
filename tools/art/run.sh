@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: tools/art/run.sh clean <id>   raw model -> FBX and PNG in the game's Art folder
 #        tools/art/run.sh fit-outfit <id>   the same for the base rider and outfits, on their skeleton
-#        tools/art/run.sh clips [rig]  the riders' moves, on hb_rig, street_rig or both
+#        tools/art/run.sh clips [rig] [move]   the riders' moves, on hb_rig, street_rig or both
 #        tools/art/run.sh boards       the three hoverboards
 #        tools/art/run.sh sounds       the placeholder effects and music
 #        tools/art/run.sh check        checks art/manifest.json
@@ -21,7 +21,7 @@ case "${1:-}" in
     exec "$here/blender.sh" --python "$here/fit_outfit.py" -- "$2"
     ;;
   clips)
-    [[ $# == 2 ]] && exec "$here/blender.sh" --python "$here/clips.py" -- "$2"
+    [[ $# -ge 2 ]] && exec "$here/blender.sh" --python "$here/clips.py" -- "${@:2}"
     "$0" clips hb_rig &
     "$0" clips street_rig
     wait $!
@@ -30,7 +30,7 @@ case "${1:-}" in
   sounds) exec python3 "$here/sounds.py" ;;
   check) exec python3 "$here/manifest.py" ;;
   *)
-    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | clips [rig] | boards | sounds | check" >&2
+    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | clips [rig] [move] | boards | sounds | check" >&2
     exit 2
     ;;
 esac

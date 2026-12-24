@@ -38,6 +38,10 @@ namespace GlideZero.Game.Views
         }
 
         readonly Part[] _parts;
+
+        /// <summary>Wind that blows by itself, in metres a second.</summary>
+        public Vector3 Breeze { get; set; }
+
         float _clock;
         bool _started;
 
@@ -76,7 +80,7 @@ namespace GlideZero.Game.Views
             part.LastVelocity = velocity;
 
             var speed = part.Speed - jerk * Inertia;
-            var goal = Vector3.ClampMagnitude(velocity * (-Wind * flutter), MostBend * 0.6f);
+            var goal = Vector3.ClampMagnitude((velocity - Breeze) * (-Wind * flutter), MostBend * 0.6f);
             // Worked out exactly, so a long frame can't make it explode.
             var decay = Rate * Damping;
             var turn = Rate * Mathf.Sqrt(1f - Damping * Damping);

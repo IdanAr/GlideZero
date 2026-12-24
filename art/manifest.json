@@ -360,6 +360,7 @@
         "art/source/outfit-street-orange/raw.glb",
         "art/source/outfit-street-orange/rigged.glb"
       ],
+      "blackHair": {"face": 0.02, "ears": [[0.061, 0.003, -0.056, 0.02], [-0.081, -0.031, -0.066, 0.022]]},
       "colours": {
         "hair": [
           "#0A0A0A"
@@ -556,6 +557,7 @@
         "art/source/outfit-street-white/raw.glb",
         "art/source/outfit-street-white/rigged.glb"
       ],
+      "blackHair": {"face": -0.035, "ears": []},
       "colours": {
         "hair": [
           "#050505"
@@ -1280,6 +1282,21 @@
       "prompt": "",
       "taskId": "",
       "date": "2026-12-23",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/clips.py"
+      ]
+    },
+    {
+      "id": "clip-street-stand",
+      "kind": "clip",
+      "rig": "street_rig",
+      "tool": "Blender",
+      "model": "tools/art/clips.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
       "credits": 0,
       "licence": "Made for this project",
       "files": [

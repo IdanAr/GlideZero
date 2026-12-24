@@ -12,6 +12,7 @@ import clean
 import fit_outfit
 import loose_parts
 import manifest
+import recolour
 
 RIG = "street_rig"
 FIRST = "outfit-street-orange"
@@ -31,8 +32,12 @@ def fit(root, item):
     clean.reduce(body, item["triangles"])
     clean.smooth(body)
     made = materials(body, item["colours"])
-    finish(rig, hem_of(body, made) if item["id"] == FIRST else hem_of_first(root))
-    loosen(body, made, rig, hem_of(body, made), item)
+    hem = hem_of(body, made)
+    if item.get("blackHair"):
+        blacken(body, rig, made, item)
+        made = materials(body, item["colours"])
+    finish(rig, hem if item["id"] == FIRST else hem_of_first(root))
+    loosen(body, made, rig, hem, item)
     fit_outfit.hang(body, rig)
     return rig, body, made
 
@@ -110,6 +115,79 @@ def weights_of(body):
 
 def materials(body, palette):
     return loose_parts.materials(colours(body), weights_of(body), palette)
+
+
+# A patch with fewer points than this is paint gone astray on a strand, or an ear.
+PATCH_POINTS = 20
+# Hair darker than this may keep its shine.
+SHINE = 0.2
+# How many points further a strand with a stray patch is followed over the face.
+STRAND_POINTS = 2
+# The bare face, from the middle of the skull: its own middle, half its width, and how far to the front.
+FACE_MIDDLE, FACE_HALF, FACE_FRONT = -0.011, 0.056, -0.03
+# Pixels past a strand's or a patch's edge, so that no pale line shows along it.
+HAIR_MARGIN = 3
+
+
+def blacken(body, rig, made, item):
+    """
+    Paints black hair black to its tips, where the picture has skin on it. The entry says how high
+    over the middle of the skull the bare face goes, and where the ears are: middle and radius.
+    """
+    look = item["blackHair"]
+    out = np.array([v.co for v in body.data.vertices]) - loose_parts.middle_of_skull(joints(rig))
+    on_head = np.array([own.get("Head", 0) > 0.5 for own in weights_of(body)])
+    skin = on_head & (np.array(made) == "skin")
+    # A collar follows the head too, but hangs together with the rest of the jacket.
+    cloth, _ = patches(body, ~np.isin(made, ("hair", "skin")))
+    ear = np.zeros(len(out), dtype=bool)
+    for x, y, z, radius in look["ears"]:
+        ear |= np.linalg.norm(out - (x, y, z), axis=1) < radius
+    face, stray = patches(body, skin)
+    face |= skin & ear
+    stray &= ~ear
+    front = (np.abs(out[:, 0] - FACE_MIDDLE) < FACE_HALF) & (out[:, 1] < FACE_FRONT) & (out[:, 2] < look["face"])
+    # Whatever hangs in front of the nose is a strand.
+    front &= out[:, 1] > out[face, 1].min()
+    corners = np.array([p.vertices[:] for p in body.data.polygons])
+    hair = on_head[corners].all(axis=1) & ~(face | ear | cloth)[corners].any(axis=1)
+    for _ in range(STRAND_POINTS):
+        stray[corners[hair & stray[corners].any(axis=1)]] = True
+    hair &= ~front[corners].any(axis=1) | stray[corners].any(axis=1)
+
+    image = clean.colour_image(body.data.materials[0])
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(height, width, 4)
+    places = fit_outfit.corners(body) % 1
+    strands = recolour.cover(places[hair], (height, width))
+    others = recolour.cover(places[~hair], (height, width))
+    area = strands | recolour.grown(strands, HAIR_MARGIN) & ~others
+    # With the blurred edge around each pale patch, or a thin outline of it would stay.
+    pale = area & recolour.grown(area & (pixels[:, :, :3].max(axis=2) > SHINE), HAIR_MARGIN)
+    pixels[pale, :3] = recolour.rgb(item["colours"]["hair"][0])
+    image.pixels.foreach_set(pixels.ravel())
+    print(f"{body.name}: {pale.sum()} pale pixels on black hair painted over")
+
+
+def patches(body, chosen):
+    """Which of these points hang together in a large patch, and which are strays."""
+    root = list(range(len(chosen)))
+
+    def top(point):
+        while root[point] != point:
+            root[point] = root[root[point]]
+            point = root[point]
+        return point
+
+    for edge in body.data.edges:
+        a, b = edge.vertices
+        if chosen[a] and chosen[b]:
+            root[top(a)] = top(b)
+    of = np.array([top(point) for point in range(len(chosen))])
+    size = np.bincount(of[chosen], minlength=len(chosen))[of]
+    return chosen & (size >= PATCH_POINTS), chosen & (size < PATCH_POINTS)
 
 
 def colours(body):

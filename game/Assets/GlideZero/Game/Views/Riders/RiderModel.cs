@@ -15,7 +15,6 @@ namespace GlideZero.Game.Views
     [ExecuteAlways]
     public sealed class RiderModel : MonoBehaviour
     {
-        const float FadeSeconds = 0.12f;
         internal const string Rig = ArtLibrary.ClassicRig;
         const string BoardBone = "Board";
         /// <summary>The part of a board that lights up, by the name it has in its model.</summary>
@@ -31,6 +30,8 @@ namespace GlideZero.Game.Views
         PlayableGraph _graph;
         AnimationMixerPlayable _mixer;
         LooseParts _loose;
+        BoardHold _hold;
+        float _held;
         readonly AnimationClipPlayable[] _clips = new AnimationClipPlayable[Moves.Length];
         readonly float[] _lengths = new float[Moves.Length];
         readonly float[] _weights = new float[Moves.Length];
@@ -54,7 +55,7 @@ namespace GlideZero.Game.Views
             if (assets == null) assets = made.AddComponent<GeneratedAssets>();
             if (colours != 0 && colours < worn.Colours.Length) Recolour(made, worn.Colours[colours].Picture, assets);
             var model = made.AddComponent<RiderModel>();
-            model.Build(clips, board, worn.Rig);
+            model.Build(clips, board, art.Hold(boardId), worn.Rig);
             model.LightBoard(GlowOf(colours < worn.Colours.Length ? worn.Colours[colours].MainColor : worn.MainColor), assets);
             return model;
         }
@@ -80,12 +81,14 @@ namespace GlideZero.Game.Views
                 part.sharedMaterial = assets.Own(new Material(part.sharedMaterial) { mainTexture = picture });
         }
 
-        void Build(AnimationClip[] clips, GameObject board, string rig)
+        void Build(AnimationClip[] clips, GameObject board, Vector3 hold, string rig)
         {
             // Hung on the bone from where the model has it, whichever way the bone itself points.
             Board = Instantiate(board, transform, false).transform;
             Board.name = BoardBone + "Model";
             Board.SetParent(GetComponentsInChildren<Transform>().Single(bone => bone.name == BoardBone), true);
+
+            if (rig == ArtLibrary.StreetRig) _hold = new BoardHold(transform, Board, hold);
 
             // A clip's file holds only the skeleton, so that is what its paths start from.
             ViewMaterials.Destroy(GetComponent<Animator>());
@@ -121,6 +124,18 @@ namespace GlideZero.Game.Views
                     : ViewMaterials.Glowing(part.sharedMaterial, strength));
         }
 
+        /// <summary>How long one move takes to become the next.</summary>
+        internal float FadeSeconds { get; set; } = 0.12f;
+
+        /// <summary>Wind on the hair and clothes of somebody who isn't riding, in metres a second.</summary>
+        internal Vector3 Breeze { set => _loose.Breeze = value; }
+
+        /// <summary>The old riders never stand beside their board.</summary>
+        internal bool CanHold => _hold != null;
+
+        /// <summary>0 has the board under the feet, 1 at the side in the rider's hand. From the next Show on.</summary>
+        internal void Hold(float share) => _held = share;
+
         public void Show(in RiderPose pose, float deltaTime)
         {
             // Every loop runs on one clock, so a lean and the ride it is blended with keep in step.
@@ -146,13 +161,14 @@ namespace GlideZero.Game.Views
                 else if (IsLoop((RiderClip)i)) _clips[i].SetTime(_clock % _lengths[i]);
             }
             _graph.Evaluate(0f);
+            _hold?.Apply(_held);
             _loose.Step(deltaTime);
         }
 
         /// <summary>A move that isn't one is left where it was while it fades out.</summary>
         static bool IsLoop(RiderClip clip) =>
-            clip != RiderClip.Crouch && (clip < RiderClip.Grab || clip > RiderClip.DoubleBack)
-            && clip < RiderClip.StumbleLeft;
+            clip == RiderClip.Stand || clip != RiderClip.Crouch
+            && (clip < RiderClip.Grab || clip > RiderClip.DoubleBack) && clip < RiderClip.StumbleLeft;
 
         void OnDestroy()
         {

@@ -13,7 +13,9 @@ namespace GlideZero.Game.Art
         Ride, Crouch, Boost, Brake, LeanLeft, LeanRight, Air, Grab, Spin, Kickflip, Tailwhip,
         Backflip, Superman, Corkscrew, DoubleBack, Wobble, SpinOut, Crash, Cheer, MenuIdle,
         // The street riders' own. The library holds these as numbers, so new ones go at the end.
-        DriftLeft, DriftRight, StumbleLeft, StumbleRight, Fall, GetUp, ShoveLeft, ShoveRight
+        DriftLeft, DriftRight, StumbleLeft, StumbleRight, Fall, GetUp, ShoveLeft, ShoveRight,
+        /// <summary>Beside the board, facing the front.</summary>
+        Stand
     }
 
     [Serializable]
@@ -210,6 +212,7 @@ namespace GlideZero.Game.Art
                 case RiderClip.StumbleRight: return RiderClip.Wobble;
                 case RiderClip.Fall: return RiderClip.Crash;
                 case RiderClip.GetUp: return RiderClip.Crouch;
+                case RiderClip.Stand: return RiderClip.MenuIdle;
                 default: return clip;
             }
         }

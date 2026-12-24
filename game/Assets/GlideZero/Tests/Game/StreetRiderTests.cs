@@ -151,6 +151,7 @@ namespace GlideZero.Game.Tests
         [TestCase(RiderClip.GetUp, RiderClip.Crouch)]
         [TestCase(RiderClip.ShoveLeft, RiderClip.LeanLeft)]
         [TestCase(RiderClip.ShoveRight, RiderClip.LeanRight)]
+        [TestCase(RiderClip.Stand, RiderClip.MenuIdle)]
         public void OldRiders_UseTheNearestOldClip(RiderClip clip, RiderClip expected) =>
             Assert.AreSame(ArtLibrary.Load().Clip(expected), ArtLibrary.Load().Clip(clip));
 

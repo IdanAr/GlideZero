@@ -22,7 +22,7 @@ namespace GlideZero.Editor
         bool IsIn(string folder) => assetPath.Contains($"/{folder}/");
 
         // Raise it whenever the code below changes, so models are imported again.
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessModel()
         {
@@ -101,6 +101,8 @@ namespace GlideZero.Editor
             var material = ViewMaterials.Toon(Path.GetFileNameWithoutExtension(assetPath), Color.white,
                 outlinePixels: IsIn("Riders") || IsIn("Boards") ? 2f : 1f,
                 map: AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath), shader: shader);
+            // Seen from the side, a rim would cover the whole of a flat deck.
+            if (IsIn("Boards")) material.SetFloat("_RimStrength", 0f);
             context.AddObjectToAsset("Toon", material);
             foreach (var renderer in renderers)
                 renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();

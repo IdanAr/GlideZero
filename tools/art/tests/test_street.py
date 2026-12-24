@@ -1,5 +1,6 @@
 """Puts the real street riders on their shared skeleton, in a folder of their own."""
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,9 @@ import numpy as np
 from PIL import Image
 
 from test_clean import TOOLS, finish, probe, start
+
+sys.path.insert(0, str(TOOLS))
+import recolour  # noqa: E402
 
 REPO = TOOLS.parents[1]
 RIDERS = "game/Assets/GlideZero/Art/Riders"
@@ -70,6 +74,15 @@ class StreetTests(unittest.TestCase):
         for name, model in self.models.items():
             heads = 1.8 / (model["crown"] - model["chin"])
             self.assertTrue(6.5 <= heads <= 7.5, f"{name}: {heads:.2f} heads")
+
+    def test_black_hair_has_no_skin_colour_on_its_tips(self):
+        for name in ("outfit-street-orange", "outfit-street-white"):
+            hair = np.array(self.models[name]["meshes"]["Body"]["hair"]).reshape(-1, 2)
+            for picture in self.pictures[name]:
+                paint = picture[::-1][recolour.cover(hair, picture.shape[:2])]
+                self.assertGreater(len(paint), 50000, name)
+                # Not none: along its edges a triangle shares pixels with the collar and the face.
+                self.assertLess((paint.max(axis=1) > 0.4).mean(), 0.002, name)
 
     def test_colourway_leaves_skin_hair_and_ink_alone(self):
         items = {item["id"]: item for item in json.loads((REPO / "art/manifest.json").read_text())["assets"]}
