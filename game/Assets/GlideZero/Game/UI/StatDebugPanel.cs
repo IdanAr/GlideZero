@@ -89,9 +89,9 @@ namespace GlideZero.Game.UI
             stats.Balance = Slider(ref y, "Balance", stats.Balance, 0f, 1f);
             Flow.PlayerStats = stats;
 
-            var derived = StatModel.Derive(stats, Flow.Board, Flow.Tuning);
+            var derived = StatModel.Derive(stats, Flow.Equipped.Board, Flow.Tuning);
             y += 6f;
-            Line(ref y, $"On the {Flow.Board.Name} board:");
+            Line(ref y, $"On the {Flow.Equipped.Board.Name} board:");
             Line(ref y, FormattableString.Invariant(
                 $"MaxSpeed {derived.MaxSpeed:0.00}   Accel {derived.Accel:0.00}   Grip {derived.Grip:0.00}"));
             Line(ref y, FormattableString.Invariant(
@@ -177,7 +177,7 @@ namespace GlideZero.Game.UI
         void MeasureEdge()
         {
             var track = Flow.Track ?? TrackLibrary.SkyPark();
-            var board = Flow.Board;
+            var board = Flow.Equipped.Board;
             var seconds = EdgeMeter.MeasureSecondsPer120(track, Flow.PlayerStats, board, Flow.Tuning);
             var value = float.IsNaN(seconds)
                 ? "The reference driver can't finish"

@@ -328,7 +328,7 @@ namespace GlideZero.Game.Boot
             File.Delete(records);
             var medals = new MedalStore(records);
             medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
-            var flow = new GameFlow(null, ArtLibrary.Load().StreetOutfits.Count);
+            var flow = new GameFlow();
             var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
                 new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
             foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })

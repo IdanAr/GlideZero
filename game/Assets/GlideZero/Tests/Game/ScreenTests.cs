@@ -54,15 +54,13 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Loadout_NamesTheOutfitsAndTheKeysOfPickedTricks()
+        public void Loadout_NamesTheKeysOfPickedTricks()
         {
             var flow = new GameFlow();
             var loadout = new Loadout(flow, ArtLibrary.Load(), null);
-            for (var i = 0; i < 3; i++)
-                CollectionAssert.Contains(Texts(loadout.OutfitButton(i)), ArtLibrary.Load().Outfit(i).DisplayName);
             for (var i = 0; i < flow.Tricks.All.Count; i++)
             {
-                var key = Array.IndexOf(flow.Loadout, i);
+                var key = Array.IndexOf(flow.Equipped.Tricks.ToArray(), i);
                 Assert.AreEqual(key >= 0, loadout.TrickButton(i).ClassListContains("picked"), flow.Tricks[i].Name);
                 if (key >= 0) CollectionAssert.Contains(Texts(loadout.TrickButton(i)), ControlNames.Tricks[key]);
             }
@@ -80,16 +78,16 @@ namespace GlideZero.Game.Tests
             }
         }
 
-        /// <summary>Each kind of track offers its own riders, and keeps its own choice.</summary>
+        /// <summary>Only street tracks offer the street riders.</summary>
         [Test]
         public void Loadout_OnAStreetTrack_OffersEveryCharacterAndBothColours()
         {
             var art = ArtLibrary.Load();
-            var flow = new GameFlow(null, art.StreetOutfits.Count) { Outfit = 2, StreetOutfit = 1, StreetColours = 1 };
+            var flow = new GameFlow();
+            flow.Equipped.Wear(art.StreetOutfits[1].Id, 1);
             flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Normal);
             var loadout = new Loadout(flow, art, null);
             loadout.Refresh();
-            Assert.AreEqual(DisplayStyle.None, loadout.Outfits.style.display.value);
             Assert.AreEqual(DisplayStyle.Flex, loadout.StreetRiders.style.display.value);
             for (var i = 0; i < art.StreetOutfits.Count; i++)
             {
@@ -105,9 +103,7 @@ namespace GlideZero.Game.Tests
             flow.BackToMenu();
             flow.ChooseRace(TrackLibrary.SkyPark(), RaceMode.Solo, BotDifficulty.Normal);
             loadout.Refresh();
-            Assert.AreEqual(DisplayStyle.Flex, loadout.Outfits.style.display.value);
             Assert.AreEqual(DisplayStyle.None, loadout.StreetRiders.style.display.value);
-            Assert.IsTrue(loadout.OutfitButton(2).ClassListContains("picked"));
         }
 
         [Test]

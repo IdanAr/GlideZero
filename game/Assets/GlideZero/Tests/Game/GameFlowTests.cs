@@ -54,31 +54,21 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Loadout_ConfirmDisabledUnlessFourDistinct()
+        public void Race_NeedsFourTricks()
         {
             var flow = AtLoadout();
-            CollectionAssert.AreEqual(new[] { 0, 1, 2, 4 }, flow.Loadout);
-            Assert.IsTrue(flow.CanConfirmLoadout);
-
-            flow.ToggleTrick(1);
-            CollectionAssert.AreEqual(new[] { 0, 2, 4 }, flow.Loadout);
-            Assert.IsFalse(flow.CanConfirmLoadout);
+            flow.Equipped.ToggleTrick(1);
             Assert.Throws<InvalidOperationException>(() => flow.ConfirmLoadout(1));
             Assert.AreEqual(GameScreen.Loadout, flow.Current);
-
-            // Keys go in the order picked, and a fifth pick is ignored.
-            flow.ToggleTrick(7);
-            flow.ToggleTrick(6);
-            CollectionAssert.AreEqual(new[] { 0, 2, 4, 7 }, flow.Loadout);
-            Assert.IsTrue(flow.CanConfirmLoadout);
+            flow.Equipped.ToggleTrick(7);
+            CollectionAssert.AreEqual(new[] { 0, 2, 4, 7 }, flow.ConfirmLoadout(1).Riders[0].Loadout);
         }
 
         [Test]
         public void Solo_ConfigHasPlayerPlusFiveBotsAtChosenLevel()
         {
             var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Hard);
-            flow.Board = Boards.Rocket;
-            flow.Outfit = 2;
+            flow.Equipped.Ride(Boards.Rocket);
             var config = flow.ConfirmLoadout(9);
 
             config.Validate();
@@ -87,7 +77,6 @@ namespace GlideZero.Game.Tests
             var player = config.Riders[0];
             Assert.IsFalse(player.IsBot);
             Assert.AreSame(Boards.Rocket, player.Board);
-            Assert.AreEqual(2, player.Outfit);
 
             for (var i = 1; i < 6; i++)
             {
@@ -101,6 +90,13 @@ namespace GlideZero.Game.Tests
             }
         }
 
+        static EquippedSet Wearing(int character, int colours)
+        {
+            var set = EquippedSet.Load(null);
+            set.Wear(set.Characters[character], colours);
+            return set;
+        }
+
         static GameFlow OnTheStreet(GameFlow flow, RaceMode mode = RaceMode.Solo)
         {
             flow.ChooseRace(TrackLibrary.BackAlleys(), mode, BotDifficulty.Hard);
@@ -110,7 +106,7 @@ namespace GlideZero.Game.Tests
         [Test]
         public void Street_IsARaceOfSix()
         {
-            var flow = OnTheStreet(new GameFlow { StreetOutfit = 1, StreetColours = 1 });
+            var flow = OnTheStreet(new GameFlow(null, Wearing(1, 1)));
             var config = flow.ConfirmLoadout(1);
 
             config.Validate();
@@ -131,36 +127,29 @@ namespace GlideZero.Game.Tests
         [Test]
         public void Street_UsesOnlyTheCharactersThereAre()
         {
-            var config = OnTheStreet(new GameFlow(null, 2)).ConfirmLoadout(1);
+            var config = OnTheStreet(new GameFlow(null, new EquippedSet(null, new[] { "one", "two" }, TrickCatalog.Default))).ConfirmLoadout(1);
             foreach (var rider in config.Riders) Assert.That(rider.Outfit, Is.InRange(0, 1));
         }
 
         [Test]
         public void Street_TimeAttack_StaysAlone()
         {
-            var config = OnTheStreet(new GameFlow { StreetOutfit = 1 }, RaceMode.TimeAttack).ConfirmLoadout(1);
+            var config = OnTheStreet(new GameFlow(null, Wearing(1, 0)), RaceMode.TimeAttack).ConfirmLoadout(1);
             config.Validate();
             Assert.AreEqual(1, config.Riders.Count);
             Assert.AreEqual(1, config.Riders[0].Outfit);
         }
 
+        /// <summary>The old track has only its old rider, whoever is equipped.</summary>
         [Test]
-        public void StreetChoice_IsKeptApartFromTheClassicOne()
+        public void ClassicTrack_GivesThePlayerTheFirstOldOutfit()
         {
-            var flow = OnTheStreet(new GameFlow { Outfit = 2 });
-            flow.StreetOutfit = 3;
-            flow.StreetColours = 1;
-            Assert.AreEqual((3, 1), (flow.OutfitWorn, flow.ColoursWorn));
-
+            var flow = new GameFlow(null, Wearing(3, 1));
+            var player = AtLoadout(flow: flow).ConfirmLoadout(1).Riders[0];
+            Assert.AreEqual((0, 0), (player.Outfit, player.Colours));
             flow.BackToMenu();
-            AtLoadout(flow: flow);
-            Assert.AreEqual((2, 0), (flow.OutfitWorn, flow.ColoursWorn));
-            var player = flow.ConfirmLoadout(1).Riders[0];
-            Assert.AreEqual((2, 0), (player.Outfit, player.Colours));
-
-            flow.BackToMenu();
-            OnTheStreet(flow);
-            Assert.AreEqual((3, 1), (flow.OutfitWorn, flow.ColoursWorn));
+            player = OnTheStreet(flow).ConfirmLoadout(1).Riders[0];
+            Assert.AreEqual((3, 1), (player.Outfit, player.Colours));
         }
 
         [Test]
@@ -202,8 +191,8 @@ namespace GlideZero.Game.Tests
         public void Restart_SameTrackModeLoadout_NewSeed()
         {
             var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Easy);
-            flow.ToggleTrick(0);
-            flow.ToggleTrick(3);
+            flow.Equipped.ToggleTrick(0);
+            flow.Equipped.ToggleTrick(3);
             var first = flow.ConfirmLoadout(1);
             flow.TogglePause();
 

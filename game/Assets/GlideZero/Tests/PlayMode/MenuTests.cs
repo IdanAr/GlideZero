@@ -321,7 +321,7 @@ namespace GlideZero.Game.PlayTests
             Submit(_boot.Screens.Menu.StartButton);
             yield return Frames(3);
             Assert.IsFalse(preview.Cheering);
-            Assert.AreEqual((_boot.Flow.Board.Id, _boot.Flow.Outfit, 0), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0), preview.Wearing);
         }
 
         [UnityTest]
@@ -332,15 +332,18 @@ namespace GlideZero.Game.PlayTests
             yield return Frames(3);
             var preview = _boot.Screens.Loadout.Preview;
             Assert.AreEqual(RidingRules.Street, preview.Rules);
-            Assert.AreEqual((_boot.Flow.Board.Id, 0, 0), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0), preview.Wearing);
 
             // Each choice is on the rider in the same frame.
             Submit(_boot.Screens.Loadout.CharacterButton(1));
-            Assert.AreEqual((_boot.Flow.Board.Id, 1, 0), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 1, 0), preview.Wearing);
             Submit(_boot.Screens.Loadout.ColourButton(1));
-            Assert.AreEqual((_boot.Flow.Board.Id, 1, 1), preview.Wearing);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 1, 1), preview.Wearing);
             Submit(_boot.Screens.Loadout.BoardButton(1));
             Assert.AreEqual((Boards.All[1].Id, 1, 1), preview.Wearing);
+            // And is there the next time the game opens.
+            var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"));
+            Assert.AreEqual((1, 1, Boards.All[1]), (kept.CharacterIndex, kept.Colours, kept.Board));
 
             Submit(_boot.Screens.Loadout.ConfirmButton);
             yield return Frames(3);
@@ -603,7 +606,7 @@ namespace GlideZero.Game.PlayTests
 
             var pressed = 0;
             loadout.ConfirmPressed += () => pressed++;
-            Submit(loadout.TrickButton(_boot.Flow.Loadout[0]));
+            Submit(loadout.TrickButton(_boot.Flow.Equipped.Tricks[0]));
             yield return Frames(3);
             Assert.IsFalse(loadout.ConfirmButton.enabledInHierarchy, "3 tricks");
             Assert.IsNotNull(_boot.Screens.Focused);
@@ -627,12 +630,10 @@ namespace GlideZero.Game.PlayTests
             Assert.IsNotNull(first);
 
             Submit(_boot.Screens.Loadout.BoardButton(1));
-            Submit(_boot.Screens.Loadout.OutfitButton(2));
             yield return Frames(2);
-            Assert.AreEqual(2, _boot.Flow.Outfit);
-            Assert.AreSame(Boards.All[1], _boot.Flow.Board);
+            Assert.AreSame(Boards.All[1], _boot.Flow.Equipped.Board);
             Assert.AreNotSame(first, preview.Model);
-            Assert.AreEqual((Boards.All[1].Id, 2, 0), preview.Wearing);
+            Assert.AreEqual((Boards.All[1].Id, 0, 0), preview.Wearing);
 
             var turn = preview.Model.transform.rotation;
             yield return new WaitForSecondsRealtime(0.2f);

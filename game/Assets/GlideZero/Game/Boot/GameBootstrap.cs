@@ -52,7 +52,7 @@ namespace GlideZero.Game.Boot
         internal GameSounds Sounds { get; private set; }
 
         /// <summary>
-        /// Where records are kept, and the sound settings beside them. Set it before the object is first active to keep a
+        /// Where records are kept, and the sound settings and what is equipped beside them. Set it before the object is first active to keep a
         /// test away from the player's own file.
         /// </summary>
         public string MedalPath
@@ -60,6 +60,8 @@ namespace GlideZero.Game.Boot
             get => _medalPath ?? Path.Combine(Application.persistentDataPath, "medals.json");
             set => _medalPath = value;
         }
+
+        string Beside(string file) => Path.Combine(Path.GetDirectoryName(MedalPath), file);
 
         void Awake()
         {
@@ -92,10 +94,10 @@ namespace GlideZero.Game.Boot
 
             var medals = new MedalStore(MedalPath);
             var art = ArtLibrary.Load();
-            Flow = new GameFlow(medals, art.StreetOutfits.Count);
+            Flow = new GameFlow(medals, EquippedSet.Load(Beside("equipped.json")));
             _seed = unchecked((uint)Environment.TickCount);
 
-            var sound = new SoundSettings(Path.Combine(Path.GetDirectoryName(MedalPath), "sound.json"));
+            var sound = new SoundSettings(Beside("sound.json"));
             Sounds = GameSounds.Create(transform, _runner, sound, art);
             _runner.Ticked += events => Sounds.OnEvents(events, LocalRider);
             Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase, sound);
