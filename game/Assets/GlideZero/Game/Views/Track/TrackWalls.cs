@@ -12,7 +12,7 @@ namespace GlideZero.Game.Views
     static class TrackWalls
     {
         const float Height = 1f;
-        const float Thickness = 0.8f;
+        internal const float Thickness = 0.8f;
         const float Bevel = 0.2f;
         const float NeonWidth = 0.34f;
         const float NeonHeight = 0.12f;

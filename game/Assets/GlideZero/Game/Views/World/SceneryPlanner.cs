@@ -60,6 +60,7 @@ namespace GlideZero.Game.Views
             var taken = new List<(Vector2 at, float radius)>(TrackSigns.Footprints(track));
             taken.AddRange(ObstacleView.Landings(track));
             if (theme == SceneryThemes.Alley) taken.AddRange(AlleyWalls.Footprints(track));
+            if (theme == SceneryThemes.City) taken.AddRange(CityWalls.Footprints(track));
 
             foreach (var mark in theme.Landmarks)
             {
@@ -98,6 +99,7 @@ namespace GlideZero.Game.Views
                         if (floats ? ground > water - Afloat : !Dry(track, at, radius + ShoreGap, water)) continue;
                         at.y = floats ? water : ground;
                         if (SightLine.Blocks(track, at, radius, height)) continue;
+                        if (theme.KeepsRoadAheadInView && at.y + height > SightLine.HighestTop(track, at, radius)) continue;
 
                         // On the inside of a bend it can stand beside another part of the road.
                         var place = map.Main.Nearest(at.x, at.z);
@@ -117,7 +119,7 @@ namespace GlideZero.Game.Views
             return plan;
         }
 
-        static bool Dry(TrackDefinition track, Vector3 at, float reach, float water)
+        internal static bool Dry(TrackDefinition track, Vector3 at, float reach, float water)
         {
             for (var x = -1; x <= 1; x++)
                 for (var z = -1; z <= 1; z++)
@@ -153,7 +155,7 @@ namespace GlideZero.Game.Views
         static Vector3 Beside(TrackDefinition track, float s, float lateral) => TrackShapes.Point(track.Main, s, lateral);
 
         /// <summary>The way a prop's front looks: at the road, and a little at the riders coming.</summary>
-        static float FacingRoad(TrackDefinition track, float s, float lateral)
+        internal static float FacingRoad(TrackDefinition track, float s, float lateral)
         {
             var frame = track.Main.Sample(s);
             var way = SimToUnity.ToUnity(frame.Right) * -Mathf.Sign(lateral) - SimToUnity.ToUnity(frame.Forward);

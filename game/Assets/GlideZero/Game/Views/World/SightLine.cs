@@ -62,6 +62,74 @@ namespace GlideZero.Game.Views
             return top > rider.Foot.y + Up * first;
         }
 
+        // How much of the road ahead has to be seen, and how finely that is looked at.
+        const float AheadMetres = 48f;
+        const float AheadSpacing = 8f;
+        const float EyeSpacing = 3f;
+        const float AheadMargin = 1f;
+
+        /// <summary>From one place of the race camera to some places on the road ahead of it.</summary>
+        sealed class Look
+        {
+            public Vector3 Eye;
+            public Vector3[] Seen;
+        }
+
+        static readonly ConditionalWeakTable<TrackPath, Look[]> KnownLooks = new ConditionalWeakTable<TrackPath, Look[]>();
+
+        /// <summary>The height in the world up to which something this wide hides none of the road ahead.</summary>
+        public static float HighestTop(TrackDefinition track, Vector3 position, float radius)
+        {
+            if (!KnownLooks.TryGetValue(track.Main, out var looks)) KnownLooks.Add(track.Main, looks = Looks(track));
+            var highest = float.MaxValue;
+            var room = radius + AheadMargin;
+            var reach = Back + AheadMetres + room;
+            foreach (var look in looks)
+            {
+                var awayX = position.x - look.Eye.x;
+                var awayZ = position.z - look.Eye.z;
+                if (awayX * awayX + awayZ * awayZ > reach * reach) continue;
+                foreach (var seen in look.Seen)
+                {
+                    var wayX = seen.x - look.Eye.x;
+                    var wayZ = seen.z - look.Eye.z;
+                    var length = Mathf.Sqrt(wayX * wayX + wayZ * wayZ);
+                    var along = (awayX * wayX + awayZ * wayZ) / length;
+                    var aside = (awayX * wayZ - awayZ * wayX) / length;
+                    if (Mathf.Abs(aside) >= room) continue;
+                    var half = Mathf.Sqrt(room * room - aside * aside);
+                    if (along + half <= 0f || along - half >= length) continue;
+                    // The line falls all the way, so it is lowest where it leaves.
+                    var last = Mathf.Min(length, along + half) / length;
+                    highest = Mathf.Min(highest, Mathf.Lerp(look.Eye.y, seen.y, last));
+                }
+            }
+            return highest;
+        }
+
+        static Look[] Looks(TrackDefinition track)
+        {
+            var path = track.Main;
+            var looks = new Look[Mathf.CeilToInt(track.LapLength / EyeSpacing)];
+            for (var i = 0; i < looks.Length; i++)
+            {
+                var from = path.Sample(i * EyeSpacing);
+                var seen = new System.Collections.Generic.List<Vector3>();
+                for (var ahead = AheadSpacing; ahead <= AheadMetres; ahead += AheadSpacing)
+                {
+                    var frame = path.Sample(Mathf.Repeat(i * EyeSpacing + ahead, track.LapLength));
+                    for (var across = -1; across <= 1; across++)
+                        seen.Add(SimToUnity.ToUnity(frame.Position) + SimToUnity.ToUnity(frame.Right) * (across * frame.HalfWidth));
+                }
+                looks[i] = new Look
+                {
+                    Eye = SimToUnity.ToUnity(from.Position) - SimToUnity.ToUnity(from.Forward) * Back + Vector3.up * Up,
+                    Seen = seen.ToArray()
+                };
+            }
+            return looks;
+        }
+
         /// <summary>Riders at the edges and the middle of every road, each looked at from behind and from ahead.</summary>
         static Rider[][] Riders(TrackDefinition track)
         {

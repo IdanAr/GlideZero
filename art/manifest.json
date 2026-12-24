@@ -3204,6 +3204,159 @@
       ]
     },
     {
+      "id": "prop-city-slider",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 1.6,
+      "triangles": 3000,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One heavy motorised sliding road barrier as a single object, front three-quarter view from slightly above. A long low solid block two and a half times as wide as it is tall and as deep as it is tall, bright amber yellow painted steel with bold diagonal black hazard stripes across its whole front and back, dark grey steel end caps, a flat top with one thick white light bar along it, and a low dark base with small rollers. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-4c80-7748-ae09-887dfd648c92, 01a2a765-864f-7482-bca6-fd8428bcc260",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-slider/picture.png",
+        "art/source/prop-city-slider/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-post",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 2.6,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One laser gate post as a single object, front three-quarter view from slightly above. A sturdy square column of dark gunmetal steel, about four times as tall as it is wide, on a wide bolted foot, with a tall narrow bright red glowing lens strip running up its front face, a small red lamp on its flat angled top and one thick cable going into its back. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-5519-7675-b5e9-45777607e1e0, 01a2a765-8c9c-7618-9840-d397c863af7f",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-post/picture.png",
+        "art/source/prop-city-post/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-block",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 13,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One four-storey city apartment block at night as a single object, about as deep as wide, three-quarter view from above at about 45 degrees. Dark blue-grey wet concrete walls, rows of windows on every side, about half of them lit in bright cyan and a few in magenta, narrow balconies with railings, air conditioner boxes and drain pipes on the walls, a dark roof with a raised parapet edge. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-5c51-750b-81a5-5a64b7fa6072, 01a2a765-92ae-72a1-95cc-7f20a1fdc41c",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-block/picture.png",
+        "art/source/prop-city-block/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-tower",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 22,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "lift": 0.5,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One tall narrow seven-storey city tower at night as a single object, three times as tall as it is wide, three-quarter view from above at about 40 degrees. Dark indigo and blue-grey panelled walls, a tall vertical band of glowing magenta windows up one corner, small lit cyan windows on the other sides, a zigzag steel fire escape on one side wall, a flat dark roof with a small lift house and one thin mast. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-639e-7332-983f-9187f3730467, 01a2a765-99af-772c-aabc-e7a7ca1ab920",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-tower/picture.png",
+        "art/source/prop-city-tower/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-shop",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 8.5,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One two-storey corner shop building at night as a single object, about as deep as wide, three-quarter view from above at about 45 degrees. Dark blue-grey tiled walls, a wide glowing cyan shop window and a glass door on the ground floor on two sides, a striped dark teal and magenta cloth awning round the corner above them, two lit windows and an air conditioner box upstairs, one completely blank dark panel above the awning, a flat dark roof with a parapet and pipes. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-6b2d-73cb-88d1-535673b2addf, 01a2a765-9fbf-7028-8e3f-cf0a6522ccc8",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-shop/picture.png",
+        "art/source/prop-city-shop/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-vending",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 3.2,
+      "triangles": 1900,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "A row of three drinks vending machines standing side by side as a single object, front three-quarter view from slightly above. Tall steel cabinets, one deep blue, one white-grey, one dark magenta, each with a brightly lit cyan-white window showing rows of plain unmarked bottles and cans, a dispensing slot below, a small dark recycling bin at one end, one shared low concrete base. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-724c-72f7-a909-e9472ddc9ffd, 01a2a765-a6b0-719e-9c92-b318d8806597",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-vending/picture.png",
+        "art/source/prop-city-vending/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-lamp",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 7.5,
+      "triangles": 1200,
+      "texturePixels": 512,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One modern city street lamp as a single object, three-quarter view. A sturdy dark blue-grey steel pole on a square foot with a small junction box low on the pole, one short straight arm at the top holding a flat rectangular lamp head that glows bright cyan-white underneath. Thick simple parts, no wires. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-7935-741c-b54f-2262917287b2, 01a2a765-ad77-75be-a017-eba3f1d648f8",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-lamp/picture.png",
+        "art/source/prop-city-lamp/raw.glb"
+      ]
+    },
+    {
+      "id": "prop-city-roof",
+      "kind": "prop",
+      "size": "medium",
+      "heightMetres": 3.4,
+      "triangles": 5900,
+      "texturePixels": 1024,
+      "tool": "Meshy",
+      "model": "Meshy T3 Preview with N1 texture",
+      "prompt": "One cluster of rooftop machinery as a single object on one low dark steel platform, three-quarter view from above at about 40 degrees. Two big blue-grey cooling units with round fans on top, a bent ventilation duct, a cylindrical water tank, thick pipes joining them and one small magenta warning lamp. Anime background art for a street racing game, crisp cel shading in two hard-edged tones, thin clean dark ink lines, realistic proportions, detailed, saturated colours, not cute, not toy-like. Plain light background, no ground, no text, no letters, no symbols, no logos, no person.",
+      "taskId": "01a2a764-8354-723d-b3d5-01f6275a2f10, 01a2a765-b32f-7774-b5b4-f94cb61e79a6",
+      "date": "2026-12-24",
+      "credits": 29,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/prop-city-roof/picture.png",
+        "art/source/prop-city-roof/raw.glb"
+      ]
+    },
+    {
       "id": "wall-graffiti",
       "kind": "concept",
       "tool": "Meshy",
@@ -3290,6 +3443,126 @@
       "files": [
         "tools/art/textures.py",
         "game/Assets/GlideZero/Art/Textures/gravel-alley.png"
+      ]
+    },
+    {
+      "id": "road-city",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Smooth dark paving in the rain, with faint streaks of reflected cyan and magenta light, for Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/road-city.png"
+      ]
+    },
+    {
+      "id": "barrier-city",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Dark blue-grey wall panels beside the road in Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/barrier-city.png"
+      ]
+    },
+    {
+      "id": "ramp-city",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "A dark ramp with amber arrows and edges, for Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/ramp-city.png"
+      ]
+    },
+    {
+      "id": "yard-city",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Dark wet slabs beside the road in Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/yard-city.png"
+      ]
+    },
+    {
+      "id": "strip-city-left",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "A row of cyan and magenta lights on the left wall in Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/strip-city-left.png"
+      ]
+    },
+    {
+      "id": "strip-city-right",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "A row of cyan lights on the right wall in Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/strip-city-right.png"
+      ]
+    },
+    {
+      "id": "facade-city-a",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Four storeys of a blue street front with some windows lit in cyan, for Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/facade-city-a.png"
+      ]
+    },
+    {
+      "id": "facade-city-b",
+      "kind": "texture",
+      "tool": "Python",
+      "model": "tools/art/textures.py",
+      "prompt": "Four storeys of a violet street front with some windows lit in magenta, for Neon city",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/textures.py",
+        "game/Assets/GlideZero/Art/Textures/facade-city-b.png"
       ]
     },
     {

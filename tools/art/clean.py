@@ -10,6 +10,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -39,7 +40,7 @@ def main(root, asset_id):
 
     folder = root / "game/Assets/GlideZero/Art" / FOLDERS[item["kind"]]
     folder.mkdir(parents=True, exist_ok=True)
-    was, now = save_texture(model, asset_id, item["texturePixels"], folder / f"{asset_id}.png")
+    was, now = save_texture(model, asset_id, item["texturePixels"], folder / f"{asset_id}.png", item.get("lift", 1))
     export(model, folder / f"{asset_id}.fbx")
 
     size = " x ".join(f"{d:.2f}" for d in model.dimensions)
@@ -159,8 +160,11 @@ def smooth(model):
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(HARD_EDGE_DEGREES))
 
 
-def save_texture(model, name, limit, path):
-    """Leaves the model one material with one colour texture, no larger than the limit."""
+def save_texture(model, name, limit, path, lift=1):
+    """Leaves the model one material with one colour texture, no larger than the limit.
+
+    A lift below 1 brightens a picture that came out too dark, its darkest parts the most.
+    """
     used = {p.material_index for p in model.data.polygons}
     materials = [s.material for i, s in enumerate(model.material_slots) if i in used and s.material]
     images = list({image.name: image for image in map(colour_image, materials) if image}.values())
@@ -176,6 +180,10 @@ def save_texture(model, name, limit, path):
     was = max(image.size)
     if was > limit:
         image.scale(*(max(1, round(side * limit / was)) for side in image.size))
+    if lift != 1:
+        pixels = np.array(image.pixels[:], dtype=np.float32).reshape(-1, 4)
+        pixels[:, :3] **= lift
+        image.pixels = pixels.ravel()
     image.filepath_raw = str(path)
     image.file_format = "PNG"
     image.save()

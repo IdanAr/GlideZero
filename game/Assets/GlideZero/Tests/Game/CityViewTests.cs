@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using GlideZero.Game.Art;
 using GlideZero.Game.Views;
 using GlideZero.Simulation;
 using NUnit.Framework;
@@ -181,6 +182,245 @@ namespace GlideZero.Game.Tests
                 return ViewTestObjects.MaxChannel(beam.Mark.sharedMaterial.GetColor("_BaseColor"));
             }
             Assert.Greater(Brightness(true), 2f * Brightness(false));
+        }
+
+        /// <summary>A gate's light comes from a post behind each wall, so its place is seen while it is off.</summary>
+        [Test]
+        public void GatePosts_StandBehindTheWalls()
+        {
+            var view = Build();
+            foreach (var hazard in Of(view, ObstacleKind.Laser))
+            {
+                var o = Track.Obstacles[hazard.Index];
+                Assert.IsNotNull(hazard.Post, "each beam has its post");
+                var box = OnRoad(in o, hazard.Post);
+                var edge = Track.Main.Sample(o.S).HalfWidth;
+                Assert.AreEqual(Mathf.Sign(o.Lateral), Mathf.Sign(box.center.x), "at its own side");
+                Assert.Greater(Mathf.Abs(box.center.x) - box.extents.x, edge + 0.8f, "behind the wall");
+                Assert.Less(Mathf.Abs(box.center.x), edge + 3f, "near enough to belong to it");
+                Assert.Greater(box.max.y, 1.5f, "over the wall");
+                var foot = Track.Main.Sample(o.S);
+                var at = SimToUnity.ToUnity(foot.Position) + SimToUnity.ToUnity(foot.Right) * box.center.x;
+                Assert.IsFalse(SightLine.Blocks(Track, at, box.extents.x, box.max.y));
+            }
+        }
+
+        [Test]
+        public void Barrier_IsTheModel()
+        {
+            foreach (var hazard in Of(Build(), ObstacleKind.SlidingBarrier))
+                Assert.IsNotNull(hazard.Body.GetComponentInChildren<MeshRenderer>().sharedMaterial.mainTexture);
+        }
+
+        [Test]
+        public void NeonCity_WearsTheCity()
+        {
+            var look = _made.Add(WorldLook.For(Track));
+            Assert.AreEqual("road-city", look.Road.mainTexture.name);
+            Assert.IsTrue(look.IsNight);
+            Assert.AreSame(SceneryThemes.City, SceneryThemes.Of(Track));
+            Assert.AreSame(SceneryThemes.Alley, SceneryThemes.Of(TrackLibrary.BackAlleys()));
+            Assert.AreSame(SceneryThemes.SkyPark, SceneryThemes.Of(TrackLibrary.SkyPark()));
+            Assert.AreSame(SceneryThemes.NeonDistrict, SceneryThemes.Of(TrackLibrary.NeonDistrict()));
+            Assert.AreEqual("road-alley", _made.Add(WorldLook.For(TrackLibrary.BackAlleys())).Road.mainTexture.name);
+            Assert.AreEqual("road-night", _made.Add(WorldLook.For(TrackLibrary.NeonDistrict())).Road.mainTexture.name);
+        }
+
+        /// <summary>The anime look's hard shadows, and the bloom of a night.</summary>
+        [Test]
+        public void City_IsInked_AndGlows()
+        {
+            var camera = _made.Add(new GameObject("Cam")).AddComponent<Camera>();
+            var sun = _made.Add(new GameObject("Sun")).AddComponent<Light>();
+            var look = _made.Add(WorldLook.City());
+            look.ApplyToScene(camera, sun);
+            Assert.AreEqual(1f, Shader.GetGlobalVector("_LookShade").w);
+            Assert.AreEqual(0.5f, Shader.GetGlobalFloat("_LookThinner"));
+            Assert.Greater(look.BloomIntensity, 0f);
+        }
+
+        [Test]
+        public void Buildings_LineTheRoad_ClearOfItAndOfTheCamera()
+        {
+            var blocks = CityWalls.Blocks(Track);
+            Assert.Greater(blocks.Sum(block => block.Size.x), 0.6f * Track.LapLength, "over half the way along one side");
+            Assert.GreaterOrEqual(blocks.Select(block => block.Size.y).Distinct().Count(), 3, "an uneven skyline");
+            foreach (var block in blocks)
+                foreach (var (foot, radius) in block.Rounds())
+                {
+                    Assert.Greater(RoadMap.Of(Track).Beyond(foot.x, foot.z), radius + 3f, "never over a road");
+                    Assert.IsFalse(SightLine.Blocks(Track, foot, radius, block.Size.y), $"{block.Size} at {foot}");
+                }
+        }
+
+        [Test]
+        public void Buildings_DontStandInEachOther()
+        {
+            var blocks = CityWalls.Blocks(Track);
+            for (var i = 0; i < blocks.Count; i++)
+                for (var j = 0; j < i; j++)
+                    foreach (var across in new[] { -0.49f, 0f, 0.49f })
+                        foreach (var along in new[] { -0.49f, 0f, 0.49f })
+                        {
+                            var corner = blocks[i].Middle + blocks[i].Facing * new Vector3(across * blocks[i].Size.x, 0f, along * blocks[i].Size.z);
+                            var seen = Quaternion.Inverse(blocks[j].Facing) * (corner - blocks[j].Middle);
+                            Assert.IsFalse(Mathf.Abs(seen.x) < 0.49f * blocks[j].Size.x && Mathf.Abs(seen.z) < 0.49f * blocks[j].Size.z,
+                                $"{blocks[i].Middle} in {blocks[j].Middle}");
+                        }
+        }
+
+        /// <summary>From the race camera, the next forty metres of road are never behind a building or a tower.</summary>
+        [Test]
+        public void RoadAhead_IsNeverHidden()
+        {
+            var library = ArtLibrary.Load();
+            var tall = CityWalls.Blocks(Track)
+                .SelectMany(block => block.Rounds().Select(round => (round.foot, round.radius, top: round.foot.y + block.Size.y)))
+                .Concat(SceneryPlanner.Plan(Track, SceneryThemes.City, id => SceneryView.SizeOf(library, id), SceneryView.Seed)
+                    .Select(prop => (foot: prop.Position, radius: 0.7f * prop.Scale * SceneryView.SizeOf(library, prop.PropId).radius,
+                        top: prop.Position.y + prop.Scale * SceneryView.SizeOf(library, prop.PropId).height)))
+                .ToArray();
+            Vector3 On(float s) => SimToUnity.ToUnity(Track.Main.Sample(Mathf.Repeat(s, Track.LapLength)).Position);
+            for (var s = 0f; s < Track.LapLength; s += 7f)
+            {
+                var eye = On(s) - SimToUnity.ToUnity(Track.Main.Sample(s).Forward) * 18f + Vector3.up * 22f;
+                foreach (var ahead in new[] { 10f, 25f, 40f })
+                {
+                    var to = On(s + ahead);
+                    var way = new Vector2(to.x - eye.x, to.z - eye.z);
+                    foreach (var (foot, radius, top) in tall)
+                    {
+                        var away = new Vector2(foot.x - eye.x, foot.z - eye.z);
+                        var part = Vector2.Dot(away, way) / way.sqrMagnitude;
+                        if (part <= 0f || part >= 1f || (away - way * part).magnitude >= radius) continue;
+                        Assert.Less(top, Mathf.Lerp(eye.y, to.y, part) + 0.01f, $"{ahead} m ahead of {s} m, by what stands at {foot}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Buildings_AreBuilt_OnlyInTheCity()
+        {
+            foreach (var track in new[] { Track, TrackLibrary.BackAlleys(), TrackLibrary.NeonDistrict() })
+            {
+                var world = _made.Add(new GameObject(track.Id));
+                WorldView.Build(world.transform, track, _made.Add(WorldLook.For(track)));
+                Assert.AreEqual(track == Track, world.transform.Find("World/CityWalls") != null, track.Id);
+                Assert.AreEqual(track == Track, world.GetComponentInChildren<Rain>() != null, track.Id);
+            }
+        }
+
+        /// <summary>Red says one thing here: a gate that is on, or about to be.</summary>
+        [Test]
+        public void OnlyGatesAreRed()
+        {
+            var world = _made.Add(new GameObject("City"));
+            WorldView.Build(world.transform, Track, _made.Add(WorldLook.For(Track)));
+            var view = Build();
+            var gates = new HashSet<Material>(Of(view, ObstacleKind.Laser)
+                .SelectMany(gate => gate.GetComponentsInChildren<MeshRenderer>(true)).Select(part => part.sharedMaterial));
+            Assert.IsTrue(gates.Any(Red));
+            foreach (var part in world.GetComponentsInChildren<MeshRenderer>(true).Concat(view.GetComponentsInChildren<MeshRenderer>(true)))
+                if (!gates.Contains(part.sharedMaterial))
+                    Assert.IsFalse(Red(part.sharedMaterial), part.name);
+
+            static bool Red(Material material)
+            {
+                if (!material.HasProperty("_BaseColor")) return false;
+                var colour = material.GetColor("_BaseColor");
+                return colour.r > 0.7f && colour.g < 0.4f && colour.b < 0.4f;
+            }
+        }
+
+        /// <summary>A building's shadow on the road looks like something lying there.</summary>
+        [Test]
+        public void MoonIsHigh_SoThatNoBuildingDarkensTheRoad()
+        {
+            var sun = _made.Add(new GameObject("Sun")).AddComponent<Light>();
+            _made.Add(WorldLook.City()).ApplyToScene(_made.Add(new GameObject("Cam")).AddComponent<Camera>(), sun);
+            var way = sun.transform.forward;
+            foreach (var block in CityWalls.Blocks(Track))
+            {
+                var roof = block.Middle + block.Facing * Vector3.forward * (block.Size.z * 0.5f) + Vector3.up * block.Size.y;
+                var shadow = roof + way * (block.Size.y / -way.y);
+                Assert.Greater(RoadMap.Of(Track).Beyond(shadow.x, shadow.z), -1f, $"{block.Size.y} m high at {block.Middle}");
+            }
+        }
+
+        /// <summary>Yellow and black stripes mean a hazard on the road, and stand nowhere beside it.</summary>
+        [Test]
+        public void HazardStripes_AreOnlyOnTheRoad() =>
+            CollectionAssert.DoesNotContain(SceneryThemes.City.PropIds, "prop-alley-block");
+
+        [Test]
+        public void SignText_IsNotBloomed()
+        {
+            var parent = _made.Add(new GameObject("Signs"));
+            TrackSigns.Build(parent.transform, parent.AddComponent<GeneratedAssets>(), Track, _made.Add(WorldLook.City()));
+            var texts = parent.GetComponentsInChildren<TextMesh>();
+            Assert.That(texts.Length, NUnit.Framework.Is.InRange(3, 5), "a few, the track's name and the boost sign among them");
+            foreach (var text in texts)
+            {
+                var material = text.GetComponent<MeshRenderer>().sharedMaterial;
+                Assert.Less(ViewTestObjects.MaxChannel(material.color * text.color), 1f, text.text);
+                Assert.IsFalse(material.IsKeywordEnabled("_EMISSION"), text.text);
+            }
+        }
+
+        [Test]
+        public void Signs_KeepOffTheRoadAndOutOfSight()
+        {
+            foreach (var sign in SceneryThemes.City.Signs)
+            {
+                var (at, radius) = TrackSigns.Footprint(Track, sign);
+                var foot = new Vector3(at.x, GroundBuilder.HeightAt(Track, at.x, at.y), at.y);
+                Assert.Greater(RoadMap.Of(Track).Beyond(at.x, at.y), radius, sign.Text);
+                Assert.IsFalse(SightLine.Blocks(Track, foot, radius, TrackSigns.ThemeSignHeight), sign.Text);
+            }
+        }
+
+        Rain MakeRain()
+        {
+            var parent = _made.Add(new GameObject("Rain"));
+            return Rain.Create(parent.transform, parent.AddComponent<GeneratedAssets>());
+        }
+
+        [Test]
+        public void Rain_FallsAroundTheCamera_FromTheFirstPicture()
+        {
+            var rain = MakeRain();
+            foreach (var eye in new[] { new Vector3(5f, 22f, 9f), new Vector3(400f, 22f, -90f) })
+            {
+                rain.Follow(eye, Vector3.forward);
+                var drops = new ParticleSystem.Particle[Rain.MostDrops];
+                var count = rain.Particles.GetParticles(drops);
+                Assert.Greater(count, Rain.MostDrops / 4, "already raining");
+                foreach (var drop in drops.Take(count))
+                {
+                    Assert.Less(Vector3.Distance(drop.position, eye), 80f);
+                    Assert.Greater(drop.position.z - eye.z, 8f, "none right before the lens");
+                }
+            }
+        }
+
+        /// <summary>Thin and see-through, so that the road is always seen through it.</summary>
+        [Test]
+        public void Rain_NeverHidesTheRoad()
+        {
+            var rain = MakeRain();
+            Assert.LessOrEqual(rain.GetComponentInChildren<ParticleSystemRenderer>().sharedMaterial.GetColor("_BaseColor").a, 0.35f);
+            Assert.LessOrEqual(rain.Particles.main.startSize.constantMax, 0.04f);
+            Assert.LessOrEqual(rain.Particles.main.maxParticles, 600);
+        }
+
+        [Test]
+        public void Rain_AllocatesNothing()
+        {
+            var rain = MakeRain();
+            rain.Follow(Vector3.up * 22f, Vector3.forward);
+            Assert.That(() => { for (var i = 0; i < 100; i++) rain.Follow(new Vector3(i * 0.4f, 22f, 0f), Vector3.forward); },
+                Is.Not.AllocatingGCMemory());
         }
 
         [Test]

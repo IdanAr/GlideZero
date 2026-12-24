@@ -25,6 +25,8 @@ namespace GlideZero.Game.Boot
         const string MenusOnlyFlag = "-menus";
         const string StreetOnlyFlag = "-street";
         const string AlleyOnlyFlag = "-alley";
+        const string CityOnlyFlag = "-city";
+        /// <summary>A whole race on Back Alleys, or with -city on Neon city.</summary>
         const string WholeRaceFlag = "-race";
         const float RacePictureEvery = 0.5f;
         const float AlleyEvery = 32f;
@@ -80,7 +82,7 @@ namespace GlideZero.Game.Boot
             bool Asked(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
             if (Asked(WholeRaceFlag))
             {
-                yield return WholeRace(folder);
+                yield return WholeRace(Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : TrackLibrary.BackAlleys(), folder);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -95,8 +97,14 @@ namespace GlideZero.Game.Boot
                 Application.Quit(0);
                 yield break;
             }
-            if (!Asked(MenusOnlyFlag)) yield return Alley(folder);
-            if (Asked(AlleyOnlyFlag))
+            if (!Asked(MenusOnlyFlag) && !Asked(CityOnlyFlag))
+            {
+                yield return RoundTheStreets(TrackLibrary.BackAlleys(), Path.Combine(folder, "alley"));
+                yield return Moments(Path.Combine(folder, "alley"));
+            }
+            if (!Asked(MenusOnlyFlag) && !Asked(AlleyOnlyFlag))
+                yield return RoundTheStreets(TrackLibrary.NeonCity(), Path.Combine(folder, "city"));
+            if (Asked(AlleyOnlyFlag) || Asked(CityOnlyFlag))
             {
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
@@ -188,11 +196,10 @@ namespace GlideZero.Game.Boot
             yield return Shoot(name + "-trick-close.png");
         }
 
-        /// <summary>Two hard rivals race Back Alleys to the end: a picture every half second, and each hit in the log.</summary>
-        IEnumerator WholeRace(string folder)
+        /// <summary>Hard rivals race a street track to the end: a picture every half second, and each hit in the log.</summary>
+        IEnumerator WholeRace(TrackDefinition track, string folder)
         {
-            const float limit = 150f;
-            var track = TrackLibrary.BackAlleys();
+            const float limit = 300f;
             var config = SmokeRun.Config(track);
             config.Track = track;
             Boot.Spectate(config);
@@ -217,19 +224,17 @@ namespace GlideZero.Game.Boot
             for (var i = 0; i < 3; i++) yield return null;
         }
 
-        /// <summary>Back Alleys all the way round as the race camera sees it, then from near by.</summary>
-        IEnumerator Alley(string folder)
+        /// <summary>A street track all the way round as the race camera sees it, then what is on its road from near by.</summary>
+        IEnumerator RoundTheStreets(TrackDefinition track, string name)
         {
-            var track = TrackLibrary.BackAlleys();
             Time.timeScale = 1f;
-            Boot.Spectate(Config(track, 2));
+            Boot.Spectate(Config(track, 6));
             yield return new WaitForSecondsRealtime(Settle);
             Time.timeScale = 0f;
             Boot.Chase.enabled = false;
             var cam = Camera.main.transform;
             var view = Camera.main.fieldOfView;
             Camera.main.fieldOfView = CameraModes.RaisedChase.FovDeg;
-            var name = Path.Combine(folder, "alley");
             var stops = Mathf.CeilToInt(track.LapLength / AlleyEvery);
             for (var i = 0; i < stops; i++)
             {
@@ -240,18 +245,23 @@ namespace GlideZero.Game.Boot
                 cam.LookAt(at + forward * CameraModes.RaisedChase.LookAhead);
                 yield return Shoot($"{name}-{i:00}.png");
             }
-            foreach (var kind in (ObstacleKind[])Enum.GetValues(typeof(ObstacleKind)))
+            // The race would draw its own moment over the ones that are wanted here.
+            Boot.Runner.enabled = false;
+            var shown = FindAnyObjectByType<TrackView>();
+            foreach (var (kind, seconds) in track.Obstacles.Select(o => o.Kind).Distinct()
+                .SelectMany(kind => kind == ObstacleKind.Laser ? new[] { (kind, 0f), (kind, 1f), (kind, 1.7f), (kind, 2.5f) } : new[] { (kind, 0f) }))
             {
+                shown.ShowHazards(seconds);
                 var obstacle = track.Obstacles.First(o => o.Kind == kind);
                 var frame = track.Main.Sample(obstacle.S);
                 var at = SimToUnity.ToUnity(frame.Position) + SimToUnity.ToUnity(frame.Right) * obstacle.Lateral;
                 cam.position = at - SimToUnity.ToUnity(frame.Forward) * 9f + SimToUnity.ToUnity(frame.Right) * 3f + Vector3.up * 5f;
                 cam.LookAt(at + Vector3.up * 0.5f);
-                yield return Shoot($"{name}-near-{kind}.png");
+                yield return Shoot($"{name}-near-{kind}{(kind == ObstacleKind.Laser ? $"-{seconds}" : "")}.png");
             }
+            Boot.Runner.enabled = true;
             Camera.main.fieldOfView = view;
             yield return Postcards(track, name);
-            yield return Moments(name);
         }
 
         /// <summary>The street race as it is played: a drift at each charge, then the picture a fall makes.</summary>

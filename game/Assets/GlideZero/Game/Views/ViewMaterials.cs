@@ -78,7 +78,13 @@ namespace GlideZero.Game.Views
         /// <summary>A copy whose brightest paint is lit, like neon tubes on a dark body.</summary>
         public static Material NeonPaint(Material source, float strength)
         {
-            var material = Glowing(source, strength);
+            return LightUpNeon(new Material(source), strength);
+        }
+
+        /// <summary>The same for the material itself.</summary>
+        public static Material LightUpNeon(Material material, float strength)
+        {
+            LightUp(material, strength);
             material.SetFloat("_GlowFrom", NeonGlowFrom);
             return material;
         }

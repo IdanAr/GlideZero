@@ -1,3 +1,4 @@
+using GlideZero.Game.Art;
 using GlideZero.Simulation;
 using UnityEngine;
 using static GlideZero.Game.Views.TrackShapes;
@@ -21,9 +22,20 @@ namespace GlideZero.Game.Views
         /// <summary>Nothing else in the city is this red.</summary>
         static readonly Color BeamRed = new Color32(0xFF, 0x2B, 0x2B, 0xFF);
         static readonly Color StripDark = new Color(0.32f, 0.04f, 0.04f);
-        static readonly Color BarrierAmber = new Color32(0xFF, 0xB0, 0x20, 0xFF);
         static readonly Color RailGrey = new Color(0.62f, 0.64f, 0.7f);
-        const float CurtainAlpha = 0.55f;
+        const float CurtainAlpha = 0.38f;
+        // The beams in the curtain, as shares of its height, and how thick they are.
+        static readonly float[] BeamsAt = { 0.3f, 0.9f };
+        const float BeamThickness = 0.12f;
+        const float BeamGlow = 1.7f;
+        // Bright paint on what stands here lights up at night.
+        const float PaintGlow = 0.8f;
+        const string PostId = "prop-city-post";
+        const string BarrierId = "prop-city-slider";
+        // To be seen from the race camera, forty metres off.
+        const float PostScale = 1.3f;
+        /// <summary>Between a wall's back and a post.</summary>
+        const float PostGap = 0.1f;
 
         TrackObstacle _obstacle;
         Vector3 _middle;
@@ -35,6 +47,8 @@ namespace GlideZero.Game.Views
         internal int Index { get; private set; }
         /// <summary>The barrier itself, or the beam's curtain.</summary>
         internal GameObject Body { get; private set; }
+        /// <summary>What a beam comes from, behind the wall at its own side; null for a barrier.</summary>
+        internal GameObject Post { get; private set; }
         /// <summary>What is always on the road: the beam's strip, or the barrier's rail.</summary>
         internal MeshRenderer Mark { get; private set; }
         /// <summary>Whether the strip says that the beam is on or about to be.</summary>
@@ -48,6 +62,7 @@ namespace GlideZero.Game.Views
             internal readonly Material Bright;
             internal readonly Material Barrier;
             internal readonly Material Rail;
+            internal readonly Material Post;
 
             internal Paints(GeneratedAssets assets)
             {
@@ -55,9 +70,18 @@ namespace GlideZero.Game.Views
                 curtain.a = CurtainAlpha;
                 Curtain = assets.Own(ViewMaterials.TwoSided(ViewMaterials.Translucent("GateCurtain", curtain)));
                 Dark = assets.Own(ViewMaterials.Unlit("GateStrip", StripDark));
-                Bright = assets.Own(ViewMaterials.Unlit("GateStripLit", BeamRed));
-                Barrier = assets.Own(ViewMaterials.Toon("Barrier", BarrierAmber, outlinePixels: OutlinePixels));
+                Bright = assets.Own(ViewMaterials.Unlit("GateStripLit", ViewMaterials.Brighten(BeamRed, BeamGlow)));
+                Barrier = Lit(BarrierId);
+                Post = Lit(PostId);
                 Rail = assets.Own(ViewMaterials.Unlit("BarrierRail", RailGrey));
+
+                Material Lit(string id)
+                {
+                    var source = ArtLibrary.Load().Prop(id).Model.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+                    var paint = assets.Own(ViewMaterials.NeonPaint(source, PaintGlow));
+                    paint.SetFloat("_OutlinePixels", OutlinePixels);
+                    return paint;
+                }
             }
         }
 
@@ -81,10 +105,24 @@ namespace GlideZero.Game.Views
             _bright = paints.Bright;
 
             var laser = o.Kind == ObstacleKind.Laser;
-            Body = AddMesh(transform, laser ? "Curtain" : "Barrier", assets, laser ? paints.Curtain : paints.Barrier,
-                mesh => mesh.Box(Vector3.zero, Quaternion.identity,
+            if (laser)
+            {
+                Body = AddMesh(transform, "Curtain", assets, paints.Curtain, mesh => mesh.Box(Vector3.zero, Quaternion.identity,
                     new Vector3(2f * o.HalfWidth, o.Height, 2f * o.HalfLength)));
-            if (!laser) OutlineMesh.WriteSmoothNormals(Body.GetComponent<MeshFilter>().sharedMesh);
+                AddMesh(Body.transform, "Beams", assets, paints.Bright, mesh =>
+                {
+                    foreach (var at in BeamsAt)
+                        mesh.Box(Vector3.up * (at * o.Height - BeamThickness * 0.5f), Quaternion.identity,
+                            new Vector3(2f * o.HalfWidth, BeamThickness, BeamThickness));
+                });
+                Post = AddPost(track, paints.Post);
+            }
+            else
+            {
+                Body = Group(transform, "Barrier").gameObject;
+                ObstacleView.Fitted(Body.transform, BarrierId, paints.Barrier,
+                    new Vector3(2f * o.HalfWidth, o.Height, 2f * o.HalfLength));
+            }
 
             var halfLength = laser ? o.HalfLength : RailHalfLength;
             var reach = o.HalfWidth + o.Travel;
@@ -92,8 +130,26 @@ namespace GlideZero.Game.Views
                 mesh => mesh.Quad(new Vector3(-reach, MarkLift, -halfLength), new Vector3(reach, MarkLift, -halfLength),
                     new Vector3(-reach, MarkLift, halfLength), new Vector3(reach, MarkLift, halfLength)))
                 .GetComponent<MeshRenderer>();
-            foreach (var flat in laser ? new[] { Mark, Body.GetComponent<MeshRenderer>() } : new[] { Mark })
-                flat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Mark.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!laser) return;
+            foreach (var light in Body.GetComponentsInChildren<MeshRenderer>())
+                light.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        GameObject AddPost(TrackDefinition track, Material paint)
+        {
+            var side = Mathf.Sign(_obstacle.Lateral);
+            var post = Group(transform, "Post");
+            // Its lamp to the road.
+            post.rotation = Quaternion.LookRotation(_right * -side);
+            var model = Instantiate(ArtLibrary.Load().Prop(PostId).Model, post, false);
+            foreach (var part in model.GetComponentsInChildren<MeshRenderer>()) part.sharedMaterial = paint;
+            post.localScale = Vector3.one * PostScale;
+            var front = PostScale * ObstacleView.BoxOf(post, model).max.z;
+            var at = _middle + _right * (side * (track.Main.Sample(_obstacle.S).HalfWidth + TrackWalls.Thickness + PostGap + front));
+            at.y = GroundBuilder.HeightAt(track, at.x, at.z);
+            post.position = at;
+            return post.gameObject;
         }
 
         /// <summary>As the rules have it at that time.</summary>

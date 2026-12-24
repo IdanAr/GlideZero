@@ -12,6 +12,11 @@ namespace GlideZero.Game.Views
             var assets = world.gameObject.AddComponent<GeneratedAssets>();
             GroundBuilder.Build(world, assets, definition, look);
             if (SceneryThemes.Of(definition) == SceneryThemes.Alley) AlleyWalls.Build(world, assets, definition);
+            if (SceneryThemes.Of(definition) == SceneryThemes.City)
+            {
+                CityWalls.Build(world, assets, definition);
+                Rain.Create(world, assets);
+            }
             SceneryView.Build(world, assets, definition, look);
         }
     }

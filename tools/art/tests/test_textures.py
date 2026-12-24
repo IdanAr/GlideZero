@@ -32,6 +32,31 @@ class TextureTests(unittest.TestCase):
                      "sheet-metal", "graffiti-a", "graffiti-b"):
             self.assertIn(name, textures.NAMES)
 
+    def test_the_city_has_its_own_surfaces(self):
+        for name in ("road-city", "barrier-city", "ramp-city", "yard-city", "facade-city-a", "facade-city-b", "strip-city-left",
+                     "strip-city-right"):
+            self.assertIn(name, textures.NAMES)
+
+    def test_the_city_road_is_calmer_and_darker_than_the_alleys(self):
+        def busy(name):
+            # Between the painted edges.
+            return self.pictures[name].astype(float).mean(axis=2)[:, 90:-90].std()
+        self.assertLess(busy("road-city"), busy("road-alley"))
+        self.assertLess(brightness(self.pictures["road-city"]), 0.5 * brightness(self.pictures["road-alley"]))
+
+    def test_the_city_road_is_darker_than_every_city_prop(self):
+        road = brightness(self.pictures["road-city"])
+        props = sorted((FOLDER.parent / "Props").glob("prop-city-*.png"))
+        self.assertEqual(8, len(props))
+        for prop in props:
+            self.assertLess(road, brightness(np.asarray(Image.open(prop).convert("RGB"))), prop.name)
+
+    def test_the_gates_red_is_nowhere_else_in_the_city(self):
+        for name in textures.NAMES:
+            if "-city" in name:
+                red, green, blue = np.moveaxis(self.pictures[name].astype(int), 2, 0)
+                self.assertFalse(((red > 180) & (green < 90) & (blue < 90)).any(), name)
+
     def test_slippery_ground_stands_out_from_the_alley_road(self):
         road = self.pictures["road-alley"].astype(float).mean(axis=(0, 1))
         for name in ("puddle", "ice"):
@@ -58,7 +83,7 @@ class TextureTests(unittest.TestCase):
 
     def test_grass_and_paving_repeat_sideways_too(self):
         for name in textures.NAMES:
-            if name.startswith(("grass", "paving", "yard", "gravel")):
+            if name.startswith(("grass", "paving", "yard", "gravel", "facade")):
                 columns = self.pictures[name].astype(float)
                 steps = np.abs(np.diff(columns, axis=1)).mean(axis=(0, 2))
                 self.assertLessEqual(np.abs(columns[:, 0] - columns[:, -1]).mean(), steps.max() + 1, name)

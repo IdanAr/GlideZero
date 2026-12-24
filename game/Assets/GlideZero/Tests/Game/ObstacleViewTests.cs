@@ -191,6 +191,7 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual("road-alley", _made.Add(WorldLook.For(Track)).Road.mainTexture.name);
             Assert.AreEqual("road-day", _made.Add(WorldLook.For(TrackLibrary.SkyPark())).Road.mainTexture.name);
             Assert.AreEqual("road-night", _made.Add(WorldLook.For(TrackLibrary.NeonDistrict())).Road.mainTexture.name);
+            Assert.AreEqual("road-city", _made.Add(WorldLook.For(TrackLibrary.NeonCity())).Road.mainTexture.name);
         }
 
         [Test]

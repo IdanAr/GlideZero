@@ -209,6 +209,55 @@ def gravel(base, light, dark, weed):
     return sheet
 
 
+def wet_road(width, base, seam, shoulder, line, lane, lights):
+    """Smooth dark paving in the rain. The lights of the city lie in it as long faint streaks."""
+    sheet = Sheet(base, (width, 16.0), (1024, 1024))
+    x, y = sheet.x, sheet.y
+    edge = np.minimum(x, width - x)
+    sheet.fill((np.abs((y + 2.0) % 4.0 - 2.0) < 0.03) | (np.abs(x - width / 2) < 0.03), seam)
+    random = np.random.RandomState(141)
+    for number in range(16):
+        dx, dy = sheet.from_point(1.5 + random.rand() * (width - 3.0), random.rand() * 16.0)
+        wide, long = 0.18 + 0.4 * random.rand(), 1.6 + 2.0 * random.rand()
+        # In three steps, like everything else that is painted here.
+        near = np.maximum(0.0, 1.0 - np.hypot(dx / wide, dy / long))
+        sheet.paint += (np.ceil(near * 3) / 3)[:, :, None] * np.array(lights[number % len(lights)], dtype=np.float32)
+    sheet.fill(edge < 0.95, shoulder)
+    sheet.fill((edge > 0.6) & (edge < 0.82), line)
+    along = y % 8.0
+    sheet.fill((np.abs(x - width / 2) < 0.09) & (along > 0.9) & (along < 3.2), lane)
+    return sheet
+
+
+def light_strip(colours, dark):
+    """Four lights in a row along the top of a wall, with a gap after each."""
+    sheet = Sheet(dark, (1.0, 16.0), (64, 512))
+    for index, colour in enumerate(colours):
+        sheet.fill((sheet.y > index * 4.0 + 0.35) & (sheet.y < index * 4.0 + 3.65), colour)
+    return sheet
+
+
+def facade(seed, wall, pier, ledge, glass, lit, bright):
+    """Four storeys of a street front, three metres each. Up the picture is up the wall."""
+    sheet = Sheet(wall, (12.0, 12.0), (1024, 1024))
+    x, y = sheet.x, sheet.y
+    random = np.random.RandomState(seed)
+    sheet.fill(np.abs((x + 1.0) % 4.0 - 1.0) < 0.22, pier)
+    for storey in range(4):
+        for bay in range(3):
+            # Two windows to a bay, or one wide one.
+            wide = random.rand() < 0.35
+            for left, right in (((0.55, 3.45),) if wide else ((0.55, 1.75), (2.25, 3.45))):
+                chance = random.rand()
+                colour = bright[random.randint(len(bright))] if chance < 0.22 else lit if chance < 0.42 else glass
+                up, across = y - storey * 3.0, x - bay * 4.0
+                inside = (across > left) & (across < right) & (up > 0.9) & (up < 2.4)
+                sheet.fill(inside, colour)
+                sheet.fill(inside & (np.abs(across - (left + right) / 2) < 0.04), wall)
+    sheet.fill(np.abs((y + 1.5) % 3.0 - 1.5) < 0.12, ledge)
+    return sheet
+
+
 def round_sheet(base, metres, pixels):
     """A picture for an oval, and how far out each point is: 1 at the oval's edge."""
     sheet = Sheet(base, metres, pixels)
@@ -296,6 +345,15 @@ PICTURES = {
     "ramp-alley": lambda: chevrons((9.0, 4.0), (512, 256), "#8E8A84", "#FFC224", "#35333B", 3, 1.3, 0.45),
     "yard-alley": lambda: yard("#9D9C98", "#A8A6A0", "#72726F", "#8B8A88", "#6C6B6A"),
     "gravel-alley": lambda: gravel("#7F796E", "#979084", "#68635B", "#6F9442"),
+    "road-city": lambda: wet_road(16.0, "#252936", "#1E222E", "#1D202C", "#6F86A8", "#434B62",
+                                  ((0, 22, 30), (24, 5, 24), (14, 18, 27), (2, 18, 29))),
+    "barrier-city": lambda: barrier(("#39415C", "#2F364E"), "#1B1F2E", "#1B1F2E", "#6E7FA6"),
+    "ramp-city": lambda: chevrons((9.0, 4.0), (512, 256), "#343A50", "#FFB82E", "#C7861C", 3, 1.3, 0.45),
+    "strip-city-right": lambda: light_strip(("#2FD0FF",) * 4, "#1B2540"),
+    "strip-city-left": lambda: light_strip(("#2FD0FF", "#FF3FD2") * 2, "#1B2540"),
+    "yard-city": lambda: yard("#2C3145", "#30364B", "#1F2333", "#272C3E", "#1F2333"),
+    "facade-city-a": lambda: facade(151, "#2B3350", "#232A43", "#3A4467", "#1A2036", "#4F7690", ("#58E4FF", "#58E4FF", "#FF6FE3")),
+    "facade-city-b": lambda: facade(158, "#332E54", "#292546", "#474070", "#1D1A33", "#7A5E92", ("#FF6FE3", "#58E4FF", "#FF6FE3")),
     "puddle": puddle,
     "ice": ice,
     "sheet-metal": lambda: sheet_metal(("#4E8FA8", "#B9B6AE", "#C9683C", "#6E9B78"),

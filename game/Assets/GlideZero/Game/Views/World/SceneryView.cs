@@ -43,7 +43,8 @@ namespace GlideZero.Game.Views
             var library = ArtLibrary.Load();
             var theme = SceneryThemes.Of(track);
 
-            var plan = SceneryPlanner.Plan(track, theme, id => SizeOf(library, id), Seed);
+            var plan = new List<PropPlacement>(SceneryPlanner.Plan(track, theme, id => SizeOf(library, id), Seed));
+            if (theme == SceneryThemes.City) plan.AddRange(CityWalls.OnRoofs(track));
             Planned = plan.Count;
             var batches = new Dictionary<(Mesh, Material, int, int), Batch>();
             var materials = new Dictionary<Material, Material>();

@@ -11,7 +11,7 @@ namespace GlideZero.Game.Tests
 {
     public class SceneryTests
     {
-        static readonly string[] TrackIds = { "skypark", "neon", "alleys" };
+        static readonly string[] TrackIds = { "skypark", "neon", "alleys", "neon-city" };
 
         readonly ViewTestObjects _made = new ViewTestObjects();
 
@@ -20,6 +20,7 @@ namespace GlideZero.Game.Tests
 
         static TrackDefinition Track(string id) =>
             id == "neon" ? TrackLibrary.NeonDistrict()
+            : id == "neon-city" ? TrackLibrary.NeonCity()
             : id == "alleys" ? TrackLibrary.BackAlleys() : TrackLibrary.SkyPark();
 
         static SceneryTheme Theme(string id) => SceneryThemes.Of(Track(id));
@@ -167,6 +168,9 @@ namespace GlideZero.Game.Tests
 
         [Test]
         public void BackAlleys_IsDressed() => IsDressed("alleys");
+
+        [Test]
+        public void NeonCity_IsDressed() => IsDressed("neon-city");
 
         [Test]
         public void NightSigns_TextStaysBelowBloom()

@@ -6,6 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 TOOLS = Path(__file__).resolve().parents[1]
 PROBE = Path(__file__).with_name("blender_probe.py")
 PROPS = "game/Assets/GlideZero/Art/Props"
@@ -80,6 +83,26 @@ class CleanTests(unittest.TestCase):
 
     def test_clean_prints_before_and_after(self):
         self.assertRegex(self.outputs[0], r"test-ball: 40012 -> \d+ triangles")
+
+
+class LiftTests(unittest.TestCase):
+    def test_a_dark_picture_can_be_lifted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            finish(probe("make", base / "raw.glb"))
+            pictures = []
+            for name, entry in (("plain", ENTRY), ("lifted", dict(ENTRY, lift=0.5))):
+                root = base / name
+                raw = root / ENTRY["files"][0]
+                raw.parent.mkdir(parents=True)
+                raw.write_bytes((base / "raw.glb").read_bytes())
+                (root / "art/manifest.json").write_text(json.dumps({"assets": [entry]}))
+            for process in [start(TOOLS / "run.sh", "clean", "test-ball", root=base / n) for n in ("plain", "lifted")]:
+                finish(process)
+            for name in ("plain", "lifted"):
+                picture = Image.open(base / name / PROPS / "test-ball.png").convert("RGB")
+                pictures.append(np.asarray(picture).astype(float) / 255)
+        np.testing.assert_allclose(pictures[0] ** 0.5, pictures[1], atol=0.02)
 
 
 class CleanBoardTests(unittest.TestCase):

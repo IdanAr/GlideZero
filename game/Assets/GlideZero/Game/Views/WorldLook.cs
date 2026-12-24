@@ -13,6 +13,9 @@ namespace GlideZero.Game.Views
         const string VolumeName = "WorldLook.Volume";
         const float BloomThreshold = 1.0f;
         internal const float NightBloom = 0.75f;
+        // Its lights are many and near, so each has less of a halo.
+        const float CityBloom = 0.45f;
+        const float StripGlow = 2f;
         const float NeonIntensity = 4f;
         // Any brighter and pink burns out to white.
         const float PinkNeonIntensity = 1.8f;
@@ -83,7 +86,7 @@ namespace GlideZero.Game.Views
         }
 
         public static WorldLook For(TrackDefinition track) =>
-            track.Rules == RidingRules.Street ? Alley() : track.IsNight ? Night() : Day();
+            track.Rules == RidingRules.Street ? track.IsNight ? City() : Alley() : track.IsNight ? Night() : Day();
 
         public static WorldLook Day() => new WorldLook
         {
@@ -176,6 +179,50 @@ namespace GlideZero.Game.Views
             _shade = ViewMaterials.Hex("#4A5A9C"),
             _thinner = 0.5f,
         };
+
+        /// <summary>A wet city at night, drawn like the alleys: hard shadows and thin ink, by the light of its signs.</summary>
+        public static WorldLook City() => new WorldLook
+        {
+            Road = Painted("Road", "road-city"),
+            RoadPictureMetres = 16f,
+            Planks = Painted("Planks", "planks-night"),
+            PlankEdge = ViewMaterials.Toon("PlankEdge", ViewMaterials.Hex("#FFC24A"), PlankEdgeGlow),
+            Wall = Painted("Wall", "barrier-city"),
+            Ramp = ViewMaterials.LightUp(Painted("Ramp", "ramp-city"), RampGlow),
+            Pad = ViewMaterials.LightUp(Scrolling(Painted("Pad", "pad")), PadGlow),
+            StartLine = Painted("StartLine", "checker", tint: "#C8C8E0"),
+            Post = ViewMaterials.Toon("Post", ViewMaterials.Hex("#3A4262")),
+            NeonEdge = Strip("NeonEdge", "strip-city-right"),
+            NeonLeft = Strip("NeonLeft", "strip-city-left"),
+            Ground = Slabs(Land("yard-city", "yard-city", "#3E4A70", "#2C3145")),
+            Water = ViewMaterials.Custom(ViewMaterials.WaterShader, "Water", ("_BaseColor", "#0E1C3E"),
+                ("_DeepColor", "#0A1530"), ("_GlintColor", "#1FB6E0"), ("_GlintColorB", "#B03AA8"),
+                ("_FoamColor", "#2F6FA0")),
+            SkyBox = SkyOf("#1C2450", "#060814", "#1C2450", clouds: 0f, stars: 0.15f),
+            LampLeft = ViewMaterials.Hex("#C02BB0"),
+            LampRight = ViewMaterials.Hex("#0098D8"),
+            Sky = ViewMaterials.Hex("#1C2450"),
+            _haze = 0.85f,
+            _hazeFrom = 60f,
+            _hazeTo = 260f,
+            BloomIntensity = CityBloom,
+            IsNight = true,
+            _sunColor = ViewMaterials.Hex("#A8C4FF"),
+            _sunIntensity = 0.75f,
+            // High enough that no building throws a shadow over the road.
+            _sunHeight = 68f,
+            _ambient = ViewMaterials.Hex("#56608C"),
+            _shade = ViewMaterials.Hex("#4450A0"),
+            _thinner = 0.5f,
+        };
+
+        /// <summary>Lights in a row: one picture shows four of them.</summary>
+        static Material Strip(string name, string picture)
+        {
+            var strip = ViewMaterials.LightUp(Painted(name, picture), StripGlow);
+            strip.mainTextureScale = new Vector2(1f, 0.25f);
+            return strip;
+        }
 
         /// <summary>The yard's picture covers twice the ground that grass does.</summary>
         static Material Slabs(Material ground)

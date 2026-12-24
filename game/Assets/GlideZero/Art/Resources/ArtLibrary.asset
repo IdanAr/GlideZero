@@ -274,6 +274,38 @@ MonoBehaviour:
     Model: {fileID: 919132149155446097, guid: aa09a7597bc3943fcbfd52869b1d45b5, type: 3}
     Radius: 5.632194
     Height: 7.5
+  - Id: prop-city-slider
+    Model: {fileID: 919132149155446097, guid: a20497d1fc12f4099bc3f69646807f8d, type: 3}
+    Radius: 2.5797486
+    Height: 1.5999999
+  - Id: prop-city-post
+    Model: {fileID: 919132149155446097, guid: 6502b6dbe4e794e4b82348055c55ff05, type: 3}
+    Radius: 0.7264898
+    Height: 2.6000001
+  - Id: prop-city-block
+    Model: {fileID: 919132149155446097, guid: 9a30f7ed5f58e4f07881e4a7efef33d4, type: 3}
+    Radius: 6.179454
+    Height: 13
+  - Id: prop-city-tower
+    Model: {fileID: 919132149155446097, guid: 0aaa6cead446545b2b711d642dbda455, type: 3}
+    Radius: 4.1584687
+    Height: 22
+  - Id: prop-city-shop
+    Model: {fileID: 919132149155446097, guid: 1cfa567dff6404f8d80f2268091f9a7a, type: 3}
+    Radius: 4.892266
+    Height: 8.5
+  - Id: prop-city-vending
+    Model: {fileID: 919132149155446097, guid: 14d833eaedd1c4ebfa892449531ddfb9, type: 3}
+    Radius: 2.3534927
+    Height: 3.2
+  - Id: prop-city-lamp
+    Model: {fileID: 919132149155446097, guid: 2f2831bad214742769a1b66ff1dad987, type: 3}
+    Radius: 1.7013342
+    Height: 7.5
+  - Id: prop-city-roof
+    Model: {fileID: 919132149155446097, guid: b8a1ad372e0d2474f854262f1cabbaf8, type: 3}
+    Radius: 3.3097172
+    Height: 3.3999999
   _clips:
   - Clip: 0
     Animation: {fileID: -623603649343465320, guid: 49f1b6a183ba7453793ea1b12b4c6e96, type: 3}
@@ -527,6 +559,22 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: cfb4b291f9c324a70a77b9b248f8eedd, type: 3}
   - Id: gravel-alley
     Picture: {fileID: 2800000, guid: 621db2c23e4494c95ac57442a80ba4ea, type: 3}
+  - Id: road-city
+    Picture: {fileID: 2800000, guid: 3eb08f30f95864f0192b6dbb0623e970, type: 3}
+  - Id: barrier-city
+    Picture: {fileID: 2800000, guid: b7bd3ad8629e2422085a7db6b0813d99, type: 3}
+  - Id: ramp-city
+    Picture: {fileID: 2800000, guid: a9eb6932ba4ef4b58a56aa0c8b6d7e1f, type: 3}
+  - Id: yard-city
+    Picture: {fileID: 2800000, guid: c1659c8864e764264affe954289fc093, type: 3}
+  - Id: strip-city-left
+    Picture: {fileID: 2800000, guid: 8275aa691692c495c9a4dac0f2edbea9, type: 3}
+  - Id: strip-city-right
+    Picture: {fileID: 2800000, guid: 2c01eb81d234046b5bc8bbeae1945667, type: 3}
+  - Id: facade-city-a
+    Picture: {fileID: 2800000, guid: 4e0c3bee4619849d0a7d535633300baa, type: 3}
+  - Id: facade-city-b
+    Picture: {fileID: 2800000, guid: c2614ceb7976f4b09958c99d08ed27a6, type: 3}
   - Id: puddle
     Picture: {fileID: 2800000, guid: d15f142f2703144649de19fc12fca517, type: 3}
   - Id: ice

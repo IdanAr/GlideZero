@@ -76,6 +76,9 @@ namespace GlideZero.Game.Views
             Signs = signs;
         }
 
+        /// <summary>For tall buildings: none may hide the road that the riders are coming to.</summary>
+        public bool KeepsRoadAheadInView { get; set; }
+
         public IEnumerable<string> PropIds => _props.Keys;
 
         public SceneryZone ZoneAt(float s, float lapLength)
@@ -209,8 +212,40 @@ namespace GlideZero.Game.Views
             },
             new Landmark[0]);
 
+        public static readonly SceneryTheme City = new SceneryTheme(
+            new[]
+            {
+                P("prop-city-block"), P("prop-city-tower"), P("prop-city-shop"), P("prop-city-vending"),
+                P("prop-city-lamp"), P("prop-city-roof"),
+                FromTheDay("prop-alley-crates"), FromTheDay("prop-alley-pipes"), FromTheDay("prop-alley-tyres"),
+                FromTheDay("prop-alley-shed"), FromTheDay("prop-alley-pole")
+            },
+            new[]
+            {
+                // The square round the line.
+                Z(-70f, new[] { "city-vending", "city-lamp", "alley-crates", "alley-pipes", "alley-tyres" },
+                    new[] { "city-shop", "city-vending", "alley-pole", "city-block", "alley-pipes" },
+                    new[] { "city-tower", "city-block", "city-shop", "city-tower" }),
+                // Old town, up the hairpins.
+                Z(130f, new[] { "alley-crates", "city-vending", "city-lamp", "alley-tyres", "alley-pipes" },
+                    new[] { "city-shop", "alley-pipes", "city-roof", "alley-pole", "alley-crates", "city-shop" },
+                    new[] { "city-block", "city-tower", "city-shop", "city-block" }),
+                // The avenue and the straight along the top.
+                Z(430f, new[] { "city-lamp", "alley-tyres", "city-vending", "alley-crates", "alley-pipes" },
+                    new[] { "city-shop", "city-block", "city-vending", "alley-pole", "city-roof" },
+                    new[] { "city-tower", "city-tower", "city-block" }),
+                // The works, down the long straight and home.
+                Z(800f, new[] { "alley-pipes", "city-lamp", "alley-crates", "alley-tyres", "city-vending" },
+                    new[] { "city-roof", "alley-pipes", "city-shop", "alley-pole", "city-block", "alley-shed" },
+                    new[] { "city-block", "city-tower", "city-block", "city-shop" })
+            },
+            new Landmark[0],
+            Sign("OLD TOWN", 165f, -1f, "#FFB82E"), Sign("SKYLINE AVENUE", 440f, 1f, "#35D6FF"),
+            Sign("LOWER WORKS", 900f, 1f, "#FF3FD2"))
+        { KeepsRoadAheadInView = true };
+
         public static SceneryTheme Of(TrackDefinition track) =>
-            track.Rules == RidingRules.Street ? Alley : track.IsNight ? NeonDistrict : SkyPark;
+            track.Rules == RidingRules.Street ? track.IsNight ? City : Alley : track.IsNight ? NeonDistrict : SkyPark;
 
         static ThemeProp P(string id, bool floats = false) =>
             new ThemeProp { Id = id, Floats = floats };

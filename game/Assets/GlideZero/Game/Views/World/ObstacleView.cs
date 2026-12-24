@@ -136,14 +136,20 @@ namespace GlideZero.Game.Views
         static void Stand(Transform parent, in TrackObstacle o, int index, Func<ObstacleKind, Material> paint)
         {
             var turn = Group(parent, "Turn");
-            var fit = Group(turn, "Fit");
             // So that two in a row aren't seen from the same side. A block has only one way to lie.
             if (o.Kind != ObstacleKind.ConcreteBlock) turn.localRotation = Quaternion.Euler(0f, index * 67f, 0f);
-            var model = Instantiate(ArtLibrary.Load().Prop(PropFor(o.Kind)).Model, fit, false);
-            foreach (var part in model.GetComponentsInChildren<MeshRenderer>()) part.sharedMaterial = paint(o.Kind);
+            Fitted(turn, PropFor(o.Kind), paint(o.Kind), new Vector3(2f * o.HalfWidth, o.Height, 2f * o.HalfLength));
+        }
+
+        /// <summary>A model stretched to exactly this size, standing on the parent's own place.</summary>
+        internal static void Fitted(Transform parent, string propId, Material paint, Vector3 size)
+        {
+            var fit = Group(parent, "Fit");
+            var model = Instantiate(ArtLibrary.Load().Prop(propId).Model, fit, false);
+            foreach (var part in model.GetComponentsInChildren<MeshRenderer>()) part.sharedMaterial = paint;
 
             var box = BoxOf(fit, model);
-            var scale = new Vector3(2f * o.HalfWidth / box.size.x, o.Height / box.size.y, 2f * o.HalfLength / box.size.z);
+            var scale = new Vector3(size.x / box.size.x, size.y / box.size.y, size.z / box.size.z);
             fit.localScale = scale;
             fit.localPosition = -Vector3.Scale(scale, new Vector3(box.center.x, box.min.y, box.center.z));
         }
