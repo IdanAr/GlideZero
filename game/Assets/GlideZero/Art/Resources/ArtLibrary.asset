@@ -634,8 +634,20 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: 1e296ca9cdc54243a96ab56d345fd6f1, type: 3}
   - Id: backdrop-alleys
     Picture: {fileID: 2800000, guid: 975f249f0273d46719eb38f53f671b8f, type: 3}
+  - Id: blur-alleys
+    Picture: {fileID: 2800000, guid: abb5b241f6e1e4598af325c09420bdf5, type: 3}
+  - Id: blur-neon
+    Picture: {fileID: 2800000, guid: 7b61353eb26b646bbb732456c31637a0, type: 3}
+  - Id: blur-neon-city
+    Picture: {fileID: 2800000, guid: 25993e32edf124702b843b7efa1afb9f, type: 3}
+  - Id: blur-skypark
+    Picture: {fileID: 2800000, guid: bd0bef38f7c394efb8aca014f0056470, type: 3}
   _fonts:
   - Id: font-heading
     Font: {fileID: 12800000, guid: 031fc6c99c7d9458b935fed9b3030652, type: 3}
   - Id: font-body
     Font: {fileID: 12800000, guid: f4f79d772521f486290f66bfe3db35ad, type: 3}
+  - Id: font-narrow
+    Font: {fileID: 12800000, guid: e8b65a102cf5b46008da4095d0f35549, type: 3}
+  - Id: font-text
+    Font: {fileID: 12800000, guid: 68b72acb6661b45769cb3d6e19930d07, type: 3}

@@ -68,7 +68,8 @@ namespace GlideZero.Simulation
                     new BoostPad(lap.At(jump, 6f), 4f, -3f, 3f),
                     new BoostPad(lap.At(home, 6f), 4f, -3f, 3f),
                 },
-                new ItemBoxSlot[0], new Shortcut[0], new[] { 113f, 121f, 132f }, o, RidingRules.Street, "alleys-2");
+                new ItemBoxSlot[0], new Shortcut[0], new[] { 113f, 121f, 132f }, o, RidingRules.Street, "alleys-2",
+                TrackLevel.Medium, TrackWorld.Street);
         }
 
         static void Row(List<TrackObstacle> obstacles, float s, params float[] laterals)

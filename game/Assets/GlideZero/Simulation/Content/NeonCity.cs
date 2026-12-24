@@ -89,7 +89,7 @@ namespace GlideZero.Simulation
                     TrackLibrary.Cut(main, lap.At(corner, 7f), lap.At(down, 4f), 3f, 7f, 3.5f, 16f, 16f),
                     TrackLibrary.Cut(main, lap.At(bottom, 22f), lap.At(last, -8f), -7f, -3f, 3.5f, 14f, 35f),
                 },
-                new[] { 161f, 172f, 187f }, o, RidingRules.Street);
+                new[] { 161f, 172f, 187f }, o, RidingRules.Street, null, TrackLevel.Hard, TrackWorld.Neon);
         }
 
         static TrackObstacle Puddle(float s, float lateral, float halfWidth) =>

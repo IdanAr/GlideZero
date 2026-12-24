@@ -3,6 +3,22 @@ using System.Collections.Generic;
 
 namespace GlideZero.Simulation
 {
+    /// <summary>How hard a track is to ride, whatever the rivals.</summary>
+    public enum TrackLevel
+    {
+        Easy,
+        Medium,
+        Hard,
+    }
+
+    /// <summary>The kind of place a track is in.</summary>
+    public enum TrackWorld
+    {
+        Sky,
+        Street,
+        Neon,
+    }
+
     /// <summary>
     /// Everything about one race track. Path id 0 is the main path and id k is
     /// Shortcuts[k-1].
@@ -18,6 +34,9 @@ namespace GlideZero.Simulation
         public string RecordId { get; }
         public string DisplayName { get; }
         public bool IsNight { get; }
+        // For the menus only: neither changes a race.
+        public TrackLevel Level { get; }
+        public TrackWorld World { get; }
         public TrackPath Main { get; }
         public int Laps { get; }
         public float LapLength => Main.Length;
@@ -41,7 +60,8 @@ namespace GlideZero.Simulation
             IReadOnlyList<Ramp> ramps, IReadOnlyList<BoostPad> boostPads,
             IReadOnlyList<ItemBoxSlot> itemBoxes, IReadOnlyList<Shortcut> shortcuts,
             float[] medalSeconds, IReadOnlyList<TrackObstacle> obstacles = null,
-            RidingRules rules = RidingRules.Classic, string recordId = null)
+            RidingRules rules = RidingRules.Classic, string recordId = null, TrackLevel level = TrackLevel.Easy,
+            TrackWorld world = TrackWorld.Sky)
         {
             Id = id;
             RecordId = recordId ?? id;
@@ -56,6 +76,8 @@ namespace GlideZero.Simulation
             MedalSeconds = medalSeconds;
             Obstacles = obstacles ?? Array.Empty<TrackObstacle>();
             Rules = rules;
+            Level = level;
+            World = world;
         }
 
         public TrackFrame SampleRider(int pathId, float s)
@@ -123,7 +145,7 @@ namespace GlideZero.Simulation
         public TrackDefinition WithLaps(int laps)
         {
             return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,
-                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles, Rules, RecordId);
+                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles, Rules, RecordId, Level, World);
         }
     }
 }

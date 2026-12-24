@@ -63,7 +63,7 @@ namespace GlideZero.Simulation
 
             // The reference driver's 108.48 s times 1.03, 1.10 and 1.20.
             return new TrackDefinition("skypark", "Sky Park", false, main, Laps,
-                ramps, pads, boxes, shortcuts, new[] { 111.7f, 119.3f, 130.2f });
+                ramps, pads, boxes, shortcuts, new[] { 111.7f, 119.3f, 130.2f }, level: TrackLevel.Easy, world: TrackWorld.Sky);
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace GlideZero.Simulation
 
             // The reference driver's 107.20 s times 1.03, 1.10 and 1.20.
             return new TrackDefinition("neon", "Neon District", true, main, Laps,
-                ramps, pads, boxes, shortcuts, new[] { 110.4f, 117.9f, 128.6f });
+                ramps, pads, boxes, shortcuts, new[] { 110.4f, 117.9f, 128.6f }, level: TrackLevel.Medium, world: TrackWorld.Neon);
         }
 
         /// <summary>The tracks one can choose, from easy to hard. Neon District is no longer one of them.</summary>

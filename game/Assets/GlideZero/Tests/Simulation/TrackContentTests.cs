@@ -384,5 +384,15 @@ namespace GlideZero.Simulation.Tests
             Assert.Less(medals[0], medals[1]);
             Assert.Less(medals[1], medals[2]);
         }
+
+        [Test]
+        public void Tracks_GoFromEasyToHard_EachInItsWorld()
+        {
+            CollectionAssert.AreEqual(
+                new[] { (TrackLevel.Easy, TrackWorld.Sky), (TrackLevel.Medium, TrackWorld.Street), (TrackLevel.Hard, TrackWorld.Neon) },
+                TrackLibrary.All.Select(track => (track.Level, track.World)));
+            var shorter = TrackLibrary.NeonCity().WithLaps(1);
+            Assert.AreEqual((TrackLevel.Hard, TrackWorld.Neon), (shorter.Level, shorter.World));
+        }
     }
 }

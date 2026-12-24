@@ -25,6 +25,8 @@ namespace GlideZero.Game.Boot
         const string MenusOnlyFlag = "-menus";
         const string StreetOnlyFlag = "-street";
         const string StandOnlyFlag = "-stand";
+        /// <summary>Moments of a race, to pick the menu's pictures from: on Sky Park, or with -alley or -city there.</summary>
+        const string CardsOnlyFlag = "-cards";
         const string AlleyOnlyFlag = "-alley";
         const string CityOnlyFlag = "-city";
         /// <summary>A whole race on Back Alleys, or with -city on Neon city.</summary>
@@ -91,6 +93,14 @@ namespace GlideZero.Game.Boot
             if (Asked(StandOnlyFlag))
             {
                 yield return Stands(art, folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(CardsOnlyFlag))
+            {
+                var track = Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : Asked(AlleyOnlyFlag) ? TrackLibrary.BackAlleys() : TrackLibrary.SkyPark();
+                yield return Cards(track, Path.Combine(folder, track.Id));
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -468,6 +478,45 @@ namespace GlideZero.Game.Boot
             foreach (var view in FindObjectsByType<RiderView>()) view.gameObject.SetActive(false);
             yield return Shoot(name + "-postcard-empty.png");
             foreach (var view in FindObjectsByType<RiderView>(FindObjectsInactive.Include)) view.gameObject.SetActive(true);
+        }
+
+        /// <summary>The two riders nearest to each other, every few seconds of a race, from ahead of them.</summary>
+        IEnumerator Cards(TrackDefinition track, string name)
+        {
+            const int moments = 12;
+            const float from = 7f;
+            const float every = 3f;
+            var config = Config(track, 6);
+            // All its laps: one is over too soon.
+            config.Track = track;
+            Boot.Spectate(config);
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            var sim = Boot.Runner.Sim;
+            for (var moment = 0; moment < moments; moment++)
+            {
+                Time.timeScale = 2f;
+                while (sim.RaceSeconds < from + every * moment) yield return null;
+                Time.timeScale = 0f;
+                Vector3 At(int place) => Boot.Runner.View(sim.Standings[place]).transform.position;
+                var ahead = Enumerable.Range(0, sim.RiderCount - 1).OrderBy(place => Vector3.Distance(At(place), At(place + 1))).First();
+                var (first, second) = (At(ahead), At(ahead + 1));
+                var leader = sim.Rider(sim.Standings[ahead]);
+                var turn = Quaternion.LookRotation(SimToUnity.ToUnity(track.SampleRider(leader.PathId, leader.S).Forward));
+                foreach (var (view, at, to) in new[]
+                {
+                    ("low", new Vector3(2.4f, 1.5f, 5.5f), new Vector3(-0.4f, 1.3f, -3f)),
+                    ("high", new Vector3(-3.5f, 4.2f, 7.5f), new Vector3(0.5f, 0.8f, -3f))
+                })
+                {
+                    // Between the two, if they are near enough to be in one picture.
+                    var middle = Vector3.Distance(first, second) < 12f ? Vector3.Lerp(first, second, 0.3f) : first;
+                    cam.position = middle + turn * at;
+                    cam.LookAt(middle + turn * to);
+                    yield return Shoot($"{name}-{moment}-{view}.png");
+                }
+            }
+            Time.timeScale = 1f;
         }
 
         /// <summary>The parts of the track worth a look, from where the race camera would see them.</summary>

@@ -360,7 +360,23 @@
         "art/source/outfit-street-orange/raw.glb",
         "art/source/outfit-street-orange/rigged.glb"
       ],
-      "blackHair": {"face": 0.02, "ears": [[0.061, 0.003, -0.056, 0.02], [-0.081, -0.031, -0.066, 0.022]]},
+      "blackHair": {
+        "face": 0.02,
+        "ears": [
+          [
+            0.061,
+            0.003,
+            -0.056,
+            0.02
+          ],
+          [
+            -0.081,
+            -0.031,
+            -0.066,
+            0.022
+          ]
+        ]
+      },
       "colours": {
         "hair": [
           "#0A0A0A"
@@ -557,7 +573,10 @@
         "art/source/outfit-street-white/raw.glb",
         "art/source/outfit-street-white/rigged.glb"
       ],
-      "blackHair": {"face": -0.035, "ears": []},
+      "blackHair": {
+        "face": -0.035,
+        "ears": []
+      },
       "colours": {
         "hair": [
           "#050505"
@@ -2430,13 +2449,47 @@
       ]
     },
     {
+      "id": "font-narrow",
+      "kind": "font",
+      "tool": "Download",
+      "model": "Barlow Condensed SemiBold, ofl/barlowcondensed from github.com/google/fonts",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "SIL OFL 1.1",
+      "files": [
+        "art/source/font-barlow/BarlowCondensed-SemiBold.ttf",
+        "art/source/font-barlow/OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/Barlow-OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/font-narrow.ttf"
+      ]
+    },
+    {
+      "id": "font-text",
+      "kind": "font",
+      "tool": "Download",
+      "model": "Barlow Medium, ofl/barlow from github.com/google/fonts",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "SIL OFL 1.1",
+      "files": [
+        "art/source/font-barlow/Barlow-Medium.ttf",
+        "art/source/font-barlow/OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/Barlow-OFL.txt",
+        "game/Assets/GlideZero/Art/Fonts/font-text.ttf"
+      ]
+    },
+    {
       "id": "picture-skypark",
       "kind": "picture",
       "tool": "The game itself",
-      "model": "Showcase.Postcards",
+      "model": "Showcase.Cards",
       "prompt": "",
       "taskId": "",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "credits": 0,
       "licence": "Made for this project",
       "files": [
@@ -2475,7 +2528,7 @@
       "id": "picture-neon-city",
       "kind": "picture",
       "tool": "The game itself",
-      "model": "Showcase.Postcards",
+      "model": "Showcase.Cards",
       "prompt": "",
       "taskId": "",
       "date": "2026-12-24",
@@ -2489,7 +2542,7 @@
       "id": "picture-alleys",
       "kind": "picture",
       "tool": "The game itself",
-      "model": "Showcase.Postcards",
+      "model": "Showcase.Cards",
       "prompt": "",
       "taskId": "",
       "date": "2026-12-24",
@@ -2539,6 +2592,62 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/GlideZero/Art/Pictures/backdrop-alleys.png"
+      ]
+    },
+    {
+      "id": "blur-alleys",
+      "kind": "picture",
+      "tool": "tools/art/backdrops.py",
+      "model": "backdrop-alleys, blurred",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/blur-alleys.png"
+      ]
+    },
+    {
+      "id": "blur-neon",
+      "kind": "picture",
+      "tool": "tools/art/backdrops.py",
+      "model": "backdrop-neon, blurred",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/blur-neon.png"
+      ]
+    },
+    {
+      "id": "blur-neon-city",
+      "kind": "picture",
+      "tool": "tools/art/backdrops.py",
+      "model": "backdrop-neon-city, blurred",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/blur-neon-city.png"
+      ]
+    },
+    {
+      "id": "blur-skypark",
+      "kind": "picture",
+      "tool": "tools/art/backdrops.py",
+      "model": "backdrop-skypark, blurred",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/blur-skypark.png"
       ]
     },
     {
