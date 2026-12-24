@@ -48,6 +48,7 @@ namespace GlideZero.Game.Tests
             Names("rider-base", () => _ = library.RiderBase);
             Names("outfit", () => library.Outfit(0));
             Names("board-allround", () => library.Board("allround"));
+            Names("board-allround", () => library.Hold("allround"));
             Names("clip-lean-left", () => library.Clip(RiderClip.LeanLeft));
             Names("prop-bench", () => library.Prop("prop-bench"));
             Names("sound-boost", () => library.Sound("sound-boost"));
@@ -60,6 +61,26 @@ namespace GlideZero.Game.Tests
             Names("prop-bench", () => library.Prop("prop-bench"));
             library.Outfits = new[] { new OutfitArt { Id = "outfit-red" } };
             Names("outfit-red", () => library.Outfit(0));
+        }
+
+        /// <summary>Long and forward on every board, with something on it that can glow, and a place to hold it.</summary>
+        [Test]
+        public void EveryBoard_GlowsAndCanBeHeld()
+        {
+            var library = ArtLibrary.Load();
+            foreach (var board in Boards.All)
+            {
+                var parts = library.Board(board.Id).GetComponentsInChildren<MeshFilter>();
+                CollectionAssert.AreEquivalent(new[] { "board-" + board.Id, RiderModel.GlowPart }, parts.Select(part => part.name));
+                var points = parts.SelectMany(part => part.sharedMesh.vertices.Select(part.transform.TransformPoint)).ToArray();
+                var hold = library.Hold(board.Id);
+                Assert.AreEqual(points.Where(p => Mathf.Abs(p.z - hold.z) < 0.05f).Max(p => p.x), hold.x, 0.01f, board.Id);
+                Assert.That(hold.y, Is.InRange(points.Min(p => p.y), 0f), board.Id);
+            }
+            float Width(float from, float to) => library.Board("rocket").GetComponentsInChildren<MeshFilter>()
+                .SelectMany(part => part.sharedMesh.vertices.Select(part.transform.TransformPoint))
+                .Where(p => p.z >= from && p.z <= to).Max(p => Mathf.Abs(p.x));
+            Assert.Less(Width(1.05f, 1.2f), 0.6f * Width(-1.2f, -1.05f), "the rocket's nose is at the front");
         }
 
         [Test]

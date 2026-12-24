@@ -42,6 +42,11 @@ namespace GlideZero.Game.Art
     {
         public string Id;
         public GameObject Model;
+        /// <summary>
+        /// Where a hand holds it when it stands on its tail beside a rider, on the edge nearer to
+        /// them. From the middle of the deck: right, up and forward.
+        /// </summary>
+        public Vector3 Hold;
     }
 
     [Serializable]
@@ -160,11 +165,15 @@ namespace GlideZero.Game.Art
         }
 
         /// <summary>By the simulation's id: "allround" is the model board-allround.</summary>
-        public GameObject Board(string boardId)
+        public GameObject Board(string boardId) => Found(BoardOf(boardId).Model, "board-" + boardId);
+
+        public Vector3 Hold(string boardId) => BoardOf(boardId).Hold;
+
+        BoardArt BoardOf(string boardId)
         {
             var id = "board-" + boardId;
             foreach (var board in _boards)
-                if (board.Id == id) return Found(board.Model, id);
+                if (board.Id == id) return board;
             throw Missing(id);
         }
 

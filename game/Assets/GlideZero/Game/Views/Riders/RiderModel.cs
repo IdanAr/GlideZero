@@ -18,6 +18,14 @@ namespace GlideZero.Game.Views
         const float FadeSeconds = 0.12f;
         internal const string Rig = ArtLibrary.ClassicRig;
         const string BoardBone = "Board";
+        /// <summary>The part of a board that lights up, by the name it has in its model.</summary>
+        internal const string GlowPart = "glow";
+        const float GlowByDay = 0.35f;
+        /// <summary>Just over what blooms: any brighter, blue turns white and orange turns yellow.</summary>
+        const float GlowByNight = 1.05f;
+        const float PlainBelow = 0.25f;
+        /// <summary>For a rider in white or black, whose own colour wouldn't look like light.</summary>
+        static readonly Color PlainGlow = new Color(0.45f, 0.8f, 1f);
         static readonly RiderClip[] Moves = (RiderClip[])Enum.GetValues(typeof(RiderClip));
 
         PlayableGraph _graph;
@@ -43,11 +51,26 @@ namespace GlideZero.Game.Views
             var clips = Array.ConvertAll(Moves, clip => art.Clip(clip, worn.Rig));
             var made = Instantiate(worn.Model, pose, false);
             made.name = "Model";
-            if (colours != 0 && colours < worn.Colours.Length)
-                Recolour(made, worn.Colours[colours].Picture, assets != null ? assets : made.AddComponent<GeneratedAssets>());
+            if (assets == null) assets = made.AddComponent<GeneratedAssets>();
+            if (colours != 0 && colours < worn.Colours.Length) Recolour(made, worn.Colours[colours].Picture, assets);
             var model = made.AddComponent<RiderModel>();
             model.Build(clips, board, worn.Rig);
+            model.LightBoard(GlowOf(colours < worn.Colours.Length ? worn.Colours[colours].MainColor : worn.MainColor), assets);
             return model;
+        }
+
+        /// <summary>What a board lights up in under a rider in this colour.</summary>
+        internal static Color GlowOf(Color worn)
+        {
+            Color.RGBToHSV(worn, out _, out var strong, out _);
+            return strong < PlainBelow ? PlainGlow : worn;
+        }
+
+        void LightBoard(Color colour, GeneratedAssets assets)
+        {
+            var material = assets.Own(ViewMaterials.Toon("Board glow", colour, GlowByDay));
+            foreach (var part in Board.GetComponentsInChildren<Renderer>())
+                if (part.name == GlowPart) part.sharedMaterial = material;
         }
 
         /// <summary>The same material with another picture on it. The board isn't there yet, and keeps its own.</summary>
@@ -86,11 +109,16 @@ namespace GlideZero.Game.Views
             _graph.Play();
         }
 
-        /// <summary>Lights the rider and the board by their own pictures. The caller owns the materials.</summary>
+        /// <summary>
+        /// For the night: lights the rider and the board by their own pictures, and turns up what
+        /// glows on the board. The caller owns the materials.
+        /// </summary>
         internal void Glow(float strength, GeneratedAssets assets)
         {
             foreach (var part in GetComponentsInChildren<Renderer>())
-                part.sharedMaterial = assets.Own(ViewMaterials.Glowing(part.sharedMaterial, strength));
+                part.sharedMaterial = assets.Own(part.name == GlowPart
+                    ? ViewMaterials.Toon("Board glow", part.sharedMaterial.color, GlowByNight)
+                    : ViewMaterials.Glowing(part.sharedMaterial, strength));
         }
 
         public void Show(in RiderPose pose, float deltaTime)

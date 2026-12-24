@@ -48,7 +48,7 @@ namespace GlideZero.Editor
                 Colours = Colours(entry, id => Load<Texture2D>($"{folder}/Riders/{id}.png"))
             }).ToArray();
             var boards = Of("board").Select(entry =>
-                new BoardArt { Id = entry.id, Model = Model("Boards", entry.id) }).ToArray();
+                new BoardArt { Id = entry.id, Model = Model("Boards", entry.id), Hold = Point(entry.id, entry.hold) }).ToArray();
             var props = Of("prop").Select(entry => Measure(entry.id, Model("Props", entry.id))).ToArray();
             var clips = Of("clip").Select(entry => new ClipArt
             {
@@ -109,6 +109,12 @@ namespace GlideZero.Editor
                 MainColor = Colour(entry.id, entry.mainColor),
                 Picture = picture(entry.id)
             }).ToArray();
+
+        static Vector3 Point(string id, float[] place)
+        {
+            if (place == null || place.Length != 3) throw new InvalidOperationException($"{id}: hold must be three numbers.");
+            return new Vector3(place[0], place[1], place[2]);
+        }
 
         static Color Colour(string id, string html)
         {

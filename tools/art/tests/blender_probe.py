@@ -3,6 +3,7 @@
 blender -b --factory-startup -P blender_probe.py -- make <out.glb>
 blender -b --factory-startup -P blender_probe.py -- make_board <out.glb>
 blender -b --factory-startup -P blender_probe.py -- measure <model.fbx> <out.json>
+blender -b --factory-startup -P blender_probe.py -- parts <model.fbx> <out.json>
 blender -b --factory-startup -P blender_probe.py -- skins <rider.fbx> <out.json>
 """
 import json
@@ -69,6 +70,28 @@ def measure(path, out):
                        materials=len(materials), low=low, high=high), f)
 
 
+def parts(path, out):
+    """Every mesh of a model: its points, its triangles, and the edges that don't have two faces."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    found = {}
+    for item in bpy.context.scene.objects:
+        if item.type != "MESH":
+            continue
+        item.data.calc_loop_triangles()
+        faces = {}
+        for polygon in item.data.polygons:
+            for edge in polygon.edge_keys:
+                faces[edge] = faces.get(edge, 0) + 1
+        found[item.name] = dict(
+            points=[[round(x, 5) for x in item.matrix_world @ v.co] for v in item.data.vertices],
+            triangles=[list(t.vertices) for t in item.data.loop_triangles],
+            up=[round((item.matrix_world.to_3x3() @ t.normal).z, 3) for t in item.data.loop_triangles],
+            open=sum(1 for count in faces.values() if count != 2))
+    with open(out, "w") as f:
+        json.dump(found, f)
+
+
 def skins(path, out):
     """The skeleton of a rider or outfit, and how each of its meshes hangs on it."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -106,4 +129,4 @@ def chin():
 
 
 arguments = sys.argv[sys.argv.index("--") + 1:]
-{"make": make, "make_board": make_board, "measure": measure, "skins": skins}[arguments[0]](*arguments[1:])
+{"make": make, "make_board": make_board, "measure": measure, "parts": parts, "skins": skins}[arguments[0]](*arguments[1:])

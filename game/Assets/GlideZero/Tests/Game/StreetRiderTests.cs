@@ -94,12 +94,34 @@ namespace GlideZero.Game.Tests
                 Assert.AreSame(art.StreetOutfits[outfit].Colours[colours].Picture, body.sharedMaterial.mainTexture);
                 if (night) Assert.AreSame(body.sharedMaterial.mainTexture, body.sharedMaterial.GetTexture("_EmissionMap"));
                 Assert.AreEqual(art.StreetOutfits[outfit].Colours[colours].MainColor, view.BodyColor);
-                var board = view.GetComponentInChildren<RiderModel>().Board.GetComponentInChildren<Renderer>();
+                var board = view.Model.Board.GetComponentsInChildren<Renderer>().Single(part => part.name == "board-allround");
+                Assert.IsNotNull(board.sharedMaterial.mainTexture);
                 pictures.Add(board.sharedMaterial.mainTexture);
             }
             Assert.AreSame(pictures[0], pictures[1]);
             Assert.AreSame(art.StreetOutfits[outfit].Colours[0].Picture, art.StreetOutfits[outfit].Model
                 .GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.mainTexture, "the model's own is as it was");
+        }
+
+        /// <summary>Whoever rides it, in whichever colours: the board lights up in theirs.</summary>
+        [Test]
+        public void Board_GlowsInTheWornColour([Values] bool night, [Values(0, 1, 2, 3)] int outfit, [Values(0, 1)] int colours)
+        {
+            var worn = ArtLibrary.Load().StreetOutfits[outfit].Colours[colours].MainColor;
+            var view = Make(Alleys, outfit, night, colours);
+            var glow = view.Model.Board.GetComponentsInChildren<Renderer>().Single(part => part.name == RiderModel.GlowPart);
+            var colour = glow.sharedMaterial.color;
+            // A material keeps its colour a hair off.
+            for (var channel = 0; channel < 3; channel++) Assert.AreEqual(view.GlowColor[channel], colour[channel], 0.005f);
+            Color.RGBToHSV(colour, out _, out var strong, out var bright);
+            Assert.Greater(strong, 0.25f, "never plain white");
+            Assert.Greater(bright, 0.75f);
+            Color.RGBToHSV(worn, out _, out var wornStrong, out _);
+            if (wornStrong > 0.25f)
+                for (var channel = 0; channel < 3; channel++) Assert.AreEqual(worn[channel], colour[channel], 0.005f);
+            // Next to its own colour: green light is darker than orange, and just as lit.
+            var light = ViewTestObjects.MaxChannel(glow.sharedMaterial.GetColor("_EmissionColor")) / ViewTestObjects.MaxChannel(colour);
+            Assert.That(light, night ? Is.InRange(1f, 1.2f) : Is.InRange(0.3f, 0.5f));
         }
 
         [Test]

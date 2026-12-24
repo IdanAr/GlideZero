@@ -62,7 +62,8 @@ namespace GlideZero.Game.Views
         public Vector3 TrackForward { get; private set; } = Vector3.forward;
 
         public Color BodyColor { get; private set; }
-        public Color BoardColor { get; private set; }
+        /// <summary>What the board lights up in, and the ground under it at night.</summary>
+        public Color GlowColor { get; private set; }
 
         internal Transform Pose => _pose;
 
@@ -100,16 +101,6 @@ namespace GlideZero.Game.Views
         /// <summary>Whether the trick last performed was a big one. Landing it clears that from the state.</summary>
         internal bool LastTrickWasBig { get; private set; }
 
-        public static Color BoardColorOf(BoardDefinition board)
-        {
-            switch (board?.Id)
-            {
-                case "rocket": return ViewMaterials.Hex("#FF2E4D");
-                case "carver": return ViewMaterials.Hex("#FFD21F");
-                default: return ViewMaterials.Hex("#E8F1FF");
-            }
-        }
-
         /// <summary>Tricks defaults to TrickCatalog.Default.</summary>
         public void Init(TrackDefinition track, RiderEntry entry, int index, bool night, TrickCatalog tricks = null)
         {
@@ -125,7 +116,7 @@ namespace GlideZero.Game.Views
             var art = ArtLibrary.Load();
             var outfit = art.Outfit(entry.Outfit, track.Rules);
             BodyColor = entry.Colours < outfit.Colours.Length ? outfit.Colours[entry.Colours].MainColor : outfit.MainColor;
-            BoardColor = BoardColorOf(entry.Board);
+            GlowColor = RiderModel.GlowOf(BodyColor);
 
             _pose = new GameObject("Pose").transform;
             _pose.SetParent(transform, false);
@@ -172,10 +163,10 @@ namespace GlideZero.Game.Views
             ViewMaterials.Destroy(strip.GetComponent<Collider>());
             _strip = strip.transform;
             _strip.SetParent(_model.Board, false);
-            _strip.localPosition = new Vector3(0f, -0.13f, 0f);
+            _strip.localPosition = new Vector3(0f, -0.1f, 0f);
             _strip.localScale = new Vector3(0.16f, 0.05f, 1.1f);
             strip.GetComponent<MeshRenderer>().sharedMaterial =
-                assets.Own(ViewMaterials.Lit("Strip", BodyColor, NightGlow));
+                assets.Own(ViewMaterials.Lit("Strip", GlowColor, NightGlow));
 
             // On the root, not the pose, so a spin doesn't whip the trail around.
             var trailObject = new GameObject("Trail");
@@ -198,7 +189,7 @@ namespace GlideZero.Game.Views
             light.type = LightType.Point;
             light.range = LightRange * _scale;
             light.intensity = LightIntensity;
-            light.color = Color.Lerp(BoardColor, Color.white, 0.5f);
+            light.color = Color.Lerp(GlowColor, Color.white, 0.5f);
             light.shadows = LightShadows.None;
         }
 

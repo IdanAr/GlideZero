@@ -605,18 +605,22 @@
       "kind": "board",
       "lengthMetres": 1.8,
       "widthMetres": 0.7,
-      "thicknessMetres": 0.26,
+      "hold": [
+        0.348,
+        -0.035,
+        0.287
+      ],
       "triangles": 3000,
       "texturePixels": 1024,
-      "tool": "Meshy",
-      "model": "Meshy T3 Preview with N1 texture",
-      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, long flat deck about two and a half times as long as wide. Thick chunky deck with a blunt wedge-shaped nose, a short notched tail and rounded corners, a fat bumper around the edge, one bold zigzag stripe along the deck, two big chunky hover thrusters underneath with a bright cyan glow. Main colour pale ice white #E8F1FF, support colour teal, accent orange, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
-      "taskId": "01a2a206-478b-7786-9cd6-c8bfe2d9635a",
-      "date": "2026-12-23",
-      "credits": 20,
-      "licence": "Meshy paid plan",
+      "tool": "Blender script",
+      "model": "tools/art/boards.py",
+      "prompt": "Rounded nose and tail, two glowing bars at each end.",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
       "files": [
-        "art/source/board-allround/raw.glb"
+        "tools/art/boards.py"
       ]
     },
     {
@@ -1362,19 +1366,22 @@
       "kind": "board",
       "lengthMetres": 2.25,
       "widthMetres": 0.6,
-      "thicknessMetres": 0.26,
+      "hold": [
+        0.298,
+        -0.035,
+        0.062
+      ],
       "triangles": 3000,
       "texturePixels": 1024,
-      "tool": "Meshy",
-      "model": "Meshy T3 Preview with N1 texture",
-      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, the whole board in the picture. A very long, narrow, flat arrow-shaped deck about four times as long as wide: a long sharply pointed spear nose at the front, straight sides, and a twin tail at the back, two long separate pointed prongs with a deep V-shaped gap between them like a swallow's tail. Thick chunky deck with a fat bumper around the edge, one bold lightning zigzag stripe along the deck, two big chunky hover thrusters underneath with a bright cyan glow. The top of the deck is flat and empty so a rider can stand on it. Main colour pale ice white #E8F1FF, support colour hot pink, accent dark violet, tiny touches of acid yellow. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
-      "taskId": "01a2a23a-cf35-7616-8a33-228af2f0150b, 01a2a23b-cea3-724b-861d-2d3c1c43bff6",
-      "date": "2026-12-23",
-      "credits": 29,
-      "licence": "Meshy paid plan",
+      "tool": "Blender script",
+      "model": "tools/art/boards.py",
+      "prompt": "Long and narrow with a pointed nose and a notched tail, two glowing lines along the middle.",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
       "files": [
-        "art/source/board-rocket/picture.png",
-        "art/source/board-rocket/raw.glb"
+        "tools/art/boards.py"
       ]
     },
     {
@@ -1382,20 +1389,22 @@
       "kind": "board",
       "lengthMetres": 1.6,
       "widthMetres": 0.95,
-      "thicknessMetres": 0.26,
+      "hold": [
+        0.474,
+        -0.035,
+        0.387
+      ],
       "triangles": 3000,
       "texturePixels": 1024,
-      "tool": "Meshy",
-      "model": "Meshy T3 Preview with N1 texture",
-      "prompt": "One original hoverboard with no wheels, floating, three-quarter view from above, the whole board in the picture. A short, very wide, flat deck only about one and a half times as long as wide: a broad blunt shovel-shaped nose, sides that flare out into two rounded side wings at the middle, and a wide square tail. Thick chunky deck with a fat bumper around the edge, one bold wide zigzag stripe across the deck, two big chunky hover thrusters underneath with a bright cyan glow. The top of the deck is flat and empty so a rider can stand on it. Main colour pale ice white #E8F1FF, support colour acid yellow, accent deep navy blue, tiny touches of orange. Bold chunky cartoon style, big simple inflated shapes cut with a few crisp angular edges, flat colours in two hard-edged tones, thick clean dark ink outline, energetic and cheeky. Plain mid grey background, no text, no logos, no person.",
-      "taskId": "01a2a23a-d63c-745b-8e32-b5bf3fc9e667, 01a2a23c-34c9-77b7-9459-843756a32d71",
-      "date": "2026-12-23",
-      "credits": 29,
-      "licence": "Meshy paid plan",
+      "tool": "Blender script",
+      "model": "tools/art/boards.py",
+      "prompt": "Short and wide with a waist and a square tail, glowing arrows at the nose.",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
       "files": [
-        "art/source/board-carver/picture.png",
-        "art/source/board-carver/deck.png",
-        "art/source/board-carver/raw.glb"
+        "tools/art/boards.py"
       ]
     },
     {

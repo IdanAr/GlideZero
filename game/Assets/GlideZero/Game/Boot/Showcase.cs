@@ -660,7 +660,7 @@ namespace GlideZero.Game.Boot
                     var stand = Holder(Stand);
                     for (var turn = 0; turn < 4; turn++)
                         StreetRider(art, i, Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
-                            new RiderPose(RiderClip.Ride, 0f, 0f, true), colours);
+                            new RiderPose(RiderClip.Ride, 0f, 0f, true), turn, colours);
                     yield return Shoot(colours == 0 ? name + ".png" : $"{name}-{colours + 1}.png");
                     ViewMaterials.Destroy(stand.gameObject);
                 }
@@ -671,7 +671,7 @@ namespace GlideZero.Game.Boot
                     for (var column = 0; column < columns && page * columns + column < StreetMoves.Length; column++)
                     {
                         var (clip, time) = StreetMoves[page * columns + column];
-                        StreetRider(art, i, Child(moves, new Vector3((column - 1.5f) * 2.6f, 0f, 0f), 200f), new RiderPose(clip, time, 1f, false));
+                        StreetRider(art, i, Child(moves, new Vector3((column - 1.5f) * 2.6f, 0f, 0f), 200f), new RiderPose(clip, time, 1f, false), column);
                     }
                     yield return Shoot($"{name}-moves-{page}.png");
                     ViewMaterials.Destroy(moves.gameObject);
@@ -689,7 +689,7 @@ namespace GlideZero.Game.Boot
                     var (clip, time) = StreetMoves[move];
                     var place = Child(far, new Vector3((move % 5 - 2f) * 5.5f, 0f, (1.5f - move / 5) * 5.5f), 0f);
                     place.localScale = Vector3.one * 2f;
-                    StreetRider(art, i, place, new RiderPose(clip, time, 1f, false));
+                    StreetRider(art, i, place, new RiderPose(clip, time, 1f, false), move);
                 }
                 cam.position = Stand + new Vector3(0f, PlaceUp, -PlaceBack);
                 cam.LookAt(Stand);
@@ -700,10 +700,10 @@ namespace GlideZero.Game.Boot
         }
 
         /// <summary>Held still in a move, with hair and clothes blown as they are at speed.</summary>
-        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move, int colours = 0)
+        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move, int board, int colours = 0)
         {
             const float step = 1f / 60f;
-            var rider = RiderModel.Create(place, art, outfit, "allround", RidingRules.Street, colours);
+            var rider = RiderModel.Create(place, art, outfit, BoardOf(board).Id, RidingRules.Street, colours);
             var at = new Vector3(0f, RiderView.DeckHeight, 0f);
             for (var left = 45; left >= 0; left--)
             {

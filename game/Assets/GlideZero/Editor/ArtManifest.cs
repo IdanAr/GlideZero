@@ -29,6 +29,8 @@ namespace GlideZero.Editor
             public string rig;
             public float heightMetres;
             public float lengthMetres;
+            /// <summary>Where a hand holds a board: right, up and forward.</summary>
+            public float[] hold;
             public int triangles;
             public int texturePixels;
 

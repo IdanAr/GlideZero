@@ -188,18 +188,6 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Boards_EachHaveTheirOwnColour()
-        {
-            var track = TrackLibrary.SkyPark();
-            var allround = Make(track, Entry(0, Boards.Allround), false).BoardColor;
-            var rocket = Make(track, Entry(0, Boards.Rocket), false).BoardColor;
-            var carver = Make(track, Entry(0, Boards.Carver), false).BoardColor;
-            Assert.AreNotEqual(allround, rocket);
-            Assert.AreNotEqual(rocket, carver);
-            Assert.AreNotEqual(allround, carver);
-        }
-
-        [Test]
         public void Night_AddsTrailStripAndLight()
         {
             var track = TrackLibrary.NeonDistrict();
@@ -216,7 +204,7 @@ namespace GlideZero.Game.Tests
 
             Assert.IsNotNull(view.Strip);
             var emission = view.Strip.GetComponent<MeshRenderer>().sharedMaterial.GetColor("_EmissionColor");
-            Assert.AreEqual(2f, ViewTestObjects.MaxChannel(emission) / ViewTestObjects.MaxChannel(view.BodyColor), 1e-3f);
+            Assert.AreEqual(2f, ViewTestObjects.MaxChannel(emission) / ViewTestObjects.MaxChannel(view.GlowColor), 1e-3f);
             Assert.Less(view.Strip.GetComponent<MeshRenderer>().bounds.size.x, 0.25f, "wide, it would glare in a flip");
         }
 

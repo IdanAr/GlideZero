@@ -108,8 +108,10 @@ namespace GlideZero.Game.Tests
             var track = TrackLibrary.SkyPark();
             var rider = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
             rider.Init(track, new RiderEntry { Name = "A", Board = Boards.Allround }, 0, night: false);
+            // Ink goes round things, not round light.
             foreach (var part in rider.Pose.GetComponentsInChildren<Renderer>())
-                AssertOutline(part.sharedMaterial, 2f);
+                if (part.name == RiderModel.GlowPart) Assert.IsFalse(ViewMaterials.OutlineEnabled(part.sharedMaterial));
+                else AssertOutline(part.sharedMaterial, 2f);
 
             foreach (var look in new[] { _made.Add(WorldLook.Day()), _made.Add(WorldLook.Night()) })
             {

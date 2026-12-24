@@ -93,10 +93,13 @@ MonoBehaviour:
   _boards:
   - Id: board-allround
     Model: {fileID: 919132149155446097, guid: 279d88f7c63d74e53ab6f077b0251873, type: 3}
+    Hold: {x: 0.348, y: -0.035, z: 0.287}
   - Id: board-rocket
     Model: {fileID: 919132149155446097, guid: 6589046b63a174a0298b9f0caa586a94, type: 3}
+    Hold: {x: 0.298, y: -0.035, z: 0.062}
   - Id: board-carver
     Model: {fileID: 919132149155446097, guid: b952b3099b0fc4884803ebd688fc4b4c, type: 3}
+    Hold: {x: 0.474, y: -0.035, z: 0.387}
   _props:
   - Id: prop-balloon-cart
     Model: {fileID: 919132149155446097, guid: 348029686bb874420936c61466628bae, type: 3}
