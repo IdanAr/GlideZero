@@ -563,6 +563,17 @@ namespace GlideZero.Simulation.Tests
             Assert.AreEqual(ItemType.Boost, sim.Rider(0).HeldItem, "kept for later");
         }
 
+        [TestCase(ItemType.Shockwave)]
+        [TestCase(ItemType.Slick)]
+        [TestCase(ItemType.Lightning)]
+        public void Button_AfterTheFinish_DoesNothing(ItemType held)
+        {
+            var sim = Race(held, (0f, 0f), (20f, 0f));
+            sim.EditRider(0).FinishTick = 1;
+            Step(sim, 0);
+            Assert.Zero(Count(SimEventType.ItemUsed, 0));
+        }
+
         [Test]
         public void Button_InTheTickOfAPickup_LosesNothing()
         {

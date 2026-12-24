@@ -69,9 +69,10 @@ Key differentiators:
 - Four street riders, **Kei**, **Rin**, **Taro** and **Sora**, in two colours each, for Back Alleys and Neon City.
 - Hair, jackets and trousers move with the ride.
 
-### Items (Sky Park)
-- **Shockwave** wobbles the riders around you, **Slick** drops a slippery patch behind you, **Shield** blocks one attack, and **Boost** is a short burst of speed.
-- Riders further back get stronger items, to keep races close.
+### Perks
+- Ride through a box to get one of five: **Shockwave** shoves the riders around you aside, **Slick** drops oil behind you, **Shield** stops one perk, **Boost** is 2 seconds of speed, and the **Lightning ball** flies at the rider one place ahead of you.
+- Riders further back get stronger perks, to keep races close. Rivals fetch, use and avoid them too.
+- Sky Park has the first four, in their older, milder form.
 
 ### Obstacles (Back Alleys and Neon City)
 - Barrels tip over, tyre stacks throw you back, and concrete blocks stop you.
@@ -95,7 +96,7 @@ Key differentiators:
 | Drift (Back Alleys and Neon City) | Tap Down while you steer | Tap the left trigger while you steer |
 | Tricks 1-4 | A S D F | A, B, X, Y (Xbox names) |
 | Boost | R | Right shoulder |
-| Use item | Space | Left shoulder |
+| Use perk | Space | Left shoulder |
 | Switch camera | C | D-pad up |
 | Look back (hold) | B | Press the right stick in |
 | Pause | Esc | Start |
@@ -174,9 +175,9 @@ RaceSimulation.Step(inputs)            moves every rider by one tick
 
 | Track | Setting | Riders in Solo | Riding rules | On the road |
 |---|---|---|---|---|
-| **Back Alleys** | Narrow streets by day | You and 5 rivals | Street | Barrels, tyres, blocks, ice, water, two jumps |
-| **Neon City** | A rainy city at night | You and 5 rivals | Street | Laser gates, sliding barriers, water, four jumps, two shortcuts |
-| **Sky Park** | A theme park by day | You and 5 bots | Classic | Item boxes, a shortcut |
+| **Back Alleys** | Narrow streets by day | You and 5 rivals | Street | Perk boxes, barrels, tyres, blocks, ice, water, two jumps |
+| **Neon City** | A rainy city at night | You and 5 rivals | Street | Perk boxes, laser gates, sliding barriers, water, four jumps, two shortcuts |
+| **Sky Park** | A theme park by day | You and 5 bots | Classic | Perk boxes, a shortcut |
 
 - **Street** is the newer direction for the whole game: boards slide and drift, hits throw riders, and riders are drawn bigger.
 - **Classic** is the first version of the riding: the board goes where it points, and hits only slow you down.
@@ -218,6 +219,18 @@ Only a drift that really turns earns a boost, so weaving down a straight pays no
 | A sliding barrier | As hard as a wall. If you stand still, it only pushes you aside |
 
 After a fall you can't be knocked down again for 1.5 seconds.
+
+### Perks
+
+| Perk | On the street |
+|---|---|
+| Shockwave | Half a second of warning, then everybody within 10 metres is shoved aside. A wall may do the rest |
+| Slick | Oil that costs about a third of your speed and a moment of control |
+| Shield | 8 seconds, or until it has stopped one perk |
+| Boost | 2 seconds of boost |
+| Lightning ball | Hits the rider one place ahead three times out of four: half their speed, and a moment of poor control. The leader can't throw it |
+
+After a perk hits you, no other perk can for 2 seconds.
 
 ---
 
@@ -351,7 +364,7 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,206 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,395 Unity tests** and **99 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test

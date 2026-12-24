@@ -142,6 +142,13 @@ namespace GlideZero.Simulation
             return (LapLength - behind, lateral, behind);
         }
 
+        /// <summary>The same track with no perks on it.</summary>
+        public TrackDefinition WithoutItemBoxes()
+        {
+            return new TrackDefinition(Id, DisplayName, IsNight, Main, Laps,
+                Ramps, BoostPads, new ItemBoxSlot[0], Shortcuts, MedalSeconds, Obstacles, Rules, RecordId, Level, World);
+        }
+
         public TrackDefinition WithLaps(int laps)
         {
             return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,

@@ -80,6 +80,30 @@ namespace GlideZero.Game.Tests
             Assert.IsTrue(SmokeRun.OutOfTime(361f));
         }
 
+        /// <summary>For comparing the frame rate with and without them.</summary>
+        [Test]
+        public void Config_WithoutPerks_IsTheSameRaceWithNoBoxes()
+        {
+            foreach (var track in TrackLibrary.All)
+            {
+                Assert.IsNotEmpty(SmokeRun.Config(track).Track.ItemBoxes, track.Id);
+                var bare = SmokeRun.Config(track, perks: false);
+                Assert.IsEmpty(bare.Track.ItemBoxes, track.Id);
+                Assert.AreEqual(1, bare.Track.Laps);
+                Assert.AreEqual(track.Obstacles.Count, bare.Track.Obstacles.Count);
+                Assert.AreEqual(6, bare.Riders.Count);
+            }
+        }
+
+        [Test]
+        public void PerksLine_CountsEachPerkUsed()
+        {
+            var used = new int[6];
+            used[(int)ItemType.Shockwave] = 4;
+            used[(int)ItemType.Lightning] = 2;
+            Assert.AreEqual("SMOKE perks track=alleys Shockwave=4 Slick=0 Shield=0 Boost=0 Lightning=2", SmokeRun.PerksLine("alleys", used));
+        }
+
         [Test]
         public void ResultLine_HasTheLogFormat()
         {

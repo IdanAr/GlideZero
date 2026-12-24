@@ -17,15 +17,41 @@ namespace GlideZero.Game.Tests
         public void CountdownText_CountsDownThenGo(int tick, string expected) =>
             Assert.AreEqual(expected, HudMath.CountdownText(tick, 180));
 
-        [TestCase(ItemType.None, false, 0f, "No item")]
-        [TestCase(ItemType.Slick, false, 0f, "Slick  (Space / LB)")]
-        [TestCase(ItemType.Shield, false, 0f, "Shield  (Space / LB)")]
+        [TestCase(ItemType.None, false, 0f, "No perk")]
+        [TestCase(ItemType.Slick, false, 0f, "Slick (Space / LB)")]
+        [TestCase(ItemType.Shield, false, 0f, "Shield (Space / LB)")]
         [TestCase(ItemType.None, true, 15f, "Shield up (15 s)")]
         [TestCase(ItemType.None, true, 11.2f, "Shield up (12 s)")]
         [TestCase(ItemType.None, true, 0.01f, "Shield up (1 s)")]
-        [TestCase(ItemType.Boost, true, 3.5f, "Boost item  (Space / LB)    Shield up (4 s)")]
+        [TestCase(ItemType.Boost, true, 3.5f, "Boost perk (Space / LB), shield up (4 s)")]
+        [TestCase(ItemType.Lightning, false, 0f, "Lightning ball (Space / LB)")]
         public void ItemText_ShowsTheItemAndARaisedShield(ItemType held, bool shieldUp, float seconds, string expected) =>
             Assert.AreEqual(expected, HudMath.ItemText(held, shieldUp, seconds));
+
+        /// <summary>The key does nothing for them, so it isn't named.</summary>
+        [Test]
+        public void ItemText_TellsWhoLeadsThatTheBallHasNobodyToHit()
+        {
+            Assert.AreEqual("Lightning ball (no one ahead)", HudMath.ItemText(ItemType.Lightning, false, 0f, nobodyAhead: true));
+            Assert.AreEqual("Lightning ball (no one ahead), shield up (8 s)", HudMath.ItemText(ItemType.Lightning, true, 8f, nobodyAhead: true));
+            Assert.AreEqual("Slick (Space / LB)", HudMath.ItemText(ItemType.Slick, false, 0f, nobodyAhead: true), "only the ball needs somebody");
+        }
+
+        [Test]
+        public void EveryPerk_HasItsNameAndItsPicture()
+        {
+            foreach (ItemType item in System.Enum.GetValues(typeof(ItemType)))
+            {
+                Assert.AreEqual(item != ItemType.None, ItemIcon.Has(item), $"{item}: picture");
+                Assert.AreEqual(item != ItemType.None, HudMath.ItemText(item, false, 0f) != "No perk", $"{item}: name");
+            }
+        }
+
+        [Test]
+        public void ControlsList_SaysPerk()
+        {
+            Assert.IsTrue(System.Linq.Enumerable.Any(ControlNames.All, row => row.action == "Use perk" && row.key == "Space"));
+        }
 
         [Test]
         public void ControlNames_NameAKeyAndAPadButtonForEachTrickSlot()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GlideZero.Simulation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -130,10 +131,18 @@ namespace GlideZero.Game.UI
         }
     }
 
-    /// <summary>The held item as a simple shape: a ring, a puddle, a shield or a bolt.</summary>
+    /// <summary>The held perk as a simple shape: a ring, a drop of oil, a shield, two arrowheads or a ball with a bolt.</summary>
     sealed class ItemIcon : VisualElement
     {
         static readonly Color Ink = new Color32(0x0B, 0x0E, 0x15, 0xFF);
+
+        static readonly Dictionary<ItemType, Action<Painter2D, Vector2, float>> Shapes =
+            new Dictionary<ItemType, Action<Painter2D, Vector2, float>>
+            {
+                [ItemType.Shockwave] = Shockwave, [ItemType.Slick] = Slick, [ItemType.Shield] = Shield,
+                [ItemType.Boost] = Boost, [ItemType.Lightning] = Lightning,
+            };
+
         ItemType _item;
 
         public ItemIcon()
@@ -153,49 +162,69 @@ namespace GlideZero.Game.UI
             }
         }
 
+        internal static bool Has(ItemType item) => Shapes.ContainsKey(item);
+
         void Draw(MeshGenerationContext context)
         {
+            if (!Shapes.TryGetValue(_item, out var shape)) return;
             var painter = context.painter2D;
-            var middle = contentRect.center;
-            var size = contentRect.width / 2f;
             painter.strokeColor = Ink;
             painter.lineWidth = 4f;
             painter.lineJoin = LineJoin.Round;
-            switch (_item)
-            {
-                case ItemType.Shockwave:
-                    foreach (var part in new[] { 0.85f, 0.4f })
-                    {
-                        painter.fillColor = part > 0.5f ? new Color32(0xFF, 0x6A, 0x1A, 0xFF) : new Color32(0xFF, 0xFF, 0xFF, 0xFF);
-                        painter.BeginPath();
-                        painter.Arc(middle, size * part, 0f, 360f);
-                        painter.Fill();
-                        painter.Stroke();
-                    }
-                    break;
-                case ItemType.Slick:
-                    painter.fillColor = new Color32(0x8A, 0x4F, 0xE8, 0xFF);
-                    painter.BeginPath();
-                    painter.MoveTo(middle + size * new Vector2(0f, -0.9f));
-                    painter.BezierCurveTo(middle + size * new Vector2(0.2f, -0.4f), middle + size * new Vector2(0.75f, -0.1f),
-                        middle + size * new Vector2(0.7f, 0.35f));
-                    painter.BezierCurveTo(middle + size * new Vector2(0.6f, 1.05f), middle + size * new Vector2(-0.6f, 1.05f),
-                        middle + size * new Vector2(-0.7f, 0.35f));
-                    painter.BezierCurveTo(middle + size * new Vector2(-0.75f, -0.1f), middle + size * new Vector2(-0.2f, -0.4f),
-                        middle + size * new Vector2(0f, -0.9f));
-                    painter.ClosePath();
-                    painter.Fill();
-                    painter.Stroke();
-                    break;
-                case ItemType.Shield:
-                    Shape(painter, middle, size, new Color32(0x2E, 0xC8, 0xFF, 0xFF), (-0.7f, -0.7f), (0f, -0.9f), (0.7f, -0.7f),
-                        (0.65f, 0.15f), (0f, 0.9f), (-0.65f, 0.15f));
-                    break;
-                case ItemType.Boost:
-                    Shape(painter, middle, size, new Color32(0xFF, 0xC4, 0x2E, 0xFF), (0.25f, -0.95f), (-0.6f, 0.15f), (-0.08f, 0.15f),
-                        (-0.25f, 0.95f), (0.6f, -0.2f), (0.08f, -0.2f));
-                    break;
-            }
+            shape(painter, contentRect.center, contentRect.width / 2f);
+        }
+
+        static void Shockwave(Painter2D painter, Vector2 middle, float size)
+        {
+            Disc(painter, middle, size * 0.85f, new Color32(0xFF, 0x6A, 0x1A, 0xFF));
+            Disc(painter, middle, size * 0.4f, Color.white);
+        }
+
+        /// <summary>The green of the oil's rim.</summary>
+        static void Slick(Painter2D painter, Vector2 middle, float size)
+        {
+            painter.fillColor = new Color32(0xA8, 0xE0, 0x1E, 0xFF);
+            painter.BeginPath();
+            painter.MoveTo(middle + size * new Vector2(0f, -0.9f));
+            painter.BezierCurveTo(middle + size * new Vector2(0.2f, -0.4f), middle + size * new Vector2(0.75f, -0.1f),
+                middle + size * new Vector2(0.7f, 0.35f));
+            painter.BezierCurveTo(middle + size * new Vector2(0.6f, 1.05f), middle + size * new Vector2(-0.6f, 1.05f),
+                middle + size * new Vector2(-0.7f, 0.35f));
+            painter.BezierCurveTo(middle + size * new Vector2(-0.75f, -0.1f), middle + size * new Vector2(-0.2f, -0.4f),
+                middle + size * new Vector2(0f, -0.9f));
+            painter.ClosePath();
+            painter.Fill();
+            painter.Stroke();
+        }
+
+        static void Shield(Painter2D painter, Vector2 middle, float size) =>
+            Shape(painter, middle, size, new Color32(0x2E, 0xC8, 0xFF, 0xFF), (-0.7f, -0.7f), (0f, -0.9f), (0.7f, -0.7f),
+                (0.65f, 0.15f), (0f, 0.9f), (-0.65f, 0.15f));
+
+        /// <summary>Not a bolt: that is the lightning ball's.</summary>
+        static void Boost(Painter2D painter, Vector2 middle, float size)
+        {
+            foreach (var down in new[] { -0.15f, -0.95f })
+                Shape(painter, middle, size, new Color32(0xFF, 0xC4, 0x2E, 0xFF), (0f, down), (0.75f, down + 0.6f),
+                    (0.75f, down + 1.1f), (0f, down + 0.55f), (-0.75f, down + 1.1f), (-0.75f, down + 0.6f));
+        }
+
+        /// <summary>A white bolt on a blue ball.</summary>
+        static void Lightning(Painter2D painter, Vector2 middle, float size)
+        {
+            Disc(painter, middle, size * 0.95f, new Color32(0x2B, 0x8C, 0xFF, 0xFF));
+            painter.lineWidth = 2f;
+            Shape(painter, middle, size, Color.white, (0.3f, -0.85f), (-0.5f, 0.12f), (-0.06f, 0.12f), (-0.3f, 0.85f),
+                (0.5f, -0.18f), (0.06f, -0.18f));
+        }
+
+        static void Disc(Painter2D painter, Vector2 middle, float radius, Color fill)
+        {
+            painter.fillColor = fill;
+            painter.BeginPath();
+            painter.Arc(middle, radius, 0f, 360f);
+            painter.Fill();
+            painter.Stroke();
         }
 
         static void Shape(Painter2D painter, Vector2 middle, float size, Color fill, params (float x, float y)[] corners)

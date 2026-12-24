@@ -23,26 +23,28 @@ namespace GlideZero.Game.UI
         }
 
         /// <summary>
-        /// The item slot: the item held, and a raised shield with its whole seconds left,
-        /// rounded up so that it never shows 0 while the shield is still up.
+        /// The perk slot: the perk held, and a raised shield with its whole seconds left,
+        /// rounded up so that it never shows 0 while the shield is still up. A lightning ball
+        /// can't be used with nobody ahead, so then it says so in place of the key.
         /// </summary>
-        public static string ItemText(ItemType held, bool shieldUp, float shieldSeconds)
+        public static string ItemText(ItemType held, bool shieldUp, float shieldSeconds, bool nobodyAhead = false)
         {
-            var item = HeldText(held);
-            if (!shieldUp) return item ?? "No item";
-            var shield = string.Format(CultureInfo.InvariantCulture, "Shield up ({0} s)",
+            var item = nobodyAhead && held == ItemType.Lightning ? "Lightning ball (no one ahead)" : HeldText(held);
+            if (!shieldUp) return item ?? "No perk";
+            var shield = string.Format(CultureInfo.InvariantCulture, item == null ? "Shield up ({0} s)" : ", shield up ({0} s)",
                 Math.Max(1, (int)Math.Ceiling(shieldSeconds - 1e-4f)));
-            return item == null ? shield : item + "    " + shield;
+            return item + shield;
         }
 
         static string HeldText(ItemType item)
         {
             switch (item)
             {
-                case ItemType.Shockwave: return $"Shockwave  ({ControlNames.Item})";
-                case ItemType.Slick: return $"Slick  ({ControlNames.Item})";
-                case ItemType.Shield: return $"Shield  ({ControlNames.Item})";
-                case ItemType.Boost: return $"Boost item  ({ControlNames.Item})";
+                case ItemType.Shockwave: return $"Shockwave ({ControlNames.Item})";
+                case ItemType.Slick: return $"Slick ({ControlNames.Item})";
+                case ItemType.Shield: return $"Shield ({ControlNames.Item})";
+                case ItemType.Boost: return $"Boost perk ({ControlNames.Item})";
+                case ItemType.Lightning: return $"Lightning ball ({ControlNames.Item})";
                 default: return null;
             }
         }

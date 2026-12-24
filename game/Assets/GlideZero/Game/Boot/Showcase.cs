@@ -500,7 +500,7 @@ namespace GlideZero.Game.Boot
             {
                 var street = track.Rules == RidingRules.Street;
                 var name = Path.Combine(folder, "Race-" + (street ? track.Id : track.IsNight ? "night" : "day"));
-                var config = Config(track, street ? 2 : 6);
+                var config = Config(track, 6);
                 Boot.Spectate(config);
                 Boot.Chase.enabled = true;
                 var sim = Boot.Runner.Sim;
@@ -516,6 +516,15 @@ namespace GlideZero.Game.Boot
                 while (Time.realtimeSinceStartup - from < 25f && sim.Rider(Boot.Chase.Target).HeldItem == ItemType.None)
                     yield return null;
                 yield return Shoot(name + "-item.png");
+                if (!street) continue;
+                screens.Hud.enabled = false;
+                foreach (ItemType perk in Enum.GetValues(typeof(ItemType)))
+                {
+                    if (perk == ItemType.None) continue;
+                    screens.Hud.ShowItem(perk, perk == ItemType.Slick, 8f, perk == ItemType.Lightning);
+                    yield return Shoot($"{name}-{perk}.png");
+                }
+                screens.Hud.enabled = true;
             }
             Time.timeScale = 0f;
             screens.Show(GameScreen.Paused);

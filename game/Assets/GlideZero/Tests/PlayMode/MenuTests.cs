@@ -188,7 +188,7 @@ namespace GlideZero.Game.PlayTests
                 var hud = _boot.Screens.Hud;
                 hud.enabled = false;
                 hud.ShowBanner("WRONG WAY");
-                hud.ShowItem(ItemType.Shockwave, true, 8f);
+                hud.ShowItem(ItemType.Lightning, true, 8f, nobodyAhead: true);
                 hud.ShowEnd(60);
                 foreach (var side in new[] { 0f, 0.5f, 1f })
                 {
@@ -357,7 +357,7 @@ namespace GlideZero.Game.PlayTests
             var hud = _boot.Screens.Hud;
             hud.enabled = false;
             hud.ShowBanner("WRONG WAY");
-            hud.ShowItem(ItemType.Shockwave, true, 8f);
+            hud.ShowItem(ItemType.Lightning, true, 8f, nobodyAhead: true);
             hud.ShowMarkers(2, 0.5f, 0.5f);
             yield return Frames(3);
 
@@ -554,9 +554,28 @@ namespace GlideZero.Game.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Hud_DoesNotAllocate()
+        public IEnumerator Hud_TellsOnlyTheLeader_ThatNoOneIsAhead()
         {
-            Race(RaceMode.Solo);
+            Race(RaceMode.Solo, TrackLibrary.BackAlleys());
+            yield return Frames(3);
+            var sim = _boot.Runner.Sim;
+            var hud = _boot.Screens.Hud;
+            foreach (var place in new[] { 0, 1, sim.RiderCount - 1 })
+            {
+                var rider = sim.Standings[place];
+                sim.EditRider(rider).HeldItem = ItemType.Lightning;
+                hud.Begin(sim.Config, rider);
+                hud.Refresh(0f);
+                var texts = hud.Root.Query<TextElement>().Where(IsShown).ToList().Select(text => text.text).ToList();
+                CollectionAssert.Contains(texts, place == 0 ? "Lightning ball (no one ahead)" : $"Lightning ball ({ControlNames.Item})");
+            }
+        }
+
+        /// <summary>On Back Alleys six riders race, with all five perks.</summary>
+        [UnityTest]
+        public IEnumerator Hud_DoesNotAllocate([Values("skypark", "alleys")] string track)
+        {
+            Race(RaceMode.Solo, TrackLibrary.All.First(t => t.Id == track));
             // Where riders behind get their markers too.
             _boot.Chase.SetMode(CameraMode.RaisedChase);
             // Past the countdown, with every number shown at least once.

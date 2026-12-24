@@ -69,8 +69,9 @@ namespace GlideZero.Game.UI
         readonly int[] _nearest = new int[RearMarkerMath.MaxMarkers];
         readonly float[] _gaps = new float[RearMarkerMath.MaxMarkers];
         readonly float[] _across = new float[RearMarkerMath.MaxMarkers];
-        // Every text the item line has had to show, by item and seconds of shield.
-        readonly string[] _itemTexts = new string[ItemCount * (MostShieldSeconds + 2)];
+        // Every text the item line has had to show, by item and seconds of shield, and last the
+        // ball's with nobody ahead.
+        readonly string[] _itemTexts = new string[(ItemCount + 1) * (MostShieldSeconds + 2)];
         string[] _laps;
         WrongWayTimer _wrongWay;
         RaceSimulation _sim;
@@ -244,7 +245,8 @@ namespace GlideZero.Game.UI
             var trickNow = rider.Trick.WindowOpen && rider.Trick.Slot < 0 && !finished;
             _tricks.EnableInClassList("active", trickNow);
             Set(_prompt, trickNow);
-            ShowItem(rider.HeldItem, rider.ShieldUp, rider.ShieldTimer);
+            ShowItem(rider.HeldItem, rider.ShieldUp, rider.ShieldTimer,
+                rider.HeldItem == ItemType.Lightning && _sim.OnePlaceAhead(_rider) < 0);
             // An empty hand needs no words, and Time Attack has no items.
             Set(_item, !trickNow && _sim.Config.Mode == RaceMode.Solo && (rider.HeldItem != ItemType.None || rider.ShieldUp));
 
@@ -267,13 +269,14 @@ namespace GlideZero.Game.UI
             _end.text = Ends[Mathf.Clamp(seconds, 0, MostSecondsLeft)];
         }
 
-        internal void ShowItem(ItemType held, bool shieldUp, float shieldSeconds)
+        internal void ShowItem(ItemType held, bool shieldUp, float shieldSeconds, bool nobodyAhead = false)
         {
             Set(_item, true);
             _itemIcon.Item = held != ItemType.None ? held : shieldUp ? ItemType.Shield : ItemType.None;
             var seconds = shieldUp ? Mathf.Clamp(Mathf.CeilToInt(shieldSeconds - 1e-4f), 0, MostShieldSeconds) + 1 : 0;
-            ref var text = ref _itemTexts[(int)held * (MostShieldSeconds + 2) + seconds];
-            text = text ?? HudMath.ItemText(held, shieldUp, shieldSeconds);
+            var row = nobodyAhead && held == ItemType.Lightning ? ItemCount : (int)held;
+            ref var text = ref _itemTexts[row * (MostShieldSeconds + 2) + seconds];
+            text = text ?? HudMath.ItemText(held, shieldUp, shieldSeconds, nobodyAhead);
             _itemText.text = text;
         }
 

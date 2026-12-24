@@ -27,7 +27,7 @@ namespace GlideZero.Game.UI
             ("Drift", "Tap Down while you steer", "Tap LT while you steer"),
             ("Tricks 1 to 4, in the air", "A, S, D, F", "A, B, X, Y"),
             Row("Boost", Boost),
-            Row("Use item", Item),
+            Row("Use perk", Item),
             Row("Change camera", Camera),
             Row("Look back (hold)", LookBack),
             ("Pause", "Esc", "Start"),

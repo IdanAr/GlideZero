@@ -152,6 +152,7 @@ comes, modes, friends, rooms and the market [fit the same frame](2026-12-24-offl
 ## 9. Perks
 
 Shield, shockwave, slick and boost come to all three tracks, after the owner has judged Neon city without them **(user)**.
+A fifth joins them: a lightning ball that flies at the rider one place ahead and hits three times out of four. It slows them down to half and shakes them, but they stay on the board. The boost lasts 2 seconds **(user, 2026-12-24)**.
 
 - Rivals on street tracks learn to use them.
 - Strengths are set again for heavy hits. A shockwave alone never knocks a rider down: it shoves, and a wall may do the rest.

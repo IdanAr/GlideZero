@@ -21,11 +21,13 @@ namespace GlideZero.Game.Boot
     /// rate logged, then the game quits with 0 if every race finished and 1 otherwise.
     /// It keeps no records and never opens the player's medal file. With -screenshots [dir]
     /// it also saves a PNG of each camera mid-race on each track, into dir or ./artifacts.
+    /// With -noperks the same races have no perks, to compare the frame rate.
     /// </summary>
     public sealed class SmokeRun : MonoBehaviour
     {
         const string Flag = "-smoke";
         const string ScreenshotsFlag = "-screenshots";
+        const string NoPerksFlag = "-noperks";
         /// <summary>Race seconds into each track before the first screenshot.</summary>
         const float ScreenshotsFrom = 12f;
         /// <summary>Real seconds between switching camera and the shot: settled, and its name gone.</summary>
@@ -58,6 +60,17 @@ namespace GlideZero.Game.Boot
 
         public static RaceConfig Config(TrackDefinition track) =>
             Config(track, Riders);
+
+        public static RaceConfig Config(TrackDefinition track, bool perks) => Config(perks ? track : track.WithoutItemBoxes());
+
+        /// <summary>How often each perk was used, by its number in ItemType.</summary>
+        internal static string PerksLine(string trackId, int[] used)
+        {
+            var line = "SMOKE perks track=" + trackId;
+            foreach (ItemType item in Enum.GetValues(typeof(ItemType)))
+                if (item != ItemType.None) line += $" {item}={used[(int)item].ToString(CultureInfo.InvariantCulture)}";
+            return line;
+        }
 
         public static RaceConfig Config(TrackDefinition track, int count)
         {
@@ -117,6 +130,13 @@ namespace GlideZero.Game.Boot
 
             var shots = ScreenshotFolder(Environment.GetCommandLineArgs(), Directory.GetCurrentDirectory());
             var allFinished = true;
+            var perks = Array.IndexOf(Environment.GetCommandLineArgs(), NoPerksFlag) < 0;
+            var used = new int[Enum.GetValues(typeof(ItemType)).Length];
+            Boot.Runner.Ticked += events =>
+            {
+                for (var i = 0; i < events.Count; i++)
+                    if (events[i].Type == SimEventType.ItemUsed) used[events[i].Value]++;
+            };
             // With the race display, whose drawing is part of a frame. No file is there, and none is made.
             var screens = ScreenHost.Create(transform, new GameFlow(),
                 new MedalStore(Path.Combine(Application.temporaryCachePath, "smoke-medals.json")),
@@ -124,7 +144,8 @@ namespace GlideZero.Game.Boot
                 new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
             foreach (var track in TrackLibrary.All)
             {
-                var config = Config(track);
+                var config = Config(track, perks);
+                Array.Clear(used, 0, used.Length);
                 try
                 {
                     Boot.Spectate(config);
@@ -165,6 +186,7 @@ namespace GlideZero.Game.Boot
                 var finished = sim.Result != null;
                 allFinished &= finished;
                 Debug.Log(ResultLine(track.Id, frames.Compute(), finished));
+                Debug.Log(PerksLine(track.Id, used));
             }
 
             Application.Quit(allFinished ? 0 : 1);
