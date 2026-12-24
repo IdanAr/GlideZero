@@ -2917,6 +2917,49 @@
       ]
     },
     {
+      "id": "concept-street-green",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Long-legged anime proportions but with a head large enough that the figure is exactly seven heads tall, a serious young adult about 21, tall and broad with heavy shoulders and strong arms, normal sized hands and feet. Square sharp face, heavy brows, calm hard look. Shaved sides of the head, thick dark red hair tied in one big high knot on top, bare neck. Sleeveless padded street vest in strong green #35C759 with a thick collar and wide shoulders, open over a light grey long-sleeved shirt with sleeves pushed to the forearm. Wide dark slate work trousers with big pockets, gathered at the ankle, chunky black and green sneakers, bare hands. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same shaved sides and dark red top knot, same green padded vest, same light grey shirt, same dark trousers, same sneakers, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only the size of the head: make the whole head with face, ears and hair much bigger, about forty percent larger, with a thicker neck to match, so that the figure is exactly seven heads tall from the soles to the top of the skull, still a serious tough young adult, not cute, not a child. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a741-473f-711f-9354-788ea05cd5fb, 01a2a742-2b70-73e2-968f-bf9451bacd5e",
+      "date": "2026-12-24",
+      "credits": 21,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-green/sheet.png"
+      ]
+    },
+    {
+      "id": "concept-street-white",
+      "kind": "concept",
+      "tool": "Meshy",
+      "model": "default picture model",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Long-legged anime proportions but with a head large enough that the figure is exactly seven heads tall, a serious young adult about 20, short and light with narrow shoulders, normal sized hands and feet. Sharp angular face, narrow focused eyes, cold determined look. Chin-length straight black hair cut in one blunt line, with a straight fringe. Long white street raincoat #F2F2F2 reaching the knee, flaring out towards the hem, split at the back up to the hip, open at the front, with a dark red lining that shows at the split and a short stand-up collar, over a plain dark red shirt. Slim mid grey trousers tucked into high black boots with thick soles, thin black gloves. Both whole figures fully inside the picture with empty space above the hair and below the boots. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain flat mid blue-grey background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same blunt chin-length black hair, same long white raincoat with dark red lining and back split, same dark red shirt, same grey trousers, same black gloves and high boots, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only one thing: make the whole head with its hair clearly bigger, about a quarter larger, so that the figure is exactly seven heads tall, still a serious young adult, not cute, not a child. Both whole figures fully inside the picture with empty space above the hair and below the boots. Plain flat mid blue-grey background, no text, no logos.",
+      "taskId": "01a2a741-4f63-73a3-a833-cae5f56555cb, 01a2a742-3a55-7139-9e16-8880a0bf03d7",
+      "date": "2026-12-24",
+      "credits": 21,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-white/sheet.png"
+      ],
+      "notes": "The head made 12% smaller by script."
+    },
+    {
+      "id": "concept-street-riders-four",
+      "kind": "concept",
+      "tool": "Python",
+      "model": "Pillow 12.0.0",
+      "prompt": "The four street riders side by side, front and back, and from behind at racing size on the road colour.",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "art/concepts/anime/street-riders-four.png"
+      ],
+      "taskId": "local script"
+    },
+    {
       "id": "concept-street-drift",
       "kind": "concept",
       "tool": "Meshy",

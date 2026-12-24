@@ -9,6 +9,8 @@ race without moving the camera: twice the stage 1b size (`art/concepts/anime/rid
 - **Body:** about seven heads tall, long legs, sharp face, a serious young adult, normal hands and shoes. Never cute or toy-like.
 - **Hair and clothes:** layered hair; an open street jacket and loose trousers that can swing in the wind. Riders differ in
   hair and jacket shape, not only in colour.
+- **The four so far** (`art/concepts/anime/street-riders-four.png`): Kei, cropped orange jacket; Rin, hooded blue jacket; Taro, broad, green
+  padded vest and a red top knot; Sora, slight, long white raincoat and blunt black hair. Each reads by shape alone from behind.
 - **Colour:** player orange `#FF7A1A`, rival blue `#2F6BFF`. Trousers are light, so the legs stand out from the grey road.
 - **Drawing:** two hard tones of light and shadow, thin ink lines.
 - **Prompts end with:** "Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style,
