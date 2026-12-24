@@ -141,7 +141,7 @@ namespace GlideZero.Simulation
                 StepRider(i);
             }
 
-            Obstacles.Step(_riders, _events);
+            Obstacles.Step(_riders, _events, RaceSeconds);
             StepItems();
 
             // After the items, so that the Boost item counts too.

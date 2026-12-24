@@ -161,9 +161,10 @@ namespace GlideZero.Simulation.Tests
         }
 
         [Test]
-        public void HasEveryKindOfObstacle()
+        public void HasEveryKindOfObstacle_ThatStandsStill()
         {
-            foreach (ObstacleKind kind in Enum.GetValues(typeof(ObstacleKind)))
+            foreach (var kind in new[] { ObstacleKind.Barrel, ObstacleKind.TyreStack, ObstacleKind.ConcreteBlock,
+                         ObstacleKind.Puddle, ObstacleKind.Ice })
                 Assert.IsTrue(Track.Obstacles.Any(o => o.Kind == kind), kind.ToString());
         }
 

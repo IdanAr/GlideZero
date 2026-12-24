@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace GlideZero.Simulation
 {
     /// <summary>
-    /// Riders against the things on the road, and barrels that tip and stand up again. It runs
+    /// Riders against the things on the road, barrels that tip and stand up again, and lasers and
+    /// barriers that follow the race clock. It runs
     /// after the riders have moved, every tick, so it allocates nothing.
     /// </summary>
     public sealed class ObstacleSystem
@@ -16,6 +17,8 @@ namespace GlideZero.Simulation
         const float DodgeSpeed = 5f;
         /// <summary>A rider this close to the last thing they hit is still touching it.</summary>
         const float Skin = 0.1f;
+        /// <summary>A rider this little into the front of a moving barrier is still in front of it, not beside it.</summary>
+        const float Grazing = 0.01f;
 
         readonly TrackDefinition _track;
         readonly TuningSet _t;
@@ -44,12 +47,15 @@ namespace GlideZero.Simulation
             for (var i = 0; i < _touching.Length; i++) h.Add(_touching[i]);
         }
 
-        public void Step(RiderState[] riders, List<SimEvent> events)
+        public void Step(RiderState[] riders, List<SimEvent> events, float raceSeconds)
         {
             for (var k = 0; k < _tipped.Length; k++)
             {
                 var obstacle = _track.Obstacles[k];
                 if (obstacle.IsFlat) continue;
+                var on = obstacle.IsOn(raceSeconds);
+                var sideways = obstacle.SidewaysSpeed(raceSeconds);
+                obstacle = obstacle.At(raceSeconds);
                 if (_tipped[k] > 0f)
                 {
                     var left = SimConstants.CountDown(_tipped[k], SimConstants.Dt);
@@ -65,8 +71,10 @@ namespace GlideZero.Simulation
                     if (r.PathId != 0 || r.RespawnTimer > 0f || r.Airborne && above >= obstacle.Height) continue;
 
                     var drifting = r.DriftSide != 0;
-                    var hit = obstacle.Kind == ObstacleKind.ConcreteBlock
-                        ? HitBlock(ref r, in obstacle, _touching[i] == k)
+                    var hit = obstacle.Kind == ObstacleKind.Laser
+                        ? on ? HitLaser(ref r, in obstacle, i, k) : Contact.None
+                        : obstacle.Kind == ObstacleKind.ConcreteBlock || obstacle.Kind == ObstacleKind.SlidingBarrier
+                        ? HitBlock(ref r, in obstacle, sideways, _touching[i] == k)
                         : HitRound(ref r, in obstacle, k);
                     if (hit == Contact.None)
                     {
@@ -131,7 +139,24 @@ namespace GlideZero.Simulation
             RiderMotor.LimitHeading(ref r, _t);
         }
 
-        Contact HitBlock(ref RiderState r, in TrackObstacle o, bool touching)
+        /// <summary>Light throws a rider off balance once, and stops nobody.</summary>
+        Contact HitLaser(ref RiderState r, in TrackObstacle o, int rider, int index)
+        {
+            if (MathF.Abs(_track.AlongFrom(o.S, r.S)) >= o.HalfLength + _t.RiderHalfWidth ||
+                MathF.Abs(r.Lateral - o.Lateral) >= o.HalfWidth + _t.RiderHalfWidth) return Contact.None;
+
+            // One who is down already feels nothing, and may get up and leave.
+            if (r.CrashTimer > 0f) _touching[rider] = index;
+            return _touching[rider] == index
+                ? Contact.Touched
+                : From(HitRules.Hit(ref r, _t.ScrapeDegrees * MathF.PI / 180f, _t));
+        }
+
+        /// <summary>
+        /// A block, or a barrier moving sideways at a speed: what counts is how the rider moves
+        /// seen from it, so one it comes against from the side is pushed along, not run into.
+        /// </summary>
+        Contact HitBlock(ref RiderState r, in TrackObstacle o, float sideways, bool touching)
         {
             var along = _track.AlongFrom(o.S, r.S);
             var across = r.Lateral - o.Lateral;
@@ -140,10 +165,15 @@ namespace GlideZero.Simulation
             var deepAcross = o.HalfWidth + _t.RiderHalfWidth - MathF.Abs(across);
             if (deepAlong <= -skin || deepAcross <= -skin) return Contact.None;
             if (deepAlong <= 0f || deepAcross <= 0f) return Contact.Touched;
+            if (touching && sideways != 0f && deepAlong < Grazing)
+            {
+                Move(ref r, o.S + (along < 0f ? -1f : 1f) * (o.HalfLength + _t.RiderHalfWidth), r.Lateral);
+                return Contact.Touched;
+            }
 
             // The face crossed last is the one that was hit.
             var goesAlong = r.Speed * MathF.Cos(r.Heading);
-            var goesAcross = r.Speed * MathF.Sin(r.Heading);
+            var goesAcross = r.Speed * MathF.Sin(r.Heading) - sideways;
             var end = SinceCrossing(deepAlong, goesAlong, along) <= SinceCrossing(deepAcross, goesAcross, across);
             var side = across < 0f ? -1f : 1f;
             if (end)
