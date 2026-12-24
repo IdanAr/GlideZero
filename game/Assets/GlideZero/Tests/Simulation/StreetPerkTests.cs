@@ -233,6 +233,53 @@ namespace GlideZero.Simulation.Tests
             Assert.IsFalse(Hit(1));
         }
 
+        /// <summary>Every way of going down, not only a hit: none may be struck the moment they are up.</summary>
+        [TestCase(SimEventType.Crashed)]
+        [TestCase(SimEventType.FellOff)]
+        public void JustUpAgain_PerksKeepOff(SimEventType how)
+        {
+            var sim = Race(ItemType.None, (0f, 0f), (40f, 0f));
+            ref var r = ref sim.EditRider(1);
+            if (how == SimEventType.Crashed)
+            {
+                r.Airborne = true;
+                r.Height += 1f;
+                r.Trick = new TrickAttempt { Slot = 0, Duration = 9f };
+            }
+            else OntoTheShortcut(sim, 1, 0.3f, 9f);
+            RunUntil(sim, how);
+            while (sim.Rider(1).IsIncapacitated) Step(sim);
+            Assert.IsTrue(sim.Rider(1).IsSafeFromPerks, "up again");
+            Run(sim, 1.4f);
+            Assert.IsTrue(sim.Rider(1).IsSafeFromPerks, "1.4 s later");
+            Run(sim, 0.2f);
+            Assert.IsFalse(sim.Rider(1).IsSafeFromPerks, "1.6 s later");
+        }
+
+        static void OntoTheShortcut(RaceSimulation sim, int rider, float share, float lateral)
+        {
+            var track = sim.Config.Track;
+            ref var r = ref sim.EditRider(rider);
+            r.PathId = 1;
+            r.S = share * track.Shortcuts[0].Path.Length;
+            r.Lateral = lateral;
+            r.Height = track.GroundHeight(1, r.S);
+        }
+
+        /// <summary>There is no wall there to do the rest: over the edge would be the wave's own doing.</summary>
+        [Test]
+        public void Shockwave_OnAnOpenShortcut_ShakesButPushesNobodyOff()
+        {
+            var sim = Race(ItemType.Shockwave, (0f, 0f), (4f, 0f));
+            var edge = sim.Config.Track.Shortcuts[0].Path.Sample(0.3f * sim.Config.Track.Shortcuts[0].Path.Length).HalfWidth;
+            OntoTheShortcut(sim, 0, 0.25f, 0f);
+            OntoTheShortcut(sim, 1, 0.3f, edge - 1f);
+            Step(sim, 0);
+            Run(sim, Windup + 1f);
+            Assert.IsTrue(Hit(1), "shaken");
+            Assert.Zero(Count(SimEventType.FellOff, 1));
+        }
+
         [TestCaseSource(nameof(Busy))]
         public void Shockwave_LeavesAloneWhoIs(string how)
         {

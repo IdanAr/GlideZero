@@ -80,6 +80,19 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual("sound-crash", sounds.Last.clip.name);
         }
 
+        /// <summary>The one it is thrown at has to raise a shield in time, however far off the thrower is.</summary>
+        [TestCase(SimEventType.ItemUsed)]
+        [TestCase(SimEventType.LightningHit)]
+        public void LightningBall_IsHeardByBothItConcerns(SimEventType type)
+        {
+            var sounds = Make();
+            sounds.OnEvents(new[] { new SimEvent(type, 3, 2, (int)ItemType.Lightning) }, 0);
+            Assert.IsNull(sounds.Last, "between two others far off");
+            sounds.OnEvents(new[] { new SimEvent(type, 3, 0, (int)ItemType.Lightning) }, 0);
+            Assert.IsNotNull(sounds.Last);
+            Assert.AreEqual(sounds.Settings.Effects, sounds.Last.volume, 1e-4f);
+        }
+
         [Test]
         public void Pause_LowersTheMusic_AndStopsTheHum()
         {

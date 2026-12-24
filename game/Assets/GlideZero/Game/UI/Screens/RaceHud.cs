@@ -251,9 +251,11 @@ namespace GlideZero.Game.UI
             Set(_item, !trickNow && _sim.Config.Mode == RaceMode.Solo && (rider.HeldItem != ItemType.None || rider.ShieldUp));
 
             var wrongWay = _wrongWay.Advance(rider.Speed, deltaTime);
+            // In time to raise a shield: the ball comes from behind, where the camera hardly looks.
+            var aimedAt = _sim.Items.IsAimedAt(_rider);
             ShowBanner(HudMath.CountdownText(_sim.Tick, _goTick)
-                ?? (finished ? "FINISHED" : wrongWay ? "WRONG WAY" : null));
-            _banner.EnableInClassList("warning", wrongWay && !finished);
+                ?? (finished ? "FINISHED" : wrongWay ? "WRONG WAY" : aimedAt ? "LIGHTNING BALL!" : null));
+            _banner.EnableInClassList("warning", (wrongWay || aimedAt) && !finished);
             FindMarkers(in rider);
         }
 

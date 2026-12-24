@@ -14,14 +14,14 @@ You hold one at a time. The name and picture of yours are at the bottom of the s
 
 | Perk | What it does |
 |---|---|
-| **Shockwave** | A ring on the road grows for half a second, then everybody inside it is shoved aside. By itself it knocks nobody down, but a wall might |
+| **Shockwave** | A ring on the road grows for half a second, then everybody inside it is shoved aside. By itself it knocks nobody down, but a wall might. On a shortcut, which has no walls, it only shakes them |
 | **Slick** | Drops oil behind you. Whoever rides over it loses about a third of their speed and is unsteady for a moment |
 | **Shield** | A bubble for 8 seconds that stops one perk |
 | **Boost** | 2 seconds of boost |
-| **Lightning ball** | Flies along the road to the rider one place ahead of you. Three times out of four it hits: they lose half their speed and can barely steer for a moment. If you lead there is nobody to hit, so it stays in your hand |
+| **Lightning ball** | Flies along the road to the rider one place ahead of you. Three times out of four it hits: they lose half their speed and can barely steer for a moment. If you lead there is nobody to hit, so it stays in your hand. If one comes for you, the screen says **LIGHTNING BALL!** in red: raise a shield if you have one |
 
 - Riders further back get stronger perks more often.
-- After a perk hits you, no other perk can for 2 seconds. The moment of safety after a fall keeps perks off too.
+- After a perk hits you, no other perk can for 2 seconds. For 1.5 seconds after you get up again, perks can't touch you either.
 - Rivals fetch boxes, use all five, and steer round oil when they see it in time.
 
 ## What to try
@@ -39,7 +39,7 @@ Two races on each track is enough, on the level you usually play.
 1. **Fun.** Is a race with perks better than one without? Too many, too few?
 2. **Strength.** Did any perk feel too weak or too strong? Does the ball hurt enough?
 3. **Seeing it.** Could you tell what hit you, and what you were holding? Is anything hard to see from camera A?
-4. **Fair.** Did a perk ever make you lose in a way that annoyed you?
+4. **Fair.** Did a perk ever make you lose in a way that annoyed you? Did you see the ball's warning in time?
 5. **The look.** Do the box, the oil, the ring, the bubble and the ball fit the game?
 
 ## Known, so no need to report

@@ -173,6 +173,10 @@ namespace GlideZero.Game.Audio
         static bool OnlyForOwn(SimEventType type) => type == SimEventType.LapCompleted
             || type == SimEventType.Finished || type == SimEventType.ItemPicked || type == SimEventType.Respawned;
 
+        /// <summary>A lightning ball coming for this rider, or one of theirs that hit: heard from any distance.</summary>
+        static bool IsBallOf(in SimEvent e, int rider) => e.Other == rider && rider >= 0
+            && (e.Type == SimEventType.LightningHit || e.Type == SimEventType.ItemUsed && e.Value == (int)ItemType.Lightning);
+
         internal static float Loudness(bool own, float metres) =>
             own ? 1f : OthersLoudness * Mathf.Clamp01(1f - metres / HearingMetres);
 
@@ -190,7 +194,7 @@ namespace GlideZero.Game.Audio
                 var id = street && HitEvents.IsScrape(events, i) ? Scrape : SoundFor(e.Type, e.Value, track);
                 if (id == null || HitEvents.IsDriftBoost(events, i)) continue;
                 // An event of the whole race is the player's too.
-                var own = e.Rider < 0 || e.Rider == localRider;
+                var own = e.Rider < 0 || e.Rider == localRider || IsBallOf(in e, localRider);
                 if (!own && OnlyForOwn(e.Type)) continue;
                 Play(id, Loudness(own, own ? 0f : MetresBetween(localRider, e.Rider)));
             }

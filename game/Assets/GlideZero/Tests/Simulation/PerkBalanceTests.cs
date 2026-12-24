@@ -65,8 +65,8 @@ namespace GlideZero.Simulation.Tests
                         lastHit[e.Rider] = tick;
                         race.Hits[e.Rider]++;
                     }
-                    if (e.Type != SimEventType.Fell) continue;
-                    race.Falls++;
+                    if (e.Type != SimEventType.Fell && e.Type != SimEventType.FellOff) continue;
+                    if (e.Type == SimEventType.Fell) race.Falls++;
                     if (race.Hits[e.Rider] > 0 && tick - lastHit[e.Rider] <= FallAfterHitTicks) race.FallsAfterHits++;
                 }
                 for (var i = 0; i < Riders; i++)

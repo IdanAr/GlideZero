@@ -83,7 +83,7 @@ namespace GlideZero.Simulation
             {
                 case ItemType.Shockwave: return SomebodyToShove(sim, in r);
                 case ItemType.Slick: return SomebodyWithin(sim, in r, -SlickMost, -SlickLeast);
-                case ItemType.Shield: return SomebodyWithin(sim, in r, -ShieldReach, ShieldReach) || IsAimedAt(sim);
+                case ItemType.Shield: return SomebodyWithin(sim, in r, -ShieldReach, ShieldReach) || sim.Items.IsAimedAt(_index);
                 case ItemType.Boost: return r.BoostActiveTimer <= 0f && !r.Airborne && r.DriftSide == 0 && PlainRoadAhead(sim, in r);
                 case ItemType.Lightning: return SomebodyToStrike(sim);
                 default: return false;
@@ -113,13 +113,6 @@ namespace GlideZero.Simulation
                 var along = Along(sim.Config.Track, in r, other.S);
                 if (along >= from && along <= to) return true;
             }
-            return false;
-        }
-
-        bool IsAimedAt(RaceSimulation sim)
-        {
-            for (var i = 0; i < sim.Items.Balls.Count; i++)
-                if (sim.Items.Balls[i].Target == _index) return true;
             return false;
         }
 

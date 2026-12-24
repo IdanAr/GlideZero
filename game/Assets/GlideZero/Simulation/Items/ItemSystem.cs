@@ -42,6 +42,14 @@ namespace GlideZero.Simulation
         /// <summary>The lightning balls in the air.</summary>
         public IReadOnlyList<LightningBall> Balls => _balls;
 
+        /// <summary>Whether a lightning ball is on its way to this rider.</summary>
+        public bool IsAimedAt(int rider)
+        {
+            for (var i = 0; i < _balls.Count; i++)
+                if (_balls[i].Target == rider) return true;
+            return false;
+        }
+
         public ItemSystem(TrackDefinition track, TuningSet t, bool enabled)
         {
             _track = track;
@@ -110,6 +118,9 @@ namespace GlideZero.Simulation
                 riders[i].ShieldTimer = SimConstants.CountDown(riders[i].ShieldTimer, dt);
                 if (riders[i].ShieldTimer <= 0f) riders[i].ShieldUp = false;
                 riders[i].PerkProtection = SimConstants.CountDown(riders[i].PerkProtection, dt);
+                // However a rider went down, failed trick or missing road, it starts counting once they are up.
+                if (_t.HeavyHits && riders[i].IsIncapacitated)
+                    riders[i].PerkProtection = MathF.Max(riders[i].PerkProtection, _t.FallProtectionSeconds);
             }
 
             for (var i = 0; i < _boxTimers.Length; i++)
@@ -139,7 +150,7 @@ namespace GlideZero.Simulation
             if (item == ItemType.Lightning && target < 0) return;
 
             r.HeldItem = ItemType.None;
-            outEvents.Add((ItemHit.Used, user, -1, item));
+            outEvents.Add((ItemHit.Used, user, target, item));
 
             switch (item)
             {
@@ -265,7 +276,10 @@ namespace GlideZero.Simulation
             }
         }
 
-        /// <summary>The street wave: throws riders on the same road aside, away from its user.</summary>
+        /// <summary>
+        /// The street wave: throws riders on the same road aside, away from its user. On a shortcut
+        /// with open edges it only shakes them, since there a shove alone would throw them off.
+        /// </summary>
         void ShoveAside(RiderState[] riders, int user,
             List<(ItemHit hit, int rider, int other, ItemType item)> outEvents)
         {
@@ -282,7 +296,13 @@ namespace GlideZero.Simulation
 
                 var side = MathF.Abs(across) >= ShockwaveInLine ? across : -r.Lateral;
                 var drifting = r.DriftSide != 0;
-                RiderContact.Throw(ref r, side < 0f ? -_t.ShockwaveShoveSpeed : _t.ShockwaveShoveSpeed, _t);
+                if (r.PathId == 0 || _track.Shortcuts[r.PathId - 1].HasWalls)
+                    RiderContact.Throw(ref r, side < 0f ? -_t.ShockwaveShoveSpeed : _t.ShockwaveShoveSpeed, _t);
+                else
+                {
+                    r.Speed *= _t.ShovedSpeedFactor;
+                    HitRules.Stumble(ref r, _t);
+                }
                 Protect(ref r, i, drifting, outEvents);
                 outEvents.Add((ItemHit.Stumbled, i, user, ItemType.Shockwave));
             }

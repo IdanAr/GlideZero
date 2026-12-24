@@ -187,7 +187,7 @@ namespace GlideZero.Game.PlayTests
                 // The widest each part can be.
                 var hud = _boot.Screens.Hud;
                 hud.enabled = false;
-                hud.ShowBanner("WRONG WAY");
+                hud.ShowBanner("LIGHTNING BALL!");
                 hud.ShowItem(ItemType.Lightning, true, 8f, nobodyAhead: true);
                 hud.ShowEnd(60);
                 foreach (var side in new[] { 0f, 0.5f, 1f })
@@ -356,7 +356,7 @@ namespace GlideZero.Game.PlayTests
             yield return Frames(4);
             var hud = _boot.Screens.Hud;
             hud.enabled = false;
-            hud.ShowBanner("WRONG WAY");
+            hud.ShowBanner("LIGHTNING BALL!");
             hud.ShowItem(ItemType.Lightning, true, 8f, nobodyAhead: true);
             hud.ShowMarkers(2, 0.5f, 0.5f);
             yield return Frames(3);
@@ -568,6 +568,34 @@ namespace GlideZero.Game.PlayTests
                 hud.Refresh(0f);
                 var texts = hud.Root.Query<TextElement>().Where(IsShown).ToList().Select(text => text.text).ToList();
                 CollectionAssert.Contains(texts, place == 0 ? "Lightning ball (no one ahead)" : $"Lightning ball ({ControlNames.Item})");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_WarnsOnlyTheRiderABallIsComingFor()
+        {
+            Race(RaceMode.Solo, TrackLibrary.BackAlleys());
+            yield return Frames(3);
+            var sim = _boot.Runner.Sim;
+            var hud = _boot.Screens.Hud;
+            _boot.Runner.enabled = false;
+            var inputs = new RiderInput[sim.RiderCount];
+            for (var i = 0; i < inputs.Length; i++) inputs[i] = RiderInput.Neutral;
+            while (sim.Phase == RacePhase.Countdown) sim.Step(inputs);
+            // Until GO! is gone.
+            for (var i = 0; i < 90; i++) sim.Step(inputs);
+            var user = sim.Standings[4];
+            var target = sim.Standings[3];
+            sim.EditRider(user).HeldItem = ItemType.Lightning;
+            inputs[user].UseItem = true;
+            sim.Step(inputs);
+            Assert.AreEqual(1, sim.Items.Balls.Count);
+            foreach (var rider in new[] { target, user, sim.Standings[0] })
+            {
+                hud.Begin(sim.Config, rider);
+                hud.Refresh(0f);
+                var warned = hud.Root.Query<Label>(className: "banner").Where(IsShown).ToList().Any(label => label.text == "LIGHTNING BALL!");
+                Assert.AreEqual(rider == target, warned, $"rider {rider}");
             }
         }
 
