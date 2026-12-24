@@ -2,7 +2,8 @@
 
 The base rider keeps the skeleton Meshy gave it, as hb_rig, plus a Board bone. An outfit is
 laid over the base, takes its skin weights from the nearest skin, and is cut into Head, Top,
-Legs and Shoes. Each cut is the shortest loop around the neck, the waist or an ankle.
+Legs and Shoes. Each cut is the shortest loop around the neck, the waist or an ankle. A street
+rider has a skeleton and a cutter of their own.
 """
 import math
 import os
@@ -59,6 +60,10 @@ def main(root, asset_id):
         meshes = [body]
     elif item.get("rig") == street.RIG:
         rig, body, made = street.fit(root, item)
+        painted = by_material(body, made)
+        import street_cut  # which needs all of this file first
+
+        under = street_cut.plain_places(body, made, item)
         meshes = [body]
     else:
         meshes, rig = fit(root, item)
@@ -74,8 +79,10 @@ def main(root, asset_id):
         picture = folder / f"{asset_id}.png"
         repaint(picture, picture, {mesh.name: corners(mesh) for mesh in meshes}, item["recolour"])
     for number, way in enumerate(item.get("colourways", []), 2):
-        repaint(folder / f"{asset_id}.png", folder / f"{asset_id}-{number}.png", by_material(body, made), way["changes"],
+        repaint(folder / f"{asset_id}.png", folder / f"{asset_id}-{number}.png", painted, way["changes"],
                 outside=True)
+    if item.get("rig") == street.RIG:
+        meshes = street_cut.cut(body, made, rig, item, under)
     export(rig, meshes, folder / f"{asset_id}.fbx")
 
     total = sum(map(clean.triangles, meshes))

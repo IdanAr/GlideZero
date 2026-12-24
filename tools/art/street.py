@@ -18,6 +18,8 @@ RIG = "street_rig"
 FIRST = "outfit-street-orange"
 PREFIX = "mixamorig:"
 HEIGHT = 1.8
+# What street_cut adds underneath, at most.
+SPARE_TRIANGLES = 1000
 
 
 def fit(root, item):
@@ -29,14 +31,14 @@ def fit(root, item):
         move_joints(body, own, rig)
         bpy.data.objects.remove(own)
     scale_head(body, rig, item.get("headScale", 1))
-    clean.reduce(body, item["triangles"])
+    clean.reduce(body, item["triangles"] - SPARE_TRIANGLES)
     clean.smooth(body)
     made = materials(body, item["colours"])
     hem = hem_of(body, made)
     if item.get("blackHair"):
         blacken(body, rig, made, item)
         made = materials(body, item["colours"])
-    finish(rig, hem if item["id"] == FIRST else hem_of_first(root))
+    finish(rig, hem_of_first(root))
     loosen(body, made, rig, hem, item)
     fit_outfit.hang(body, rig)
     return rig, body, made
