@@ -45,7 +45,7 @@ namespace GlideZero.Game.Tests
             CollectionAssert.Contains(Texts(card), TrackLibrary.All[1].DisplayName);
             CollectionAssert.Contains(Texts(card), "No medal yet");
 
-            medals.Record(TrackLibrary.All[1].Id, 83.25f, Medal.Silver);
+            medals.Record(TrackLibrary.All[1].RecordId, 83.25f, Medal.Silver);
             menu.Refresh();
 
             CollectionAssert.Contains(Texts(card), "Silver medal");

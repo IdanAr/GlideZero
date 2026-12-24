@@ -14,9 +14,9 @@ namespace GlideZero.Simulation.Tests
         const float Dt = 1f / 60f;
 
         static IEnumerable<string> TrackIds =>
-            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
+            ClassicTracks.Ids;
 
-        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+        static TrackDefinition Track(string id) => ClassicTracks.Named(id);
 
         sealed class Fall
         {

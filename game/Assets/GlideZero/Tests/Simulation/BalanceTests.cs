@@ -111,9 +111,9 @@ namespace GlideZero.Simulation.Tests
         }
 
         static IEnumerable<string> TrackIds =>
-            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
+            ClassicTracks.Ids;
 
-        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+        static TrackDefinition Track(string id) => ClassicTracks.Named(id);
 
         /// <summary>A rider with one driving stat at full and the rest at zero.</summary>
         static RiderStats OnlyStat(string stat)
@@ -205,7 +205,7 @@ namespace GlideZero.Simulation.Tests
         [Test, Explicit("Prints the numbers the medals and the report are set from")]
         public void PrintReferenceTimes()
         {
-            foreach (var t in TrackLibrary.All)
+            foreach (var t in ClassicTracks.All)
             {
                 var run = Drive(t, default, Boards.Allround, ReferenceProfile);
                 var r = run.Seconds;

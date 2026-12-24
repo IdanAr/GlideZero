@@ -15,9 +15,9 @@ namespace GlideZero.Simulation.Tests
         const float FullSpeed = 28f;
 
         static IEnumerable<string> TrackIds =>
-            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
+            ClassicTracks.Ids;
 
-        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+        static TrackDefinition Track(string id) => ClassicTracks.Named(id);
 
         static RiderInput Input(float steer, float throttle = 1f)
         {

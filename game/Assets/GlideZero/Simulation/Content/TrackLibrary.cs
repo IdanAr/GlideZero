@@ -122,11 +122,15 @@ namespace GlideZero.Simulation
                 ramps, pads, boxes, shortcuts, new[] { 110.4f, 117.9f, 128.6f });
         }
 
+        /// <summary>The tracks one can choose, from easy to hard. Neon District is no longer one of them.</summary>
         public static IReadOnlyList<TrackDefinition> All =>
-            Array.AsReadOnly(new[] { SkyPark(), NeonDistrict(), BackAlleys() });
+            Array.AsReadOnly(new[] { SkyPark(), BackAlleys(), NeonCity() });
 
-        /// <summary>Narrow streets full of obstacles, ridden against one rival by the street rules.</summary>
+        /// <summary>Narrow streets full of obstacles, ridden by the street rules.</summary>
         public static TrackDefinition BackAlleys() => Simulation.BackAlleys.Build();
+
+        /// <summary>A rainy city of bends, jumps, shortcuts and moving hazards, by the street rules.</summary>
+        public static TrackDefinition NeonCity() => Simulation.NeonCity.Build();
 
         static Ramp RampAt(float sStart, float run, float angle) => new Ramp(sStart, sStart + run, angle);
 
@@ -152,7 +156,7 @@ namespace GlideZero.Simulation
         /// leaveDeg, and joins it again turned the other way by joinDeg, so the corner it cuts
         /// is ridden as a long bend instead of two sharp kinks.
         /// </summary>
-        static Shortcut Cut(TrackPath main, float entryS, float exitS, float gateMin, float gateMax,
+        internal static Shortcut Cut(TrackPath main, float entryS, float exitS, float gateMin, float gateMax,
             float halfWidth, float leaveDeg, float joinDeg)
         {
             var entry = main.Sample(entryS);

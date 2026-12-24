@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace GlideZero.Simulation.Tests
 {
-    /// <summary>The content rules every classic track of the library keeps, checked per track. Back Alleys has its own tests.</summary>
+    /// <summary>The content rules every classic track keeps, checked per track. StreetTrackTests has those of the street tracks.</summary>
     public class TrackContentTests
     {
         const float MaxHeight = 6f;
@@ -26,9 +26,9 @@ namespace GlideZero.Simulation.Tests
         static readonly (float angle, float run)[] RequiredRamps = { (15f, 4f), (25f, 6f), (35f, 8f) };
 
         static IEnumerable<string> TrackIds =>
-            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
+            ClassicTracks.Ids;
 
-        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+        static TrackDefinition Track(string id) => ClassicTracks.Named(id);
 
         static (float min, float max) LapLengthRange(string id)
         {
@@ -68,9 +68,8 @@ namespace GlideZero.Simulation.Tests
         }
 
         [Test]
-        public void All_IsSkyParkByDay_NeonDistrictByNight_ThenBackAlleys()
+        public void SkyParkIsByDay_NeonDistrictByNight()
         {
-            Assert.That(TrackLibrary.All.Select(t => t.Id), Is.EqualTo(new[] { "skypark", "neon", "alleys" }));
             Assert.IsFalse(TrackLibrary.SkyPark().IsNight);
             Assert.IsTrue(TrackLibrary.NeonDistrict().IsNight);
             Assert.AreEqual("Sky Park", TrackLibrary.SkyPark().DisplayName);

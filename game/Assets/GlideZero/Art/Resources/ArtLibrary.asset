@@ -458,6 +458,8 @@ MonoBehaviour:
     Sound: {fileID: 8300000, guid: f3189e4cc8cd54e799838ecaff575de6, type: 3}
   - Id: music-neon
     Sound: {fileID: 8300000, guid: 4a3764de6b0da41a1a2445e511d9ade2, type: 3}
+  - Id: music-neon-city
+    Sound: {fileID: 8300000, guid: 1090232a31434981bd3acc7b92c38f8f, type: 3}
   - Id: music-alleys
     Sound: {fileID: 8300000, guid: a1e35a4d5746b45a5b4dc79cb8248fca, type: 3}
   _textures:
@@ -516,10 +518,14 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: bd559926965a24fa19a813b430267f0e, type: 3}
   - Id: picture-neon
     Picture: {fileID: 2800000, guid: 350c092716bd6451d8cff1edfaabae1c, type: 3}
+  - Id: picture-neon-city
+    Picture: {fileID: 2800000, guid: a2afcbeb1d7b46d1b3bb74e1ad377854, type: 3}
   - Id: picture-alleys
     Picture: {fileID: 2800000, guid: 2195f4e71e06d4eb09e7d88e8dcf6b1d, type: 3}
   - Id: backdrop-neon
     Picture: {fileID: 2800000, guid: 7cafd852d2d9d475cbc1c9e7525b4dce, type: 3}
+  - Id: backdrop-neon-city
+    Picture: {fileID: 2800000, guid: 1e296ca9cdc54243a96ab56d345fd6f1, type: 3}
   - Id: backdrop-alleys
     Picture: {fileID: 2800000, guid: 975f249f0273d46719eb38f53f671b8f, type: 3}
   _fonts:

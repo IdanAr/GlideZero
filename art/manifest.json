@@ -2273,6 +2273,20 @@
       ]
     },
     {
+      "id": "picture-neon-city",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/picture-neon-city.png"
+      ]
+    },
+    {
       "id": "picture-alleys",
       "kind": "picture",
       "tool": "The game itself",
@@ -2298,6 +2312,20 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/GlideZero/Art/Pictures/backdrop-neon.png"
+      ]
+    },
+    {
+      "id": "backdrop-neon-city",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Postcards",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/backdrop-neon-city.png"
       ]
     },
     {
@@ -2760,6 +2788,20 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/GlideZero/Art/Sounds/music-neon.wav"
+      ]
+    },
+    {
+      "id": "music-neon-city",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "60 s loop, 112 beats a minute in A minor: a night drive on synths, tune written for this project",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Sounds/music-neon-city.wav"
       ]
     },
     {

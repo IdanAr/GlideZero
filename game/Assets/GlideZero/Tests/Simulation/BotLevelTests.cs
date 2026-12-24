@@ -49,9 +49,9 @@ namespace GlideZero.Simulation.Tests
         static readonly Dictionary<string, float> References = new Dictionary<string, float>();
 
         static IEnumerable<string> TrackIds =>
-            TrackLibrary.All.Where(t => t.Rules == RidingRules.Classic).Select(t => t.Id);
+            ClassicTracks.Ids;
 
-        static TrackDefinition Track(string id) => TrackLibrary.All.Single(t => t.Id == id);
+        static TrackDefinition Track(string id) => ClassicTracks.Named(id);
 
         static IEnumerable<TestCaseData> TracksAndLevels =>
             from id in TrackIds

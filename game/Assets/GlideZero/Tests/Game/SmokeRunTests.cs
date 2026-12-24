@@ -41,7 +41,7 @@ namespace GlideZero.Game.Tests
         public void Shots_OfEachTrack_HaveTheirOwnNames()
         {
             var names = TrackLibrary.All.Select(SmokeRun.ShotPrefix).ToArray();
-            CollectionAssert.AreEqual(new[] { "", "night-", "alleys-" }, names);
+            CollectionAssert.AreEqual(new[] { "", "alleys-", "neon-city-" }, names);
         }
 
         [Test]

@@ -337,7 +337,7 @@ namespace GlideZero.Game.Boot
                 screens.Target = null;
                 ViewMaterials.Destroy(target);
             }
-            screens.Menu.ChooseTrack(TrackLibrary.All.Count - 1);
+            screens.Menu.ChooseTrack(TrackLibrary.All.ToList().FindIndex(track => track.Id == "alleys"));
             screens.Show(GameScreen.MainMenu);
             yield return Shoot(Path.Combine(folder, "MainMenu-alleys.png"));
             flow.ChooseRace(screens.Menu.Track, RaceMode.Solo, BotDifficulty.Normal);
