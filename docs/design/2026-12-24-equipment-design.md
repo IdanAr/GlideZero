@@ -1,7 +1,8 @@
 # Equipment, coins and the shop: design
 
 Date: 2026-12-24
-Status: waiting for the owner's approval. Nothing is built.
+Status: approved by the owner on 2026-12-24, including the board changes. No art credits. The approval also covered a restart of best times; that is
+dropped, because Claude's reason for it was wrong (section 5).
 
 **(user)** marks what the owner decided. **(proposal)** marks what Claude suggests; approving this document approves those too. Everything else is
 Claude's call. It builds on [the offline game design](2026-12-24-anime-offline-game-design.md), section 13, and
@@ -104,9 +105,11 @@ stronger than anybody else. Rivals keep the Allround board.
 - **Prices:** a top 400, trousers 300, shoes 300. The nine pieces not owned at the start cost 3,000.
 - So a player who usually comes third against Normal rivals buys something after about 4 races, and owns everything after about 25 to 40.
 
-**Races pay coins, Time Attack gives medals (proposal).** Today both give medals and best times. With clothes and perks in races, those times couldn't be compared any more.
-So medals and best times come only from Time Attack, where clothes show but don't count and boards do. Medals already won stay. Best times start again, because the
-game can't tell which of them were made in a race. The next goal on the home screen then names Time Attack, and choosing it starts one.
+**Races pay coins, Time Attack gives medals.** Medals and best times already come only from Time Attack. There clothes show but don't count, and boards do, so
+times stay comparable. Medals and best times stay as they are. The next goal on the home screen names Time Attack.
+
+*Corrected on 2026-12-24:* this section first said that races give medals and best times too, and that best times therefore had to start again. The code has never
+saved either from a race.
 
 ## 6. The screens
 
