@@ -19,6 +19,7 @@ namespace GlideZero.Game.Race
         TrackView _trackView;
         RiderInput[] _inputs;
         RiderState[] _previous;
+        float _previousSeconds;
         RiderView[] _views;
         GameObject _ridersRoot;
         RaceEffects _effects;
@@ -48,7 +49,7 @@ namespace GlideZero.Game.Race
 
         /// <summary>
         /// Starts a race, replacing any before it. The track view stays the caller's; the
-        /// runner only shows and hides its item boxes and moves its barrels.
+        /// runner only shows and hides its item boxes and moves its barrels, gates and barriers.
         /// </summary>
         public void Begin(RaceConfig config, int localRider, TrackView trackView)
         {
@@ -73,6 +74,7 @@ namespace GlideZero.Game.Race
             _inputs = new RiderInput[count];
             _previous = new RiderState[count];
             for (var i = 0; i < count; i++) _previous[i] = sim.Rider(i);
+            _previousSeconds = sim.RaceSeconds;
 
             _ridersRoot = new GameObject("Riders");
             _ridersRoot.transform.SetParent(transform, false);
@@ -124,6 +126,7 @@ namespace GlideZero.Game.Race
 
         void Tick(bool firstOfFrame)
         {
+            _previousSeconds = Sim.RaceSeconds;
             var count = Sim.RiderCount;
             for (var i = 0; i < count; i++)
             {
@@ -171,7 +174,10 @@ namespace GlideZero.Game.Race
             var alpha = InterpolationAlpha;
             for (var i = 0; i < _views.Length; i++) _views[i].Render(in _previous[i], in Sim.Rider(i), alpha, deltaTime);
             _effects.Render(Sim.Items, deltaTime);
-            if (_trackView != null) _trackView.Animate(deltaTime);
+            if (_trackView == null) return;
+            _trackView.Animate(deltaTime);
+            // At the same moment as the riders, so that what is drawn is what is hit.
+            _trackView.ShowHazards(Mathf.Lerp(_previousSeconds, Sim.RaceSeconds, alpha));
         }
 
         void TearDown()

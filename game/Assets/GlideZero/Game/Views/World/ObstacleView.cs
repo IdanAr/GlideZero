@@ -44,6 +44,9 @@ namespace GlideZero.Game.Views
         bool _tipped;
         float _clock = float.MaxValue;
 
+        /// <summary>What draws it, if it follows the race clock; null for anything else.</summary>
+        internal HazardView Hazard { get; private set; }
+
         /// <summary>The model for something that stands on the road.</summary>
         internal static string PropFor(ObstacleKind kind) =>
             kind == ObstacleKind.Barrel ? "prop-alley-barrel"
@@ -56,13 +59,16 @@ namespace GlideZero.Game.Views
             var views = new ObstacleView[track.Obstacles.Count];
             var landings = LandingPlaces(track);
             var materials = new Dictionary<ObstacleKind, Material>();
+            HazardView.Paints paints = null;
             for (var i = 0; i < views.Length; i++)
             {
                 var obstacle = track.Obstacles[i];
                 var group = Group(parent, obstacle.Kind.ToString() + i);
                 var view = views[i] = group.gameObject.AddComponent<ObstacleView>();
                 view.Place(track, in obstacle, landings[i]);
-                if (obstacle.IsFlat) Flat(group, assets, track, in obstacle, i, Paint);
+                if (obstacle.IsTimed)
+                    view.Hazard = HazardView.Add(group, assets, track, i, paints ??= new HazardView.Paints(assets));
+                else if (obstacle.IsFlat) Flat(group, assets, track, in obstacle, i, Paint);
                 else Stand(group, in obstacle, i, Paint);
             }
             return views;

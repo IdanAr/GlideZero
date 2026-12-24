@@ -219,6 +219,48 @@ namespace GlideZero.Game.PlayTests
             Assert.Greater(_runner.Sim.Tick, tick);
         }
 
+        /// <summary>Where every gate and barrier of the track is drawn, and which of them show.</summary>
+        List<(Vector3, bool)> Hazards()
+        {
+            var seen = new List<(Vector3, bool)>();
+            foreach (var hazard in _trackView.Hazards)
+                seen.Add((hazard.Body.transform.position, hazard.Body.activeInHierarchy));
+            Assert.IsNotEmpty(seen);
+            return seen;
+        }
+
+        [UnityTest]
+        public IEnumerator Hazards_MoveWithTheRace_StopWhenPaused_AndBeginAgain()
+        {
+            var track = TrackLibrary.NeonCity();
+            BuildScene(track);
+            var config = Config(track, 1, 1, RaceMode.TimeAttack);
+            config.Tuning = TuningSet.Street();
+            _runner.Begin(config, 0, _trackView);
+            var first = Hazards();
+
+            while (_runner.Sim.RaceSeconds < 1f) yield return null;
+            CollectionAssert.AreNotEqual(first, Hazards());
+            var shown = Mathf.Lerp(_runner.Sim.RaceSeconds - SimConstants.Dt, _runner.Sim.RaceSeconds, _runner.InterpolationAlpha);
+            foreach (var hazard in _trackView.Hazards)
+            {
+                var o = track.Obstacles[hazard.Index];
+                if (o.Kind != ObstacleKind.SlidingBarrier) continue;
+                var at = TrackShapes.Point(track.Main, o.S, o.At(shown).Lateral);
+                Assert.Less(Vector3.Distance(at, hazard.Body.transform.position), 0.01f, "between the last two ticks, as the riders are");
+            }
+
+            Time.timeScale = 0f;
+            yield return null;
+            var paused = Hazards();
+            for (var i = 0; i < 10; i++) yield return null;
+            CollectionAssert.AreEqual(paused, Hazards());
+
+            Time.timeScale = 1f;
+            _runner.Begin(config, 0, _trackView);
+            CollectionAssert.AreEqual(first, Hazards());
+        }
+
         [UnityTest]
         public IEnumerator Begin_Again_ReplacesTheRiderViews()
         {
