@@ -75,7 +75,8 @@ namespace GlideZero.Game.Boot
         public static RaceConfig Config(TrackDefinition track, int count)
         {
             var street = track.Rules == RidingRules.Street;
-            var looks = StreetLooks.Rivals(0, 0, ArtLibrary.Load().StreetOutfits.Count, Riders - 1);
+            var first = new RiderLook(0, new Worn(1, 0), new Worn(2, 0), new Worn(3, 0));
+            var looks = StreetLooks.Rivals(first, ArtLibrary.Load().StreetOutfits.Count, Seed, Riders - 1);
             var riders = new List<RiderEntry>();
             for (var i = 0; i < count; i++)
                 riders.Add(new RiderEntry
@@ -85,7 +86,7 @@ namespace GlideZero.Game.Boot
                     Loadout = new[] { 0, 1, 2, 4 },
                     IsBot = true,
                     Difficulty = BotDifficulty.Hard,
-                    Look = !street ? RiderLook.Whole(i % 3) : i == 0 ? Mixed((0, 0)) : Mixed(looks[i - 1]),
+                    Look = !street ? RiderLook.Whole(i % 3) : i == 0 ? first : looks[i - 1],
                 });
             return new RaceConfig
             {
@@ -96,13 +97,6 @@ namespace GlideZero.Game.Boot
                 Tuning = TuningSet.For(track.Rules),
                 Tricks = TrickCatalog.Default,
             };
-        }
-
-        /// <summary>Everybody in somebody else's trousers and shoes, which is the most there is to draw.</summary>
-        static RiderLook Mixed((int outfit, int colours) look)
-        {
-            Worn From(int next) => new Worn((look.outfit + next) % StreetLooks.Characters, look.colours);
-            return new RiderLook(look.outfit, From(1), From(2), From(3));
         }
 
         /// <summary>What a track's pictures start with.</summary>

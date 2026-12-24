@@ -41,9 +41,13 @@ namespace GlideZero.Game.Boot
         {
             _medals = medals;
             Equipped = equipped ?? EquippedSet.Load(null);
+            // Those won before there were coins, too.
+            if (medals != null)
+                foreach (var track in TrackLibrary.All) Locker.PayMedals(track.RecordId, medals.BestMedal(track.RecordId));
         }
 
         public EquippedSet Equipped { get; }
+        public Locker Locker => Equipped.Locker;
 
         /// <summary>Another track, mode or rival level was chosen.</summary>
         public event Action ChoiceChanged;
@@ -63,8 +67,16 @@ namespace GlideZero.Game.Boot
             ? Equipped.Look
             : RiderLook.Whole(0);
 
-        // The debug panel's inputs. Each applies to the next config built.
-        public RiderStats PlayerStats { get; set; }
+        /// <summary>
+        /// The stats the player has in the chosen race. Clothes count only against rivals on the
+        /// street tracks, so that times in Time Attack stay comparable.
+        /// </summary>
+        public RiderStats StatsWorn => TestStats ?? (ClothesCount ? Equipped.Stats : default);
+        bool ClothesCount => Rules == RidingRules.Street && Mode == RaceMode.Solo;
+
+        // The debug panel's inputs. Each applies to the next config built, and such a race doesn't count.
+        /// <summary>Instead of what is worn; null for what is worn.</summary>
+        public RiderStats? TestStats { get; set; }
         public bool BotsUseMyStats { get; set; }
         /// <summary>The numbers of the chosen track's rules; the classic ones before a choice.</summary>
         public TuningSet Tuning
@@ -81,8 +93,12 @@ namespace GlideZero.Game.Boot
         public Medal EarnedMedal { get; private set; }
         /// <summary>The last race set a new best time.</summary>
         public bool NewBest { get; private set; }
-        /// <summary>The race runs on tuned physics, so no record or medal of it is kept.</summary>
-        public bool MedalNotSaved { get; private set; }
+        /// <summary>The race runs on tuned physics or test stats, so it pays and records nothing.</summary>
+        public bool NotCounted { get; private set; }
+        /// <summary>The player's place in the last race, from 1; 0 if they didn't finish.</summary>
+        public int Place { get; private set; }
+        /// <summary>What the last race paid, for the place and for new medals.</summary>
+        public (int race, int medals) CoinsEarned { get; private set; }
 
         /// <summary>What the next race will be. It stays chosen from race to race.</summary>
         public void Choose(TrackDefinition track, RaceMode mode, BotDifficulty level)
@@ -123,7 +139,8 @@ namespace GlideZero.Game.Boot
             Require(GameScreen.Racing, GameScreen.Paused);
             Result = r;
             Current = GameScreen.Results;
-            if (Mode == RaceMode.TimeAttack) Record(r);
+            for (var i = 0; i < r.Order.Count; i++)
+                if (r.Order[i].Rider == PlayerRider && !r.Order[i].Dnf) Finished(i + 1, r.Order[i].Seconds);
         }
 
         /// <summary>The chosen race again, from any screen of a race.</summary>
@@ -136,14 +153,20 @@ namespace GlideZero.Game.Boot
 
         public void BackToMenu() => Current = GameScreen.MainMenu;
 
-        void Record(RaceResult result)
+        void Finished(int place, float seconds)
         {
-            foreach (var row in result.Order)
+            Place = place;
+            if (Mode == RaceMode.Solo)
             {
-                if (row.Rider != PlayerRider || row.Dnf) continue;
-                EarnedMedal = MedalRules.Evaluate(row.Seconds, Track.MedalSeconds);
-                NewBest = !MedalNotSaved && _medals != null && _medals.Record(Track.RecordId, row.Seconds, EarnedMedal);
+                if (NotCounted) return;
+                CoinsEarned = (Coins.ForPlace(place, BotLevel), 0);
+                Locker.EarnRace(CoinsEarned.race);
+                return;
             }
+            EarnedMedal = MedalRules.Evaluate(seconds, Track.MedalSeconds);
+            if (NotCounted) return;
+            NewBest = _medals != null && _medals.Record(Track.RecordId, seconds, EarnedMedal);
+            CoinsEarned = (0, Locker.PayMedals(Track.RecordId, EarnedMedal));
         }
 
         RaceConfig StartRace(uint seed)
@@ -154,33 +177,35 @@ namespace GlideZero.Game.Boot
                 new RiderEntry
                 {
                     Name = "You",
-                    Stats = PlayerStats,
+                    Stats = StatsWorn,
                     Board = Equipped.Board,
                     Loadout = ToArray(Equipped.Tricks),
                     Look = LookWorn,
                 },
             };
-            var looks = StreetLooks.Rivals(Equipped.HeadIndex, Equipped.Colours(Slot.Top), Equipped.Heads.Count, BotCount);
+            var looks = StreetLooks.Rivals(Equipped.Look, Equipped.Heads.Count, seed, BotCount);
             if (Mode == RaceMode.Solo)
                 for (var i = 1; i <= BotCount; i++)
                     riders.Add(new RiderEntry
                     {
                         Name = street ? $"Rival {i}" : $"Bot {i}",
-                        Stats = BotsUseMyStats ? PlayerStats : default,
+                        Stats = BotsUseMyStats ? StatsWorn : ClothesCount ? Equipped.StatsOf(looks[i - 1]) : default,
                         Board = Boards.Allround,
                         Loadout = ToArray(BotLoadout),
                         IsBot = true,
                         Difficulty = BotLevel,
-                        Look = street ? RiderLook.Whole(looks[i - 1].outfit, looks[i - 1].colours) : RiderLook.Whole(i % 3),
+                        Look = street ? looks[i - 1] : RiderLook.Whole(i % 3),
                     });
 
             Result = null;
             EarnedMedal = Medal.None;
             NewBest = false;
+            Place = 0;
+            CoinsEarned = default;
             Current = GameScreen.Racing;
             // Settled now: the panel can change Tuning while this race runs.
             var tuning = Tuning.Clone();
-            MedalNotSaved = !tuning.EqualsDefaults(Rules);
+            NotCounted = !tuning.EqualsDefaults(Rules) || TestStats != null || BotsUseMyStats;
             return new RaceConfig
             {
                 Track = Track,

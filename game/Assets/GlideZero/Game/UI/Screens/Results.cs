@@ -97,7 +97,7 @@ namespace GlideZero.Game.UI
             ScreenParts.Text(_panel, time, "attack-time");
             ScreenParts.Box(_panel, "medal", "big-medal", medal == Medal.None ? "none" : medal.ToString().ToLowerInvariant());
             ScreenParts.Text(_panel, medal == Medal.None ? "No medal this time" : $"{medal} medal", "attack-medal");
-            if (flow.MedalNotSaved) ScreenParts.Text(_panel, "Tuned physics: medal not saved", "attack-note");
+            if (flow.NotCounted) ScreenParts.Text(_panel, "Test settings: nothing is saved", "attack-note");
         }
     }
 }

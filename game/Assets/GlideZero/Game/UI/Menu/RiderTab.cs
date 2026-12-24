@@ -165,7 +165,7 @@ namespace GlideZero.Game.UI
             }
 
             for (var i = 0; i < _boards.Length; i++) _boards[i].EnableInClassList("picked", Boards.All[i] == equipped.Board);
-            var tuning = StatModel.Derive(_flow.PlayerStats, equipped.Board, _flow.Tuning);
+            var tuning = StatModel.Derive(_flow.StatsWorn, equipped.Board, _flow.Tuning);
             for (var i = 0; i < _bars.Length; i++)
             {
                 _shares[i] = Mathf.InverseLerp(BarMin, BarMax, Stats[i].of(tuning, _flow.Tuning));

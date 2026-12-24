@@ -12,13 +12,13 @@ namespace GlideZero.Game.Tests
         [Test]
         public void ResetToDefaults_RestoresTuningStatsAndBots()
         {
-            var flow = new GameFlow { PlayerStats = RiderStats.Full, BotsUseMyStats = true };
+            var flow = new GameFlow { TestStats = RiderStats.Full, BotsUseMyStats = true };
             flow.Tuning.Gravity = 31f;
 
             StatDebugPanel.ResetToDefaults(flow);
 
             Assert.IsTrue(flow.Tuning.EqualsDefaults());
-            Assert.AreEqual(default(RiderStats), flow.PlayerStats);
+            Assert.IsNull(flow.TestStats);
             Assert.IsFalse(flow.BotsUseMyStats);
         }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GlideZero.Game.Boot;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Persistence;
 using GlideZero.Game.Race;
 using GlideZero.Simulation;
@@ -128,7 +129,7 @@ namespace GlideZero.Game.Tests
             config.Validate();
             Assert.AreEqual(6, config.Riders.Count);
             Assert.AreEqual(RiderLook.Whole(1, 1), config.Riders[0].Look);
-            var looks = StreetLooks.Rivals(1, 1, 4, 5);
+            var looks = StreetLooks.Rivals(RiderLook.Whole(1, 1), 4, 1, 5);
             for (var i = 1; i < 6; i++)
             {
                 var rival = config.Riders[i];
@@ -136,7 +137,7 @@ namespace GlideZero.Game.Tests
                 Assert.AreEqual($"Rival {i}", rival.Name);
                 Assert.AreEqual(BotDifficulty.Hard, rival.Difficulty);
                 Assert.AreSame(Boards.Allround, rival.Board);
-                Assert.AreEqual(RiderLook.Whole(looks[i - 1].outfit, looks[i - 1].colours), rival.Look);
+                Assert.AreEqual(looks[i - 1], rival.Look);
             }
         }
 
@@ -170,15 +171,15 @@ namespace GlideZero.Game.Tests
             Assert.IsTrue(flow.Tuning.EqualsDefaults(RidingRules.Street));
             var street = flow.Start(1);
             Assert.IsTrue(street.Tuning.EqualsDefaults(RidingRules.Street));
-            Assert.IsFalse(flow.MedalNotSaved);
+            Assert.IsFalse(flow.NotCounted);
 
             flow.Tuning.DriftSpeedLoss += 0.1f;
             flow.Restart(2);
-            Assert.IsTrue(flow.MedalNotSaved);
+            Assert.IsTrue(flow.NotCounted);
 
             flow.BackToMenu();
             Chosen(RaceMode.TimeAttack, flow: flow).Start(1);
-            Assert.IsTrue(flow.MedalNotSaved, "the classic numbers are still changed");
+            Assert.IsTrue(flow.NotCounted, "the classic numbers are still changed");
             flow.ResetTuning();
             Assert.IsTrue(flow.Tuning.EqualsDefaults());
             flow.BackToMenu();
@@ -215,14 +216,64 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(2u, second.Seed);
         }
 
+        const float OnePiece = 5f / 45f;
+
+        static float Points(RiderStats stats) => 45f * (stats.TopSpeed + stats.Acceleration + stats.Cornering + stats.Balance);
+
+        /// <summary>One top of Taro's over Kei's trousers and shoes.</summary>
+        static GameFlow InAVest()
+        {
+            var locker = new Locker(null, PieceCatalog.Default);
+            locker.EarnRace(400);
+            var vest = PieceCatalog.Default.Find("switchback-top");
+            locker.TryBuy(vest);
+            var set = EquippedSet.Load(null, locker);
+            set.Wear(vest, 0);
+            return new GameFlow(null, set);
+        }
+
         [Test]
-        public void PlayerStats_ApplyToNextConfigOnly()
+        public void ClothesCount_InStreetRacesAgainstRivals_AndNowhereElse()
+        {
+            var worn = new RiderStats { Cornering = OnePiece, Acceleration = 2f * OnePiece };
+            foreach (var track in TrackLibrary.All)
+                foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
+                {
+                    var flow = InAVest();
+                    flow.Choose(track, mode, BotDifficulty.Normal);
+                    var counts = track.Rules == RidingRules.Street && mode == RaceMode.Solo;
+                    Assert.AreEqual(counts ? worn : default, flow.StatsWorn, $"{track.Id} {mode}: what the menu shows");
+                    var riders = flow.Start(1).Riders;
+                    Assert.AreEqual(counts ? worn : default, riders[0].Stats, $"{track.Id} {mode}");
+                    foreach (var rival in riders.Skip(1))
+                        Assert.AreEqual(counts ? 15f : 0f, Points(rival.Stats), 1e-3f, $"{track.Id} {rival.Name}");
+                }
+        }
+
+        [Test]
+        public void ARivalsStats_AreThoseOfTheirClothes()
+        {
+            var sets = PieceCatalog.Default.Sets;
+            for (var seed = 1u; seed <= 20u; seed++)
+            {
+                var flow = OnTheStreet(new GameFlow());
+                foreach (var rival in flow.Start(seed).Riders.Skip(1))
+                {
+                    Piece Of(Worn worn, Slot slot) => sets.Single(set => set.Outfit == flow.Equipped.Heads[worn.Outfit]).Pieces[(int)slot];
+                    Assert.AreEqual(PieceCatalog.Default.StatsOf(new[]
+                        { Of(rival.Look.Top, Slot.Top), Of(rival.Look.Legs, Slot.Legs), Of(rival.Look.Shoes, Slot.Shoes) }), rival.Stats);
+                }
+            }
+        }
+
+        [Test]
+        public void TestStats_ReplaceWhatIsWorn_FromTheNextRace()
         {
             var flow = Chosen(RaceMode.TimeAttack);
             var first = flow.Start(1);
             var gravity = first.Tuning.Gravity;
 
-            flow.PlayerStats = RiderStats.Full;
+            flow.TestStats = RiderStats.Full;
             flow.Tuning.Gravity = gravity + 5f;
 
             Assert.AreEqual(default(RiderStats), first.Riders[0].Stats);
@@ -232,16 +283,120 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(RiderStats.Full, second.Riders[0].Stats);
             Assert.AreEqual(gravity + 5f, second.Tuning.Gravity);
             Assert.AreNotSame(flow.Tuning, second.Tuning);
+
+            var street = OnTheStreet(InAVest());
+            street.TestStats = default(RiderStats);
+            Assert.AreEqual(default(RiderStats), street.Start(1).Riders[0].Stats, "none at all is a test too");
         }
 
         [Test]
-        public void BotsUseMyStats_CopiesPlayerStatsToBots()
+        public void BotsUseMyStats_CopiesThePlayersStatsToThem()
         {
             var flow = Chosen();
-            flow.PlayerStats = RiderStats.Full;
+            flow.TestStats = RiderStats.Full;
             flow.BotsUseMyStats = true;
-            var config = flow.Start(1);
-            Assert.IsTrue(config.Riders.All(r => r.Stats.Equals(RiderStats.Full)));
+            Assert.IsTrue(flow.Start(1).Riders.All(r => r.Stats.Equals(RiderStats.Full)));
+        }
+
+        /// <summary>A race of six that the player ends in the given place.</summary>
+        static RaceResult Placed(int place, bool dnf = false) => new RaceResult(Enumerable.Range(1, 6)
+            .Select(at => new RiderResult(at == place ? 0 : at < place ? at : at - 1, dnf && at == place, 60f + at, 100f)).ToArray());
+
+        [Test]
+        public void AFinishedRace_PaysOnce_OnEveryTrack()
+        {
+            foreach (var track in TrackLibrary.All)
+            {
+                var flow = new GameFlow();
+                flow.Choose(track, RaceMode.Solo, BotDifficulty.Hard);
+                Assert.AreEqual((0, 0), flow.CoinsEarned);
+                flow.Start(1);
+                flow.RaceEnded(Placed(3));
+                Assert.AreEqual((100, 0), flow.CoinsEarned, track.Id);
+                Assert.AreEqual((100, 1), (flow.Locker.Coins, flow.Locker.RacesFinished));
+                Assert.AreEqual(3, flow.Place);
+                Assert.Throws<InvalidOperationException>(() => flow.RaceEnded(Placed(1)));
+                Assert.AreEqual(100, flow.Locker.Coins);
+                flow.Restart(2);
+                Assert.AreEqual((0, 0), flow.CoinsEarned);
+                flow.RaceEnded(Placed(6));
+                Assert.AreEqual(150, flow.Locker.Coins);
+            }
+        }
+
+        [Test]
+        public void ARaceThatDoesntCount_PaysNothing()
+        {
+            var flow = Chosen();
+            flow.Start(1);
+            flow.Restart(2);
+            flow.TogglePause();
+            flow.BackToMenu();
+            flow.Start(3);
+            flow.RaceEnded(Placed(6, dnf: true));
+            Assert.AreEqual((0, 0), flow.CoinsEarned, "not finished");
+
+            flow.Tuning.BaseMaxSpeed += 1f;
+            flow.Restart(4);
+            flow.ResetTuning();
+            flow.RaceEnded(Placed(1));
+            Assert.IsTrue(flow.NotCounted, "tuned");
+
+            flow.TestStats = default(RiderStats);
+            flow.Restart(5);
+            flow.TestStats = null;
+            flow.RaceEnded(Placed(1));
+            Assert.IsTrue(flow.NotCounted, "test stats");
+
+            flow.BotsUseMyStats = true;
+            flow.Restart(6);
+            flow.RaceEnded(Placed(1));
+            Assert.IsTrue(flow.NotCounted, "changed rivals");
+            Assert.AreEqual((0, 0), (flow.Locker.Coins, flow.Locker.RacesFinished));
+        }
+
+        [Test]
+        public void TimeAttack_PaysOnlyForNewMedals()
+        {
+            var gold = TrackLibrary.SkyPark().MedalSeconds[0];
+            var bronze = TrackLibrary.SkyPark().MedalSeconds[2];
+            var flow = Chosen(RaceMode.TimeAttack);
+            flow.Start(1);
+            flow.RaceEnded(Finish(bronze + 1f));
+            Assert.AreEqual((0, 0), flow.CoinsEarned);
+            flow.Restart(2);
+            flow.RaceEnded(Finish(bronze));
+            Assert.AreEqual((0, 50), flow.CoinsEarned);
+            flow.Restart(3);
+            flow.RaceEnded(Finish(gold));
+            Assert.AreEqual((0, 300), flow.CoinsEarned);
+            flow.Restart(4);
+            flow.RaceEnded(Finish(gold - 1f));
+            Assert.AreEqual((0, 0), flow.CoinsEarned);
+            Assert.AreEqual((350, 0), (flow.Locker.Coins, flow.Locker.RacesFinished));
+        }
+
+        [Test]
+        public void MedalsWonBefore_ArePaidAtTheStart_Once()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "glidezero-flow-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var store = new MedalStore(Path.Combine(directory, "medals.json"));
+                store.Record(TrackLibrary.All[0].RecordId, 100f, Medal.Gold);
+                store.Record(TrackLibrary.All[1].RecordId, 100f, Medal.Bronze);
+                store.Record("a-track-that-is-gone", 100f, Medal.Gold);
+                for (var start = 0; start < 2; start++)
+                {
+                    var locker = new Locker(Path.Combine(directory, "locker.json"), PieceCatalog.Default);
+                    Assert.AreEqual(400, new GameFlow(store, EquippedSet.Load(null, locker)).Locker.Coins);
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
         }
 
         /// <summary>The lap of Back Alleys changed, so its times are kept under another name than before.</summary>
@@ -359,7 +514,7 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void RaceEnded_TunedPhysics_SavesNoMedal_StatsAloneStillDo()
+        public void RaceEnded_TunedPhysics_SavesNoMedal_AndNeitherDoTestStats()
         {
             var directory = Path.Combine(Path.GetTempPath(), "glidezero-flow-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -372,16 +527,22 @@ namespace GlideZero.Game.Tests
                 // Judged by the physics the race was built with, not the panel's by the finish.
                 flow.Tuning = new TuningSet();
                 flow.RaceEnded(Finish(100f));
-                Assert.IsTrue(flow.MedalNotSaved);
+                Assert.IsTrue(flow.NotCounted);
                 Assert.IsFalse(flow.NewBest);
                 Assert.IsNull(store.BestTime("skypark"));
                 Assert.AreEqual(Medal.None, store.BestMedal("skypark"));
 
-                flow.PlayerStats = RiderStats.Full;
+                flow.TestStats = RiderStats.Full;
                 flow.Restart(2);
+                flow.TestStats = null;
+                flow.RaceEnded(Finish(100f));
+                Assert.IsTrue(flow.NotCounted);
+                Assert.IsNull(store.BestTime("skypark"));
+
+                flow.Restart(3);
                 flow.Tuning.Gravity += 1f;
                 flow.RaceEnded(Finish(100f));
-                Assert.IsFalse(flow.MedalNotSaved);
+                Assert.IsFalse(flow.NotCounted);
                 Assert.IsTrue(flow.NewBest);
                 Assert.AreEqual(100f, store.BestTime("skypark"));
             }

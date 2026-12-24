@@ -36,12 +36,12 @@ namespace GlideZero.Game.UI
         /// <summary>The input reader the key rise slider writes to; with none there is no slider.</summary>
         public PlayerInputReader Reader { get; set; }
 
-        /// <summary>The default physics, zero stats, bots without them and the default key rise.</summary>
+        /// <summary>The default physics, the stats of what is worn, for rivals too, and the default key rise.</summary>
         public static void ResetToDefaults(GameFlow flow, PlayerInputReader reader = null)
         {
             if (reader != null) reader.KeyRiseSeconds = KeySteerRamp.DefaultRiseSeconds;
             flow.ResetTuning();
-            flow.PlayerStats = default;
+            flow.TestStats = null;
             flow.BotsUseMyStats = false;
         }
 
@@ -82,12 +82,14 @@ namespace GlideZero.Game.UI
 
             GUI.changed = false;
             var y = 90f;
-            var stats = Flow.PlayerStats;
+            // Moving a slider replaces what is worn; the reset button puts it back.
+            var worn = Flow.StatsWorn;
+            var stats = worn;
             stats.TopSpeed = Slider(ref y, "Top speed", stats.TopSpeed, 0f, 1f);
             stats.Acceleration = Slider(ref y, "Acceleration", stats.Acceleration, 0f, 1f);
             stats.Cornering = Slider(ref y, "Cornering", stats.Cornering, 0f, 1f);
             stats.Balance = Slider(ref y, "Balance", stats.Balance, 0f, 1f);
-            Flow.PlayerStats = stats;
+            if (!stats.Equals(worn)) Flow.TestStats = stats;
 
             var derived = StatModel.Derive(stats, Flow.Equipped.Board, Flow.Tuning);
             y += 6f;
@@ -178,7 +180,7 @@ namespace GlideZero.Game.UI
         {
             var track = Flow.Track ?? TrackLibrary.SkyPark();
             var board = Flow.Equipped.Board;
-            var seconds = EdgeMeter.MeasureSecondsPer120(track, Flow.PlayerStats, board, Flow.Tuning);
+            var seconds = EdgeMeter.MeasureSecondsPer120(track, Flow.StatsWorn, board, Flow.Tuning);
             var value = float.IsNaN(seconds)
                 ? "The reference driver can't finish"
                 : seconds.ToString("+0.00;-0.00;+0.00", CultureInfo.InvariantCulture) + " s per 2 min";

@@ -331,7 +331,7 @@ namespace GlideZero.Game.Tests
             foreach (var stats in new[] { default(RiderStats), new RiderStats { TopSpeed = 0.5f, Cornering = 0.3f } })
                 foreach (var board in Boards.All)
                 {
-                    _flow.PlayerStats = stats;
+                    _flow.TestStats = stats;
                     _flow.Equipped.Ride(board);
                     hub.Show(Tab.Rider);
                     var tuning = _flow.Tuning;

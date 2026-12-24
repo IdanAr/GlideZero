@@ -99,6 +99,14 @@ namespace GlideZero.Game.Persistence
         public Locker Locker => _locker;
         public PieceCatalog Pieces => _pieces;
         public RiderStats Stats => _pieces.StatsOf(_worn);
+
+        /// <summary>What the clothes of a look do, whoever wears them.</summary>
+        public RiderStats StatsOf(RiderLook look)
+        {
+            Piece Of(Worn worn, Slot slot) => _pieces.Sets.First(set => set.Outfit == Heads[worn.Outfit]).Pieces[(int)slot];
+            return _pieces.StatsOf(new[] { Of(look.Top, Slot.Top), Of(look.Legs, Slot.Legs), Of(look.Shoes, Slot.Shoes) });
+        }
+
         public RiderLook Look => LookWith(null, 0);
         public BoardDefinition Board { get; private set; }
         /// <summary>In trick key order.</summary>

@@ -1,4 +1,3 @@
-using GlideZero.Game.Art;
 using System.Linq;
 using GlideZero.Game.Boot;
 using GlideZero.Game.Diagnostics;
@@ -9,15 +8,13 @@ namespace GlideZero.Game.Tests
 {
     public class SmokeRunTests
     {
-        /// <summary>What the riders wear counts, not their numbers: with two characters, number 2 is the first again.</summary>
+        /// <summary>Everybody in clothes of different riders, which is the most there is to draw.</summary>
         [Test]
-        public void StreetRace_NobodyLooksLikeTheFirst()
+        public void StreetRace_IsSixMixedRiders()
         {
-            var characters = ArtLibrary.Load().StreetOutfits.Count;
             var riders = SmokeRun.Config(TrackLibrary.NeonCity()).Riders;
-            var looks = riders.Select(r => (r.Look.Head % characters, r.Look.Top.Colours)).ToArray();
-            Assert.AreEqual(6, looks.Length);
-            CollectionAssert.DoesNotContain(looks.Skip(1), looks[0]);
+            Assert.AreEqual(6, riders.Select(r => r.Look.Top).Distinct().Count());
+            Assert.GreaterOrEqual(riders.Count(r => r.Look != RiderLook.Whole(r.Look.Head, r.Look.Top.Colours)), 5);
         }
 
         [Test]
