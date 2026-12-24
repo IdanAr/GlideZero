@@ -40,6 +40,13 @@ Step 1 of [the offline game](../design/2026-12-24-anime-offline-game-design.md).
 - Task 8: Taro's vest swings a fifth as much as Kei's jacket ("swing": 0.2) — vest, shirt and trousers are one skin in the model and tore apart — cost if wrong: a stiffer vest
 - Task 8: second-colour rule for white goes by brightness as well as hue (recolour.py) — grey trousers would turn pink too — cost if wrong: none
 
+## The owner's verdict, 2026-12-24
+
+- The look is nice for now. The lap is great. Six riders feel fine. The four riders are ok.
+- Some shortcuts feel unfair; kept for now.
+- The red gates were hard to see when up: they are now 2.6 m high instead of 1.2 m, with five bright lines and a bright frame. A gate can no longer be passed by a low jump, but none stands near a jump.
+- In the real game each player makes their own rider, with equipment that gives advantages: see section 13 of [the design](../design/2026-12-24-anime-offline-game-design.md).
+
 ## Small things left for later
 
 - Final: after falling at a barrier's front, getting past takes up to 5.5 s at worst (median 2.5 s, as at a standing block; 1 in 10 over 4.2 s), and steering doesn't help

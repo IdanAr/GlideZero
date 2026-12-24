@@ -187,3 +187,27 @@ Prices are looked up again before each batch. Claude never buys credits.
 
 Exact shortcut places, hazard timing, medal times (from measured laps), prop lists, board details, menu sizes and movement, sounds, how
 rivals weigh a shortcut, and the names of the characters until the owner wants to choose them.
+
+## 13. Added after the owner played step 1 (2026-12-24)
+
+**Verdict (user):** the look is "nice for now", the lap is "great", six riders "feels ok", the riders "are ok". Some shortcuts feel unfair but stay
+for now. The red gates were easy to miss when up, so they are now 2.6 m high with bright lines.
+
+**Every player makes their own rider (user).** In the real game each player chooses and customises a rider. There is an inventory, and equipment gives
+advantages such as speed, acceleration and grip. This replaces "a character changes only the look" for what is *worn*; faces and hair still change nothing.
+
+What was already agreed in [the game design](2026-12-22-glidezero-game-design.md), sections 5.5 and 5.8, still holds:
+
+- Stats, equipment and tricks together are worth at most about **3 seconds in a 2-minute race**. One missed trick costs about the same, so skill beats equipment.
+- Real money never buys speed.
+
+Claude's proposals, not yet decided:
+
+- **Slots:** board, jacket, trousers, gloves, shoes. A piece makes one thing better and another a little worse, as the boards do, so there is no single best set.
+- **Time Attack** medals and records count without equipment bonuses, so that times can be compared.
+- **When:** its own design and step after perks. Step 2 gets everything ready for it: one saved set that a list of worn pieces can join, and handling bars that show the
+  rider's real numbers, whatever they come from. No empty boxes until there is something to put in them.
+
+**A cost to know about.** Today's four riders are each one solid model, so their clothes can't be swapped. A rider that players dress themselves needs new art: one
+shared body, heads and hair, and clothes as separate pieces. Step 4 plans art credits for two more riders of the solid kind. It is better to decide before then whether to put
+those credits into the rider that players dress.
