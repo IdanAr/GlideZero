@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** waiting for the owner's approval. Nothing is built.
+**Status:** approved by the owner on 2026-12-24, with one helper agent for the final check. The owner called the economy crucial: coins, stats, and what they do to players coming back.
 
 **Goal:** Players dress their own rider from a head and three pieces of clothing, which give small advantages and are bought with coins from races.
 
@@ -164,7 +164,9 @@ Ids are `slipstream-top`, `kickstart-legs`, `counterweight-shoes` and so on. Nam
 - [ ] **Step 1:** Failing tests, catalogue: 12 pieces, one per set and slot, prices 400/300/300, +5 each; each set's outfit exists in the art with two colours; a whole set is 15/45 of its one stat; a mix of three sets is 5/45 of three; more than 45 points stay at 1.
 - [ ] **Step 2:** Failing tests, locker: starts empty and not started; `Start` gives one set, a second call throws; `TryBuy` with 299 and with exactly 300 coins; buying twice pays once; coins and piece are in the file after one single save; missing, damaged, unreadable and negative files; an unknown piece survives a save but isn't shown; coins stop at 999,999; bronze then gold pays 50 then 300; the same medal never pays twice.
 - [ ] **Step 3:** Failing tests, what is worn: an old file with `character` and `colours` becomes that head and that whole set, with board and tricks as they were; before `Start` the set of that rider is worn; a piece that isn't owned or known gives way to the owned one of the free set; wearing something not owned throws; every choice is saved at once.
-- [ ] **Step 4:** Implement, PASS. With no path, for tests and tools, the locker is started with Kickstart. Commit `feat(equipment): pieces, coins and a locker`.
+- [ ] **Step 4:** Implement, PASS. With no path, for tests and tools, the locker is started with Kickstart. The file also counts races finished and all coins ever earned, so that levels, when they come, can credit what was played before. Commit `feat(equipment): pieces, coins and a locker`.
+
+- [ ] **Step 5:** `EconomyTests` plays whole player lives with the real `Coins`, `PieceCatalog` and `Locker`: a beginner (Easy, mostly 4th to 6th), an average player (Normal, mostly 2nd to 4th), an expert (Hard, mostly 1st to 3rd), 500 lives each, medals included. Wanted: the first purchase after 2 to 6 races for everybody; never more than 8 races between two purchases; everything owned after 20 to 60 races; an expert at most 2.5 times as fast as a beginner; Easy never pays better than the harder level a player can hold their own on. Print the table into this plan. Change prices or payouts if it fails, and tell the owner. Say plainly when players run out of things to want.
 
 ---
 
