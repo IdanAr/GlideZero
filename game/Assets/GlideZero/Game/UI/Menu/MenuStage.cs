@@ -18,6 +18,11 @@ namespace GlideZero.Game.UI
         static readonly Vector3 Middle = new Vector3(0.32f, 0.91f, 0f);
         static readonly Vector3 CameraFrom = new Vector3(-0.85f, 0.3f, 4.9f);
         const float ViewDegrees = 24f;
+        /// <summary>Wider for the winner on their board, and wider still for a trick, which swings the board far out.</summary>
+        const float CheerDegrees = 29f;
+        const float TrickDegrees = 38f;
+        /// <summary>Where a trick is done: about where the board stood, so that it swings as far to one side as to the other.</summary>
+        const float TrickX = 0.54f;
 
         const float StepOnSeconds = 0.45f;
         const float SettleSeconds = 0.3f;
@@ -184,7 +189,8 @@ namespace GlideZero.Game.UI
                 hop = Mathf.Sin(through * Mathf.PI) * JumpHeight;
             }
 
-            Model.transform.localPosition = new Vector3(on * Middle.x, on * Hover + hop, 0f);
+            _camera.fieldOfView = Mathf.Lerp(ViewDegrees, Trick >= 0 ? TrickDegrees : CheerDegrees, on);
+            Model.transform.localPosition = new Vector3(on * (Trick >= 0 ? TrickX : Middle.x), on * Hover + hop, 0f);
             Model.transform.localRotation = Quaternion.Euler(0f, on * RidingDegrees, 0f);
             Model.Hold(1f - on);
             Model.Breeze = new Vector3(0.8f, 0.1f, -0.5f) * (Breeze * (0.6f + 0.4f * Mathf.Sin(_clock * 0.9f)));

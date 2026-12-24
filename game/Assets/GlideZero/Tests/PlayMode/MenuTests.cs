@@ -226,8 +226,8 @@ namespace GlideZero.Game.PlayTests
                 {
                     var seen = camera.transform.InverseTransformPoint(place.MultiplyPoint3x4(point));
                     var half = seen.z * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-                    var at = new Vector2(Mathf.Lerp(picture.xMin, picture.xMax, seen.x / half * 0.5f + 0.5f),
-                        Mathf.Lerp(picture.yMax, picture.yMin, seen.y / half * 0.5f + 0.5f));
+                    var at = new Vector2(Mathf.LerpUnclamped(picture.xMin, picture.xMax, seen.x / half * 0.5f + 0.5f),
+                        Mathf.LerpUnclamped(picture.yMax, picture.yMin, seen.y / half * 0.5f + 0.5f));
                     (from, to) = (Vector2.Min(from, at), Vector2.Max(to, at));
                 }
             }
@@ -929,6 +929,110 @@ namespace GlideZero.Game.PlayTests
             yield return Press(Key.Enter);
             yield return Frames(2);
             Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Tricks_StayBetweenThePanels()
+        {
+            var menu = _boot.Screens.Menu;
+            var stage = _boot.Screens.Stage;
+            var equipped = _boot.Flow.Equipped;
+            menu.Show(Tab.Rider);
+            yield return Frames(3);
+            var left = menu.Root.Q(className: "rider-who").worldBound.xMax;
+            var right = menu.Root.Q(className: "rider-gear").worldBound.xMin;
+            var top = menu.Root.Q(className: "bar").worldBound.yMax;
+            var bottom = menu.Root.worldBound.yMax;
+            Rect Both(Rect one, Rect two) => Rect.MinMaxRect(Mathf.Min(one.xMin, two.xMin), Mathf.Min(one.yMin, two.yMin),
+                Mathf.Max(one.xMax, two.xMax), Mathf.Max(one.yMax, two.yMax));
+            var outside = new List<string>();
+            foreach (var board in Boards.All)
+                foreach (var character in equipped.Characters)
+                {
+                    var all = default(Rect);
+                    equipped.Wear(character, 0);
+                    equipped.Ride(board);
+                    for (var trick = 0; trick < _boot.Flow.Tricks.All.Count; trick++)
+                    {
+                        stage.ShowTrick(trick);
+                        if (trick == 0) all = RiderOnThePage();
+                        while (!stage.Standing)
+                        {
+                            stage.Step(0.15f);
+                            all = Both(all, RiderOnThePage());
+                        }
+                    }
+                    if (all.xMin < left || all.xMax > right || all.yMin < top || all.yMax > bottom)
+                        outside.Add($"{character} {board.Id}: {all.xMin:0} to {all.xMax:0}, {all.yMin:0} to {all.yMax:0}");
+                    yield return null;
+                }
+            Assert.IsEmpty(string.Join("; ", outside), $"{left} to {right}, {top} to {bottom}");
+        }
+
+        [UnityTest]
+        public IEnumerator TheWinnersBoard_IsWhollyInThePicture()
+        {
+            var stage = _boot.Screens.Stage;
+            _boot.Screens.Menu.Show(Tab.Rider);
+            yield return Frames(3);
+            var picture = _boot.Screens.Menu.Root.Q(className: "hub-rider").worldBound;
+            stage.Cheering = true;
+            foreach (var board in Boards.All)
+            {
+                stage.Wear(board.Id, 0, 0, RidingRules.Street);
+                for (var i = 0; i < 20; i++)
+                {
+                    stage.Step(0.1f);
+                    var rider = RiderOnThePage();
+                    Assert.IsTrue(rider.xMin >= picture.xMin && rider.xMax <= picture.xMax && rider.yMin >= picture.yMin
+                        && rider.yMax <= picture.yMax, $"{board.Id} {rider} in {picture}");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LeftAndRight_CrossTheRiderFromEveryButton()
+        {
+            var screens = _boot.Screens;
+            screens.Menu.Show(Tab.Rider);
+            yield return Frames(3);
+            var rider = screens.Menu.Rider;
+            var who = rider.Root.Q(className: "rider-who");
+            var gear = rider.Root.Q(className: "rider-gear");
+            foreach (var (from, to, way, starts) in new[]
+            {
+                (who, gear, NavigationMoveEvent.Direction.Right, who.Query<Button>().ToList()),
+                (gear, who, NavigationMoveEvent.Direction.Left,
+                    gear.Query<Button>().Where(button => button == rider.BoardButton(0) || button.ClassListContains("line")).ToList())
+            })
+                foreach (var start in starts)
+                {
+                    start.Focus();
+                    yield return null;
+                    Move(screens, way);
+                    yield return null;
+                    Assert.IsTrue(to.Contains(screens.Focused), $"{way} from {start.Q<Label>()?.text ?? start.text}");
+                }
+            // Between the boards the arrows go from one to the next.
+            rider.BoardButton(2).Focus();
+            Move(screens, NavigationMoveEvent.Direction.Left);
+            yield return null;
+            Assert.AreSame(rider.BoardButton(1), screens.Focused);
+        }
+
+        [UnityTest]
+        public IEnumerator WithThreeTricks_ASecondPressPicksTheFourth()
+        {
+            var menu = _boot.Screens.Menu;
+            var equipped = _boot.Flow.Equipped;
+            foreach (var trick in equipped.Tricks.ToArray()) equipped.ToggleTrick(trick);
+            foreach (var trick in new[] { 0, 1, 2 }) equipped.ToggleTrick(trick);
+            menu.Show(Tab.Play);
+            yield return Frames(3);
+            Submit(menu.Play.StartButton);
+            yield return Frames(3);
+            Submit(_boot.Screens.Focused);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, equipped.Tricks);
         }
 
         [UnityTest]

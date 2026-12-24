@@ -38,8 +38,9 @@ namespace GlideZero.Game.UI
         readonly Label[] _keys;
         readonly Label _count;
 
-        /// <summary>The tricks, while there aren't enough of them to race.</summary>
-        internal override Button Default => _flow.Equipped.Ready ? _characters[_flow.Equipped.CharacterIndex] : _tricks[0];
+        /// <summary>While there aren't enough tricks to race: the first that isn't picked, so that one more press picks it.</summary>
+        internal override Button Default => _flow.Equipped.Ready ? _characters[_flow.Equipped.CharacterIndex]
+            : _tricks[Enumerable.Range(0, _tricks.Length).First(trick => !_flow.Equipped.Tricks.Contains(trick))];
         internal override bool ShowsRider => true;
 
         internal Button CharacterButton(int character) => _characters[character];
@@ -92,6 +93,16 @@ namespace GlideZero.Game.UI
             _tricks = new Button[flow.Tricks.All.Count];
             _keys = new Label[_tricks.Length];
             for (var i = 0; i < _tricks.Length; i++) MakeTrick(right, i);
+
+            // Left and right cross the rider in the middle, whatever is beside them.
+            Root.RegisterCallback<NavigationMoveEvent>(move =>
+            {
+                var button = (Button)move.target;
+                if (move.direction == NavigationMoveEvent.Direction.Right && left.Contains(button))
+                    Select(move, _boards[Boards.All.ToList().IndexOf(flow.Equipped.Board)]);
+                else if (move.direction == NavigationMoveEvent.Direction.Left && right.Contains(button) && Array.IndexOf(_boards, button) <= 0)
+                    Select(move, _characters[flow.Equipped.CharacterIndex]);
+            });
 
             flow.Equipped.Changed += Show;
             Refresh();

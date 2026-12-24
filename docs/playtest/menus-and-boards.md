@@ -22,7 +22,7 @@ The mouse works everywhere too. The keys for racing are in the **Settings** tab.
 ## What to try
 
 - **Rider.** Change the rider, colours and board. The rider in the middle changes at once, and that is who you race with.
-  Move over a trick to see it done.
+  Select a trick to see it done.
 - **The boards.** Three new ones: Allround, Rocket and Carver. They ride as before; only their look is new.
 - **Change track or level**, on the right of Play: every track with its map, your best time and the rivals' level.
 - **Next goal**, at the bottom left: the medal that is nearest for you. Ride a Time Attack for it.

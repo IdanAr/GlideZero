@@ -423,9 +423,15 @@ namespace GlideZero.Game.Boot
                     menu.Show(Tab.Rider);
                     yield return AtSizes(screens, folder, $"Rider-{character}-{board}");
                 }
-            menu.Rider.TrickButton(4).Focus();
-            yield return new WaitForSecondsRealtime(0.55f);
-            yield return Shoot(Path.Combine(folder, "Rider-trick.png"));
+            // The longest board, in a move that needs little room and in the one that needs the most.
+            flow.Equipped.Ride(Boards.Rocket);
+            foreach (var trick in new[] { 1, 5 })
+            {
+                menu.Rider.TrickButton(trick).Focus();
+                yield return new WaitForSecondsRealtime(1.2f);
+                yield return Shoot(Path.Combine(folder, $"Rider-trick-{trick}.png"));
+                yield return new WaitForSecondsRealtime(2f);
+            }
 
             menu.Show(Tab.Records);
             yield return AtSizes(screens, folder, "Records");
