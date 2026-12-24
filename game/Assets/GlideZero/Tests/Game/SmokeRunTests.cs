@@ -15,7 +15,7 @@ namespace GlideZero.Game.Tests
         {
             var characters = ArtLibrary.Load().StreetOutfits.Count;
             var riders = SmokeRun.Config(TrackLibrary.NeonCity()).Riders;
-            var looks = riders.Select(r => (r.Outfit % characters, r.Colours)).ToArray();
+            var looks = riders.Select(r => (r.Look.Head % characters, r.Look.Top.Colours)).ToArray();
             Assert.AreEqual(6, looks.Length);
             CollectionAssert.DoesNotContain(looks.Skip(1), looks[0]);
         }

@@ -21,7 +21,7 @@ namespace GlideZero.Game.Tests
             Name = "rider",
             Board = board ?? Boards.Allround,
             Loadout = new[] { 0, 1, 2, 3 },
-            Outfit = outfit,
+            Look = RiderLook.Whole(outfit),
         };
 
         RiderView Make(TrackDefinition track, RiderEntry entry, bool night)

@@ -13,10 +13,8 @@ namespace GlideZero.Simulation
         public int[] Loadout { get; set; }
         public bool IsBot { get; set; }
         public BotDifficulty Difficulty { get; set; }
-        /// <summary>Which of the track's riders. Only the presentation uses it.</summary>
-        public int Outfit { get; set; }
-        /// <summary>0 for the outfit's own colours, 1 for its second ones. Only the presentation uses it.</summary>
-        public int Colours { get; set; }
+        /// <summary>Of the track's riders. Only the presentation uses it.</summary>
+        public RiderLook Look { get; set; }
     }
 
     /// <summary>Everything a race is built from. The same config and inputs replay the same race.</summary>

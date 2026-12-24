@@ -94,7 +94,7 @@ namespace GlideZero.Game.PlayTests
                     Loadout = new[] { 0, 1, 2, 3 },
                     IsBot = i >= humans,
                     Difficulty = (BotDifficulty)(i % 3),
-                    Outfit = i,
+                    Look = RiderLook.Whole(i),
                 };
             }
             return new RaceConfig

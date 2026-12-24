@@ -119,7 +119,7 @@ namespace GlideZero.Game.Tests
         public void TheRidersHair_SwingsWhenItSetsOff()
         {
             var place = _made.Add(new GameObject("Place")).transform;
-            var model = RiderModel.Create(place, ArtLibrary.Load(), 0, "allround", RidingRules.Street);
+            var model = RiderModel.Create(place, ArtLibrary.Load(), RiderLook.Whole(0), "allround", RidingRules.Street);
             var hair = model.GetComponentsInChildren<Transform>().Single(bone => bone.name == "Loose_HairBack");
             var ride = new RiderPose(RiderClip.Ride, 0f, 0f, true);
             for (var i = 0; i < 30; i++) model.Show(in ride, Frame);

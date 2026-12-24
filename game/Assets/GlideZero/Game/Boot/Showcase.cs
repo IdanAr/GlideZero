@@ -25,6 +25,8 @@ namespace GlideZero.Game.Boot
         const string MenusOnlyFlag = "-menus";
         const string StreetOnlyFlag = "-street";
         const string StandOnlyFlag = "-stand";
+        /// <summary>Every mix of the street riders' clothes: standing, and in every move.</summary>
+        const string ClothesOnlyFlag = "-clothes";
         /// <summary>Moments of a race, to pick the menu's pictures from: on Sky Park, or with -alley or -city there.</summary>
         const string CardsOnlyFlag = "-cards";
         /// <summary>With -cards: one rider alone, for Time Attack.</summary>
@@ -65,6 +67,7 @@ namespace GlideZero.Game.Boot
         const float CloseView = 28f;
         const float PlaceBack = 18f;
         const float PlaceUp = 22f;
+        const float WindSpeed = 20f;
         static readonly Vector3 Stand = new Vector3(0f, 500f, 0f);
 
         public GameBootstrap Boot { get; set; }
@@ -121,6 +124,15 @@ namespace GlideZero.Game.Boot
             {
                 var track = Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : Asked(AlleyOnlyFlag) ? TrackLibrary.BackAlleys() : TrackLibrary.SkyPark();
                 yield return Cards(track, Path.Combine(folder, track.Id), Asked(AloneFlag));
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(ClothesOnlyFlag))
+            {
+                Boot.Spectate(Config(TrackLibrary.SkyPark(), 2));
+                yield return new WaitForSecondsRealtime(Settle);
+                yield return Clothes(art, Boot.Runner.View(0).gameObject.GetComponent<GeneratedAssets>(), folder);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -831,8 +843,8 @@ namespace GlideZero.Game.Boot
                 {
                     var stand = Holder(Stand);
                     for (var turn = 0; turn < 4; turn++)
-                        StreetRider(art, i, Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
-                            new RiderPose(RiderClip.Ride, 0f, 0f, true), turn, colours);
+                        StreetRider(art, RiderLook.Whole(i, colours), Child(stand, new Vector3((turn - 1.5f) * 2.3f, 0f, 0f), 150f + 90f * turn),
+                            new RiderPose(RiderClip.Ride, 0f, 0f, true), turn);
                     yield return Shoot(colours == 0 ? name + ".png" : $"{name}-{colours + 1}.png");
                     ViewMaterials.Destroy(stand.gameObject);
                 }
@@ -843,7 +855,7 @@ namespace GlideZero.Game.Boot
                     for (var column = 0; column < columns && page * columns + column < StreetMoves.Length; column++)
                     {
                         var (clip, time) = StreetMoves[page * columns + column];
-                        StreetRider(art, i, Child(moves, new Vector3((column - 1.5f) * 2.6f, 0f, 0f), 200f), new RiderPose(clip, time, 1f, false), column);
+                        StreetRider(art, RiderLook.Whole(i), Child(moves, new Vector3((column - 1.5f) * 2.6f, 0f, 0f), 200f), new RiderPose(clip, time, 1f, false), column);
                     }
                     yield return Shoot($"{name}-moves-{page}.png");
                     ViewMaterials.Destroy(moves.gameObject);
@@ -861,7 +873,7 @@ namespace GlideZero.Game.Boot
                     var (clip, time) = StreetMoves[move];
                     var place = Child(far, new Vector3((move % 5 - 2f) * 5.5f, 0f, (1.5f - move / 5) * 5.5f), 0f);
                     place.localScale = Vector3.one * 2f;
-                    StreetRider(art, i, place, new RiderPose(clip, time, 1f, false), move);
+                    StreetRider(art, RiderLook.Whole(i), place, new RiderPose(clip, time, 1f, false), move);
                 }
                 cam.position = Stand + new Vector3(0f, PlaceUp, -PlaceBack);
                 cam.LookAt(Stand);
@@ -869,6 +881,58 @@ namespace GlideZero.Game.Boot
                 ViewMaterials.Destroy(far.gameObject);
             }
             Camera.main.fieldOfView = view;
+        }
+
+        /// <summary>
+        /// The 64 mixes of tops, trousers and shoes: near, from the front and the back, and all of
+        /// them at once in each move from behind and above. The heads change too.
+        /// </summary>
+        IEnumerator Clothes(ArtLibrary art, GeneratedAssets assets, string folder)
+        {
+            const int mixes = 64, columns = 8, near = 16;
+            Boot.Chase.enabled = false;
+            var cam = Camera.main.transform;
+            RiderLook Mix(int i) => new RiderLook((i + i / 4 + i / 16) % 4, new Worn(i % 4, 0), new Worn(i / 4 % 4, 0), new Worn(i / 16, 0));
+
+            Camera.main.fieldOfView = CloseView;
+            cam.position = Stand + new Vector3(0f, 1.3f, -11f);
+            cam.LookAt(Stand + new Vector3(0f, 0.95f, 0f));
+            for (var page = 0; page * near < mixes; page++)
+                foreach (var (side, yaw) in new[] { ("front", 200f), ("back", 20f) })
+                {
+                    var stand = Holder(Stand);
+                    for (var i = 0; i < near; i++)
+                    {
+                        var place = Child(stand, new Vector3((i % columns - 3.5f) * 1.15f, i < columns ? 1.2f : -1.35f, 0f), yaw);
+                        StreetRider(art, Mix(page * near + i), place, new RiderPose(RiderClip.Stand, 0f, 0f, true), i, 0f);
+                    }
+                    yield return Shoot(Path.Combine(folder, $"clothes-{page}-{side}.png"));
+                    ViewMaterials.Destroy(stand.gameObject);
+                }
+
+            var far = Holder(Stand);
+            var road = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            road.transform.SetParent(far, false);
+            road.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            road.transform.localScale = Vector3.one * 120f;
+            road.GetComponent<Renderer>().sharedMaterial = assets.Own(ViewMaterials.Toon("Road", ViewMaterials.Hex("#6B7078")));
+            var riders = new RiderModel[mixes];
+            for (var i = 0; i < mixes; i++)
+            {
+                var place = Child(far, new Vector3((i % columns - 3.5f) * 5f, 0f, (3.5f - i / columns) * 5f), 0f);
+                place.localScale = Vector3.one * 2f;
+                riders[i] = RiderModel.Create(place, art, Mix(i), Boards.Allround.Id, RidingRules.Street);
+            }
+            Camera.main.fieldOfView = CameraModes.RaisedChase.FovDeg;
+            cam.position = Stand + new Vector3(0f, 26f, -29f);
+            cam.LookAt(Stand + new Vector3(0f, 0f, -1.5f));
+            for (var move = 0; move < StreetMoves.Length; move++)
+            {
+                var (clip, time) = StreetMoves[move];
+                foreach (var rider in riders) Ride(rider, new RiderPose(clip, time, 1f, false), WindSpeed);
+                yield return Shoot(Path.Combine(folder, $"clothes-move-{move:00}-{clip}.png"));
+            }
+            ViewMaterials.Destroy(far.gameObject);
         }
 
         /// <summary>The menu's rider: everybody with every board, in their second colours, and through a trick.</summary>
@@ -886,11 +950,11 @@ namespace GlideZero.Game.Boot
             {
                 foreach (var board in Boards.All)
                 {
-                    stage.Wear(board.Id, outfit, 0, RidingRules.Street);
+                    stage.Wear(board.Id, RiderLook.Whole(outfit), RidingRules.Street);
                     yield return new WaitForSecondsRealtime(0.5f);
                     yield return Picture($"stand-{outfit}-{board.Id}");
                 }
-                stage.Wear(BoardOf(outfit).Id, outfit, 1, RidingRules.Street);
+                stage.Wear(BoardOf(outfit).Id, RiderLook.Whole(outfit, 1), RidingRules.Street);
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Picture($"stand-{outfit}-second");
             }
@@ -903,14 +967,20 @@ namespace GlideZero.Game.Boot
         }
 
         /// <summary>Held still in a move, with hair and clothes blown as they are at speed.</summary>
-        static void StreetRider(ArtLibrary art, int outfit, Transform place, RiderPose move, int board, int colours = 0)
+        static void StreetRider(ArtLibrary art, RiderLook look, Transform place, RiderPose move, int board, float speed = WindSpeed)
+        {
+            var rider = RiderModel.Create(place, art, look, BoardOf(board).Id, RidingRules.Street);
+            if (move.Clip == RiderClip.Stand) rider.Hold(1f);
+            Ride(rider, move, speed);
+        }
+
+        static void Ride(RiderModel rider, RiderPose move, float speed)
         {
             const float step = 1f / 60f;
-            var rider = RiderModel.Create(place, art, outfit, BoardOf(board).Id, RidingRules.Street, colours);
-            var at = new Vector3(0f, RiderView.DeckHeight, 0f);
+            var at = new Vector3(0f, move.Clip == RiderClip.Stand ? 0f : RiderView.DeckHeight, 0f);
             for (var left = 45; left >= 0; left--)
             {
-                rider.transform.localPosition = at + Vector3.back * (left * step * 20f / place.lossyScale.x);
+                rider.transform.localPosition = at + Vector3.back * (left * step * speed / rider.transform.parent.lossyScale.x);
                 rider.Show(in move, step);
             }
         }
@@ -935,7 +1005,7 @@ namespace GlideZero.Game.Boot
         /// <summary>A rider held still in a move, the board where it is over a road.</summary>
         static void Rider(ArtLibrary art, int outfit, Transform parent, RiderPose move, bool night, GeneratedAssets assets)
         {
-            var rider = RiderModel.Create(parent, art, outfit, BoardOf(outfit).Id);
+            var rider = RiderModel.Create(parent, art, RiderLook.Whole(outfit), BoardOf(outfit).Id);
             rider.transform.localPosition = new Vector3(0f, RiderView.DeckHeight, 0f);
             if (night) rider.Glow(RiderView.ModelNightGlow, assets);
             rider.Show(in move, 0f);

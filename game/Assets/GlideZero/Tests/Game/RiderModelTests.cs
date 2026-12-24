@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GlideZero.Game.Art;
 using GlideZero.Game.Views;
+using GlideZero.Simulation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace GlideZero.Game.Tests
         public void TearDown() => _made.DestroyAll();
 
         RiderModel Make(string board = "allround", ArtLibrary art = null, int outfit = 0) =>
-            RiderModel.Create(_made.Add(new GameObject("Pose")).transform, art != null ? art : ArtLibrary.Load(), outfit, board);
+            RiderModel.Create(_made.Add(new GameObject("Pose")).transform, art != null ? art : ArtLibrary.Load(), RiderLook.Whole(outfit), board);
 
         static RiderPose Loop(RiderClip clip) => new RiderPose(clip, 0f, 0f, true);
 

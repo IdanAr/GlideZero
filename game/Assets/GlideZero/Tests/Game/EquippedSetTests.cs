@@ -197,12 +197,12 @@ namespace GlideZero.Game.Tests
                 var flow = new GameFlow(null, set);
                 flow.Choose(TrackLibrary.NeonCity(), RaceMode.Solo, BotDifficulty.Normal);
                 var riders = flow.Start(1).Riders;
-                Assert.AreEqual(character, ArtLibrary.Load().Outfit(riders[0].Outfit, RidingRules.Street).Id);
-                Assert.AreEqual(colours, riders[0].Colours);
+                Assert.AreEqual(character, ArtLibrary.Load().Outfit(riders[0].Look.Head, RidingRules.Street).Id);
+                Assert.AreEqual(RiderLook.Whole(riders[0].Look.Head, colours), riders[0].Look);
                 Assert.AreSame(board, riders[0].Board);
                 CollectionAssert.AreEqual(set.Tricks, riders[0].Loadout);
                 foreach (var rival in riders.Skip(1))
-                    Assert.AreNotEqual((riders[0].Outfit, riders[0].Colours), (rival.Outfit, rival.Colours));
+                    Assert.AreNotEqual(riders[0].Look, rival.Look);
             }
         }
     }

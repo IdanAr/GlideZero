@@ -41,7 +41,8 @@ ROOM = (
     (0.90, (.165, .150, .125, .120, .135, .140, .170, .185, .200, .200, .200, .180)),
     (0.96, (.145, .115, .075, .065, .075, .115, .145, .140, .125, .115, .125, .140)),
     (1.03, (.140, .110, .075, .065, .075, .110, .140, .140, .125, .115, .125, .140)),
-    (1.065, (.085, .052, .034, .030, .034, .052, .080, .102, .122, .122, .120, .115)),
+    (1.065, (.085, .052, .034, .030, .034, .052, .080, .102, .114, .108, .112, .112)),
+    (1.13, (.075, .042, .026, .022, .024, .040, .070, .092, .105, .095, .105, .105)),
 )
 # The neck goes on into the collar, and each leg into the shoe: soon as narrow as an ankle, and down
 # to where the shoe hides its end.
@@ -253,6 +254,8 @@ def piece(body, parts, part, name, rig, weights, height, under):
             face.material_index = 0
     go_on_underneath(made, part, rig, height, under, number)
     bmesh.ops.triangulate(made, faces=made.faces)
+    # Unity numbers the materials in the order their faces come.
+    made.faces.sort(key=lambda face: face.material_index)
     made.verts.index_update()
     numbers = [vertex[number] for vertex in made.verts]
     made.verts.layers.int.remove(number)

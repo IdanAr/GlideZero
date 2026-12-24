@@ -54,7 +54,9 @@ namespace GlideZero.Game.Tests
                 foreach (var renderer in renderers)
                 {
                     bounds.Encapsulate(BoundsOf(renderer));
-                    Assert.AreEqual(1, renderer.sharedMaterials.Length, $"{id}: materials of {renderer.name}");
+                    // A street rider's skin is apart from the cloth, so that hands can match another face.
+                    var materials = entry.Rig == ArtLibrary.StreetRig && (renderer.name == "Head" || renderer.name == "Top") ? 2 : 1;
+                    Assert.AreEqual(materials, renderer.sharedMaterials.Length, $"{id}: materials of {renderer.name}");
                     var material = renderer.sharedMaterial;
                     Assert.AreEqual("GlideZero/Toon", material.shader.name, id);
                     Assert.IsNotNull(material.mainTexture, $"{id}: texture");

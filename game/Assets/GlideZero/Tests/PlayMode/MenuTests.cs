@@ -455,13 +455,13 @@ namespace GlideZero.Game.PlayTests
             var stage = _boot.Screens.Stage;
             Assert.IsTrue(stage.isActiveAndEnabled);
             Assert.IsTrue(stage.Cheering);
-            Assert.AreEqual((winner.Board.Id, winner.Outfit, winner.Colours, TrackLibrary.All[track].Rules), stage.Wearing);
+            Assert.AreEqual((winner.Board.Id, winner.Look, TrackLibrary.All[track].Rules), stage.Wearing);
 
             _boot.BackToMenu();
             yield return Frames(3);
             Assert.IsTrue(stage.isActiveAndEnabled);
             Assert.IsFalse(stage.Cheering);
-            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, RiderLook.Whole(0), RidingRules.Street), stage.Wearing);
         }
 
         /// <summary>The owner's rule: the menu never shows another rider or board than the one you race with.</summary>
@@ -473,23 +473,23 @@ namespace GlideZero.Game.PlayTests
             menu.Show(Tab.Rider);
             yield return Frames(3);
             Submit(menu.Rider.CharacterButton(1));
-            Assert.AreEqual(("allround", 1, 0, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual(("allround", RiderLook.Whole(1, 0), RidingRules.Street), stage.Wearing);
             Submit(menu.Rider.ColourButton(1));
-            Assert.AreEqual(("allround", 1, 1, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual(("allround", RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
             Submit(menu.Rider.BoardButton(1));
-            Assert.AreEqual((Boards.All[1].Id, 1, 1, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((Boards.All[1].Id, RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
             var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"));
             Assert.AreEqual((1, 1, Boards.All[1]), (kept.CharacterIndex, kept.Colours, kept.Board));
 
             menu.Show(Tab.Play);
             yield return Frames(3);
-            Assert.AreEqual((Boards.All[1].Id, 1, 1, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((Boards.All[1].Id, RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
             Submit(menu.Play.StartButton);
             yield return Frames(3);
             Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
             Assert.IsFalse(stage.isActiveAndEnabled);
             var own = _boot.Runner.Sim.Config.Riders[0];
-            Assert.AreEqual((Boards.All[1], 1, 1), (own.Board, own.Outfit, own.Colours));
+            Assert.AreEqual((Boards.All[1], RiderLook.Whole(1, 1)), (own.Board, own.Look));
             Assert.AreEqual(6, _boot.Runner.Sim.RiderCount);
         }
 
@@ -513,7 +513,7 @@ namespace GlideZero.Game.PlayTests
             menu.Previous();
             yield return Frames(2);
             Assert.AreEqual(Tab.Play, menu.Open);
-            Assert.AreEqual((Boards.All[2].Id, 2, 0, RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((Boards.All[2].Id, RiderLook.Whole(2), RidingRules.Street), stage.Wearing);
             Assert.IsTrue(stage.Standing, "home shows no trick");
         }
 
@@ -1042,7 +1042,7 @@ namespace GlideZero.Game.PlayTests
             stage.Cheering = true;
             foreach (var board in Boards.All)
             {
-                stage.Wear(board.Id, 0, 0, RidingRules.Street);
+                stage.Wear(board.Id, RiderLook.Whole(0), RidingRules.Street);
                 for (var i = 0; i < 20; i++)
                 {
                     stage.Step(0.1f);

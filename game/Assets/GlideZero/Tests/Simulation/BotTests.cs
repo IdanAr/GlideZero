@@ -73,8 +73,7 @@ namespace GlideZero.Simulation.Tests
             {
                 var config = BotConfig(3, TrackLibrary.BackAlleys(), H, N, E, H, N, E);
                 config.Tuning = TuningSet.Street();
-                config.Riders[0].Outfit = outfit;
-                config.Riders[0].Colours = colours;
+                config.Riders[0].Look = RiderLook.Whole(outfit, colours);
                 ends.Add(Run(config, 40 * 60).Hashes.Last());
             }
             Assert.AreEqual(ends[0], ends[1]);

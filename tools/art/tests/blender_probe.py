@@ -116,6 +116,7 @@ def skins(path, out):
             rig=next((m.object.name for m in item.modifiers if m.type == "ARMATURE"), None),
             triangles=sum(len(p.vertices) - 2 for p in item.data.polygons), islands=islands(item.data),
             materials=[m.name.split(".")[0] for m in item.data.materials], places=places(item.data),
+            first=item.data.polygons[0].material_index,
             hair=hair(item, weights))
     with open(out, "w") as f:
         json.dump(dict(rig=rig.name, bones=bones, meshes=meshes, chin=chin(), crown=max(m["high"][2] for m in meshes.values())), f)
@@ -172,6 +173,7 @@ def clothes(out, *paths):
                 ankles=[overlap(upper["Legs"], lower["Shoes"], joints[side + "Foot"], 0.13, (0.05, 0.45))
                         for side in ("Left", "Right")],
                 feet=[apart(upper["Shoes"], lower["Shoes"], joints[side + "Foot"]) for side in ("Left", "Right")],
+                spare=spare(lower["Legs"], upper["Top"], around),
                 poking=poking(lower["Legs"], upper["Top"], around))
     with open(out, "w") as f:
         json.dump(result, f)
@@ -207,6 +209,18 @@ def apart(one, other, joint):
         hits = [h for h in hits if h]
         middles.append(sum(hits, Vector()) / max(len(hits), 1))
     return (middles[0] - middles[1]).length
+
+
+def spare(legs, top, middle):
+    """The least room between the hidden waist of the trousers and the top, all round. A few big faces have few points."""
+    least = 1.0
+    for height in (1.07, 1.085, 1.10, 1.115, 1.125):
+        for turn in range(0, 360, 5):
+            way = Vector((math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0))
+            under, over = (piece.tree.ray_cast(Vector((middle.x, middle.y, height)), way, 0.5)[3] for piece in (legs, top))
+            if under is not None and over is not None:
+                least = min(least, over - under)
+    return least
 
 
 def poking(legs, top, middle):

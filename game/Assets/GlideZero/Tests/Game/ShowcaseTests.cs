@@ -19,7 +19,7 @@ namespace GlideZero.Game.Tests
         {
             var config = Showcase.Config(TrackLibrary.SkyPark(), 2);
             Assert.AreEqual(2, config.Riders.Count);
-            Assert.AreEqual(1, config.Riders[1].Outfit);
+            Assert.AreEqual(1, config.Riders[1].Look.Head);
             Assert.IsTrue(config.Riders[0].IsBot && config.Riders[1].IsBot);
         }
     

@@ -27,7 +27,7 @@ namespace GlideZero.Game.Tests
             for (var i = 0; i < views.Length; i++)
             {
                 views[i] = _made.Add(new GameObject($"Rider {i}")).AddComponent<RiderView>();
-                views[i].Init(track, new RiderEntry { Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Outfit = i },
+                views[i].Init(track, new RiderEntry { Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Look = RiderLook.Whole(i) },
                     i, false);
             }
             var effects = _made.Add(new GameObject("Effects")).AddComponent<RaceEffects>();
@@ -46,7 +46,7 @@ namespace GlideZero.Game.Tests
                 Mode = RaceMode.Solo,
                 Riders = Enumerable.Range(0, 2).Select(i => new RiderEntry
                 {
-                    Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 4 }, IsBot = i > 0, Outfit = i
+                    Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 4 }, IsBot = i > 0, Look = RiderLook.Whole(i)
                 }).ToList(),
                 Seed = 1,
                 Tuning = TuningSet.For(track.Rules),

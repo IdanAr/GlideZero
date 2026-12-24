@@ -127,7 +127,7 @@ namespace GlideZero.Game.Tests
 
             config.Validate();
             Assert.AreEqual(6, config.Riders.Count);
-            Assert.AreEqual((1, 1), (config.Riders[0].Outfit, config.Riders[0].Colours));
+            Assert.AreEqual(RiderLook.Whole(1, 1), config.Riders[0].Look);
             var looks = StreetLooks.Rivals(1, 1, 4, 5);
             for (var i = 1; i < 6; i++)
             {
@@ -136,7 +136,7 @@ namespace GlideZero.Game.Tests
                 Assert.AreEqual($"Rival {i}", rival.Name);
                 Assert.AreEqual(BotDifficulty.Hard, rival.Difficulty);
                 Assert.AreSame(Boards.Allround, rival.Board);
-                Assert.AreEqual(looks[i - 1], (rival.Outfit, rival.Colours));
+                Assert.AreEqual(RiderLook.Whole(looks[i - 1].outfit, looks[i - 1].colours), rival.Look);
             }
         }
 
@@ -144,7 +144,7 @@ namespace GlideZero.Game.Tests
         public void Street_UsesOnlyTheCharactersThereAre()
         {
             var config = OnTheStreet(new GameFlow(null, new EquippedSet(null, new[] { "one", "two" }, TrickCatalog.Default))).Start(1);
-            foreach (var rider in config.Riders) Assert.That(rider.Outfit, Is.InRange(0, 1));
+            foreach (var rider in config.Riders) Assert.That(rider.Look.Head, Is.InRange(0, 1));
         }
 
         [Test]
@@ -153,7 +153,7 @@ namespace GlideZero.Game.Tests
             var config = OnTheStreet(new GameFlow(null, Wearing(1, 0)), RaceMode.TimeAttack).Start(1);
             config.Validate();
             Assert.AreEqual(1, config.Riders.Count);
-            Assert.AreEqual(1, config.Riders[0].Outfit);
+            Assert.AreEqual(1, config.Riders[0].Look.Head);
         }
 
         /// <summary>The old track has only its old rider, whoever is equipped.</summary>
@@ -162,10 +162,10 @@ namespace GlideZero.Game.Tests
         {
             var flow = new GameFlow(null, Wearing(3, 1));
             var player = Chosen(flow: flow).Start(1).Riders[0];
-            Assert.AreEqual((0, 0), (player.Outfit, player.Colours));
+            Assert.AreEqual(RiderLook.Whole(0, 0), player.Look);
             flow.BackToMenu();
             player = OnTheStreet(flow).Start(1).Riders[0];
-            Assert.AreEqual((3, 1), (player.Outfit, player.Colours));
+            Assert.AreEqual(RiderLook.Whole(3, 1), player.Look);
         }
 
         [Test]

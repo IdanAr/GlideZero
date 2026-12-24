@@ -50,7 +50,7 @@ namespace GlideZero.Game.UI
 
         internal RenderTexture Picture { get; private set; }
         internal RiderModel Model { get; private set; }
-        internal (string board, int outfit, int colours, RidingRules rules) Wearing { get; private set; }
+        internal (string board, RiderLook look, RidingRules rules) Wearing { get; private set; }
         /// <summary>The trick being shown, or -1.</summary>
         internal int Trick { get; private set; } = -1;
         internal bool Standing => Trick < 0;
@@ -120,15 +120,15 @@ namespace GlideZero.Game.UI
             return spot;
         }
 
-        public void Wear(EquippedSet set) => Wear(set.Board.Id, set.CharacterIndex, set.Colours, RidingRules.Street);
+        public void Wear(EquippedSet set) => Wear(set.Board.Id, RiderLook.Whole(set.CharacterIndex, set.Colours), RidingRules.Street);
 
-        internal void Wear(string boardId, int outfit, int colours, RidingRules rules)
+        internal void Wear(string boardId, RiderLook look, RidingRules rules)
         {
-            var wanted = (boardId, outfit, colours, rules);
+            var wanted = (boardId, look, rules);
             if (Model != null && Wearing == wanted) return;
             Wearing = wanted;
             if (Model != null) DestroyImmediate(Model.gameObject);
-            Model = RiderModel.Create(transform, _art, outfit, boardId, rules, colours);
+            Model = RiderModel.Create(transform, _art, look, boardId, rules);
             Model.FadeSeconds = ChangeSeconds;
             Trick = -1;
             Step(0f);

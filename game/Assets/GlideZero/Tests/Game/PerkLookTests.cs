@@ -44,7 +44,7 @@ namespace GlideZero.Game.Tests
                 _states[i].Lateral = i * 3f - 1f;
                 _states[i].Height = _track.GroundHeight(0, _states[i].S);
                 _views[i] = _made.Add(new GameObject($"Rider {i}")).AddComponent<RiderView>();
-                _views[i].Init(_track, new RiderEntry { Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Outfit = i }, i, night);
+                _views[i].Init(_track, new RiderEntry { Name = "r", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Look = RiderLook.Whole(i) }, i, night);
             }
             _states[0].HeldItem = held;
             _effects = _made.Add(new GameObject("Effects")).AddComponent<RaceEffects>();

@@ -27,8 +27,7 @@ namespace GlideZero.Game.Tests
 
         RiderModel Make(int outfit, string board, int colours = 0)
         {
-            var model = RiderModel.Create(_made.Add(new GameObject("Stage")).transform, ArtLibrary.Load(), outfit, board,
-                RidingRules.Street, colours);
+            var model = RiderModel.Create(_made.Add(new GameObject("Stage")).transform, ArtLibrary.Load(), RiderLook.Whole(outfit, colours), board, RidingRules.Street);
             model.Hold(1f);
             return model;
         }
@@ -168,7 +167,7 @@ namespace GlideZero.Game.Tests
             var ride = new RiderPose(RiderClip.Ride, 0f, 0f, true);
             for (var i = 0; i < 20; i++) model.Show(in ride, 0.05f);
 
-            var never = RiderModel.Create(_made.Add(new GameObject("Other")).transform, ArtLibrary.Load(), 1, boardId, RidingRules.Street);
+            var never = RiderModel.Create(_made.Add(new GameObject("Other")).transform, ArtLibrary.Load(), RiderLook.Whole(1), boardId, RidingRules.Street);
             for (var i = 0; i < 21; i++) never.Show(in ride, i == 0 ? 0f : 0.05f);
             Assert.AreEqual(1f, model.Board.lossyScale.x, 1e-3f);
             Assert.Less(Vector3.Distance(model.Board.position, never.Board.position), 0.002f);
@@ -178,7 +177,7 @@ namespace GlideZero.Game.Tests
         [Test]
         public void TheOldRider_StandsOnTheBoard_AndHoldsNothing()
         {
-            var model = RiderModel.Create(_made.Add(new GameObject("Stage")).transform, ArtLibrary.Load(), 0, "allround");
+            var model = RiderModel.Create(_made.Add(new GameObject("Stage")).transform, ArtLibrary.Load(), RiderLook.Whole(0), "allround");
             Assert.IsFalse(model.CanHold);
             model.Hold(1f);
             Stand(model, 0f);

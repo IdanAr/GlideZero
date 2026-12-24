@@ -46,13 +46,13 @@ namespace GlideZero.Game.Tests
         public void Rider_IsTheEquippedOne_AfterEveryChoice()
         {
             AssertStands("at first");
-            Assert.AreEqual(("allround", 0, 0, RidingRules.Street), _stage.Wearing);
+            Assert.AreEqual(("allround", RiderLook.Whole(0, 0), RidingRules.Street), _stage.Wearing);
             _set.Wear(_set.Characters[2], 1);
             _stage.Wear(_set);
-            Assert.AreEqual(("allround", 2, 1, RidingRules.Street), _stage.Wearing);
+            Assert.AreEqual(("allround", RiderLook.Whole(2, 1), RidingRules.Street), _stage.Wearing);
             _set.Ride(Boards.Carver);
             _stage.Wear(_set);
-            Assert.AreEqual(("carver", 2, 1, RidingRules.Street), _stage.Wearing);
+            Assert.AreEqual(("carver", RiderLook.Whole(2, 1), RidingRules.Street), _stage.Wearing);
             AssertStands("after both");
             Assert.AreEqual(1, _stage.GetComponentsInChildren<RiderModel>(true).Length);
         }
@@ -102,7 +102,7 @@ namespace GlideZero.Game.Tests
             _set.Ride(Boards.Rocket);
             _stage.Wear(_set);
             _stage.Step(0.02f);
-            Assert.AreEqual(("rocket", 1, 0, RidingRules.Street), _stage.Wearing);
+            Assert.AreEqual(("rocket", RiderLook.Whole(1, 0), RidingRules.Street), _stage.Wearing);
             AssertStands($"after {after} s");
         }
 
@@ -123,9 +123,9 @@ namespace GlideZero.Game.Tests
         [Test]
         public void TheOldRider_StandsOnTheirBoard_AndCanCheer()
         {
-            _stage.Wear("rocket", 1, 0, RidingRules.Classic);
+            _stage.Wear("rocket", RiderLook.Whole(1, 0), RidingRules.Classic);
             Run(0.5f);
-            Assert.AreEqual(("rocket", 1, 0, RidingRules.Classic), _stage.Wearing);
+            Assert.AreEqual(("rocket", RiderLook.Whole(1, 0), RidingRules.Classic), _stage.Wearing);
             Assert.AreEqual(1f, _stage.Model.Board.lossyScale.x, 1e-3f);
             Assert.Greater(_stage.Model.transform.position.y, _stage.Floor + 0.1f, "it hovers");
         }

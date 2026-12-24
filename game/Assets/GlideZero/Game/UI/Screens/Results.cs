@@ -57,7 +57,7 @@ namespace GlideZero.Game.UI
             var winner = riders[flow.Result.Order[0].Rider];
             _stage.StopTrick();
             _stage.Cheering = true;
-            _stage.Wear(winner.Board.Id, winner.Outfit, winner.Colours, flow.Rules);
+            _stage.Wear(winner.Board.Id, winner.Look, flow.Rules);
             _backdrop.style.backgroundImage = ArtLibrary.Load().Picture("blur-" + flow.Track.Id);
         }
 

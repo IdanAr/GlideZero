@@ -130,7 +130,7 @@ namespace GlideZero.Game.Tests
             for (var outfit = 0; outfit < 3; outfit++)
             {
                 var rider = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
-                rider.Init(TrackLibrary.NeonDistrict(), new RiderEntry { Name = "A", Board = Boards.Allround, Outfit = outfit },
+                rider.Init(TrackLibrary.NeonDistrict(), new RiderEntry { Name = "A", Board = Boards.Allround, Look = RiderLook.Whole(outfit) },
                     0, night: true);
                 var trail = rider.Trail;
 

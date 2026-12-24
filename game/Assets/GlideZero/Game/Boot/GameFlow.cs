@@ -58,8 +58,9 @@ namespace GlideZero.Game.Boot
         /// What the player wears on the chosen track. The classic one keeps its old rider,
         /// always the first, until it is made anew.
         /// </summary>
-        public int OutfitWorn => Rules == RidingRules.Street ? Equipped.CharacterIndex : 0;
-        public int ColoursWorn => Rules == RidingRules.Street ? Equipped.Colours : 0;
+        public RiderLook LookWorn => Rules == RidingRules.Street
+            ? RiderLook.Whole(Equipped.CharacterIndex, Equipped.Colours)
+            : RiderLook.Whole(0);
 
         // The debug panel's inputs. Each applies to the next config built.
         public RiderStats PlayerStats { get; set; }
@@ -155,8 +156,7 @@ namespace GlideZero.Game.Boot
                     Stats = PlayerStats,
                     Board = Equipped.Board,
                     Loadout = ToArray(Equipped.Tricks),
-                    Outfit = OutfitWorn,
-                    Colours = ColoursWorn,
+                    Look = LookWorn,
                 },
             };
             var looks = StreetLooks.Rivals(Equipped.CharacterIndex, Equipped.Colours, Equipped.Characters.Count, BotCount);
@@ -170,8 +170,7 @@ namespace GlideZero.Game.Boot
                         Loadout = ToArray(BotLoadout),
                         IsBot = true,
                         Difficulty = BotLevel,
-                        Outfit = street ? looks[i - 1].outfit : i % 3,
-                        Colours = street ? looks[i - 1].colours : 0,
+                        Look = street ? RiderLook.Whole(looks[i - 1].outfit, looks[i - 1].colours) : RiderLook.Whole(i % 3),
                     });
 
             Result = null;

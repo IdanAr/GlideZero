@@ -32,7 +32,7 @@ namespace GlideZero.Game.Tests
             var view = _made.Add(new GameObject("Rider")).AddComponent<RiderView>();
             view.Init(track, new RiderEntry
             {
-                Name = "rider", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Outfit = outfit, Colours = colours
+                Name = "rider", Board = Boards.Allround, Loadout = new[] { 0, 1, 2, 3 }, Look = RiderLook.Whole(outfit, colours)
             }, 0, night);
             return view;
         }
@@ -90,9 +90,13 @@ namespace GlideZero.Game.Tests
             for (var colours = 0; colours < 2; colours++)
             {
                 var view = Make(Alleys, outfit, night, colours);
-                var body = view.GetComponentsInChildren<SkinnedMeshRenderer>().Single(skin => skin.name == "Body");
-                Assert.AreSame(art.StreetOutfits[outfit].Colours[colours].Picture, body.sharedMaterial.mainTexture);
-                if (night) Assert.AreSame(body.sharedMaterial.mainTexture, body.sharedMaterial.GetTexture("_EmissionMap"));
+                var worn = view.GetComponentsInChildren<SkinnedMeshRenderer>().Where(skin => skin.name != "Head").ToArray();
+                Assert.AreEqual(3, worn.Length);
+                foreach (var material in worn.SelectMany(skin => skin.sharedMaterials))
+                {
+                    Assert.AreSame(art.StreetOutfits[outfit].Colours[colours].Picture, material.mainTexture);
+                    if (night) Assert.AreSame(material.mainTexture, material.GetTexture("_EmissionMap"));
+                }
                 Assert.AreEqual(art.StreetOutfits[outfit].Colours[colours].MainColor, view.BodyColor);
                 var board = view.Model.Board.GetComponentsInChildren<Renderer>().Single(part => part.name == "board-allround");
                 Assert.IsNotNull(board.sharedMaterial.mainTexture);
@@ -356,7 +360,7 @@ namespace GlideZero.Game.Tests
         [TestCase(RiderClip.DriftRight, "LeftHand", 1f)]
         public void Drift_HasAHandLowOverTheRoad_OnTheInside(RiderClip clip, string hand, float side)
         {
-            var model = RiderModel.Create(_made.Add(new GameObject("Place")).transform, ArtLibrary.Load(), 0, "allround",
+            var model = RiderModel.Create(_made.Add(new GameObject("Place")).transform, ArtLibrary.Load(), RiderLook.Whole(0), "allround",
                 RidingRules.Street);
             var pose = new RiderPose(clip, 0f, 0f, true);
             for (var i = 0; i < 30; i++) model.Show(in pose, 0.02f);

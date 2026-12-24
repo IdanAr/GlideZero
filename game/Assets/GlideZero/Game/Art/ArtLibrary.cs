@@ -24,11 +24,16 @@ namespace GlideZero.Game.Art
         public string Id;
         public string DisplayName;
         public Color MainColor;
+        /// <summary>Of the face, by which hands on somebody else's sleeves are tinted. Black when nobody said.</summary>
+        public Color SkinColour;
         public GameObject Model;
         /// <summary>The skeleton it is on, which says which clips move it.</summary>
         public string Rig = ArtLibrary.ClassicRig;
         /// <summary>Every set of colours it comes in. The first is the model's own.</summary>
         public ColourArt[] Colours = Array.Empty<ColourArt>();
+
+        /// <summary>What it mostly is in these colours, or in its own if it doesn't come in them.</summary>
+        public Color ColourIn(int colours) => colours < Colours.Length ? Colours[colours].MainColor : MainColor;
     }
 
     [Serializable]

@@ -85,8 +85,7 @@ namespace GlideZero.Game.Boot
                     Loadout = new[] { 0, 1, 2, 4 },
                     IsBot = true,
                     Difficulty = BotDifficulty.Hard,
-                    Outfit = !street ? i % 3 : i == 0 ? 0 : looks[i - 1].outfit,
-                    Colours = !street || i == 0 ? 0 : looks[i - 1].colours,
+                    Look = !street ? RiderLook.Whole(i % 3) : i == 0 ? Mixed((0, 0)) : Mixed(looks[i - 1]),
                 });
             return new RaceConfig
             {
@@ -97,6 +96,13 @@ namespace GlideZero.Game.Boot
                 Tuning = TuningSet.For(track.Rules),
                 Tricks = TrickCatalog.Default,
             };
+        }
+
+        /// <summary>Everybody in somebody else's trousers and shoes, which is the most there is to draw.</summary>
+        static RiderLook Mixed((int outfit, int colours) look)
+        {
+            Worn From(int next) => new Worn((look.outfit + next) % StreetLooks.Characters, look.colours);
+            return new RiderLook(look.outfit, From(1), From(2), From(3));
         }
 
         /// <summary>What a track's pictures start with.</summary>

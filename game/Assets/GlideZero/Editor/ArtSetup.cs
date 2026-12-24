@@ -43,6 +43,7 @@ namespace GlideZero.Editor
                 Id = entry.id,
                 DisplayName = entry.displayName,
                 MainColor = Colour(entry.id, entry.mainColor),
+                SkinColour = Skin(entry),
                 Model = Model("Riders", entry.id),
                 Rig = entry.Rig,
                 Colours = Colours(entry, id => Load<Texture2D>($"{folder}/Riders/{id}.png"))
@@ -110,6 +111,14 @@ namespace GlideZero.Editor
                 Picture = picture(entry.id)
             }).ToArray();
 
+        /// <summary>The old riders never wear each other's clothes, and don't say.</summary>
+        static Color Skin(ArtManifest.Entry entry)
+        {
+            if (entry.colours.skin.Length > 0) return Colour(entry.id, entry.colours.skin[0]);
+            if (entry.Rig == ArtLibrary.StreetRig) throw new InvalidOperationException($"{entry.id}: no skin colour.");
+            return default;
+        }
+
         static Vector3 Point(string id, float[] place)
         {
             if (place == null || place.Length != 3) throw new InvalidOperationException($"{id}: hold must be three numbers.");
@@ -119,7 +128,7 @@ namespace GlideZero.Editor
         static Color Colour(string id, string html)
         {
             if (!ColorUtility.TryParseHtmlString(html, out var colour))
-                throw new InvalidOperationException($"{id}: mainColor '{html}' is not a colour.");
+                throw new InvalidOperationException($"{id}: '{html}' is not a colour.");
             return colour;
         }
 

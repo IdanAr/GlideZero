@@ -18,6 +18,13 @@ namespace GlideZero.Editor
             public string mainColor;
         }
 
+        /// <summary>What a rider was painted with, the lightest first. Only the skin is asked for here.</summary>
+        [Serializable]
+        public sealed class Paint
+        {
+            public string[] skin = Array.Empty<string>();
+        }
+
         [Serializable]
         public sealed class Entry
         {
@@ -36,6 +43,7 @@ namespace GlideZero.Editor
 
             /// <summary>What the outfit's own colours are called, when it comes in others too.</summary>
             public string colourName;
+            public Paint colours = new Paint();
             public Colourway[] colourways = Array.Empty<Colourway>();
 
             public string Rig => string.IsNullOrEmpty(rig) ? ArtLibrary.ClassicRig : rig;

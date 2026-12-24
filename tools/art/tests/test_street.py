@@ -63,6 +63,7 @@ class StreetTests(unittest.TestCase):
             for piece, mesh in model["meshes"].items():
                 wanted = {"cloth", "skin"} if piece in ("Head", "Top") else {"cloth"}
                 self.assertEqual(wanted, set(mesh["materials"]), f"{name} {piece}")
+                self.assertEqual(0, mesh["first"], f"{name} {piece}: Unity numbers materials as they come")
 
     def test_every_vertex_is_weighted(self):
         for name, model in self.models.items():
@@ -103,6 +104,7 @@ class StreetTests(unittest.TestCase):
     def test_trousers_stay_inside_every_top(self):
         for pair, fit in self.pairs.items():
             self.assertLessEqual(fit["poking"], 0.01, pair)
+            self.assertGreater(fit["spare"], 0.004, pair)
 
     def test_they_stand_on_the_ground_at_their_height(self):
         for name, model in self.models.items():
