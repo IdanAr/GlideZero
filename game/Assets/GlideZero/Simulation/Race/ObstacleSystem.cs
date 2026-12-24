@@ -171,10 +171,13 @@ namespace GlideZero.Simulation
                 return Contact.Touched;
             }
 
-            // The face crossed last is the one that was hit.
+            // The face crossed last is the one that was hit. One already against it is at the face
+            // they are least deep in: as a barrier turns round, neither has been crossed.
             var goesAlong = r.Speed * MathF.Cos(r.Heading);
             var goesAcross = r.Speed * MathF.Sin(r.Heading) - sideways;
-            var end = SinceCrossing(deepAlong, goesAlong, along) <= SinceCrossing(deepAcross, goesAcross, across);
+            var end = touching
+                ? deepAlong <= deepAcross
+                : SinceCrossing(deepAlong, goesAlong, along) <= SinceCrossing(deepAcross, goesAcross, across);
             var side = across < 0f ? -1f : 1f;
             if (end)
             {

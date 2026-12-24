@@ -210,6 +210,7 @@ namespace GlideZero.Simulation.Tests
             {
                 ref readonly var r = ref sim.Rider(0);
                 var barrier = slider.At(sim.RaceSeconds);
+                Assert.AreEqual(At, r.S, 0.05f, "thrown along the road");
                 Assert.IsFalse(MathF.Abs(r.S - At) < 0.8f && MathF.Abs(r.Lateral - barrier.Lateral) < 2f, "inside it");
                 Assert.Less(MathF.Abs(r.Lateral), track.Main.Sample(At).HalfWidth, "in the wall");
                 most = MathF.Max(most, MathF.Abs(r.Lateral - start));
@@ -217,6 +218,31 @@ namespace GlideZero.Simulation.Tests
 
             Assert.Greater(most, 1.5f, "moved along");
             Assert.AreEqual(0, Count(SimEventType.Fell) + Count(SimEventType.Stumbled));
+        }
+
+        /// <summary>Whenever they set off, also as the barrier turns round, nothing puts them back or stops them.</summary>
+        [TestCase(2.5f, 0f)]
+        [TestCase(-2.5f, 3f)]
+        public void ARiderBesideIt_CanSetOffAtAnyMoment(float beside, float phase)
+        {
+            for (var wait = 0f; wait < 6f; wait += 0.25f)
+            {
+                var slider = Slider(phase);
+                var sim = Racing(With(slider), At, slider.At(0f).Lateral + beside + MathF.Sign(beside) * 0.6f, speed: 0f);
+                _inputs[0].Throttle = 0f;
+                Run(sim, wait);
+                _inputs[0].Throttle = 1f;
+                var (s, speed) = (sim.Rider(0).S, sim.Rider(0).Speed);
+                Run(sim, 1.5f, () =>
+                {
+                    ref readonly var r = ref sim.Rider(0);
+                    Assert.GreaterOrEqual(r.S, s - 0.05f, $"put back, having waited {wait} s");
+                    Assert.Less(r.S - s, 0.6f, $"thrown on, having waited {wait} s");
+                    Assert.GreaterOrEqual(r.Speed, speed - 0.5f, $"stopped, having waited {wait} s");
+                    (s, speed) = (r.S, r.Speed);
+                });
+                Assert.Greater(sim.Rider(0).S, At + 3f, $"away, having waited {wait} s");
+            }
         }
 
         [Test]

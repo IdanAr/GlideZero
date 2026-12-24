@@ -135,6 +135,15 @@ namespace GlideZero.Simulation.Tests
                 Assert.That((double)medals[i], Is.EqualTo(hard * shares[i]).Within(1).Percent, $"medal {i}, 0 is gold");
         }
 
+        /// <summary>A race ends some time after its winner. A bronze ride, and one a tenth slower, must still count.</summary>
+        [TestCase("alleys")]
+        [TestCase("neon-city")]
+        public void Race_WaitsForASlowRider(string id)
+        {
+            var winner = Of(id, BotDifficulty.Hard).Min(r => r.Seconds.Min());
+            Assert.GreaterOrEqual(winner + TuningSet.Street().FinishTimeoutSeconds, TrackOf(id).MedalSeconds[2] * 1.1f);
+        }
+
         [Test]
         public void City_TakesAboutThreeMinutes() =>
             Assert.That(MeanAlone("neon-city", BotDifficulty.Normal), Is.InRange(155.0, 180.0));

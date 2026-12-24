@@ -197,6 +197,8 @@ namespace GlideZero.Simulation
             Slides = true,
             KickDrift = true,
             HeavyHits = true,
+            // Long races, and falls: a bronze ride against Hard rivals must still count.
+            FinishTimeoutSeconds = 60f,
         };
 
         /// <summary>The shipped numbers of a kind of track.</summary>
