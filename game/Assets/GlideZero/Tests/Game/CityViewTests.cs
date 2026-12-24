@@ -135,6 +135,23 @@ namespace GlideZero.Game.Tests
             }
         }
 
+        /// <summary>Seen over the riders in front: the owner found the first gate, 1.2 m, too easy to miss.</summary>
+        [Test]
+        public void Gate_IsTallerThanARider_WithLightAllTheWayUp()
+        {
+            const float rider = 2.2f;
+            var view = Build();
+            foreach (var hazard in Of(view, ObstacleKind.Laser))
+            {
+                var o = Track.Obstacles[hazard.Index];
+                Assert.Greater(OnRoad(in o, hazard.Lights).max.y, rider);
+                // No dark band wide enough to look like a way through.
+                var heights = hazard.Lights.GetComponent<MeshFilter>().sharedMesh.vertices.Select(v => v.y).Append(0f).OrderBy(y => y).ToList();
+                for (var i = 1; i < heights.Count; i++) Assert.Less(heights[i] - heights[i - 1], 0.7f);
+                Assert.GreaterOrEqual(OnRoad(in o, hazard.Post).max.y, o.Height - 0.1f, "the post is no lower than its light");
+            }
+        }
+
         [Test]
         public void Beam_ShowsOnlyWhileOn()
         {

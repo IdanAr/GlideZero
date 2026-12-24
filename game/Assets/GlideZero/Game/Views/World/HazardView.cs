@@ -21,13 +21,17 @@ namespace GlideZero.Game.Views
 
         /// <summary>Nothing else in the city is this red.</summary>
         static readonly Color BeamRed = new Color32(0xFF, 0x2B, 0x2B, 0xFF);
+        /// <summary>Hotter than the red behind it, or the lines are lost in it.</summary>
+        static readonly Color LineRed = new Color32(0xFF, 0x86, 0x70, 0xFF);
         static readonly Color StripDark = new Color(0.32f, 0.04f, 0.04f);
         static readonly Color RailGrey = new Color(0.62f, 0.64f, 0.7f);
-        const float CurtainAlpha = 0.38f;
+        const float CurtainAlpha = 0.36f;
         // The beams in the curtain, as shares of its height, and how thick they are.
-        static readonly float[] BeamsAt = { 0.3f, 0.9f };
-        const float BeamThickness = 0.12f;
+        static readonly float[] BeamsAt = { 0.12f, 0.33f, 0.55f, 0.76f, 0.98f };
+        const float BeamThickness = 0.14f;
+        const float EndThickness = 0.24f;
         const float BeamGlow = 1.7f;
+        const float LineGlow = 1.9f;
         // Bright paint on what stands here lights up at night.
         const float PaintGlow = 0.8f;
         const string PostId = "prop-city-post";
@@ -47,6 +51,8 @@ namespace GlideZero.Game.Views
         internal int Index { get; private set; }
         /// <summary>The barrier itself, or the beam's curtain.</summary>
         internal GameObject Body { get; private set; }
+        /// <summary>A beam's bright lines, from side to side and up both ends; null for a barrier.</summary>
+        internal GameObject Lights { get; private set; }
         /// <summary>What a beam comes from, behind the wall at its own side; null for a barrier.</summary>
         internal GameObject Post { get; private set; }
         /// <summary>What is always on the road: the beam's strip, or the barrier's rail.</summary>
@@ -60,6 +66,7 @@ namespace GlideZero.Game.Views
             internal readonly Material Curtain;
             internal readonly Material Dark;
             internal readonly Material Bright;
+            internal readonly Material Lines;
             internal readonly Material Barrier;
             internal readonly Material Rail;
             internal readonly Material Post;
@@ -71,6 +78,7 @@ namespace GlideZero.Game.Views
                 Curtain = assets.Own(ViewMaterials.TwoSided(ViewMaterials.Translucent("GateCurtain", curtain)));
                 Dark = assets.Own(ViewMaterials.Unlit("GateStrip", StripDark));
                 Bright = assets.Own(ViewMaterials.Unlit("GateStripLit", ViewMaterials.Brighten(BeamRed, BeamGlow)));
+                Lines = assets.Own(ViewMaterials.Unlit("GateLines", ViewMaterials.Brighten(LineRed, LineGlow)));
                 Barrier = Lit(BarrierId);
                 Post = Lit(PostId);
                 Rail = assets.Own(ViewMaterials.Unlit("BarrierRail", RailGrey));
@@ -109,11 +117,15 @@ namespace GlideZero.Game.Views
             {
                 Body = AddMesh(transform, "Curtain", assets, paints.Curtain, mesh => mesh.Box(Vector3.zero, Quaternion.identity,
                     new Vector3(2f * o.HalfWidth, o.Height, 2f * o.HalfLength)));
-                AddMesh(Body.transform, "Beams", assets, paints.Bright, mesh =>
+                Lights = AddMesh(Body.transform, "Beams", assets, paints.Lines, mesh =>
                 {
                     foreach (var at in BeamsAt)
                         mesh.Box(Vector3.up * (at * o.Height - BeamThickness * 0.5f), Quaternion.identity,
                             new Vector3(2f * o.HalfWidth, BeamThickness, BeamThickness));
+                    // Its ends, so that the open side is plain to see.
+                    foreach (var end in new[] { -1f, 1f })
+                        mesh.Box(Vector3.right * (end * (o.HalfWidth - EndThickness * 0.5f)), Quaternion.identity,
+                            new Vector3(EndThickness, o.Height, EndThickness));
                 });
                 Post = AddPost(track, paints.Post);
             }

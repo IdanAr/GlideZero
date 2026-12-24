@@ -45,6 +45,9 @@ namespace GlideZero.Simulation
         /// <summary>Ridden over, not into.</summary>
         public bool IsFlat => Kind == ObstacleKind.Puddle || Kind == ObstacleKind.Ice;
 
+        /// <summary>m; over a rider's head, so a gate is seen past the riders in front.</summary>
+        const float BeamHeight = 2.6f;
+
         /// <summary>Follows the race clock.</summary>
         public bool IsTimed => Period > 0f;
 
@@ -68,7 +71,7 @@ namespace GlideZero.Simulation
 
         /// <summary>A beam across the road between two laterals, on for the first seconds of each period.</summary>
         public static TrackObstacle LaserBeam(float s, float from, float to, float period, float on, float phase) =>
-            new TrackObstacle(ObstacleKind.Laser, s, (from + to) / 2f, 0.2f, (to - from) / 2f, 1.2f,
+            new TrackObstacle(ObstacleKind.Laser, s, (from + to) / 2f, 0.2f, (to - from) / 2f, BeamHeight,
                 period, phase, on, 0f);
 
         /// <summary>A barrier that goes as far as travel to each side of a lateral, and back, in each period.</summary>

@@ -90,7 +90,7 @@ namespace GlideZero.Simulation.Tests
 
             Assert.AreEqual(-3f, beam.Lateral);
             Assert.AreEqual(5f, beam.HalfWidth);
-            Assert.AreEqual(1.2f, beam.Height);
+            Assert.AreEqual(2.6f, beam.Height);
         }
 
         [Test]
@@ -163,7 +163,7 @@ namespace GlideZero.Simulation.Tests
             var sim = Racing(With(Beam()), At - 1.5f, speed: 20f);
             ref var r = ref sim.EditRider(0);
             r.Airborne = true;
-            r.Height = 1.3f;
+            r.Height = 2.7f;
             r.VerticalVelocity = 2f;
 
             Run(sim, 0.2f);
