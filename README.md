@@ -6,7 +6,7 @@
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1206%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1564%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
@@ -65,9 +65,14 @@ Key differentiators:
 
 ### Boards & Riders
 - Three boards that ride differently: **Allround**, **Rocket** (faster, less grip) and **Carver** (more grip, slower).
-- Your rider, colours, board and tricks are remembered. The rider in the menu is the one you race with, except on Sky Park, the old version, which has its own.
-- Four street riders, **Kei**, **Rin**, **Taro** and **Sora**, in two colours each, for Back Alleys and Neon City.
+- Your rider, clothes, board and tricks are remembered. The rider in the menu is the one you race with, except on Sky Park, the old version, which has its own.
+- Build your own street rider for Back Alleys and Neon City: the head of **Kei**, **Rin**, **Taro** or **Sora** with any top, trousers and shoes.
 - Hair, jackets and trousers move with the ride.
+
+### Clothes & Coins
+- Four sets of clothes, one for each stat: **Slipstream** (speed), **Kickstart** (acceleration), **Switchback** (cornering) and **Counterweight** (balance). The first set is free, and pieces of different sets mix.
+- Races against rivals and new medals pay coins. A small shop in the menu sells the other pieces, and you can try them on first.
+- Clothes count only against rivals on Back Alleys and Neon City. Rivals dress from the same sets.
 
 ### Perks
 - Ride through a box to get one of five: **Shockwave** shoves the riders around you aside, **Slick** drops oil behind you, **Shield** stops one perk, **Boost** is 2 seconds of speed, and the **Lightning ball** flies at the rider one place ahead of you.
@@ -81,7 +86,7 @@ Key differentiators:
 
 ### Cameras & Menus
 - Three cameras to switch between. A race starts on camera A, a wide view from high up that never turns. B and C ride behind you and can look back.
-- One menu with four tabs: **Play** (solo or against the clock, your next medal, the track and START), **Rider** (rider, colours, board and tricks, shown on the rider at once), **Records** and **Settings**.
+- One menu with four tabs: **Play** (solo or against the clock, your next medal, the track and START), **Rider** (head, clothes, board and tricks, shown on the rider at once, and the shop), **Records** and **Settings**.
 - Every track has its map, its facts and your best time. The row of tracks gets filters by itself once there are more than six.
 - Menus work with a mouse, a keyboard or a controller, with separate volumes for music and effects.
 
@@ -267,7 +272,7 @@ ArtPostprocessor (Unity)   gives every model the same toon material
 ```
 
 - **One look:** all models share one toon shader, so assets from different sources look like one game. [`art/style-guide.md`](art/style-guide.md) describes the look.
-- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 235 entries.
+- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 265 entries.
 - **Sounds and most textures** are made by scripts in this repository. The current sounds and music are placeholders.
 
 | Command | What it does |
@@ -364,12 +369,12 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,401 Unity tests** and **99 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,564 Unity tests** and **109 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 1,149 tests of the simulation and the game code
-tools/test.sh playmode    # 55 tests that run the game
+tools/test.sh editmode    # 1,485 tests of the simulation and the game code
+tools/test.sh playmode    # 79 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```
 
@@ -389,7 +394,7 @@ Add `-screenshots <folder>` to save a picture from each camera.
 
 | Stage | What it adds | State |
 |---|---|---|
-| 1. Racing core | Riding, tricks, items, computer riders, tracks and art, offline | In progress |
+| 1. Racing core | Riding, tricks, items, computer riders, clothes and coins, tracks and art, offline | In progress |
 | 2. Online races | Race servers, rooms with chat, quick join, team modes | Planned |
 | 3. Accounts and growth | Sign-in, levels, stats, coins and gear | Planned |
 | 4. Social | Friends, parties and messages | Planned |
