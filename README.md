@@ -1,18 +1,18 @@
 # GlideZero - Anime Hoverboard Racing for Windows and Mac
 
-> **Ride a wheel-less board that slides and drifts through narrow streets, shove your rival into the wall, and keep clear of what lies on the road.**
+> **Ride a wheel-less board that slides and drifts through narrow streets, shove your rivals into the wall, and keep clear of what lies on the road.**
 
 ![Unity](https://img.shields.io/badge/Unity-6000.7-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-915%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1061%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
 **Status:** offline prototype. You race against computer riders today; online play is the next big stage. There is no download yet, so [build it yourself](#getting-started).
 
-![The start line of the Back Alleys track](game/Assets/GlideZero/Art/Pictures/backdrop-alleys.png)
+![Six riders on the Neon City track at night](game/Assets/GlideZero/Art/Pictures/picture-neon-city.png)
 
 ---
 
@@ -44,7 +44,7 @@ Key differentiators:
 
 - **Boards that slide** - steering turns the nose first and the direction of travel follows, so every corner is a slide. A tap of the brake turns it into a long drift that can earn a boost.
 - **Hits that matter** - a light touch scrapes, a harder one makes you stumble, and head-on you fall. Riders can shove each other into walls and obstacles.
-- **A rival that plays fair** - computer riders use the same controls and physics as the player and never get secret speed.
+- **Rivals that play fair** - computer riders use the same controls and physics as the player and never get secret speed.
 - **A simulation built for online play** - the race runs at a fixed 60 ticks a second, knows nothing about graphics, and gives the same result for the same inputs.
 - **Art with a paper trail** - every picture, model and sound is listed with how it was made and its licence, and a test checks the list.
 
@@ -53,8 +53,8 @@ Key differentiators:
 ## Features
 
 ### Racing
-- Three tracks: **Back Alleys**, **Sky Park** and **Neon District**, each three laps long.
-- Two modes: **Solo** against computer riders, and **Time Attack** alone against the clock.
+- Three tracks: **Sky Park**, **Back Alleys** and **Neon City**, each three laps long.
+- Two modes: **Solo** against five computer riders, and **Time Attack** alone against the clock.
 - Bronze, silver and gold medals for each track. Best times and medals are saved on your computer.
 - Three levels of computer riders: Easy, Normal and Hard.
 
@@ -65,16 +65,17 @@ Key differentiators:
 
 ### Boards & Riders
 - Three boards that ride differently: **Allround**, **Rocket** (faster, less grip) and **Carver** (more grip, slower).
-- Three outfits on Sky Park and Neon District. Back Alleys has its own street riders.
+- Two street riders, **Kei** and **Rin**, in two colours each, for Back Alleys and Neon City. Three outfits on Sky Park.
 - Hair, jackets and trousers move with the ride.
 
-### Items (Sky Park and Neon District)
+### Items (Sky Park)
 - **Shockwave** wobbles the riders around you, **Slick** drops a slippery patch behind you, **Shield** blocks one attack, and **Boost** is a short burst of speed.
 - Riders further back get stronger items, to keep races close.
 
-### Obstacles (Back Alleys)
+### Obstacles (Back Alleys and Neon City)
 - Barrels tip over, tyre stacks throw you back, and concrete blocks stop you.
 - Ice swings the board out sideways. Water drags at it and slows you down.
+- Neon City adds laser gates that block one side of the road at a time, and barriers that slide from side to side. Both follow the race clock, so they are the same for everybody.
 
 ### Cameras & Menus
 - Three cameras to switch between, and a look-back view.
@@ -88,7 +89,7 @@ Key differentiators:
 |---|---|---|
 | Steer | Left / Right arrows | Left stick |
 | Accelerate / brake | Up / Down arrows | Right / left trigger |
-| Drift (Back Alleys) | Tap Down while you steer | Tap the left trigger while you steer |
+| Drift (Back Alleys and Neon City) | Tap Down while you steer | Tap the left trigger while you steer |
 | Tricks 1-4 | A S D F | A, B, X, Y (Xbox names) |
 | Boost | R | Right shoulder |
 | Use item | Space | Left shoulder |
@@ -168,22 +169,22 @@ RaceSimulation.Step(inputs)            moves every rider by one tick
 
 | Track | Setting | Riders in Solo | Riding rules | On the road |
 |---|---|---|---|---|
-| **Back Alleys** | Narrow streets by day | You and 1 rival | Street | Barrels, tyres, blocks, ice, water |
+| **Back Alleys** | Narrow streets by day | You and 5 rivals | Street | Barrels, tyres, blocks, ice, water, two jumps |
+| **Neon City** | A rainy city at night | You and 5 rivals | Street | Laser gates, sliding barriers, water, four jumps, two shortcuts |
 | **Sky Park** | A theme park by day | You and 5 bots | Classic | Item boxes, a shortcut |
-| **Neon District** | The city at night | You and 5 bots | Classic | Item boxes, a shortcut |
 
 - **Street** is the newer direction for the whole game: boards slide and drift, hits throw riders, and riders are drawn bigger.
 - **Classic** is the first version of the riding: the board goes where it points, and hits only slow you down.
 
-| Sky Park | Neon District |
+| Back Alleys | Sky Park |
 |---|---|
-| ![Sky Park](game/Assets/GlideZero/Art/Pictures/picture-skypark.png) | ![Neon District](game/Assets/GlideZero/Art/Pictures/picture-neon.png) |
+| ![Back Alleys](game/Assets/GlideZero/Art/Pictures/picture-alleys.png) | ![Sky Park](game/Assets/GlideZero/Art/Pictures/picture-skypark.png) |
 
 ---
 
 ## Riding, Drifting & Hits
 
-These are the street rules, used on Back Alleys.
+These are the street rules, used on Back Alleys and Neon City.
 
 ### Drifting
 
@@ -208,6 +209,8 @@ Only a drift that really turns earns a boost, so weaving down a straight pays no
 | A concrete block | As hard as a wall |
 | Ice | The board swings out sideways and skates on. Steer gently against it |
 | Water | It slows you down and leaves you with little grip for a moment |
+| A laser gate | You stumble |
+| A sliding barrier | As hard as a wall. If you stand still, it only pushes you aside |
 
 After a fall you can't be knocked down again for 1.5 seconds.
 
@@ -218,7 +221,7 @@ After a fall you can't be knocked down again for 1.5 seconds.
 Computer riders produce the same kind of input as a player: steering, throttle, brake, tricks and items. There are two kinds:
 
 - **Bots** (`BotBrain`) race on the classic tracks. They follow a racing line with some variation, do tricks, use items and sometimes take the shortcut.
-- **The rival** (`RivalBrain`) races on Back Alleys. It slides, drifts, dodges obstacles and shoves you when you ride next to a wall.
+- **Rivals** (`RivalBrain`) race on Back Alleys and Neon City. They slide, drift, dodge obstacles, time the gates and barriers, take shortcuts, and shove you when you ride next to a wall.
 
 The level changes how well they ride, never how fast their board is:
 
@@ -246,7 +249,7 @@ ArtPostprocessor (Unity)   gives every model the same toon material
 ```
 
 - **One look:** all models share one toon shader, so assets from different sources look like one game. [`art/style-guide.md`](art/style-guide.md) describes the look.
-- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 201 entries.
+- **One list:** [`art/manifest.json`](art/manifest.json) records how each asset was made and its licence. It has 224 entries.
 - **Sounds and most textures** are made by scripts in this repository. The current sounds and music are placeholders.
 
 | Command | What it does |
@@ -342,12 +345,12 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **915 Unity tests** and **59 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,061 Unity tests** and **73 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 876 tests of the simulation and the game code
-tools/test.sh playmode    # 39 tests that run the game
+tools/test.sh editmode    # 1,021 tests of the simulation and the game code
+tools/test.sh playmode    # 40 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```
 
@@ -374,7 +377,7 @@ Add `-screenshots <folder>` to save a picture from each camera.
 | 5. Marketplace | Trading gear between players, for in-game coins only | Planned |
 | 6. Release | More worlds and tracks, and a Steam release | Planned |
 
-Real money will never buy speed. The full plan is in the [game design](docs/design/2026-12-22-glidezero-game-design.md), and the newer look and riding are in the [anime riding test](docs/design/2026-12-23-anime-riding-test-design.md).
+Real money will never buy speed. The full plan is in the [game design](docs/design/2026-12-22-glidezero-game-design.md), and the newer look and riding are in the [anime riding test](docs/design/2026-12-23-anime-riding-test-design.md) and the [offline game design](docs/design/2026-12-24-anime-offline-game-design.md).
 
 ---
 
