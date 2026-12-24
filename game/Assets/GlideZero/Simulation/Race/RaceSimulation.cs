@@ -301,7 +301,8 @@ namespace GlideZero.Simulation
             }
         }
 
-        static SimEventType EventFor(ItemHit hit)
+        /// <summary>The event that tells of what an item did.</summary>
+        public static SimEventType EventFor(ItemHit hit)
         {
             switch (hit)
             {

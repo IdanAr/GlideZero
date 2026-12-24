@@ -39,6 +39,8 @@ namespace GlideZero.Game.Boot
         const string SkyOnlyFlag = "-sky";
         /// <summary>With -race: seen from camera B.</summary>
         const string RaisedFlag = "-raised";
+        /// <summary>The perks in use on Back Alleys, or with -city on Neon city.</summary>
+        const string PerksOnlyFlag = "-perks";
         const float RacePictureEvery = 0.5f;
         const float AlleyEvery = 32f;
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
@@ -103,6 +105,14 @@ namespace GlideZero.Game.Boot
             if (Asked(StandOnlyFlag))
             {
                 yield return Stands(art, folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(PerksOnlyFlag))
+            {
+                var track = Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : TrackLibrary.BackAlleys();
+                yield return PerkPictures.Take(Boot, track, Path.Combine(folder, "perks-" + track.Id), Shoot);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;

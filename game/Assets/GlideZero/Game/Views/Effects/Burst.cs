@@ -1,11 +1,10 @@
 using System.Collections.Generic;
-using GlideZero.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace GlideZero.Game.Views
 {
-    enum BurstKind { Boost, Pickup, Use, Shockwave, Block, Wobble, Spin, Crash, SmallTrick, BigTrick, Wall, Splash, Puddle, Ice }
+    enum BurstKind { Boost, Pickup, Use, Shockwave, Block, Wobble, Spin, Crash, SmallTrick, BigTrick, Wall, Splash, Puddle, Ice, Lightning }
 
     /// <summary>
     /// One burst of cartoon shards with a ring round it: a landing, a crash, a shockwave, a
@@ -80,12 +79,18 @@ namespace GlideZero.Game.Views
             Set(BurstKind.SmallTrick, Of("#EDE6DA", "#FFFFFF", "#EDE6DA"), 1.7f, 0.4f, 0.8f, 0.12f, 0.3f, 0.1f);
             Set(BurstKind.BigTrick, Of("#FFFFFF", "#FFD21F", "#EDE6DA"), 3f, 0.5f, 1f, 0.08f, 0.4f, 0.1f);
             Set(BurstKind.Wall, Of("#FFF6C8", "#FFB52E", "#FFFFFF"), 1.5f, 0.3f, 1f, 0.16f, 0.6f, 0f);
+            Set(BurstKind.Pickup, Of("#BFF0FF", "#FFFFFF", "#6FDCFF"), 1.6f, 0.4f, 1f, 0.12f, 0.9f, 0.06f);
+            Set(BurstKind.Use, Of("#FFFFFF", "#BFF0FF", "#BFF0FF"), 1.5f, 0.35f, 0.7f, 0.12f, 0.5f, 0.06f);
+            Set(BurstKind.Shockwave, Of("#FFB52E", "#FFFFFF", "#FF8A3C"), 0f, 0.45f, 1f, 0.04f, 0.1f, 0.12f);
+            Set(BurstKind.Block, Of("#7FF0FF", "#FFFFFF", "#7FF0FF"), 2f, 0.4f, 1f, 0.1f, 0.7f, 0.06f);
+            Set(BurstKind.Spin, Of("#C8FF4A", "#4A5A20", "#C8FF4A"), 1.8f, 0.45f, 1f, 0.12f, 0.5f, 0f);
+            Set(BurstKind.Lightning, Of("#FFFFFF", "#7FD8FF", "#BFF0FF"), 2.2f, 0.45f, 1f, 0.1f, 1.2f, 0.06f);
             return styles;
         }
 
         static Style[] MakeStyles()
         {
-            var styles = new Style[14];
+            var styles = new Style[15];
             void Set(BurstKind kind, Style style, float reach, float seconds, float shards, float shardSize, float rise,
                 float ringWidth, float ringLift, bool follows)
             {
@@ -103,7 +108,8 @@ namespace GlideZero.Game.Views
             Set(BurstKind.Boost, Of("#FF8A1C", "#FFE14A", "#FFB52E"), 2.6f, 0.4f, 0.6f, 0.2f, 0.3f, 0.3f, 0.05f, true);
             Set(BurstKind.Pickup, Of("#FFD93D", "#FF5FB8", "#B45CFF"), 2.4f, 0.5f, 1f, 0.18f, 0.9f, 0.2f, 0.05f, true);
             Set(BurstKind.Use, Of("#FFFFFF", "#8FE8FF", "#8FE8FF"), 2.4f, 0.4f, 0.5f, 0.16f, 0.6f, 0.25f, 0.05f, true);
-            Set(BurstKind.Shockwave, Of("#FF5FB8", "#FFF0A0", "#FF4FA8"), (float)new TuningSet().ShockwaveRadius, 0.55f,
+            // Its reach is the race's own.
+            Set(BurstKind.Shockwave, Of("#FF5FB8", "#FFF0A0", "#FF4FA8"), 0f, 0.55f,
                 1f, 0.05f, 0.12f, 0.2f, 0.1f, true);
             Set(BurstKind.Block, Of("#7FF0FF", "#FFFFFF", "#7FF0FF"), 3f, 0.45f, 1f, 0.2f, 0.7f, 0.2f, 0.1f, true);
             Set(BurstKind.Wobble, Of("#FFE14A", "#FF7AC8", "#FFE14A"), 2.2f, 0.45f, 0.6f, 0.18f, 1f, 0.15f, 0.05f, true);
@@ -116,6 +122,7 @@ namespace GlideZero.Game.Views
             // Sizes for a street rider, who is twice as big: only the street has them on the road.
             Set(BurstKind.Puddle, Of("#E8FBFF", "#5CCBF5", "#FFFFFF"), 2.6f, 0.6f, 1f, 0.12f, 1f, 0.12f, 0.05f, true);
             Set(BurstKind.Ice, Of("#FFFFFF", "#DDF6F2", "#FFFFFF"), 2f, 0.45f, 1f, 0.12f, 0.5f, 0f, 0f, true);
+            Set(BurstKind.Lightning, Of("#FFFFFF", "#7FD8FF", "#BFF0FF"), 2f, 0.45f, 1f, 0.12f, 0.9f, 0.08f, 0.05f, true);
             return styles;
         }
 
@@ -123,6 +130,7 @@ namespace GlideZero.Game.Views
         readonly Material _material;
         readonly bool _night;
         readonly Style[] _styles;
+        readonly float _waveReach;
         Style _style;
         RiderView _followed;
         float _age;
@@ -130,8 +138,9 @@ namespace GlideZero.Game.Views
         public bool Live { get; private set; }
         public float Left => Live ? _style.Seconds - _age : 0f;
 
-        public Burst(Transform parent, GeneratedAssets assets, Mesh mesh, bool night, bool street)
+        public Burst(Transform parent, GeneratedAssets assets, Mesh mesh, bool night, bool street, float waveReach)
         {
+            _waveReach = waveReach;
             _night = night;
             _styles = street ? StreetStyles : Styles;
             _material = assets.Own(ViewMaterials.Custom(ViewMaterials.BurstShader, "Burst"));
@@ -160,7 +169,7 @@ namespace GlideZero.Game.Views
             Live = true;
             _root.SetPositionAndRotation(at, Quaternion.FromToRotation(Vector3.up, up));
             // A shockwave is as wide as it reaches, whoever sends it.
-            _root.localScale = Vector3.one * (_style.Reach * (kind == BurstKind.Shockwave ? 1f : rider.Scale));
+            _root.localScale = Vector3.one * (kind == BurstKind.Shockwave ? _waveReach : _style.Reach * rider.Scale);
             _material.SetColor(BaseColorId, Lit(_style.Color));
             _material.SetColor(SecondColorId, Lit(_style.Second));
             _material.SetColor(RingColorId, Lit(_style.Ring));

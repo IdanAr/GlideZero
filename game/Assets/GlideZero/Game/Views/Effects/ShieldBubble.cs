@@ -6,6 +6,7 @@ namespace GlideZero.Game.Views
     sealed class ShieldBubble
     {
         const float Diameter = 2.6f;
+        const float StreetEdgeFrom = 0.36f;
         const float CentreHeight = 0.3f;
         const float PopSeconds = 0.25f;
         const float NightEdge = 1.6f;
@@ -14,7 +15,7 @@ namespace GlideZero.Game.Views
 
         public GameObject Root { get; }
 
-        public ShieldBubble(Transform parent, GeneratedAssets assets, bool night)
+        public ShieldBubble(Transform parent, GeneratedAssets assets, bool night, bool street)
         {
             var material = assets.Own(ViewMaterials.Custom(ViewMaterials.BubbleShader, "Shield"));
             var edge = ViewMaterials.Hex("#9DF6FF");
@@ -22,7 +23,9 @@ namespace GlideZero.Game.Views
             edge.a = 0.92f;
             material.SetColor("_EdgeColor", edge);
             material.SetColor("_BaseColor", new Color(0.45f, 0.9f, 1f, 0.13f));
-            Root = EffectShapes.Show("Shield", parent, Resources.GetBuiltinResource<Mesh>("Sphere.fbx"), material).gameObject;
+            // A thinner edge, with more of the rider to be seen.
+            if (street) material.SetFloat("_EdgeFrom", StreetEdgeFrom);
+            Root = EffectShapes.Show("Shield", parent, street ? assets.Own(EffectShapes.Ball("Shield")) : Resources.GetBuiltinResource<Mesh>("Sphere.fbx"), material).gameObject;
             Root.transform.localPosition = new Vector3(0f, CentreHeight, 0f);
             Root.transform.localScale = Vector3.one * Diameter;
             Root.SetActive(false);

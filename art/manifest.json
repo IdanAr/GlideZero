@@ -2415,6 +2415,24 @@
       ]
     },
     {
+      "id": "prop-perk-box",
+      "kind": "prop",
+      "size": "small",
+      "heightMetres": 1.3,
+      "triangles": 2000,
+      "texturePixels": 512,
+      "tool": "Blender script",
+      "model": "tools/art/perk_box.py",
+      "prompt": "A dark metal case in two halves with lights along its cut corners and round its waist, a diamond on each side, and a ring in three pieces round it.",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "tools/art/perk_box.py"
+      ]
+    },
+    {
       "id": "font-heading",
       "kind": "font",
       "tool": "fontTools instancer",
@@ -2799,6 +2817,48 @@
       "licence": "Made for this project",
       "files": [
         "game/Assets/GlideZero/Art/Sounds/sound-shockwave.wav"
+      ]
+    },
+    {
+      "id": "sound-shockwave-warning",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: a shockwave building up",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Sounds/sound-shockwave-warning.wav"
+      ]
+    },
+    {
+      "id": "sound-lightning",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: a lightning ball leaving",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Sounds/sound-lightning.wav"
+      ]
+    },
+    {
+      "id": "sound-lightning-hit",
+      "kind": "sound",
+      "tool": "tools/art/sounds.py",
+      "model": "Written in code, no samples",
+      "prompt": "Placeholder effect: a lightning ball striking",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Sounds/sound-lightning-hit.wav"
       ]
     },
     {

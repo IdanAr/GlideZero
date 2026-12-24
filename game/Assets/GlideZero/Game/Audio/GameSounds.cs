@@ -128,21 +128,27 @@ namespace GlideZero.Game.Audio
                 case SimEventType.BoostStarted: return "sound-boost";
                 case SimEventType.ItemPicked: return "sound-pickup";
                 case SimEventType.ItemUsed:
+                    if (value == (int)ItemType.Lightning) return "sound-lightning";
                     return value == (int)ItemType.Shockwave ? "sound-shockwave" : "sound-use";
                 case SimEventType.ShieldBlocked: return "sound-shield";
                 case SimEventType.Wobbled: return "sound-wobble";
                 case SimEventType.SpunOut: return "sound-spin";
                 case SimEventType.ShockwaveFired: return "sound-shockwave";
-                case SimEventType.LightningHit: return "sound-spin";
+                case SimEventType.LightningHit: return "sound-lightning-hit";
                 case SimEventType.LapCompleted: return "sound-lap";
                 case SimEventType.Finished: return "sound-finish";
                 default: return null;
             }
         }
 
-        /// <summary>With the track, an obstacle that is hit sounds like what it is.</summary>
+        /// <summary>
+        /// With the track, an obstacle that is hit sounds like what it is, and a shockwave on the
+        /// street is heard coming before it goes off.
+        /// </summary>
         internal static string SoundFor(SimEventType type, int value, TrackDefinition track)
         {
+            if (track != null && track.Rules == RidingRules.Street && type == SimEventType.ItemUsed && value == (int)ItemType.Shockwave)
+                return "sound-shockwave-warning";
             if (type != SimEventType.ObstacleHit || track == null) return SoundFor(type, value);
             switch (track.Obstacles[value].Kind)
             {

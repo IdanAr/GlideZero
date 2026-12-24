@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using GlideZero.Game.Art;
 using GlideZero.Simulation;
 using UnityEngine;
 using static GlideZero.Game.Views.TrackShapes;
@@ -39,8 +37,8 @@ namespace GlideZero.Game.Views
         static GameObject[] BuildBoxes(Transform parent, GeneratedAssets assets, TrackDefinition track)
         {
             var boxes = new GameObject[track.ItemBoxes.Count];
-            var art = ArtLibrary.Load().Prop(ItemBoxView.ArtId);
-            var paints = new Dictionary<Material, Material>();
+            if (boxes.Length == 0) return boxes;
+            var look = new ItemBoxView.Look(assets, track.IsNight, track.Rules == RidingRules.Street);
             for (var i = 0; i < boxes.Length; i++)
             {
                 var slot = track.ItemBoxes[i];
@@ -49,7 +47,7 @@ namespace GlideZero.Game.Views
                 box.transform.position = Point(track.Main, slot.S, slot.Lateral) + Vector3.up * BoxHeight;
                 box.transform.rotation = Facing(track.Main, slot.S);
                 boxes[i] = box;
-                ItemBoxView.Fill(box, art, paints, assets, track.IsNight, i);
+                ItemBoxView.Fill(box, look, i);
             }
             return boxes;
         }

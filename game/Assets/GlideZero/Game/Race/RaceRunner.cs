@@ -91,7 +91,7 @@ namespace GlideZero.Game.Race
             var effectsObject = new GameObject("RaceEffects");
             effectsObject.transform.SetParent(_ridersRoot.transform, false);
             _effects = effectsObject.AddComponent<RaceEffects>();
-            _effects.Init(config.Track, _views, night, localRider);
+            _effects.Init(config.Track, _views, night, localRider, config.Tuning);
 
             UpdateTrack();
             Render(0f);
@@ -173,7 +173,7 @@ namespace GlideZero.Game.Race
         {
             var alpha = InterpolationAlpha;
             for (var i = 0; i < _views.Length; i++) _views[i].Render(in _previous[i], in Sim.Rider(i), alpha, deltaTime);
-            _effects.Render(Sim.Items, deltaTime);
+            _effects.Render(Sim.Items, deltaTime, (1f - alpha) * SimConstants.Dt);
             if (_trackView == null) return;
             _trackView.Animate(deltaTime);
             // At the same moment as the riders, so that what is drawn is what is hit.

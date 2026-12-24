@@ -44,6 +44,82 @@ namespace GlideZero.Game.Views
             return Finish(name, points, triangles);
         }
 
+        /// <summary>A smooth ball one unit across. The one built into Unity is coarse, and two across.</summary>
+        public static Mesh Ball(string name, int around = 40)
+        {
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            var rows = around / 2;
+            for (var row = 0; row <= rows; row++)
+                for (var i = 0; i <= around; i++)
+                {
+                    float turn = i * 2f * Mathf.PI / around, down = row * Mathf.PI / rows;
+                    points.Add(new Vector3(Mathf.Cos(turn) * Mathf.Sin(down), Mathf.Cos(down), Mathf.Sin(turn) * Mathf.Sin(down)) * 0.5f);
+                    if (row == rows || i == around) continue;
+                    int a = row * (around + 1) + i, b = a + around + 1;
+                    triangles.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+                }
+            var mesh = Finish(name, points, triangles);
+            // Straight out, so that no seam shows.
+            mesh.SetNormals(points.ConvertAll(point => point.normalized));
+            return mesh;
+        }
+
+        /// <summary>A flat band on the ground round its middle, whole or in so many dashes.</summary>
+        public static Mesh Band(string name, int steps, float inside, float outside, int dashes = 0)
+        {
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            for (var i = 0; i <= steps; i++)
+            {
+                var turn = i * 2f * Mathf.PI / steps;
+                var direction = new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
+                points.Add(direction * inside);
+                points.Add(direction * outside);
+                // Three parts of paint to one of road.
+                if (i == steps || (dashes > 0 && i * dashes * 4 / steps % 4 == 3)) continue;
+                var first = 2 * i;
+                triangles.AddRange(new[] { first, first + 1, first + 2, first + 2, first + 1, first + 3 });
+            }
+            return Finish(name, points, triangles);
+        }
+
+        /// <summary>
+        /// Jagged bolts from the middle out to one unit, each of two ribbons across each other so
+        /// that it is seen from any side. Draw it from both sides.
+        /// </summary>
+        public static Mesh Bolts(string name, int count, float inside, float width)
+        {
+            const int joints = 4;
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            for (var b = 0; b < count; b++)
+            {
+                // The golden angle spreads any number of them evenly over a ball.
+                var turn = b * 2.39996f;
+                var up = 1f - 2f * (b + 0.5f) / count;
+                var flat = Mathf.Sqrt(1f - up * up);
+                var outwards = new Vector3(Mathf.Cos(turn) * flat, up, Mathf.Sin(turn) * flat);
+                var side = Vector3.Cross(outwards, Mathf.Abs(up) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                var other = Vector3.Cross(outwards, side);
+                foreach (var across in new[] { side, other })
+                {
+                    for (var j = 0; j <= joints; j++)
+                    {
+                        var along = j / (float)joints;
+                        var jag = j == 0 || j == joints ? 0f : ((j + b) % 2 == 0 ? 0.13f : -0.13f);
+                        var at = outwards * Mathf.Lerp(inside, 1f, along) + (side + other) * jag;
+                        points.Add(at - across * (width * (1f - along)));
+                        points.Add(at + across * (width * (1f - along)));
+                        var first = points.Count - 2;
+                        if (j < joints)
+                            triangles.AddRange(new[] { first, first + 1, first + 2, first + 2, first + 1, first + 3 });
+                    }
+                }
+            }
+            return Finish(name, points, triangles);
+        }
+
         /// <summary>A flame of one unit: round at the front, widest near it and pointed at the back, -z.</summary>
         public static Mesh Flame(string name, int sides)
         {

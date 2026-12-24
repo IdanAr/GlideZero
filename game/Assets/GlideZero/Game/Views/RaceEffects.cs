@@ -28,10 +28,19 @@ namespace GlideZero.Game.Views
         float[] _pulseSize;
         SlickPuddle.Look _slickLook;
         OwnRiderRing _ring;
+        ShockwaveWarning[] _warnings;
+        LightningStrike[] _strikes;
+        readonly List<LightningBallView> _balls = new List<LightningBallView>();
+        LightningBallView.Look _ballLook;
+        bool _street;
         float _waterLevel;
 
         /// <summary>Puddles showing now, one per live hazard.</summary>
         public int VisibleHazardMarkers { get; private set; }
+
+        internal ShockwaveWarning Warning(int rider) => _warnings[rider];
+        internal LightningStrike Strike(int rider) => _strikes[rider];
+        internal LightningBallView Ball(int ball) => _balls[ball];
 
         /// <summary>Null when nobody plays, as in a smoke run.</summary>
         internal Transform OwnRing => _ring?.Root;
@@ -46,9 +55,11 @@ namespace GlideZero.Game.Views
             }
         }
 
-        /// <summary>LocalRider is the player's own rider, or -1.</summary>
-        public void Init(TrackDefinition track, IReadOnlyList<RiderView> views, bool night, int localRider = -1)
+        /// <summary>LocalRider is the player's own rider, or -1. Rules are the race's: by default the track's usual ones.</summary>
+        public void Init(TrackDefinition track, IReadOnlyList<RiderView> views, bool night, int localRider = -1, TuningSet rules = null)
         {
+            rules ??= TuningSet.For(track.Rules);
+            _street = track.Rules == RidingRules.Street;
             _track = track;
             _views = new RiderView[views.Count];
             for (var i = 0; i < _views.Length; i++) _views[i] = views[i];
@@ -59,11 +70,19 @@ namespace GlideZero.Game.Views
             var assets = gameObject.AddComponent<GeneratedAssets>();
             var mesh = assets.Own(Burst.MakeMesh());
             _bursts = new Burst[_views.Length * BurstsPerRider];
-            for (var i = 0; i < _bursts.Length; i++) _bursts[i] = new Burst(transform, assets, mesh, night, track.Rules == RidingRules.Street);
+            for (var i = 0; i < _bursts.Length; i++) _bursts[i] = new Burst(transform, assets, mesh, night, _street, rules.ShockwaveRadius);
             _sparks = new DriftSparks[_views.Length];
             for (var i = 0; i < _sparks.Length; i++) _sparks[i] = new DriftSparks(transform, assets, _views[i], night);
-            _slickLook = new SlickPuddle.Look(assets, night);
+            _slickLook = new SlickPuddle.Look(assets, night, _street, rules.PickupRadius);
             for (var i = 0; i < Puddles; i++) _puddles.Add(new SlickPuddle(transform, _slickLook, i));
+            // Only the street rules have a warning and a ball.
+            _warnings = new ShockwaveWarning[_street ? _views.Length : 0];
+            var warning = new ShockwaveWarning.Look(assets, night, rules.ShockwaveRadius, rules.ShockwaveWindupSeconds);
+            for (var i = 0; i < _warnings.Length; i++) _warnings[i] = new ShockwaveWarning(transform, warning, _views[i]);
+            _ballLook = new LightningBallView.Look(assets, night);
+            for (var i = 0; i < _warnings.Length; i++) _balls.Add(new LightningBallView(transform, _ballLook));
+            _strikes = new LightningStrike[_warnings.Length];
+            for (var i = 0; i < _strikes.Length; i++) _strikes[i] = new LightningStrike(transform, _ballLook, _views[i]);
             if (localRider >= 0) _ring = new OwnRiderRing(transform, assets, _views[localRider], night);
         }
 
@@ -87,6 +106,8 @@ namespace GlideZero.Game.Views
                 case SimEventType.FellOff: return BurstKind.Splash;
                 case SimEventType.HitWater: return BurstKind.Puddle;
                 case SimEventType.SlidOnIce: return BurstKind.Ice;
+                case SimEventType.ShockwaveFired: return BurstKind.Shockwave;
+                case SimEventType.LightningHit: return BurstKind.Lightning;
                 default: return null;
             }
         }
@@ -120,6 +141,10 @@ namespace GlideZero.Game.Views
                     case SimEventType.ItemUsed:
                         Pulse(e.Rider, ItemPulse);
                         break;
+                    case SimEventType.LightningHit:
+                        if (_street) _strikes[e.Rider].Play();
+                        Pulse(e.Rider, HitPulse);
+                        break;
                     case SimEventType.Wobbled:
                     case SimEventType.SpunOut:
                     case SimEventType.ShieldBlocked:
@@ -140,7 +165,8 @@ namespace GlideZero.Game.Views
             var at = view.RoadPoint;
             var up = view.RoadFacing * Vector3.up;
             if (kind == BurstKind.SmallTrick && view.LastTrickWasBig) kind = BurstKind.BigTrick;
-            if (kind == BurstKind.Use && e.Value == (int)ItemType.Shockwave) kind = BurstKind.Shockwave;
+            // On the street using it only starts the warning.
+            if (!_street && kind == BurstKind.Use && e.Value == (int)ItemType.Shockwave) kind = BurstKind.Shockwave;
             if (kind == BurstKind.Splash)
             {
                 // Out from under the planks.
@@ -157,8 +183,11 @@ namespace GlideZero.Game.Views
             burst.Play(kind, view, at + up * 0.05f, up);
         }
 
-        /// <summary>Call after the riders have been drawn for the frame.</summary>
-        public void Render(ItemSystem items, float deltaTime)
+        /// <summary>
+        /// Call after the riders have been drawn for the frame. Behind is how many seconds before
+        /// the last tick they were drawn at.
+        /// </summary>
+        public void Render(ItemSystem items, float deltaTime, float behind = 0f)
         {
             for (var i = 0; i < _views.Length; i++)
             {
@@ -170,6 +199,9 @@ namespace GlideZero.Game.Views
             for (var i = 0; i < _bursts.Length; i++) _bursts[i].Step(deltaTime);
             for (var i = 0; i < _sparks.Length; i++) _sparks[i].Step(deltaTime);
             _ring?.Follow();
+            for (var i = 0; i < _warnings.Length; i++) _warnings[i].Follow();
+            for (var i = 0; i < _strikes.Length; i++) _strikes[i].Step(deltaTime);
+            ShowBalls(items.Balls, deltaTime, behind);
 
             var hazards = items.Hazards;
             while (_puddles.Count < hazards.Count) _puddles.Add(new SlickPuddle(transform, _slickLook, _puddles.Count));
@@ -189,6 +221,21 @@ namespace GlideZero.Game.Views
                     Quaternion.LookRotation(SimToUnity.ToUnity(frame.Forward), up), hazard.Age);
             }
             VisibleHazardMarkers = hazards.Count;
+        }
+
+        void ShowBalls(IReadOnlyList<LightningBall> balls, float deltaTime, float behind)
+        {
+            while (_balls.Count < balls.Count) _balls.Add(new LightningBallView(transform, _ballLook));
+            for (var i = 0; i < _balls.Count; i++)
+            {
+                if (i >= balls.Count)
+                {
+                    _balls[i].Hide();
+                    continue;
+                }
+                var ball = balls[i];
+                _balls[i].Show(_track, in ball, _views[ball.User], _views[ball.Target], behind, deltaTime);
+            }
         }
 
         void Pulse(int rider, float size)

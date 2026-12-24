@@ -95,6 +95,15 @@ namespace GlideZero.Game.Views
         internal Vector3 RoadPoint { get; private set; }
         internal Quaternion RoadFacing { get; private set; } = Quaternion.identity;
 
+        /// <summary>Where on the track it was last drawn.</summary>
+        internal int PathId { get; private set; }
+        internal float S { get; private set; }
+        internal float Lateral { get; private set; }
+        internal float Progress { get; private set; }
+
+        /// <summary>Seconds until the rider's shockwave goes off, or 0 when none is coming.</summary>
+        internal float ShockwaveLeft { get; private set; }
+
         /// <summary>From the middle of the road out over the edge the rider is nearer.</summary>
         internal Vector3 RoadOutwards { get; private set; }
 
@@ -126,7 +135,7 @@ namespace GlideZero.Game.Views
             if (night) _model.Glow(ModelNightGlow, assets);
 
             // On the root, not the pose, so the bubble stays still through tricks and crashes.
-            _shield = new ShieldBubble(transform, assets, night);
+            _shield = new ShieldBubble(transform, assets, night, track.Rules == RidingRules.Street);
             _flame = new BoostFlame(transform, assets, night);
 
             AddExhaust(assets, night);
@@ -227,6 +236,11 @@ namespace GlideZero.Game.Views
             _exhaust.emitting = cur.BoostActiveTimer > 0f && !respawning;
             _placed = true;
 
+            PathId = cur.PathId;
+            S = s;
+            Lateral = lateral;
+            Progress = Mathf.Lerp(prev.Progress, cur.Progress, t);
+            ShockwaveLeft = cur.ShockwaveTimer;
             RoadPoint = SimToUnity.ToUnity(frame.Position) + right * lateral + up * _track.GroundHeight(cur.PathId, s);
             RoadOutwards = right * (lateral < 0f ? -1f : 1f);
             RoadFacing = Quaternion.LookRotation(forward + up * RampSlope(cur.PathId, s), up);

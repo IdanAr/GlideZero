@@ -240,6 +240,36 @@ def laser():
                          (0.19, burst("laser 3", 0.04, 2500, 10000, 70), 0.35)))
 
 
+def shockwave_warning():
+    """Half a second of power building up: it climbs, and beats faster and faster."""
+    t = times(0.5)
+    beat = 0.55 + 0.45 * np.sin(TAU * np.cumsum(9 + 40 * (t / 0.5) ** 2) / RATE)
+    climb = sweep(130, 520, 0.5, 1.6) + 0.5 * sweep(260, 1040, 0.5, 1.6) + 0.25 * sweep(390, 1560, 0.5, 1.6)
+    return effect((climb * beat + 0.4 * burst("warning", 0.5, 600, 3000, 0)) * (0.25 + 0.75 * t / 0.5) * shape(0.5, 0.01, 0, 0.02))
+
+
+def crackle(name, seconds, sparks):
+    """Dry little snaps, spread unevenly and fading."""
+    at = np.sort(np.random.default_rng(zlib.crc32(name.encode())).uniform(0, seconds - 0.05, sparks))
+    return [(start, burst(f"{name} {i}", 0.04, 2200, 10000, 70), 0.9 - 0.6 * start / seconds) for i, start in enumerate(at)]
+
+
+def lightning():
+    """The ball leaves: a snap, then a fizzing tone that flies off."""
+    t = times(0.6)
+    fizz = np.sign(np.sin(TAU * np.cumsum(900 - 620 * (t / 0.6) ** 0.6) / RATE)) * (0.6 + 0.4 * np.sin(TAU * 58 * t))
+    return effect(layers(0.6, (0, burst("lightning", 0.07, 1500, 9000, 45), 1.2), (0, band(fizz, 300, 5200) * shape(0.6, 0.004, 6, 0.15), 0.6),
+                         *crackle("lightning", 0.5, 7)))
+
+
+def lightning_hit():
+    """Struck: a hard crack, a thump under it, and sparks running off."""
+    t = times(0.9)
+    buzz = np.sign(np.sin(TAU * 96 * t + 4 * np.sin(TAU * 27 * t))) * (np.sin(TAU * 39 * t) > -0.2)
+    return effect(layers(0.9, (0, burst("lightning hit", 0.12, 900, 11000, 28), 1.6), (0, sweep(170, 40, 0.4, 0.4) * shape(0.4, 0.001, 9), 1.1),
+                         (0.02, band(buzz, 180, 4200) * shape(0.9, 0.004, 6, 0.2), 0.5), *crackle("lightning hit", 0.75, 9)))
+
+
 def tyres():
     """Rubber: a low boing with no edge to it."""
     t = times(0.5)
@@ -436,6 +466,9 @@ SOUNDS = {
     "sound-pickup": partial(tune, ("E5", "A5", "C#6", "E6"), 0.05, "square", 0.22),
     "sound-use": use,
     "sound-shockwave": shockwave,
+    "sound-shockwave-warning": shockwave_warning,
+    "sound-lightning": lightning,
+    "sound-lightning-hit": lightning_hit,
     "sound-shield": partial(tune, ("D6", "A6"), 0.05, "bell", 0.7, 6.0),
     "sound-wobble": wobble,
     "sound-spin": spin,

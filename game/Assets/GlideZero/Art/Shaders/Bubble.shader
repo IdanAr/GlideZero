@@ -6,6 +6,8 @@ Shader "GlideZero/Bubble"
     {
         [MainColor] _BaseColor("Middle", Color) = (0.5, 0.92, 1, 0.12)
         _EdgeColor("Edge", Color) = (0.8, 1, 1, 0.9)
+        // How squarely it faces the eye where the edge ends: less makes the edge thinner.
+        _EdgeFrom("Edge from", Float) = 0.5
     }
 
     SubShader
@@ -27,6 +29,7 @@ Shader "GlideZero/Bubble"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 half4 _EdgeColor;
+                float _EdgeFrom;
             CBUFFER_END
 
             struct Attributes
@@ -58,9 +61,9 @@ Shader "GlideZero/Bubble"
                 // In view space, so the glint stays at the top left.
                 float3 seen = mul((float3x3)UNITY_MATRIX_V, normal);
                 float glint = step(length((seen.xy - float2(-0.5, 0.55)) * float2(1.0, 1.6)), 0.17);
-                half4 color = lerp(_BaseColor, _EdgeColor, saturate(step(facing, 0.5) + glint));
+                half4 color = lerp(_BaseColor, _EdgeColor, saturate(step(facing, _EdgeFrom) + glint));
                 half4 soft = lerp(_BaseColor, _EdgeColor, 0.35h);
-                return facing > 0.5 && facing < 0.62 && glint < 0.5 ? soft : color;
+                return facing > _EdgeFrom && facing < _EdgeFrom + 0.12 && glint < 0.5 ? soft : color;
             }
             ENDHLSL
         }

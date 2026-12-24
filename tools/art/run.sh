@@ -3,6 +3,7 @@
 #        tools/art/run.sh fit-outfit <id>   the same for the base rider and outfits, on their skeleton
 #        tools/art/run.sh clips [rig] [move]   the riders' moves, on hb_rig, street_rig or both
 #        tools/art/run.sh boards       the three hoverboards
+#        tools/art/run.sh perk-box     the perk box of the street tracks
 #        tools/art/run.sh sounds       the placeholder effects and music
 #        tools/art/run.sh check        checks art/manifest.json
 # ART_ROOT works on another folder laid out like the repo, for tests.
@@ -27,10 +28,11 @@ case "${1:-}" in
     wait $!
     ;;
   boards) exec "$here/blender.sh" --python "$here/boards.py" ;;
+  perk-box) exec "$here/blender.sh" --python "$here/perk_box.py" ;;
   sounds) exec python3 "$here/sounds.py" ;;
   check) exec python3 "$here/manifest.py" ;;
   *)
-    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | clips [rig] [move] | boards | sounds | check" >&2
+    echo "Usage: tools/art/run.sh clean <id> | fit-outfit <id> | clips [rig] [move] | boards | perk-box | sounds | check" >&2
     exit 2
     ;;
 esac

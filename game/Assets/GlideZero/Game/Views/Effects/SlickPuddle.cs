@@ -6,6 +6,8 @@ namespace GlideZero.Game.Views
     sealed class SlickPuddle
     {
         const float Radius = 1.5f;
+        /// <summary>How far out of its radius the edge waves at most.</summary>
+        const float WavesTo = 1.07f;
         const float SpreadSeconds = 0.25f;
         const float Lift = 0.04f;
         const float NightGlow = 1.5f;
@@ -16,13 +18,23 @@ namespace GlideZero.Game.Views
             public Mesh Edge, Middle, Glint;
             public Material EdgePaint, MiddlePaint, GlintPaint;
 
-            public Look(GeneratedAssets assets, bool night)
+            /// <summary>On the street it is oil, that reaches exactly as far as it hits.</summary>
+            public Look(GeneratedAssets assets, bool night, bool street, float reach)
             {
-                float Wavy(float turn) => Radius * (0.9f + 0.1f * Mathf.Sin(3f * turn) + 0.07f * Mathf.Sin(5f * turn + 1f));
+                var radius = street ? reach / WavesTo : Radius;
+                float Wavy(float turn) => radius * (0.9f + 0.1f * Mathf.Sin(3f * turn) + 0.07f * Mathf.Sin(5f * turn + 1f));
                 Edge = assets.Own(EffectShapes.Splat("SlickEdge", 40, Wavy));
                 Middle = assets.Own(EffectShapes.Splat("SlickMiddle", 40, turn => Wavy(turn) - 0.17f));
                 Glint = assets.Own(EffectShapes.Splat("SlickGlint", 16,
                     turn => 0.16f + 0.26f * Mathf.Abs(Mathf.Sin(turn))));
+                if (street)
+                {
+                    var rim = ViewMaterials.Hex("#A8E01E");
+                    EdgePaint = assets.Own(ViewMaterials.Unlit("SlickEdge", night ? ViewMaterials.Brighten(rim, NightGlow) : rim));
+                    MiddlePaint = assets.Own(ViewMaterials.Unlit("SlickMiddle", ViewMaterials.Hex("#12160C")));
+                    GlintPaint = assets.Own(ViewMaterials.Unlit("SlickGlint", ViewMaterials.Hex("#5C7A22")));
+                    return;
+                }
                 EdgePaint = assets.Own(ViewMaterials.Unlit("SlickEdge", night
                     ? ViewMaterials.Brighten(ViewMaterials.Hex("#D44BFF"), NightGlow)
                     : ViewMaterials.Hex("#32124F")));
