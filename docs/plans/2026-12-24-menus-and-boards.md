@@ -166,3 +166,16 @@ public sealed class EquippedSet {
 ## Not in this plan
 
 Perks (step 3), equipment you wear and its inventory (its own design, see section 13), Sky ruins and the last riders (step 4), anything online.
+
+## Decisions made while building (2026-12-24)
+
+- **Boards.** The glow is its own part, in the rider's colour; under a white or black rider it is ice blue. Boards have no rim light, which made the dark deck grey. The old Meshy board sources stay in the repo, unused.
+- **Riders.** Sora's hair was repainted as well as Kei's. Stepping on and off the board needed `Hold(share)`, not only on or off.
+- **Switch-over.** Tasks 4 to 9 landed together, because one stylesheet serves every screen. Races start with `GameFlow.Choose` and then `Start(seed)`.
+- **Menu.** Quit is in Settings. The game opens on Back Alleys, not on Sky Park, the old version. Words over pictures stand on dark strips. Panels are nearly solid, so that orange words can be read over a white sky. Up and Down on the row of tracks go to the other buttons, not to the rivals' level. The scrolling list is our own.
+- **Pictures.** Each track has a third one, of a rider alone, for Time Attack.
+- **The menu's camera** steps back for a trick, since the Rocket swings far out in Superman.
+- **Save files.** Medals and choices share `SafeFile`; sound settings keep their own code.
+- **Known test quirk.** `RaceSimulationTests.Step_AllocatesNothing` can fail when only a few tests run, and passes in the whole suite.
+
+Left for later, all small: a trick is shown again only after another button was selected; Up from the track card doesn't reach the tabs (Q and E do); leaving in the middle of a trick may show a short jump; a very long row of tracks doesn't scroll back to the chosen one by itself; `tools/art/backdrops.py` isn't in `run.sh`; Sora's coat looks ragged when crouched.
