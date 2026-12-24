@@ -68,6 +68,8 @@ namespace GlideZero.Game.PlayTests
 
             _chase = cameraObject.AddComponent<ChaseCamera>();
             _chase.Runner = _runner;
+            // It follows the riders exactly, where A glides after them.
+            _chase.SetMode(CameraMode.RaisedChase);
         }
 
         static int Puddles(Transform parent)

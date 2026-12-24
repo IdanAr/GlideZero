@@ -22,9 +22,9 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Default_IsB_AndTheKeyCyclesAThroughC()
+        public void Default_IsA_AndTheKeyCyclesAThroughC()
         {
-            Assert.AreEqual(CameraMode.RaisedChase, CameraModes.Default);
+            Assert.AreEqual(CameraMode.QuarterView, CameraModes.Default, "the owner's choice, 2026-12-24");
             Assert.AreEqual(CameraMode.Chase, CameraModes.Next(CameraMode.RaisedChase));
             Assert.AreEqual(CameraMode.QuarterView, CameraModes.Next(CameraMode.Chase));
             Assert.AreEqual(CameraMode.RaisedChase, CameraModes.Next(CameraMode.QuarterView));
@@ -337,15 +337,17 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(expected, RearMarkerMath.Beside(x, other, 100f, 60f, 1860f));
 
         [Test]
-        public void ChaseCamera_StartsOnB_KeyCycles_AndShowsTheName()
+        public void ChaseCamera_StartsOnA_KeyCycles_AndShowsTheName()
         {
             var go = new GameObject("Camera", typeof(Camera));
             try
             {
                 var chase = go.AddComponent<ChaseCamera>();
-                Assert.AreEqual(CameraMode.RaisedChase, chase.Mode);
+                Assert.AreEqual(CameraMode.QuarterView, chase.Mode);
                 Assert.IsNull(chase.ShownName);
 
+                chase.NextMode();
+                Assert.AreEqual(CameraMode.RaisedChase, chase.Mode);
                 chase.LookBack = true;
                 Assert.IsTrue(chase.LookingBack, "B looks back");
                 chase.LookBack = false;

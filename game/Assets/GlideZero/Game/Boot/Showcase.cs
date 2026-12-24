@@ -37,8 +37,8 @@ namespace GlideZero.Game.Boot
         /// <summary>A whole race on Back Alleys, or with -city on Neon city, or with -sky on Sky Park.</summary>
         const string WholeRaceFlag = "-race";
         const string SkyOnlyFlag = "-sky";
-        /// <summary>With -race: seen from camera A.</summary>
-        const string QuarterFlag = "-quarter";
+        /// <summary>With -race: seen from camera B.</summary>
+        const string RaisedFlag = "-raised";
         const float RacePictureEvery = 0.5f;
         const float AlleyEvery = 32f;
         /// <summary>Race seconds before the road pictures: off the grid and at speed.</summary>
@@ -93,7 +93,7 @@ namespace GlideZero.Game.Boot
             bool Asked(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
             if (Asked(WholeRaceFlag))
             {
-                if (Asked(QuarterFlag)) Boot.Chase.SetMode(CameraMode.QuarterView);
+                if (Asked(RaisedFlag)) Boot.Chase.SetMode(CameraMode.RaisedChase);
                 yield return WholeRace(Asked(CityOnlyFlag) ? TrackLibrary.NeonCity()
                     : Asked(SkyOnlyFlag) ? TrackLibrary.SkyPark() : TrackLibrary.BackAlleys(), folder);
                 Debug.Log("SHOWCASE done");

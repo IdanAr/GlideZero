@@ -116,6 +116,9 @@ namespace GlideZero.Game.Views
                         break;
                     }
             }
+            // Taken out at the end, so that everything else stands where it did.
+            var hiddenPerMetreUp = SightLine.HiddenFromQuarterPerMetreUp(track);
+            plan.RemoveAll(prop => SightLine.HidesRoadFromQuarter(map, hiddenPerMetreUp, prop.Position, sizeOf(prop.PropId).height * prop.Scale));
             return plan;
         }
 

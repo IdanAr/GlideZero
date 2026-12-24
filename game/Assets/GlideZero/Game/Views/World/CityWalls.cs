@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using GlideZero.Game.Art;
-using GlideZero.Game.Cameras;
 using GlideZero.Simulation;
 using UnityEngine;
 using static GlideZero.Game.Views.TrackShapes;
@@ -92,10 +91,7 @@ namespace GlideZero.Game.Views
             var blocks = new List<Block>();
             var stretches = Mathf.FloorToInt(track.LapLength / StretchMetres);
             var number = 0;
-            // The ground that a metre of height hides, the way camera A looks.
-            var start = SimToUnity.ToUnity(track.Main.Sample(0f).Forward);
-            var quarter = CameraModes.QuarterView;
-            var behindPerMetreUp = new Vector3(start.x, 0f, start.z).normalized * (quarter.Back / quarter.Up);
+            var hiddenPerMetreUp = SightLine.HiddenFromQuarterPerMetreUp(track);
             foreach (var side in new[] { -1f, 1f })
                 for (var i = 0; i < stretches; i++)
                 {
@@ -162,7 +158,7 @@ namespace GlideZero.Game.Views
                         for (var x = -0.5f; x <= 0.5f; x += 0.125f)
                             for (var z = -0.5f; z <= 0.5f; z += 0.25f)
                             {
-                                var hidden = middle + facing * new Vector3(x * width, 0f, z * Depth) + behindPerMetreUp * up;
+                                var hidden = middle + facing * new Vector3(x * width, 0f, z * Depth) + hiddenPerMetreUp * up;
                                 if (map.Beyond(hidden.x, hidden.z) < ClearOfRoad) return true;
                             }
                     return false;

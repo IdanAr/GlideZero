@@ -539,10 +539,26 @@ namespace GlideZero.Game.PlayTests
             Assert.IsFalse(chase.Flash.Showing);
         }
 
+        /// <summary>Camera A has no look back, so the display doesn't offer it there.</summary>
+        [UnityTest]
+        public IEnumerator Hud_OffersLookingBack_OnlyInACameraThatCan()
+        {
+            Race(RaceMode.Solo);
+            yield return Frames(3);
+            var hint = _boot.Screens.Hud.Root.Query<Label>(className: "hud-hint").Where(label => label.text.StartsWith("Look back")).First();
+            Assert.AreEqual(CameraMode.QuarterView, _boot.Chase.Mode, "a race starts on A");
+            Assert.IsFalse(IsShown(hint));
+            _boot.Chase.NextMode();
+            yield return Frames(3);
+            Assert.IsTrue(IsShown(hint));
+        }
+
         [UnityTest]
         public IEnumerator Hud_DoesNotAllocate()
         {
             Race(RaceMode.Solo);
+            // Where riders behind get their markers too.
+            _boot.Chase.SetMode(CameraMode.RaisedChase);
             // Past the countdown, with every number shown at least once.
             Time.captureDeltaTime = 1f / 30f;
             try

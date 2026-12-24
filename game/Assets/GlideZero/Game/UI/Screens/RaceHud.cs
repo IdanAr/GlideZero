@@ -53,6 +53,7 @@ namespace GlideZero.Game.UI
         readonly Label[] _targets = new Label[3];
         MapView _map;
         VisualElement _hints;
+        VisualElement _lookBackHint;
         VisualElement _tricks;
         readonly Label[] _trickNames = new Label[ControlNames.Tricks.Length];
         VisualElement _prompt;
@@ -133,7 +134,7 @@ namespace GlideZero.Game.UI
             corner.Add(_map);
             _hints = Part("hud-hints");
             ScreenParts.Text(_hints, "Camera: " + ControlNames.Camera, "hud-hint");
-            ScreenParts.Text(_hints, "Look back: " + ControlNames.LookBack, "hud-hint");
+            _lookBackHint = ScreenParts.Text(_hints, "Look back: " + ControlNames.LookBack, "hud-hint");
 
             _tricks = Part("hud-tricks");
             for (var i = 0; i < _trickNames.Length; i++)
@@ -229,6 +230,7 @@ namespace GlideZero.Game.UI
             // The clock stops for a rider who has finished, while the others still race.
             _clock.Show(finished ? _sim.RaceSeconds - (_sim.Tick - rider.FinishTick) * SimConstants.Dt : _sim.RaceSeconds);
             Set(_hints, _sim.RaceSeconds < HintSeconds);
+            Set(_lookBackHint, _chase.Mode != CameraMode.QuarterView);
             // The others get a while longer once the first is home.
             var left = _sim.SecondsLeft;
             if (left != null) ShowEnd(Mathf.CeilToInt(left.Value));

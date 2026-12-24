@@ -6,7 +6,7 @@
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1201%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1206%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
@@ -79,7 +79,7 @@ Key differentiators:
 - Neon City adds laser gates that block one side of the road at a time, and barriers that slide from side to side. Both follow the race clock, so they are the same for everybody.
 
 ### Cameras & Menus
-- Three cameras to switch between, and a look-back view.
+- Three cameras to switch between. A race starts on camera A, a wide view from high up that never turns. B and C ride behind you and can look back.
 - One menu with four tabs: **Play** (solo or against the clock, your next medal, the track and START), **Rider** (rider, colours, board and tricks, shown on the rider at once), **Records** and **Settings**.
 - Every track has its map, its facts and your best time. The row of tracks gets filters by itself once there are more than six.
 - Menus work with a mouse, a keyboard or a controller, with separate volumes for music and effects.
@@ -351,11 +351,11 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,201 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,206 Unity tests** and **91 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 1,145 tests of the simulation and the game code
+tools/test.sh editmode    # 1,149 tests of the simulation and the game code
 tools/test.sh playmode    # 55 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```

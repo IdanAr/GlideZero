@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GlideZero.Game.Art;
+using GlideZero.Game.Cameras;
 using GlideZero.Game.Views;
 using GlideZero.Simulation;
 using NUnit.Framework;
@@ -86,6 +87,31 @@ namespace GlideZero.Game.Tests
                     Assert.IsFalse(SightLine.Blocks(track, prop.Position, radius * prop.Scale, height * prop.Scale),
                         $"seed {seed}: {prop.PropId} at {prop.Position}");
                 }
+        }
+
+        /// <summary>Camera A, the default, looks the same way all race long: what is hidden from it is hidden on every lap.</summary>
+        [TestCaseSource(nameof(TrackIds))]
+        public void Plan_NeverHidesTheRoad_FromCameraA(string id)
+        {
+            var track = Track(id);
+            var map = RoadMap.Of(track);
+            var s = CameraModes.QuarterView;
+            var forward = SimToUnity.ToUnity(track.Main.Sample(0f).Forward);
+            var ahead = new Vector3(forward.x, 0f, forward.z).normalized;
+            var hiding = new List<string>();
+            var plan = Plan(id);
+            foreach (var prop in plan)
+            {
+                var (radius, height) = Size(prop.PropId);
+                var deepest = float.MaxValue;
+                for (var up = 0f; up <= height * prop.Scale; up += 0.5f)
+                {
+                    var hidden = prop.Position + ahead * (up * s.Back / s.Up);
+                    deepest = Mathf.Min(deepest, map.Beyond(hidden.x, hidden.z));
+                }
+                if (deepest < 0f) hiding.Add($"{prop.PropId} ({radius * prop.Scale:F1} m round, {height * prop.Scale:F1} m high): {-deepest:F1} m");
+            }
+            Assert.IsEmpty(hiding, $"{hiding.Count} of {plan.Count}");
         }
 
         [TestCaseSource(nameof(TrackIds))]

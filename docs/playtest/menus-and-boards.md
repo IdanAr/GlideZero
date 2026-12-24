@@ -59,3 +59,4 @@ Nothing: no Meshy credits. The boards were made by a script. The two letter styl
   - Camera A shows 2.4 times as much from side to side, and 2.7 times as much of a road that comes towards the camera, where it was worst.
   - Boost streaks, rain and shadows were made for a near camera; they now follow camera A out. A boost widens every camera by about the same share.
   - Ten of Neon city's buildings hid up to 3.6 m of the road from camera A on every lap. They are now lower, also in the other cameras.
+- "Make A the default": races start on camera A since 2026-12-24. Eight street lamps that hid a bit of road from it are gone, and the look-back hint shows only in cameras that can look back.

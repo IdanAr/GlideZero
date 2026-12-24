@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace GlideZero.Game.Cameras
 {
-    /// <summary>The three cameras the player can switch between, to compare before the art stage.</summary>
+    /// <summary>The three cameras the player can switch between.</summary>
     public enum CameraMode
     {
-        /// <summary>A: high and diagonal at the race's start direction, never turning.</summary>
+        /// <summary>A: high and diagonal at the race's start direction, never turning. The default.</summary>
         QuarterView,
-        /// <summary>B: turns with the rider like the chase, but higher, looking down on them. The default.</summary>
+        /// <summary>B: turns with the rider like the chase, but higher, looking down on them.</summary>
         RaisedChase,
         /// <summary>C: the first chase camera, lower and looking further ahead.</summary>
         Chase,
@@ -16,7 +16,7 @@ namespace GlideZero.Game.Cameras
     /// <summary>Where each camera sits, and its name on screen.</summary>
     public static class CameraModes
     {
-        public const CameraMode Default = CameraMode.RaisedChase;
+        public const CameraMode Default = CameraMode.QuarterView;
         public const int Count = 3;
 
         /// <summary>

@@ -1,13 +1,14 @@
 using System.Runtime.CompilerServices;
+using GlideZero.Game.Cameras;
 using GlideZero.Simulation;
 using UnityEngine;
 
 namespace GlideZero.Game.Views
 {
-    /// <summary>Whether something would stand between the race camera and a rider, wherever that rider is.</summary>
+    /// <summary>Whether something would stand between a race camera and a rider, wherever that rider is.</summary>
     static class SightLine
     {
-        // Camera B, which the art is judged in: this far back and this far up.
+        // Camera B: this far back and this far up.
         const float Back = 18f;
         const float Up = 22f;
         // For the camera's own smoothing: nothing at the rider, this much at the camera.
@@ -60,6 +61,29 @@ namespace GlideZero.Game.Views
             if (along + half <= 0f || along - half >= Back) return false;
             var first = Mathf.Max(0f, along - half) / Back;
             return top > rider.Foot.y + Up * first;
+        }
+
+        /// <summary>
+        /// The ground that one metre of height hides from camera A, which looks the same way all race
+        /// long: whatever it can't see is hidden on every lap.
+        /// </summary>
+        public static Vector3 HiddenFromQuarterPerMetreUp(TrackDefinition track)
+        {
+            var start = SimToUnity.ToUnity(track.Main.Sample(0f).Forward);
+            var quarter = CameraModes.QuarterView;
+            return new Vector3(start.x, 0f, start.z).normalized * (quarter.Back / quarter.Up);
+        }
+
+        /// <summary>Whether something thin, this high, hides any road from camera A.</summary>
+        public static bool HidesRoadFromQuarter(RoadMap map, Vector3 hiddenPerMetreUp, Vector3 foot, float height)
+        {
+            for (var up = 0f; up < height; up += 0.5f)
+            {
+                var hidden = foot + hiddenPerMetreUp * up;
+                if (map.Beyond(hidden.x, hidden.z) < 0f) return true;
+            }
+            var last = foot + hiddenPerMetreUp * height;
+            return map.Beyond(last.x, last.z) < 0f;
         }
 
         // How much of the road ahead has to be seen, and how finely that is looked at.
