@@ -59,9 +59,9 @@ namespace GlideZero.Game.PlayTests
             yield return null;
             Assert.AreEqual(GameScreen.MainMenu, flow.Current);
 
-            flow.ChooseRace(TrackLibrary.SkyPark().WithLaps(1), RaceMode.TimeAttack, BotDifficulty.Normal);
+            flow.Choose(TrackLibrary.SkyPark().WithLaps(1), RaceMode.TimeAttack, BotDifficulty.Normal);
             yield return null;
-            boot.ConfirmLoadout();
+            boot.StartRace();
 
             // A bot's brain rides for the player, through the player's own latch. The
             // reader is off, or it would put the axes back to the idle keyboard's.
@@ -106,8 +106,8 @@ namespace GlideZero.Game.PlayTests
             Assert.AreEqual(GameScreen.MainMenu, flow.Current);
             Assert.AreEqual(1f, Time.timeScale);
 
-            flow.ChooseRace(TrackLibrary.SkyPark(), RaceMode.TimeAttack, BotDifficulty.Normal);
-            boot.ConfirmLoadout();
+            flow.Choose(TrackLibrary.SkyPark(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            boot.StartRace();
             yield return null;
 
             boot.SendMessage("OnApplicationFocus", true);
@@ -150,8 +150,8 @@ namespace GlideZero.Game.PlayTests
         public IEnumerator Boot_BackToMenu_LeavesNoBloomBehind()
         {
             var boot = Boot();
-            boot.Flow.ChooseRace(TrackLibrary.NeonDistrict(), RaceMode.TimeAttack, BotDifficulty.Normal);
-            boot.ConfirmLoadout();
+            boot.Flow.Choose(TrackLibrary.NeonDistrict(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            boot.StartRace();
             yield return null;
             var camera = boot.GetComponentInChildren<Camera>();
             Assert.IsNotNull(GameObject.Find("WorldLook.Volume"), "a night race has its bloom");
@@ -167,8 +167,8 @@ namespace GlideZero.Game.PlayTests
         public IEnumerator Boot_PauseAndRestart_ReplaceTheRace()
         {
             var boot = Boot();
-            boot.Flow.ChooseRace(TrackLibrary.NeonDistrict(), RaceMode.Solo, BotDifficulty.Easy);
-            boot.ConfirmLoadout();
+            boot.Flow.Choose(TrackLibrary.NeonDistrict(), RaceMode.Solo, BotDifficulty.Easy);
+            boot.StartRace();
             for (var i = 0; i < 5; i++) yield return null;
 
             boot.TogglePause();

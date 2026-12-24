@@ -55,7 +55,7 @@ namespace GlideZero.Game.UI
     sealed class MapView : VisualElement
     {
         public const float Size = 250f;
-        static readonly Color Line = new Color32(0xFF, 0xF6, 0xE2, 0xFF);
+        static readonly Color Line = new Color32(0xE8, 0xEC, 0xF2, 0xFF);
 
         Minimap _map;
 
@@ -89,10 +89,10 @@ namespace GlideZero.Game.UI
         }
     }
 
-    /// <summary>A flat arrow pointing down in one colour, outlined in ink.</summary>
+    /// <summary>A flat arrow pointing down in one colour, outlined in the night colour.</summary>
     sealed class ArrowMark : VisualElement
     {
-        static readonly Color Ink = new Color32(0x2A, 0x17, 0x48, 0xFF);
+        static readonly Color Ink = new Color32(0x0B, 0x0E, 0x15, 0xFF);
         Color _colour = Color.white;
 
         public ArrowMark()
@@ -133,7 +133,7 @@ namespace GlideZero.Game.UI
     /// <summary>The held item as a simple shape: a ring, a puddle, a shield or a bolt.</summary>
     sealed class ItemIcon : VisualElement
     {
-        static readonly Color Ink = new Color32(0x2A, 0x17, 0x48, 0xFF);
+        static readonly Color Ink = new Color32(0x0B, 0x0E, 0x15, 0xFF);
         ItemType _item;
 
         public ItemIcon()
@@ -166,7 +166,7 @@ namespace GlideZero.Game.UI
                 case ItemType.Shockwave:
                     foreach (var part in new[] { 0.85f, 0.4f })
                     {
-                        painter.fillColor = part > 0.5f ? new Color32(0xFF, 0x7A, 0x1A, 0xFF) : new Color32(0xFF, 0xF6, 0xE2, 0xFF);
+                        painter.fillColor = part > 0.5f ? new Color32(0xFF, 0x6A, 0x1A, 0xFF) : new Color32(0xFF, 0xFF, 0xFF, 0xFF);
                         painter.BeginPath();
                         painter.Arc(middle, size * part, 0f, 360f);
                         painter.Fill();
@@ -192,7 +192,7 @@ namespace GlideZero.Game.UI
                         (0.65f, 0.15f), (0f, 0.9f), (-0.65f, 0.15f));
                     break;
                 case ItemType.Boost:
-                    Shape(painter, middle, size, new Color32(0xFF, 0xD2, 0x1F, 0xFF), (0.25f, -0.95f), (-0.6f, 0.15f), (-0.08f, 0.15f),
+                    Shape(painter, middle, size, new Color32(0xFF, 0xC4, 0x2E, 0xFF), (0.25f, -0.95f), (-0.6f, 0.15f), (-0.08f, 0.15f),
                         (-0.25f, 0.95f), (0.6f, -0.2f), (0.08f, -0.2f));
                     break;
             }

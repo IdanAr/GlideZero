@@ -41,20 +41,32 @@ namespace GlideZero.Game.UI
         /// <summary>The next better medal on a track and its time; null after gold.</summary>
         public static (Medal medal, float seconds)? Next(TrackDefinition track, MedalStore medals)
         {
-            var reached = Reached(track, medals);
+            var reached = (int)Held(track, medals);
             return reached >= Best ? ((Medal, float)?)null : ((Medal)(reached + 1), track.MedalSeconds[Best - 1 - reached]);
         }
 
         /// <summary>Medals reached, counting one for each of bronze, silver and gold, and how many there are.</summary>
         public static (int reached, int of) Count(IReadOnlyList<TrackDefinition> tracks, MedalStore medals) =>
-            (tracks.Sum(track => Reached(track, medals)), tracks.Count * Best);
+            (tracks.Sum(track => (int)Held(track, medals)), tracks.Count * Best);
 
         /// <summary>The medal kept, or a better one its time would earn now: a track's medal times can change.</summary>
-        static int Reached(TrackDefinition track, MedalStore medals)
+        public static Medal Held(TrackDefinition track, MedalStore medals)
         {
             var best = medals.BestTime(track.RecordId);
             var worth = best == null ? Medal.None : MedalRules.Evaluate(best.Value, track.MedalSeconds);
-            return Math.Max((int)medals.BestMedal(track.RecordId), (int)worth);
+            return (Medal)Math.Max((int)medals.BestMedal(track.RecordId), (int)worth);
+        }
+
+        /// <summary>
+        /// How much of the way to a medal a best time has come: 0 at the time of the medal before
+        /// it, or at a time a quarter slower for bronze, and 1 at its own.
+        /// </summary>
+        public static float Progress(TrackDefinition track, Medal medal, float? best)
+        {
+            if (best == null) return 0f;
+            var target = track.MedalSeconds[Best - (int)medal];
+            var from = medal == Medal.Bronze ? target * 1.25f : track.MedalSeconds[Best - (int)medal + 1];
+            return Math.Max(0f, Math.Min((from - best.Value) / (from - target), 1f));
         }
     }
 }

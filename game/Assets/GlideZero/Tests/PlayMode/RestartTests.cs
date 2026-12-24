@@ -47,9 +47,9 @@ namespace GlideZero.Game.PlayTests
             _game.SetActive(true);
             yield return null;
 
-            boot.Flow.ChooseRace(night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark(), RaceMode.Solo,
+            boot.Flow.Choose(night ? TrackLibrary.NeonDistrict() : TrackLibrary.SkyPark(), RaceMode.Solo,
                 BotDifficulty.Normal);
-            boot.ConfirmLoadout();
+            boot.StartRace();
             var second = default((int, int, int, int, int));
             for (var restart = 1; restart <= 10; restart++)
             {

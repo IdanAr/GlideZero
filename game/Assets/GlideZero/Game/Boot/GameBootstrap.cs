@@ -101,10 +101,8 @@ namespace GlideZero.Game.Boot
             Sounds = GameSounds.Create(transform, _runner, sound, art);
             _runner.Ticked += events => Sounds.OnEvents(events, LocalRider);
             Screens = ScreenHost.Create(transform, Flow, medals, _sun, _runner, _chase, sound);
-            Screens.Menu.StartPressed += () => _pending = StartFromMenu;
+            Screens.Menu.StartPressed += () => _pending = StartRace;
             Screens.Menu.QuitPressed += Application.Quit;
-            Screens.Loadout.ConfirmPressed += () => _pending = ConfirmLoadout;
-            Screens.Loadout.BackPressed += () => _pending = BackToMenu;
             Screens.Pause.ResumePressed += () => _pending = TogglePause;
             Screens.Pause.RestartPressed += () => _pending = Restart;
             Screens.Pause.MenuPressed += () => _pending = BackToMenu;
@@ -150,12 +148,12 @@ namespace GlideZero.Game.Boot
                 _screen = Flow.Current;
                 Screens.Show(_screen);
             }
-            // The menu plays the music of the track picked there.
-            Sounds.Show(_screen, (_screen == GameScreen.MainMenu ? Screens.Menu.Track : Flow.Track).Id);
+            // The menu plays the music of the track chosen there.
+            Sounds.Show(_screen, Flow.Track.Id);
             _chase.LookBack = Flow.Current == GameScreen.Racing && _reader.LookBackHeld;
         }
 
-        // Esc on the loadout is its way back.
+        // Esc in the menu is its way back.
         void OnPause() => _pausePressed = Flow.Current == GameScreen.Racing || Flow.Current == GameScreen.Paused;
 
         // The camera stays as it was left from race to race, until the game is closed.
@@ -182,11 +180,8 @@ namespace GlideZero.Game.Boot
             TogglePause();
         }
 
-        void StartFromMenu() =>
-            Flow.ChooseRace(Screens.Menu.Track, Screens.Menu.Mode, Screens.Menu.BotLevel);
-
-        /// <summary>From the loadout screen onto the track.</summary>
-        public void ConfirmLoadout() => Race(Flow.ConfirmLoadout(NextSeed()));
+        /// <summary>From the menu onto the track.</summary>
+        public void StartRace() => Race(Flow.Start(NextSeed()));
 
         /// <summary>The same race again, from the pause or results screen.</summary>
         public void Restart() => Race(Flow.Restart(NextSeed()));
@@ -208,7 +203,6 @@ namespace GlideZero.Game.Boot
             _runner.End();
             ClearTrack();
             _camera.backgroundColor = MenuSky;
-            Screens.Menu.Refresh();
         }
 
         uint NextSeed() => unchecked(++_seed);

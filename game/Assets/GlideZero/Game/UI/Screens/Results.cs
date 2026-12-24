@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GlideZero.Game.Art;
 using GlideZero.Game.Boot;
 using GlideZero.Simulation;
 using UnityEngine.UIElements;
@@ -9,8 +10,9 @@ namespace GlideZero.Game.UI
     /// <summary>The order of a Solo race, or a Time Attack time and its medal, beside the cheering winner.</summary>
     public sealed class Results
     {
-        static readonly string[] Places = { "You won!", "2nd place", "3rd place", "4th place", "5th place", "6th place" };
+        static readonly string[] Places = { "YOU WON", "2ND PLACE", "3RD PLACE", "4TH PLACE", "5TH PLACE", "6TH PLACE" };
 
+        readonly VisualElement _backdrop;
         readonly Label _title;
         readonly VisualElement _panel;
 
@@ -21,24 +23,21 @@ namespace GlideZero.Game.UI
 
         internal VisualElement Root { get; }
         internal Button AgainButton { get; }
-        internal RiderPreview Preview { get; }
+        readonly MenuStage _stage;
 
-        internal Results(RiderPreview preview)
+        internal Results(MenuStage stage)
         {
-            Preview = preview;
+            _stage = stage;
             Root = new VisualElement { name = "Results" };
             Root.AddToClassList("screen");
-            Root.AddToClassList("loadout");
-            Root.Add(new Sunburst());
+            _backdrop = ScreenParts.Box(Root, "backdrop");
             var page = ScreenParts.Box(Root, "page");
+            var rider = ScreenParts.Box(page, "results-rider");
+            rider.style.backgroundImage = Background.FromRenderTexture(stage.Picture);
             _title = ScreenParts.Text(page, "", "results-title");
-            var middle = ScreenParts.Box(page, "results-middle");
-            _panel = ScreenParts.Box(middle, "panel", "results-panel");
-            var stage = ScreenParts.Box(middle, "stage", "results-stage");
-            stage.style.backgroundImage = Background.FromRenderTexture(preview.Picture);
-            var foot = ScreenParts.Box(page, "foot");
-            ScreenParts.Button(foot, "Main menu", () => MenuPressed?.Invoke(), "quiet", "wide");
-            AgainButton = ScreenParts.Button(foot, "AGAIN", () => RestartPressed?.Invoke(), "go");
+            _panel = ScreenParts.Box(page, "panel", "results-panel");
+            AgainButton = ScreenParts.Button(page, "AGAIN", () => RestartPressed?.Invoke(), "go", "results-again");
+            ScreenParts.Button(page, "Main menu", () => MenuPressed?.Invoke(), "chip", "results-menu");
         }
 
         /// <summary>Takes what the flow holds once a race has ended.</summary>
@@ -51,14 +50,15 @@ namespace GlideZero.Game.UI
 
             var own = Array.FindIndex(rows, row => row.own);
             var finished = own >= 0 && !flow.Result.Order[own].Dnf;
-            _title.text = !finished ? "Out of time"
-                : flow.Mode == RaceMode.TimeAttack ? flow.NewBest ? "New best time!" : "Finished!"
-                : own < Places.Length ? Places[own] : $"{own + 1}th place";
+            _title.text = !finished ? "OUT OF TIME"
+                : flow.Mode == RaceMode.TimeAttack ? flow.NewBest ? "NEW BEST TIME" : "FINISHED"
+                : own < Places.Length ? Places[own] : $"{own + 1}TH PLACE";
 
             var winner = riders[flow.Result.Order[0].Rider];
-            Preview.Wear(winner.Board.Id, winner.Outfit, winner.Colours, flow.Rules);
-            Preview.Trick = -1;
-            Preview.Cheering = true;
+            _stage.StopTrick();
+            _stage.Cheering = true;
+            _stage.Wear(winner.Board.Id, winner.Outfit, winner.Colours, flow.Rules);
+            _backdrop.style.backgroundImage = ArtLibrary.Load().Picture("blur-" + flow.Track.Id);
         }
 
         public static (string position, string name, string time, string gap, bool own)[] Rows(

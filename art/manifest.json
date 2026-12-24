@@ -2432,23 +2432,6 @@
       ]
     },
     {
-      "id": "font-body",
-      "kind": "font",
-      "tool": "fontTools instancer",
-      "model": "Baloo 2 from github.com/google/fonts, ofl/baloo2",
-      "prompt": "The variable font fixed at weight 600",
-      "taskId": "",
-      "date": "2026-12-23",
-      "credits": 0,
-      "licence": "SIL OFL 1.1",
-      "files": [
-        "art/source/font-baloo2/Baloo2.ttf",
-        "art/source/font-baloo2/OFL.txt",
-        "game/Assets/GlideZero/Art/Fonts/Baloo2-OFL.txt",
-        "game/Assets/GlideZero/Art/Fonts/font-body.ttf"
-      ]
-    },
-    {
       "id": "font-narrow",
       "kind": "font",
       "tool": "Download",
@@ -3926,6 +3909,48 @@
         "tools/art/textures.py",
         "art/source/wall-graffiti/picture.png",
         "game/Assets/GlideZero/Art/Textures/graffiti-b.png"
+      ]
+    },
+    {
+      "id": "clock-alleys",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Cards, alone, cropped",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/clock-alleys.png"
+      ]
+    },
+    {
+      "id": "clock-neon-city",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Cards, alone, cropped",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/clock-neon-city.png"
+      ]
+    },
+    {
+      "id": "clock-skypark",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Cards, alone, cropped",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/clock-skypark.png"
       ]
     }
   ]

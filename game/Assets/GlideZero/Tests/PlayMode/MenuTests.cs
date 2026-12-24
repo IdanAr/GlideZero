@@ -18,6 +18,7 @@ using UnityEngine.UIElements;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
+using Tab = GlideZero.Game.UI.Tab;
 
 namespace GlideZero.Game.PlayTests
 {
@@ -149,12 +150,32 @@ namespace GlideZero.Game.PlayTests
             _screen = new RenderTexture(Sizes[size].x, Sizes[size].y, 24);
             _boot.Screens.Target = _screen;
             yield return Frames(4);
-            AssertNothingIsCutOff(_boot.Screens.Root, $"menu {Sizes[size]}");
-
-            Submit(_boot.Screens.Menu.StartButton);
-            yield return Frames(4);
-            Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
-            AssertNothingIsCutOff(_boot.Screens.Root, $"loadout {Sizes[size]}");
+            var menu = _boot.Screens.Menu;
+            foreach (var track in TrackLibrary.All)
+            {
+                menu.Play.Choose(track);
+                yield return Frames(2);
+                AssertNothingIsCutOff(_boot.Screens.Root, $"home {track.Id} {Sizes[size]}");
+                menu.Play.PickTrack();
+                yield return Frames(3);
+                AssertNothingIsCutOff(_boot.Screens.Root, $"tracks {track.Id} {Sizes[size]}");
+                menu.GoBack();
+            }
+            menu.Show(Tab.Settings);
+            menu.Settings.AskToQuit();
+            yield return Frames(3);
+            AssertNothingIsCutOff(_boot.Screens.Root, $"quit {Sizes[size]}");
+            foreach (var tab in new[] { Tab.Rider, Tab.Records, Tab.Settings })
+            {
+                menu.Show(tab);
+                yield return Frames(3);
+                AssertNothingIsCutOff(_boot.Screens.Root, $"{tab} {Sizes[size]}");
+            }
+            _boot.Flow.Equipped.ToggleTrick(_boot.Flow.Equipped.Tricks[0]);
+            menu.Show(Tab.Play);
+            yield return Frames(3);
+            AssertNothingIsCutOff(_boot.Screens.Root, $"three tricks {Sizes[size]}");
+            _boot.Flow.Equipped.ToggleTrick(7);
 
             foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
             {
@@ -168,6 +189,7 @@ namespace GlideZero.Game.PlayTests
                 hud.enabled = false;
                 hud.ShowBanner("WRONG WAY");
                 hud.ShowItem(ItemType.Shockwave, true, 8f);
+                hud.ShowEnd(60);
                 foreach (var side in new[] { 0f, 0.5f, 1f })
                 {
                     hud.ShowMarkers(2, side, side);
@@ -188,11 +210,131 @@ namespace GlideZero.Game.PlayTests
             }
         }
 
-        void Race(RaceMode mode)
+        static IEnumerable<Vector3> Corners(Bounds box) => Enumerable.Range(0, 8).Select(i =>
+            box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1)));
+
+        /// <summary>Where the rider and the board are on the page: the outermost points of every part.</summary>
+        Rect RiderOnThePage()
+        {
+            var stage = _boot.Screens.Stage;
+            var camera = stage.GetComponentInChildren<Camera>(true);
+            var picture = _boot.Screens.Menu.Root.Q(className: "hub-rider").worldBound;
+            var (from, to) = (Vector2.one * float.MaxValue, Vector2.one * float.MinValue);
+            void Take(IEnumerable<Vector3> points, Matrix4x4 place)
+            {
+                foreach (var point in points)
+                {
+                    var seen = camera.transform.InverseTransformPoint(place.MultiplyPoint3x4(point));
+                    var half = seen.z * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                    var at = new Vector2(Mathf.Lerp(picture.xMin, picture.xMax, seen.x / half * 0.5f + 0.5f),
+                        Mathf.Lerp(picture.yMax, picture.yMin, seen.y / half * 0.5f + 0.5f));
+                    (from, to) = (Vector2.Min(from, at), Vector2.Max(to, at));
+                }
+            }
+            foreach (var skin in stage.Model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var baked = new Mesh();
+                skin.BakeMesh(baked, true);
+                Take(baked.vertices, skin.transform.localToWorldMatrix);
+                Object.DestroyImmediate(baked);
+            }
+            foreach (var part in stage.Model.GetComponentsInChildren<MeshFilter>())
+                Take(Corners(part.sharedMesh.bounds), part.transform.localToWorldMatrix);
+            return Rect.MinMaxRect(from.x, from.y, to.x, to.y);
+        }
+
+        static readonly string[] Pieces = { "bar", "panel", "card", "go", "hint", "track-window", "track-filters", "track-bar" };
+
+        void AssertNothingOverlaps(string where)
+        {
+            var root = _boot.Screens.Menu.Root;
+            // The outermost ones: a card in the row of tracks belongs to the row.
+            bool IsPiece(VisualElement part) => Pieces.Any(part.ClassListContains);
+            bool IsOutermost(VisualElement part)
+            {
+                for (var at = part.parent; at != null; at = at.parent)
+                    if (IsPiece(at)) return false;
+                return true;
+            }
+            var pieces = root.Query<VisualElement>().Where(part => IsPiece(part) && IsShown(part) && IsOutermost(part)).ToList();
+            Assert.Greater(pieces.Count, 2, where);
+            var rider = _boot.Screens.Menu.ShowsRider ? RiderOnThePage() : default;
+            if (_boot.Screens.Menu.ShowsRider) Assert.Greater(rider.height, 600f, $"{where}: the rider is large");
+            string Name(VisualElement part) => string.Join(".", part.GetClasses());
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                Assert.IsFalse(pieces[i].worldBound.Overlaps(rider), $"{where}: {Name(pieces[i])} {pieces[i].worldBound} covers the rider {rider}");
+                for (var k = i + 1; k < pieces.Count; k++)
+                    Assert.IsFalse(pieces[i].worldBound.Overlaps(pieces[k].worldBound),
+                        $"{where}: {Name(pieces[i])} {pieces[i].worldBound} overlaps {Name(pieces[k])} {pieces[k].worldBound}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PanelsOverlapNothing_AndLeaveTheRiderFree([Values(0, 1, 2, 3)] int size)
+        {
+            _screen = new RenderTexture(Sizes[size].x, Sizes[size].y, 24);
+            _boot.Screens.Target = _screen;
+            var menu = _boot.Screens.Menu;
+            var equipped = _boot.Flow.Equipped;
+            foreach (var character in equipped.Characters)
+                foreach (var board in Boards.All)
+                {
+                    equipped.Wear(character, 0);
+                    equipped.Ride(board);
+                    foreach (var tab in new[] { Tab.Play, Tab.Rider })
+                    {
+                        menu.Show(tab);
+                        yield return Frames(2);
+                        AssertNothingOverlaps($"{tab} {character} {board.Id} {Sizes[size]}");
+                    }
+                }
+            foreach (var tab in new[] { Tab.Records, Tab.Settings })
+            {
+                menu.Show(tab);
+                yield return Frames(2);
+                AssertNothingOverlaps($"{tab} {Sizes[size]}");
+            }
+            menu.Show(Tab.Play);
+            menu.Play.PickTrack();
+            yield return Frames(2);
+            AssertNothingOverlaps($"tracks {Sizes[size]}");
+        }
+
+        static (int textures, int meshes, int materials, int objects) Made() =>
+            (Resources.FindObjectsOfTypeAll<Texture>().Length, Resources.FindObjectsOfTypeAll<Mesh>().Length,
+                Resources.FindObjectsOfTypeAll<Material>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length);
+
+        [UnityTest]
+        public IEnumerator AHundredRoundsThroughTheTabs_LeaveNothingBehind()
+        {
+            var menu = _boot.Screens.Menu;
+            var equipped = _boot.Flow.Equipped;
+            var early = default((int, int, int, int));
+            for (var round = 1; round <= 100; round++)
+            {
+                equipped.Wear(equipped.Characters[round % equipped.Characters.Count], round / 4 % 2);
+                equipped.Ride(Boards.All[round % Boards.All.Count]);
+                for (var tab = 0; tab < 4; tab++) menu.Next();
+                menu.Play.PickTrack();
+                menu.GoBack();
+                menu.Show(Tab.Rider);
+                menu.Rider.TrickButton(round % 8).Focus();
+                yield return null;
+                // The same rider and board as in the last round, after each has been up once.
+                if (round == 28) early = Made();
+            }
+            equipped.Wear(equipped.Characters[28 % equipped.Characters.Count], 28 / 4 % 2);
+            equipped.Ride(Boards.All[28 % Boards.All.Count]);
+            yield return null;
+            Assert.AreEqual(early, Made());
+        }
+
+        void Race(RaceMode mode, TrackDefinition track = null)
         {
             _boot.BackToMenu();
-            _boot.Flow.ChooseRace(TrackLibrary.SkyPark(), mode, BotDifficulty.Normal);
-            _boot.ConfirmLoadout();
+            _boot.Flow.Choose(track ?? TrackLibrary.SkyPark(), mode, BotDifficulty.Normal);
+            _boot.StartRace();
         }
 
         /// <summary>The player last, over an hour behind.</summary>
@@ -279,7 +421,7 @@ namespace GlideZero.Game.PlayTests
             Assert.AreEqual(0.6f, settings.Music, 1e-4f);
             Assert.AreEqual(0.7f, settings.Effects, 1e-4f);
             Assert.AreEqual("60%", _boot.Screens.Pause.Volume.MusicText);
-            Assert.AreEqual("60%", _boot.Screens.Menu.Volume.MusicText);
+            Assert.AreEqual("60%", _boot.Screens.Menu.Settings.Volume.MusicText);
 
             // It stops at the ends, with a button still selected.
             for (var i = 0; i < 12; i++) Submit(_boot.Screens.Pause.Volume.MusicUp);
@@ -303,72 +445,82 @@ namespace GlideZero.Game.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Results_ShowTheWinnerCheering()
+        public IEnumerator Results_ShowTheWinner_AndTheMenuThePlayer([Values(0, 1)] int track)
         {
-            Race(RaceMode.Solo);
+            Race(RaceMode.Solo, TrackLibrary.All[track]);
             yield return Frames(3);
             EndRace();
             yield return Frames(3);
-            var riders = _boot.Runner.Sim.Config.Riders;
-            var preview = _boot.Screens.Results.Preview;
-            Assert.IsTrue(preview.isActiveAndEnabled);
-            Assert.IsTrue(preview.Cheering);
-            Assert.AreEqual((riders[5].Board.Id, riders[5].Outfit, 0), preview.Wearing);
+            var winner = _boot.Runner.Sim.Config.Riders[5];
+            var stage = _boot.Screens.Stage;
+            Assert.IsTrue(stage.isActiveAndEnabled);
+            Assert.IsTrue(stage.Cheering);
+            Assert.AreEqual((winner.Board.Id, winner.Outfit, winner.Colours, TrackLibrary.All[track].Rules), stage.Wearing);
 
-            // And the player's own choice is back on the loadout.
             _boot.BackToMenu();
-            yield return Frames(2);
-            Submit(_boot.Screens.Menu.StartButton);
             yield return Frames(3);
-            Assert.IsFalse(preview.Cheering);
-            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0), preview.Wearing);
+            Assert.IsTrue(stage.isActiveAndEnabled);
+            Assert.IsFalse(stage.Cheering);
+            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0, RidingRules.Street), stage.Wearing);
         }
 
+        /// <summary>The owner's rule: the menu never shows another rider or board than the one you race with.</summary>
         [UnityTest]
-        public IEnumerator StreetTrack_ShowsItsOwnRiders_BeforeAndAfterTheRace()
+        public IEnumerator EveryChoice_IsOnTheRiderAtOnce_KeptAndRaced()
         {
-            Submit(_boot.Screens.Menu.TrackButton(2));
-            Submit(_boot.Screens.Menu.StartButton);
+            var menu = _boot.Screens.Menu;
+            var stage = _boot.Screens.Stage;
+            menu.Show(Tab.Rider);
             yield return Frames(3);
-            var preview = _boot.Screens.Loadout.Preview;
-            Assert.AreEqual(RidingRules.Street, preview.Rules);
-            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 0, 0), preview.Wearing);
-
-            // Each choice is on the rider in the same frame.
-            Submit(_boot.Screens.Loadout.CharacterButton(1));
-            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 1, 0), preview.Wearing);
-            Submit(_boot.Screens.Loadout.ColourButton(1));
-            Assert.AreEqual((_boot.Flow.Equipped.Board.Id, 1, 1), preview.Wearing);
-            Submit(_boot.Screens.Loadout.BoardButton(1));
-            Assert.AreEqual((Boards.All[1].Id, 1, 1), preview.Wearing);
-            // And is there the next time the game opens.
+            Submit(menu.Rider.CharacterButton(1));
+            Assert.AreEqual(("allround", 1, 0, RidingRules.Street), stage.Wearing);
+            Submit(menu.Rider.ColourButton(1));
+            Assert.AreEqual(("allround", 1, 1, RidingRules.Street), stage.Wearing);
+            Submit(menu.Rider.BoardButton(1));
+            Assert.AreEqual((Boards.All[1].Id, 1, 1, RidingRules.Street), stage.Wearing);
             var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"));
             Assert.AreEqual((1, 1, Boards.All[1]), (kept.CharacterIndex, kept.Colours, kept.Board));
 
-            Submit(_boot.Screens.Loadout.ConfirmButton);
+            menu.Show(Tab.Play);
             yield return Frames(3);
+            Assert.AreEqual((Boards.All[1].Id, 1, 1, RidingRules.Street), stage.Wearing);
+            Submit(menu.Play.StartButton);
+            yield return Frames(3);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+            Assert.IsFalse(stage.isActiveAndEnabled);
+            var own = _boot.Runner.Sim.Config.Riders[0];
+            Assert.AreEqual((Boards.All[1], 1, 1), (own.Board, own.Outfit, own.Colours));
             Assert.AreEqual(6, _boot.Runner.Sim.RiderCount);
-            EndRace();
-            yield return Frames(3);
-            Assert.AreEqual(RidingRules.Street, _boot.Screens.Results.Preview.Rules);
-            var winner = _boot.Runner.Sim.Config.Riders[5];
-            Assert.AreEqual((winner.Board.Id, winner.Outfit, winner.Colours), _boot.Screens.Results.Preview.Wearing);
+        }
 
-            _boot.BackToMenu();
-            yield return Frames(2);
-            Submit(_boot.Screens.Menu.TrackButton(0));
-            Submit(_boot.Screens.Menu.StartButton);
+        [UnityTest]
+        public IEnumerator Tricks_AreShownWhenSelected_AndQuickChangesEndOnTheLastChoice()
+        {
+            var menu = _boot.Screens.Menu;
+            var stage = _boot.Screens.Stage;
+            menu.Show(Tab.Rider);
             yield return Frames(3);
-            Assert.AreEqual(RidingRules.Classic, preview.Rules);
+            menu.Rider.TrickButton(4).Focus();
+            yield return Frames(2);
+            Assert.AreEqual(4, stage.Trick);
+            Submit(menu.Rider.CharacterButton(2));
+            Submit(menu.Rider.BoardButton(2));
+            menu.Rider.TrickButton(5).Focus();
+            yield return Frames(2);
+            menu.Next();
+            yield return Frames(2);
+            menu.Previous();
+            menu.Previous();
+            yield return Frames(2);
+            Assert.AreEqual(Tab.Play, menu.Open);
+            Assert.AreEqual((Boards.All[2].Id, 2, 0, RidingRules.Street), stage.Wearing);
+            Assert.IsTrue(stage.Standing, "home shows no trick");
         }
 
         [UnityTest]
         public IEnumerator Flash_NeverStopsTheRace_AndIsGoneAfterARestart()
         {
-            Submit(_boot.Screens.Menu.TrackButton(2));
-            Submit(_boot.Screens.Menu.StartButton);
-            yield return Frames(3);
-            Submit(_boot.Screens.Loadout.ConfirmButton);
+            Submit(_boot.Screens.Menu.Play.StartButton);
             yield return Frames(3);
             var chase = _boot.GetComponentInChildren<ChaseCamera>();
             Assert.IsNotNull(chase.GetComponentInChildren<ImpactFlash>(true), "ready before the first fall, which must not stutter");
@@ -440,12 +592,11 @@ namespace GlideZero.Game.PlayTests
             Assert.IsNotNull(screens.Focused, "after unplugging the controller");
 
             // A part that goes away while it is selected.
-            Submit(screens.Menu.ModeButton(RaceMode.Solo));
+            screens.Menu.Play.PickTrack();
             yield return Frames(2);
-            screens.Menu.LevelButton(BotDifficulty.Hard).Focus();
+            screens.Menu.Play.Picker.LevelButton(BotDifficulty.Hard).Focus();
             yield return Frames(1);
-            Submit(screens.Menu.ModeButton(RaceMode.TimeAttack));
-            screens.Menu.LevelButton(BotDifficulty.Hard).Focus();
+            screens.Menu.Play.Choose(RaceMode.TimeAttack);
             yield return Frames(3);
             Assert.IsNotNull(screens.Focused, "after its own part was hidden");
             Assert.IsTrue(IsShown(screens.Focused));
@@ -463,17 +614,22 @@ namespace GlideZero.Game.PlayTests
                 Assert.IsNotNull(_boot.Screens.Focused, "after a click beside everything");
                 yield return Press(Key.UpArrow);
                 Assert.IsNotNull(_boot.Screens.Focused);
-                Assert.AreNotSame(menu.StartButton, _boot.Screens.Focused, "the keys still work after it");
+                Assert.AreNotSame(menu.Play.StartButton, _boot.Screens.Focused, "the keys still work after it");
 
-                yield return Click(mouse, menu.ModeButton(RaceMode.TimeAttack).worldBound.center);
-                Assert.AreEqual(RaceMode.TimeAttack, menu.Mode);
-                Assert.AreSame(menu.ModeButton(RaceMode.TimeAttack), _boot.Screens.Focused);
+                yield return Click(mouse, menu.TabButton(Tab.Records).worldBound.center);
+                Assert.AreEqual(Tab.Records, menu.Open);
+                yield return Click(mouse, menu.TabButton(Tab.Play).worldBound.center);
+                Assert.AreEqual(Tab.Play, menu.Open);
+                yield return Click(mouse, menu.Play.TimeAttackCard.worldBound.center);
+                Assert.AreEqual(RaceMode.TimeAttack, _boot.Flow.Mode);
+                Assert.AreSame(menu.Play.TimeAttackCard, _boot.Screens.Focused);
 
                 var presses = 0;
                 menu.StartPressed += () => presses++;
-                yield return Click(mouse, menu.StartButton.worldBound.center);
+                yield return Click(mouse, menu.Play.StartButton.worldBound.center);
                 Assert.AreEqual(1, presses);
-                Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
+                Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+                Assert.AreEqual(1, _boot.Runner.Sim.RiderCount, "alone against the clock");
             }
             finally
             {
@@ -487,20 +643,20 @@ namespace GlideZero.Game.PlayTests
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                Submit(_boot.Screens.Menu.StartButton);
+                var menu = _boot.Screens.Menu;
+                menu.Show(Tab.Rider);
                 yield return Frames(3);
-                var trick = _boot.Screens.Loadout.TrickButton(0);
+                var trick = menu.Rider.TrickButton(0);
                 var place = trick.worldBound.center;
-                yield return Press(GamepadButton.East);
+                menu.Show(Tab.Play);
                 yield return Frames(2);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place) });
                 yield return Frames(3);
 
-                _boot.Screens.Menu.StartButton.Focus();
-                yield return Press(GamepadButton.South);
+                yield return Press(Key.E);
                 yield return Frames(6);
-                Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
-                Assert.AreSame(_boot.Screens.Loadout.ConfirmButton, _boot.Screens.Focused);
+                Assert.AreEqual(Tab.Rider, menu.Open);
+                Assert.AreSame(menu.Default, _boot.Screens.Focused);
 
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place + Vector2.one * 5f) });
                 yield return Frames(3);
@@ -530,34 +686,213 @@ namespace GlideZero.Game.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Submit_TriggersTheSelectedOnce([Values(false, true)] bool controller)
+        public IEnumerator OnePress_StartsTheRace([Values(false, true)] bool controller)
         {
             var presses = 0;
             _boot.Screens.Menu.StartPressed += () => presses++;
             yield return Frames(3);
+            Assert.AreSame(_boot.Screens.Menu.Play.StartButton, _boot.Screens.Focused);
             if (controller) yield return Press(GamepadButton.South);
             else yield return Press(Key.Enter);
             yield return Frames(3);
             Assert.AreEqual(1, presses);
-            Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current, "one press goes one screen on");
-            Assert.IsNotNull(_boot.Screens.Focused);
-
-            if (controller) yield return Press(GamepadButton.South);
-            else yield return Press(Key.Enter);
-            yield return Frames(2);
             Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+            Assert.AreEqual("alleys", _boot.Flow.Track.Id);
             Assert.IsNull(_boot.Screens.Focused, "nothing to press in a race");
         }
 
         [UnityTest]
-        public IEnumerator Cancel_GoesBackFromTheLoadout([Values(false, true)] bool controller)
+        public IEnumerator KeysAndShoulderButtons_GoRoundTheTabs([Values(false, true)] bool controller)
         {
-            Submit(_boot.Screens.Menu.StartButton);
+            var menu = _boot.Screens.Menu;
             yield return Frames(3);
+            foreach (var tab in new[] { Tab.Rider, Tab.Records, Tab.Settings, Tab.Play })
+            {
+                if (controller) yield return Press(GamepadButton.RightShoulder);
+                else yield return Press(Key.E);
+                yield return Frames(2);
+                Assert.AreEqual(tab, menu.Open);
+                Assert.AreSame(menu.Default, _boot.Screens.Focused, tab.ToString());
+                Assert.IsTrue(IsShown(_boot.Screens.Focused), tab.ToString());
+                Assert.AreEqual(menu.ShowsRider, _boot.Screens.Stage.isActiveAndEnabled, tab.ToString());
+            }
+            if (controller) yield return Press(GamepadButton.LeftShoulder);
+            else yield return Press(Key.Q);
+            Assert.AreEqual(Tab.Settings, menu.Open);
             if (controller) yield return Press(GamepadButton.East);
             else yield return Press(Key.Escape);
             yield return Frames(2);
-            Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current);
+            Assert.AreEqual(Tab.Play, menu.Open);
+        }
+
+        [UnityTest]
+        public IEnumerator Tabs_StayWhileThePanelIsOpen_AndInARace()
+        {
+            yield return Frames(3);
+            yield return Press(Key.F1);
+            yield return Press(Key.E);
+            Assert.AreEqual(Tab.Play, _boot.Screens.Menu.Open);
+            yield return Press(Key.F1);
+            Submit(_boot.Screens.Menu.Play.StartButton);
+            yield return Frames(3);
+            yield return Press(GamepadButton.RightShoulder);
+            Assert.AreEqual(Tab.Play, _boot.Screens.Menu.Open);
+        }
+
+        static void Move(ScreenHost screens, NavigationMoveEvent.Direction direction)
+        {
+            var from = screens.Focused;
+            using (var move = NavigationMoveEvent.GetPooled(direction))
+            {
+                move.target = from;
+                from.SendEvent(move);
+            }
+        }
+
+        static readonly NavigationMoveEvent.Direction[] Ways =
+        {
+            NavigationMoveEvent.Direction.Up, NavigationMoveEvent.Direction.Down, NavigationMoveEvent.Direction.Left,
+            NavigationMoveEvent.Direction.Right
+        };
+
+        [UnityTest]
+        public IEnumerator TheArrows_ReachEveryButton()
+        {
+            var screens = _boot.Screens;
+            var menu = screens.Menu;
+            foreach (var page in new[] { "home", "tracks", "rider", "records", "settings", "quit" })
+            {
+                menu.Show(page == "rider" ? Tab.Rider : page == "records" ? Tab.Records
+                    : page == "settings" || page == "quit" ? Tab.Settings : Tab.Play);
+                if (page == "tracks") menu.Play.PickTrack();
+                if (page == "quit") menu.Settings.AskToQuit();
+                yield return Frames(4);
+                var all = menu.Root.Query<Button>().Where(IsShown).ToList();
+                var reached = new HashSet<Button> { screens.Focused };
+                var open = new Queue<Button>(reached);
+                while (open.Count > 0)
+                {
+                    var from = open.Dequeue();
+                    foreach (var way in Ways)
+                    {
+                        from.Focus();
+                        yield return null;
+                        Move(screens, way);
+                        yield return null;
+                        if (screens.Focused != null && reached.Add(screens.Focused)) open.Enqueue(screens.Focused);
+                    }
+                }
+                foreach (var button in all)
+                    Assert.IsTrue(reached.Contains(button), $"{page}: '{string.Join(" ", button.Query<TextElement>().ToList().Select(t => t.text))}'");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Tracks_AreChosenWithTheArrows_AndRacedWithEnter()
+        {
+            var play = _boot.Screens.Menu.Play;
+            Submit(play.TrackCard);
+            yield return Frames(3);
+            Assert.IsTrue(play.Picking);
+            Assert.AreSame(play.Picker.TrackButton(_boot.Flow.Track), _boot.Screens.Focused);
+            yield return Press(Key.RightArrow);
+            Assert.AreEqual("neon-city", _boot.Flow.Track.Id);
+            Assert.AreEqual("backdrop-neon-city", _boot.Screens.Menu.Backdrop);
+            yield return Press(Key.RightArrow);
+            Assert.AreEqual("neon-city", _boot.Flow.Track.Id, "it is the last");
+            yield return Press(Key.Enter);
+            yield return Frames(2);
+            Assert.AreSame(play.Picker.RaceButton, _boot.Screens.Focused);
+            yield return Press(Key.Enter);
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+            Assert.AreEqual("neon-city", _boot.Runner.Sim.Config.Track.Id);
+
+            // Back in the menu it is all as it was left.
+            _boot.BackToMenu();
+            yield return Frames(3);
+            Assert.AreEqual((Tab.Play, false), (_boot.Screens.Menu.Open, play.Picking));
+            Assert.AreEqual("neon-city", _boot.Flow.Track.Id);
+            Assert.AreSame(play.StartButton, _boot.Screens.Focused);
+        }
+
+        [UnityTest]
+        public IEnumerator Records_LeadToThatTrackAgainstTheClock()
+        {
+            var menu = _boot.Screens.Menu;
+            menu.Show(Tab.Records);
+            yield return Frames(3);
+            Submit(menu.Records.Row(2));
+            yield return Frames(3);
+            Assert.AreEqual(Tab.Play, menu.Open);
+            Assert.AreEqual(("neon-city", RaceMode.TimeAttack), (_boot.Flow.Track.Id, _boot.Flow.Mode));
+            Assert.AreSame(menu.Play.StartButton, _boot.Screens.Focused);
+        }
+
+        static float Light(Color colour)
+        {
+            var linear = colour.linear;
+            return 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
+        }
+
+        /// <summary>The words against everything behind them, over a picture as bad as it can be: white for light words, black for dark.</summary>
+        static void AssertReadable(TextElement text, string where)
+        {
+            var layers = new Stack<Color>();
+            for (VisualElement at = text; at != null; at = at.parent) layers.Push(at.resolvedStyle.backgroundColor);
+            var words = text.resolvedStyle.color;
+            var behind = Light(words) > 0.18f ? Color.white : Color.black;
+            // The screen mixes light, not the numbers a colour is written with.
+            foreach (var layer in layers) behind = Color.Lerp(behind.linear, new Color(layer.r, layer.g, layer.b).linear, layer.a).gamma;
+            var (a, b) = (Light(words) + 0.05f, Light(behind) + 0.05f);
+            Assert.GreaterOrEqual(Mathf.Max(a, b) / Mathf.Min(a, b), 4.5f, $"{where}: '{text.text}' {words} on {behind}");
+        }
+
+        static void AssertReadable(VisualElement root, string where)
+        {
+            foreach (var text in root.Query<TextElement>().Where(IsShown).ToList())
+                if (!string.IsNullOrEmpty(text.text) && !text.ClassListContains("banner")) AssertReadable(text, where);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryWord_IsReadable_OverAnyPicture()
+        {
+            var menu = _boot.Screens.Menu;
+            yield return Frames(3);
+            foreach (var tab in new[] { Tab.Play, Tab.Rider, Tab.Records, Tab.Settings })
+            {
+                menu.Show(tab);
+                // Past the buttons' change of colour.
+                yield return new WaitForSecondsRealtime(0.25f);
+                AssertReadable(menu.Root, tab.ToString());
+            }
+            menu.Settings.AskToQuit();
+            yield return new WaitForSecondsRealtime(0.25f);
+            AssertReadable(menu.Root, "quit");
+            menu.Show(Tab.Play);
+            menu.Play.PickTrack();
+            yield return new WaitForSecondsRealtime(0.25f);
+            AssertReadable(menu.Root, "tracks");
+
+            foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
+            {
+                Race(mode);
+                yield return Frames(3);
+                _boot.Screens.Hud.enabled = false;
+                _boot.Screens.Hud.ShowItem(ItemType.Boost, true, 5f);
+                _boot.Screens.Hud.ShowEnd(12);
+                _boot.Screens.Hud.ShowMarkers(2, 0f, 1f);
+                yield return Frames(2);
+                AssertReadable(_boot.Screens.Hud.Root, $"race {mode}");
+                _boot.Screens.Hud.enabled = true;
+                _boot.TogglePause();
+                yield return new WaitForSecondsRealtime(0.25f);
+                AssertReadable(_boot.Screens.Pause.Root, "pause");
+                _boot.TogglePause();
+                EndRace();
+                yield return new WaitForSecondsRealtime(0.25f);
+                AssertReadable(_boot.Screens.Results.Root, $"results {mode}");
+            }
         }
 
         [UnityTest]
@@ -593,55 +928,33 @@ namespace GlideZero.Game.PlayTests
             Assert.IsNotNull(_boot.Screens.Focused, "selected again once it closes");
             yield return Press(Key.Enter);
             yield return Frames(2);
-            Assert.AreEqual(GameScreen.Loadout, _boot.Flow.Current);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
         }
 
         [UnityTest]
-        public IEnumerator Loadout_NeedsFourTricks()
+        public IEnumerator WithThreeTricks_StartLeadsToThem()
         {
-            Submit(_boot.Screens.Menu.StartButton);
+            var menu = _boot.Screens.Menu;
+            _boot.Flow.Equipped.ToggleTrick(_boot.Flow.Equipped.Tricks[0]);
             yield return Frames(3);
-            var loadout = _boot.Screens.Loadout;
-            Assert.IsTrue(loadout.ConfirmButton.enabledInHierarchy);
-
-            var pressed = 0;
-            loadout.ConfirmPressed += () => pressed++;
-            Submit(loadout.TrickButton(_boot.Flow.Equipped.Tricks[0]));
-            yield return Frames(3);
-            Assert.IsFalse(loadout.ConfirmButton.enabledInHierarchy, "3 tricks");
-            Assert.IsNotNull(_boot.Screens.Focused);
-            Assert.AreNotSame(loadout.ConfirmButton, _boot.Screens.Focused);
-            Submit(loadout.ConfirmButton);
+            foreach (var picking in new[] { false, true })
+            {
+                menu.Show(Tab.Play);
+                if (picking) menu.Play.PickTrack();
+                yield return Frames(3);
+                Submit(picking ? menu.Play.Picker.RaceButton : menu.Play.StartButton);
+                yield return Frames(3);
+                Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current);
+                Assert.AreEqual(Tab.Rider, menu.Open);
+                Assert.IsTrue(Enumerable.Range(0, 8).Any(i => menu.Rider.TrickButton(i) == _boot.Screens.Focused), "at the tricks");
+            }
+            Submit(menu.Rider.TrickButton(7));
+            menu.Show(Tab.Play);
             yield return Frames(2);
-            Assert.AreEqual(0, pressed);
-
-            Submit(loadout.TrickButton(7));
+            Submit(menu.Play.StartButton);
             yield return Frames(2);
-            Assert.IsTrue(loadout.ConfirmButton.enabledInHierarchy, "4 again");
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
         }
 
-        [UnityTest]
-        public IEnumerator Loadout_ShowsWhatIsChosen()
-        {
-            Submit(_boot.Screens.Menu.StartButton);
-            yield return Frames(3);
-            var preview = _boot.Screens.Loadout.Preview;
-            var first = preview.Model;
-            Assert.IsNotNull(first);
-
-            Submit(_boot.Screens.Loadout.BoardButton(1));
-            yield return Frames(2);
-            Assert.AreSame(Boards.All[1], _boot.Flow.Equipped.Board);
-            Assert.AreNotSame(first, preview.Model);
-            Assert.AreEqual((Boards.All[1].Id, 0, 0), preview.Wearing);
-
-            var turn = preview.Model.transform.rotation;
-            yield return new WaitForSecondsRealtime(0.2f);
-            Assert.Greater(Quaternion.Angle(turn, preview.Model.transform.rotation), 0f, "it turns");
-
-            _boot.Screens.Loadout.TrickButton(4).Focus();
-            yield return Frames(2);
-            Assert.AreEqual(4, preview.Trick);
-        }
     }
 }

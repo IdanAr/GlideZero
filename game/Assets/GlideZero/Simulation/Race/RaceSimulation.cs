@@ -106,6 +106,10 @@ namespace GlideZero.Simulation
         public ObstacleSystem Obstacles { get; }
         /// <summary>What the last step did. The next step clears it.</summary>
         public IReadOnlyList<SimEvent> EventsThisTick => _eventsView;
+        /// <summary>How long the rest still have to finish; null until the first has.</summary>
+        public float? SecondsLeft => Config.Mode == RaceMode.Solo && _firstFinishTick >= 0
+            ? Math.Max(0, _firstFinishTick + _finishTimeoutTicks - Tick) * SimConstants.Dt
+            : (float?)null;
         /// <summary>Null until the race has finished.</summary>
         public RaceResult Result { get; private set; }
 

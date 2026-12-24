@@ -12,11 +12,11 @@ namespace GlideZero.Game.Tests
 {
     public class GameFlowTests
     {
-        static GameFlow AtLoadout(RaceMode mode = RaceMode.Solo, BotDifficulty level = BotDifficulty.Normal,
+        static GameFlow Chosen(RaceMode mode = RaceMode.Solo, BotDifficulty level = BotDifficulty.Normal,
             GameFlow flow = null)
         {
             flow = flow ?? new GameFlow();
-            flow.ChooseRace(TrackLibrary.SkyPark(), mode, level);
+            flow.Choose(TrackLibrary.SkyPark(), mode, level);
             return flow;
         }
 
@@ -24,19 +24,19 @@ namespace GlideZero.Game.Tests
             new RaceResult(new[] { new RiderResult(0, dnf, dnf ? 0f : seconds, 100f) });
 
         [Test]
-        public void Flow_MenuToLoadoutToRacingToResultsToMenu()
+        public void Flow_MenuToRacingToResultsToMenu()
         {
             var flow = new GameFlow();
             Assert.AreEqual(GameScreen.MainMenu, flow.Current);
 
             var track = TrackLibrary.NeonDistrict();
-            flow.ChooseRace(track, RaceMode.TimeAttack, BotDifficulty.Hard);
-            Assert.AreEqual(GameScreen.Loadout, flow.Current);
+            flow.Choose(track, RaceMode.TimeAttack, BotDifficulty.Hard);
+            Assert.AreEqual(GameScreen.MainMenu, flow.Current, "choosing stays in the menu");
             Assert.AreSame(track, flow.Track);
             Assert.AreEqual(RaceMode.TimeAttack, flow.Mode);
             Assert.AreEqual(BotDifficulty.Hard, flow.BotLevel);
 
-            flow.ConfirmLoadout(1);
+            flow.Start(1);
             Assert.AreEqual(GameScreen.Racing, flow.Current);
 
             flow.TogglePause();
@@ -54,22 +54,38 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
+        public void Choosing_IsForTheMenu_AndTellsTheScreens()
+        {
+            var flow = new GameFlow();
+            Assert.Throws<InvalidOperationException>(() => flow.Start(1), "nothing is chosen yet");
+            var told = 0;
+            flow.ChoiceChanged += () => told++;
+            flow.Choose(TrackLibrary.BackAlleys(), RaceMode.Solo, BotDifficulty.Easy);
+            Assert.AreEqual(1, told);
+            Assert.AreEqual(RidingRules.Street, flow.Rules, "the tuning panel shows its numbers at once");
+            flow.Start(1);
+            Assert.Throws<InvalidOperationException>(
+                () => flow.Choose(TrackLibrary.SkyPark(), RaceMode.Solo, BotDifficulty.Easy));
+            Assert.Throws<InvalidOperationException>(() => flow.Start(1));
+        }
+
+        [Test]
         public void Race_NeedsFourTricks()
         {
-            var flow = AtLoadout();
+            var flow = Chosen();
             flow.Equipped.ToggleTrick(1);
-            Assert.Throws<InvalidOperationException>(() => flow.ConfirmLoadout(1));
-            Assert.AreEqual(GameScreen.Loadout, flow.Current);
+            Assert.Throws<InvalidOperationException>(() => flow.Start(1));
+            Assert.AreEqual(GameScreen.MainMenu, flow.Current);
             flow.Equipped.ToggleTrick(7);
-            CollectionAssert.AreEqual(new[] { 0, 2, 4, 7 }, flow.ConfirmLoadout(1).Riders[0].Loadout);
+            CollectionAssert.AreEqual(new[] { 0, 2, 4, 7 }, flow.Start(1).Riders[0].Loadout);
         }
 
         [Test]
         public void Solo_ConfigHasPlayerPlusFiveBotsAtChosenLevel()
         {
-            var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Hard);
+            var flow = Chosen(RaceMode.Solo, BotDifficulty.Hard);
             flow.Equipped.Ride(Boards.Rocket);
-            var config = flow.ConfirmLoadout(9);
+            var config = flow.Start(9);
 
             config.Validate();
             Assert.AreEqual(9u, config.Seed);
@@ -99,7 +115,7 @@ namespace GlideZero.Game.Tests
 
         static GameFlow OnTheStreet(GameFlow flow, RaceMode mode = RaceMode.Solo)
         {
-            flow.ChooseRace(TrackLibrary.BackAlleys(), mode, BotDifficulty.Hard);
+            flow.Choose(TrackLibrary.BackAlleys(), mode, BotDifficulty.Hard);
             return flow;
         }
 
@@ -107,7 +123,7 @@ namespace GlideZero.Game.Tests
         public void Street_IsARaceOfSix()
         {
             var flow = OnTheStreet(new GameFlow(null, Wearing(1, 1)));
-            var config = flow.ConfirmLoadout(1);
+            var config = flow.Start(1);
 
             config.Validate();
             Assert.AreEqual(6, config.Riders.Count);
@@ -127,14 +143,14 @@ namespace GlideZero.Game.Tests
         [Test]
         public void Street_UsesOnlyTheCharactersThereAre()
         {
-            var config = OnTheStreet(new GameFlow(null, new EquippedSet(null, new[] { "one", "two" }, TrickCatalog.Default))).ConfirmLoadout(1);
+            var config = OnTheStreet(new GameFlow(null, new EquippedSet(null, new[] { "one", "two" }, TrickCatalog.Default))).Start(1);
             foreach (var rider in config.Riders) Assert.That(rider.Outfit, Is.InRange(0, 1));
         }
 
         [Test]
         public void Street_TimeAttack_StaysAlone()
         {
-            var config = OnTheStreet(new GameFlow(null, Wearing(1, 0)), RaceMode.TimeAttack).ConfirmLoadout(1);
+            var config = OnTheStreet(new GameFlow(null, Wearing(1, 0)), RaceMode.TimeAttack).Start(1);
             config.Validate();
             Assert.AreEqual(1, config.Riders.Count);
             Assert.AreEqual(1, config.Riders[0].Outfit);
@@ -145,10 +161,10 @@ namespace GlideZero.Game.Tests
         public void ClassicTrack_GivesThePlayerTheFirstOldOutfit()
         {
             var flow = new GameFlow(null, Wearing(3, 1));
-            var player = AtLoadout(flow: flow).ConfirmLoadout(1).Riders[0];
+            var player = Chosen(flow: flow).Start(1).Riders[0];
             Assert.AreEqual((0, 0), (player.Outfit, player.Colours));
             flow.BackToMenu();
-            player = OnTheStreet(flow).ConfirmLoadout(1).Riders[0];
+            player = OnTheStreet(flow).Start(1).Riders[0];
             Assert.AreEqual((3, 1), (player.Outfit, player.Colours));
         }
 
@@ -157,9 +173,9 @@ namespace GlideZero.Game.Tests
         {
             var flow = new GameFlow();
             flow.Tuning.Gravity += 5f;
-            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            flow.Choose(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
             Assert.IsTrue(flow.Tuning.EqualsDefaults(RidingRules.Street));
-            var street = flow.ConfirmLoadout(1);
+            var street = flow.Start(1);
             Assert.IsTrue(street.Tuning.EqualsDefaults(RidingRules.Street));
             Assert.IsFalse(flow.MedalNotSaved);
 
@@ -168,19 +184,19 @@ namespace GlideZero.Game.Tests
             Assert.IsTrue(flow.MedalNotSaved);
 
             flow.BackToMenu();
-            AtLoadout(RaceMode.TimeAttack, flow: flow).ConfirmLoadout(1);
+            Chosen(RaceMode.TimeAttack, flow: flow).Start(1);
             Assert.IsTrue(flow.MedalNotSaved, "the classic numbers are still changed");
             flow.ResetTuning();
             Assert.IsTrue(flow.Tuning.EqualsDefaults());
             flow.BackToMenu();
-            flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+            flow.Choose(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
             Assert.IsTrue(flow.Tuning.EqualsDefaults(RidingRules.Street));
         }
 
         [Test]
         public void TimeAttack_ConfigHasSinglePlayer()
         {
-            var config = AtLoadout(RaceMode.TimeAttack).ConfirmLoadout(1);
+            var config = Chosen(RaceMode.TimeAttack).Start(1);
             config.Validate();
             Assert.AreEqual(RaceMode.TimeAttack, config.Mode);
             Assert.AreEqual(1, config.Riders.Count);
@@ -190,10 +206,10 @@ namespace GlideZero.Game.Tests
         [Test]
         public void Restart_SameTrackModeLoadout_NewSeed()
         {
-            var flow = AtLoadout(RaceMode.Solo, BotDifficulty.Easy);
+            var flow = Chosen(RaceMode.Solo, BotDifficulty.Easy);
             flow.Equipped.ToggleTrick(0);
             flow.Equipped.ToggleTrick(3);
-            var first = flow.ConfirmLoadout(1);
+            var first = flow.Start(1);
             flow.TogglePause();
 
             var second = flow.Restart(2);
@@ -209,8 +225,8 @@ namespace GlideZero.Game.Tests
         [Test]
         public void PlayerStats_ApplyToNextConfigOnly()
         {
-            var flow = AtLoadout(RaceMode.TimeAttack);
-            var first = flow.ConfirmLoadout(1);
+            var flow = Chosen(RaceMode.TimeAttack);
+            var first = flow.Start(1);
             var gravity = first.Tuning.Gravity;
 
             flow.PlayerStats = RiderStats.Full;
@@ -228,10 +244,10 @@ namespace GlideZero.Game.Tests
         [Test]
         public void BotsUseMyStats_CopiesPlayerStatsToBots()
         {
-            var flow = AtLoadout();
+            var flow = Chosen();
             flow.PlayerStats = RiderStats.Full;
             flow.BotsUseMyStats = true;
-            var config = flow.ConfirmLoadout(1);
+            var config = flow.Start(1);
             Assert.IsTrue(config.Riders.All(r => r.Stats.Equals(RiderStats.Full)));
         }
 
@@ -244,8 +260,8 @@ namespace GlideZero.Game.Tests
             {
                 var store = new MedalStore(path);
                 var flow = new GameFlow(store);
-                flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
-                flow.ConfirmLoadout(1);
+                flow.Choose(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+                flow.Start(1);
                 flow.RaceEnded(new RaceResult(new[] { new RiderResult(0, false, 125f, 1f) }));
 
                 Assert.AreEqual(125f, store.BestTime("alleys-2"));
@@ -266,13 +282,13 @@ namespace GlideZero.Game.Tests
             {
                 var store = new MedalStore(Path.Combine(directory, "medals.json"));
 
-                var solo = AtLoadout(RaceMode.Solo, flow: new GameFlow(store));
-                solo.ConfirmLoadout(1);
+                var solo = Chosen(RaceMode.Solo, flow: new GameFlow(store));
+                solo.Start(1);
                 solo.RaceEnded(Finish(100f));
                 Assert.IsNull(store.BestTime("skypark"));
 
-                var flow = AtLoadout(RaceMode.TimeAttack, flow: new GameFlow(store));
-                flow.ConfirmLoadout(1);
+                var flow = Chosen(RaceMode.TimeAttack, flow: new GameFlow(store));
+                flow.Start(1);
                 flow.RaceEnded(Finish(0f, dnf: true));
                 Assert.IsNull(store.BestTime("skypark"));
                 Assert.IsFalse(flow.NewBest);
@@ -357,9 +373,9 @@ namespace GlideZero.Game.Tests
             try
             {
                 var store = new MedalStore(Path.Combine(directory, "medals.json"));
-                var flow = AtLoadout(RaceMode.TimeAttack, flow: new GameFlow(store));
+                var flow = Chosen(RaceMode.TimeAttack, flow: new GameFlow(store));
                 flow.Tuning.BaseMaxSpeed += 10f;
-                flow.ConfirmLoadout(1);
+                flow.Start(1);
                 // Judged by the physics the race was built with, not the panel's by the finish.
                 flow.Tuning = new TuningSet();
                 flow.RaceEnded(Finish(100f));

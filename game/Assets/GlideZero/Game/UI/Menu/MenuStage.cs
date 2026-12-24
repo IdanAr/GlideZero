@@ -15,9 +15,9 @@ namespace GlideZero.Game.UI
     {
         const int PictureSize = 1440;
         /// <summary>Where the camera looks: a little to the side of the rider, where the board is.</summary>
-        static readonly Vector3 Middle = new Vector3(0.22f, 0.96f, 0f);
+        static readonly Vector3 Middle = new Vector3(0.32f, 0.91f, 0f);
         static readonly Vector3 CameraFrom = new Vector3(-0.85f, 0.3f, 4.9f);
-        const float ViewDegrees = 26f;
+        const float ViewDegrees = 24f;
 
         const float StepOnSeconds = 0.45f;
         const float SettleSeconds = 0.3f;
@@ -135,6 +135,14 @@ namespace GlideZero.Game.UI
             var ridden = Trick >= 0 && _trickClock >= StepOnSeconds && _trickClock <= StepOff;
             _trickClock = ridden ? StepOnSeconds : Trick >= 0 ? Mathf.Min(_trickClock, AllSeconds - _trickClock) : 0f;
             Trick = trick;
+        }
+
+        /// <summary>Back to standing there, at once.</summary>
+        public void StopTrick()
+        {
+            if (Trick < 0) return;
+            Trick = -1;
+            Step(0f);
         }
 
         void OnEnable()

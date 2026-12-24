@@ -23,10 +23,10 @@ namespace GlideZero.Game.UI
             Root.AddToClassList("screen");
             Root.AddToClassList("pause");
             var panel = ScreenParts.Box(Root, "panel", "pause-panel");
-            ScreenParts.Text(panel, "Paused", "heading", "pause-title");
-            ResumeButton = ScreenParts.Button(panel, "Resume", () => ResumePressed?.Invoke(), "choice", "pause-go");
-            ScreenParts.Button(panel, "Restart", () => RestartPressed?.Invoke(), "choice");
-            MenuButton = ScreenParts.Button(panel, "Main menu", () => MenuPressed?.Invoke(), "choice");
+            ScreenParts.Text(panel, "PAUSED", "heading", "pause-title");
+            ResumeButton = ScreenParts.Button(panel, "RESUME", () => ResumePressed?.Invoke(), "go", "pause-button");
+            ScreenParts.Button(panel, "Restart", () => RestartPressed?.Invoke(), "chip", "pause-button");
+            MenuButton = ScreenParts.Button(panel, "Main menu", () => MenuPressed?.Invoke(), "chip", "pause-button");
             Volume = new VolumeControls(panel, sound);
         }
 

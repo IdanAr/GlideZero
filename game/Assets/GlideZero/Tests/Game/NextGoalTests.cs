@@ -98,5 +98,18 @@ namespace GlideZero.Game.Tests
             Ride(2, Tracks[2].MedalSeconds[2]);
             Assert.AreEqual((3, 9), NextGoal.Count(Tracks, _medals), "bronze and silver, and bronze");
         }
+
+        /// <summary>From one medal's time to the next; before the first medal, from a quarter slower than it.</summary>
+        [Test]
+        public void Progress_RunsFromTheLastMedalToTheNext()
+        {
+            var times = Tracks[1].MedalSeconds;
+            Assert.AreEqual(0f, NextGoal.Progress(Tracks[1], Medal.Gold, times[1]), 1e-4f);
+            Assert.AreEqual(0.5f, NextGoal.Progress(Tracks[1], Medal.Gold, (times[0] + times[1]) / 2f), 1e-4f);
+            Assert.AreEqual(1f, NextGoal.Progress(Tracks[1], Medal.Silver, times[1]), 1e-4f);
+            Assert.AreEqual(0.5f, NextGoal.Progress(Tracks[1], Medal.Bronze, times[2] * 1.125f), 1e-4f);
+            Assert.AreEqual(0f, NextGoal.Progress(Tracks[1], Medal.Bronze, times[2] * 3f), 1e-4f);
+            Assert.AreEqual(0f, NextGoal.Progress(Tracks[1], Medal.Bronze, null), 1e-4f);
+        }
     }
 }

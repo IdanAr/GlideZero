@@ -27,6 +27,11 @@ namespace GlideZero.Game.Boot
         const string StandOnlyFlag = "-stand";
         /// <summary>Moments of a race, to pick the menu's pictures from: on Sky Park, or with -alley or -city there.</summary>
         const string CardsOnlyFlag = "-cards";
+        /// <summary>With -cards: one rider alone, for Time Attack.</summary>
+        const string AloneFlag = "-alone";
+        /// <summary>With -menus: only the menu, or only the race display, pause and results. Side by side they take half the time.</summary>
+        const string PagesOnlyFlag = "-pages";
+        const string RacingOnlyFlag = "-racing";
         const string AlleyOnlyFlag = "-alley";
         const string CityOnlyFlag = "-city";
         /// <summary>A whole race on Back Alleys, or with -city on Neon city.</summary>
@@ -100,7 +105,7 @@ namespace GlideZero.Game.Boot
             if (Asked(CardsOnlyFlag))
             {
                 var track = Asked(CityOnlyFlag) ? TrackLibrary.NeonCity() : Asked(AlleyOnlyFlag) ? TrackLibrary.BackAlleys() : TrackLibrary.SkyPark();
-                yield return Cards(track, Path.Combine(folder, track.Id));
+                yield return Cards(track, Path.Combine(folder, track.Id), Asked(AloneFlag));
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -142,7 +147,7 @@ namespace GlideZero.Game.Boot
                 yield return Close(art, track.IsNight, assets, Path.Combine(folder, time));
                 if (!track.IsNight) yield return Street(art, assets, folder);
             }
-            yield return Menus(folder);
+            yield return Menus(folder, !Asked(RacingOnlyFlag), !Asked(PagesOnlyFlag));
             Debug.Log("SHOWCASE done");
             Application.Quit(0);
         }
@@ -339,49 +344,125 @@ namespace GlideZero.Game.Boot
             }
         }
 
-        /// <summary>The menus at the sizes they must fit, with records that aren't the player's.</summary>
-        IEnumerator Menus(string folder)
+        /// <summary>The sizes the screens must fit: small, usual and very wide.</summary>
+        static readonly (int width, int height)[] Sizes = { (1280, 720), (1920, 1080), (3440, 1440) };
+
+        /// <summary>The menus at every size, with records that aren't the player's.</summary>
+        IEnumerator Menus(string folder, bool pages, bool racing)
         {
             var records = Path.Combine(Application.temporaryCachePath, "showcase-medals.json");
             File.Delete(records);
             var medals = new MedalStore(records);
-            medals.Record(TrackLibrary.All[0].Id, 83.25f, Medal.Gold);
+            medals.Record(TrackLibrary.All[0].RecordId, 83.25f, Medal.Gold);
             var flow = new GameFlow();
-            var screens = ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
-                new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")));
-            foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080), (3840, 2160) })
-            {
-                var target = new RenderTexture(width, height, 24);
-                screens.Target = target;
-                foreach (var screen in new[] { GameScreen.MainMenu, GameScreen.Loadout })
-                {
-                    screens.Show(screen);
-                    yield return Save(target, Path.Combine(folder, $"{screen}-{width}x{height}.png"));
-                    if (width != 1920 || screen != GameScreen.Loadout) continue;
-                    screens.Loadout.TrickButton(4).Focus();
-                    yield return new WaitForSecondsRealtime(0.55f);
-                    yield return Save(target, Path.Combine(folder, "Loadout-trick.png"));
-                }
-                screens.Target = null;
-                ViewMaterials.Destroy(target);
-            }
-            screens.Menu.ChooseTrack(TrackLibrary.All.ToList().FindIndex(track => track.Id == "alleys"));
-            screens.Show(GameScreen.MainMenu);
-            yield return Shoot(Path.Combine(folder, "MainMenu-alleys.png"));
-            flow.ChooseRace(screens.Menu.Track, RaceMode.Solo, BotDifficulty.Normal);
-            screens.Show(GameScreen.Loadout);
-            yield return Shoot(Path.Combine(folder, "Loadout-alleys.png"));
-            flow.BackToMenu();
+            var screens = Screens(flow, medals);
+            if (pages) yield return MenuPages(screens, flow, folder);
             // The tuning panel goes on top of a menu.
-            screens.Show(GameScreen.MainMenu);
             var tuning = gameObject.AddComponent<StatDebugPanel>();
             tuning.Flow = flow;
             tuning.Toggle();
-            yield return Shoot(Path.Combine(folder, "MainMenu-tuning.png"));
+            yield return Shoot(Path.Combine(folder, "Tuning.png"));
             ViewMaterials.Destroy(tuning);
-            yield return RaceScreens(screens, flow, folder);
+            if (racing) yield return RaceScreens(screens, flow, folder);
             ViewMaterials.Destroy(screens.gameObject);
+
+            // As it will be with many tracks.
+            var many = Screens(new GameFlow(), medals, MadeUp(24));
+            many.Menu.Play.PickTrack();
+            yield return AtSizes(many, folder, "Tracks-many");
+            ViewMaterials.Destroy(many.gameObject);
             File.Delete(records);
+        }
+
+        ScreenHost Screens(GameFlow flow, MedalStore medals, IReadOnlyList<TrackDefinition> tracks = null) =>
+            ScreenHost.Create(transform, flow, medals, FindAnyObjectByType<Light>(), Boot.Runner, Boot.Chase,
+                new SoundSettings(Path.Combine(Application.temporaryCachePath, "unattended-sound.json")), tracks);
+
+        static TrackDefinition[] MadeUp(int count)
+        {
+            var all = TrackLibrary.All;
+            return Enumerable.Range(0, count).Select(i =>
+            {
+                var like = all[i % all.Count];
+                return new TrackDefinition(like.Id, $"{like.DisplayName} {i + 1}", like.IsNight, like.Main, like.Laps, like.Ramps, like.BoostPads,
+                    like.ItemBoxes, like.Shortcuts, like.MedalSeconds, like.Obstacles, like.Rules, "made-up-" + i,
+                    (TrackLevel)(i / 3 % 3), like.World);
+            }).ToArray();
+        }
+
+        IEnumerator MenuPages(ScreenHost screens, GameFlow flow, string folder)
+        {
+            var menu = screens.Menu;
+            yield return Pace(menu);
+            yield return AtSizes(screens, folder, "Home");
+            foreach (var track in TrackLibrary.All)
+            {
+                menu.Play.Choose(track);
+                yield return AtSizes(screens, folder, "Home-" + track.Id);
+                menu.Play.PickTrack();
+                yield return AtSizes(screens, folder, "Tracks-" + track.Id);
+                menu.Show(Tab.Play);
+            }
+            menu.Play.Choose(RaceMode.TimeAttack);
+            yield return AtSizes(screens, folder, "Home-clock");
+            menu.Play.PickTrack();
+            yield return AtSizes(screens, folder, "Tracks-clock");
+            menu.Show(Tab.Play);
+            menu.Play.Choose(RaceMode.Solo);
+
+            flow.Equipped.ToggleTrick(flow.Equipped.Tricks[0]);
+            yield return AtSizes(screens, folder, "Home-three-tricks");
+            menu.Show(Tab.Rider);
+            yield return AtSizes(screens, folder, "Rider-three-tricks");
+            flow.Equipped.ToggleTrick(7);
+            for (var character = 0; character < flow.Equipped.Characters.Count; character++)
+                for (var board = 0; board < Boards.All.Count; board++)
+                {
+                    flow.Equipped.Wear(flow.Equipped.Characters[character], board % 2);
+                    flow.Equipped.Ride(Boards.All[board]);
+                    menu.Show(Tab.Rider);
+                    yield return AtSizes(screens, folder, $"Rider-{character}-{board}");
+                }
+            menu.Rider.TrickButton(4).Focus();
+            yield return new WaitForSecondsRealtime(0.55f);
+            yield return Shoot(Path.Combine(folder, "Rider-trick.png"));
+
+            menu.Show(Tab.Records);
+            yield return AtSizes(screens, folder, "Records");
+            menu.Show(Tab.Settings);
+            yield return AtSizes(screens, folder, "Settings");
+            menu.Settings.AskToQuit();
+            yield return AtSizes(screens, folder, "Settings-quit");
+            menu.Show(Tab.Play);
+        }
+
+        /// <summary>How fast each tab is drawn, with nothing to wait for.</summary>
+        static IEnumerator Pace(Hub menu)
+        {
+            var before = QualitySettings.vSyncCount;
+            QualitySettings.vSyncCount = 0;
+            foreach (var tab in new[] { Tab.Play, Tab.Rider, Tab.Records, Tab.Settings })
+            {
+                menu.Show(tab);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var (from, frames) = (Time.realtimeSinceStartup, 0);
+                for (; Time.realtimeSinceStartup - from < 1.5f; frames++) yield return null;
+                Debug.Log($"SHOWCASE {tab} {(Time.realtimeSinceStartup - from) * 1000f / frames:0.00} ms a frame");
+            }
+            QualitySettings.vSyncCount = before;
+            menu.Show(Tab.Play);
+        }
+
+        static IEnumerator AtSizes(ScreenHost screens, string folder, string name)
+        {
+            foreach (var (width, height) in Sizes)
+            {
+                var target = new RenderTexture(width, height, 24);
+                screens.Target = target;
+                yield return Save(target, Path.Combine(folder, $"{name}-{width}x{height}.png"));
+                screens.Target = null;
+                ViewMaterials.Destroy(target);
+            }
         }
 
         /// <summary>The race display by day and night, then pause and both kinds of results.</summary>
@@ -410,7 +491,7 @@ namespace GlideZero.Game.Boot
             }
             Time.timeScale = 0f;
             screens.Show(GameScreen.Paused);
-            yield return Shoot(Path.Combine(folder, "Pause.png"));
+            yield return AtSizes(screens, folder, "Pause");
 
             foreach (var (track, mode) in new[]
             {
@@ -419,22 +500,15 @@ namespace GlideZero.Game.Boot
             })
             {
                 flow.BackToMenu();
-                flow.ChooseRace(track, mode, BotDifficulty.Normal);
-                var riders = flow.ConfirmLoadout(1).Riders;
+                flow.Choose(track, mode, BotDifficulty.Normal);
+                var riders = flow.Start(1).Riders;
                 var order = new RiderResult[riders.Count];
                 for (var i = 0; i < order.Length; i++)
                     order[i] = new RiderResult((i + riders.Count - 1) % riders.Count, i > 4, 75.43f + 1.27f * i, 0f);
                 flow.RaceEnded(new RaceResult(order));
                 screens.Results.Show(flow, riders, 0);
                 screens.Show(GameScreen.Results);
-                foreach (var (width, height) in new[] { (1280, 720), (1920, 1200), (2560, 1080) })
-                {
-                    var target = new RenderTexture(width, height, 24);
-                    screens.Target = target;
-                    yield return Save(target, Path.Combine(folder, $"Results-{track.Id}-{mode}-{width}x{height}.png"));
-                    screens.Target = null;
-                    ViewMaterials.Destroy(target);
-                }
+                yield return AtSizes(screens, folder, $"Results-{track.Id}-{mode}");
             }
             Time.timeScale = 1f;
         }
@@ -481,12 +555,12 @@ namespace GlideZero.Game.Boot
         }
 
         /// <summary>The two riders nearest to each other, every few seconds of a race, from ahead of them.</summary>
-        IEnumerator Cards(TrackDefinition track, string name)
+        IEnumerator Cards(TrackDefinition track, string name, bool alone)
         {
             const int moments = 12;
             const float from = 7f;
             const float every = 3f;
-            var config = Config(track, 6);
+            var config = Config(track, alone ? 2 : 6);
             // All its laps: one is over too soon.
             config.Track = track;
             Boot.Spectate(config);
@@ -499,8 +573,12 @@ namespace GlideZero.Game.Boot
                 while (sim.RaceSeconds < from + every * moment) yield return null;
                 Time.timeScale = 0f;
                 Vector3 At(int place) => Boot.Runner.View(sim.Standings[place]).transform.position;
-                var ahead = Enumerable.Range(0, sim.RiderCount - 1).OrderBy(place => Vector3.Distance(At(place), At(place + 1))).First();
-                var (first, second) = (At(ahead), At(ahead + 1));
+                // Nobody rides by themself in a race: alone is without the other one in the picture.
+                if (alone)
+                    foreach (var part in Boot.Runner.View(1).GetComponentsInChildren<Renderer>()) part.enabled = false;
+                var ahead = alone ? sim.Standings.ToList().IndexOf(0) : Enumerable.Range(0, sim.RiderCount - 1)
+                    .OrderBy(place => Vector3.Distance(At(place), At(place + 1))).First();
+                var (first, second) = (At(ahead), At(alone ? ahead : ahead + 1));
                 var leader = sim.Rider(sim.Standings[ahead]);
                 var turn = Quaternion.LookRotation(SimToUnity.ToUnity(track.SampleRider(leader.PathId, leader.S).Forward));
                 foreach (var (view, at, to) in new[]

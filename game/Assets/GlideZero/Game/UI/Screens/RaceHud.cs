@@ -24,8 +24,10 @@ namespace GlideZero.Game.UI
         const float MarkerMargin = 510f;
         const float MarkerSpacing = 110f;
         const int MostShieldSeconds = 30;
+        const int MostSecondsLeft = 60;
         static readonly string[] Places = { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" };
         static readonly string[] Metres = MakeMetres();
+        static readonly string[] Ends = MakeEnds();
         static readonly int ItemCount = Enum.GetValues(typeof(ItemType)).Length;
 
         sealed class Marker
@@ -45,6 +47,7 @@ namespace GlideZero.Game.UI
         Label _of;
         Label _lap;
         Clock _clock;
+        Label _end;
         VisualElement _records;
         Label _best;
         readonly Label[] _targets = new Label[3];
@@ -74,6 +77,13 @@ namespace GlideZero.Game.UI
         int _goTick;
 
         internal VisualElement Root { get; private set; }
+
+        static string[] MakeEnds()
+        {
+            var ends = new string[MostSecondsLeft + 1];
+            for (var s = 0; s < ends.Length; s++) ends[s] = $"Race ends in {s} s";
+            return ends;
+        }
 
         static string[] MakeMetres()
         {
@@ -108,6 +118,7 @@ namespace GlideZero.Game.UI
             _lap = ScreenParts.Text(line, "", "lap");
             _clock = new Clock();
             line.Add(_clock);
+            _end = ScreenParts.Text(info, "", "hud-end", "accent");
             _records = ScreenParts.Box(info, "records");
             _best = ScreenParts.Text(_records, "", "record");
             for (var i = 0; i < _targets.Length; i++)
@@ -134,14 +145,14 @@ namespace GlideZero.Game.UI
 
             var foot = Part("hud-foot");
             _prompt = ScreenParts.Box(foot, "hud-chip", "prompt");
-            ScreenParts.Text(_prompt, "TRICK NOW!", "chip-text");
+            ScreenParts.Text(_prompt, "TRICK NOW", "chip-text");
             _item = ScreenParts.Box(foot, "hud-chip");
             _itemIcon = new ItemIcon();
             _item.Add(_itemIcon);
             _itemText = ScreenParts.Text(_item, "", "chip-text");
             _boost = ScreenParts.Box(foot, "boost");
-            _boostFill = ScreenParts.Box(_boost, "boost-fill");
             ScreenParts.Text(_boost, "BOOST: " + ControlNames.Boost, "boost-text");
+            _boostFill = ScreenParts.Box(ScreenParts.Box(_boost, "boost-bar"), "boost-fill");
 
             var top = Part("hud-top");
             _banner = ScreenParts.Text(top, "", "banner");
@@ -218,6 +229,10 @@ namespace GlideZero.Game.UI
             // The clock stops for a rider who has finished, while the others still race.
             _clock.Show(finished ? _sim.RaceSeconds - (_sim.Tick - rider.FinishTick) * SimConstants.Dt : _sim.RaceSeconds);
             Set(_hints, _sim.RaceSeconds < HintSeconds);
+            // The others get a while longer once the first is home.
+            var left = _sim.SecondsLeft;
+            if (left != null) ShowEnd(Mathf.CeilToInt(left.Value));
+            else Set(_end, false);
 
             for (var i = 0; i < _dots.Count; i++) Move(_dots[i], _map.Project(_runner.View(i).transform.position));
 
@@ -242,6 +257,12 @@ namespace GlideZero.Game.UI
         {
             Set(_banner, text != null);
             if (text != null) _banner.text = text;
+        }
+
+        internal void ShowEnd(int seconds)
+        {
+            Set(_end, true);
+            _end.text = Ends[Mathf.Clamp(seconds, 0, MostSecondsLeft)];
         }
 
         internal void ShowItem(ItemType held, bool shieldUp, float shieldSeconds)

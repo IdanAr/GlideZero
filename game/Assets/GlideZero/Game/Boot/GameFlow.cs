@@ -9,7 +9,6 @@ namespace GlideZero.Game.Boot
     public enum GameScreen
     {
         MainMenu,
-        Loadout,
         Racing,
         Paused,
         Results,
@@ -44,6 +43,9 @@ namespace GlideZero.Game.Boot
         }
 
         public EquippedSet Equipped { get; }
+
+        /// <summary>Another track, mode or rival level was chosen.</summary>
+        public event Action ChoiceChanged;
 
         public GameScreen Current { get; private set; } = GameScreen.MainMenu;
         public TrackDefinition Track { get; private set; }
@@ -80,13 +82,14 @@ namespace GlideZero.Game.Boot
         /// <summary>The race runs on tuned physics, so no record or medal of it is kept.</summary>
         public bool MedalNotSaved { get; private set; }
 
-        public void ChooseRace(TrackDefinition t, RaceMode m, BotDifficulty level)
+        /// <summary>What the next race will be. It stays chosen from race to race.</summary>
+        public void Choose(TrackDefinition track, RaceMode mode, BotDifficulty level)
         {
             Require(GameScreen.MainMenu);
-            Track = t ?? throw new ArgumentNullException(nameof(t));
-            Mode = m;
+            Track = track ?? throw new ArgumentNullException(nameof(track));
+            Mode = mode;
             BotLevel = level;
-            Current = GameScreen.Loadout;
+            ChoiceChanged?.Invoke();
         }
 
         /// <summary>The shipped numbers again, for every kind of rules.</summary>
@@ -95,11 +98,12 @@ namespace GlideZero.Game.Boot
             for (var i = 0; i < _tunings.Length; i++) _tunings[i] = TuningSet.For((RidingRules)i);
         }
 
-        public RaceConfig ConfirmLoadout(uint seed)
+        /// <summary>From the menu into the chosen race.</summary>
+        public RaceConfig Start(uint seed)
         {
-            Require(GameScreen.Loadout);
-            if (!Equipped.Ready)
-                throw new InvalidOperationException("Pick four different tricks first.");
+            Require(GameScreen.MainMenu);
+            if (Track == null) throw new InvalidOperationException("Choose a race first.");
+            if (!Equipped.Ready) throw new InvalidOperationException("Pick four different tricks first.");
             return StartRace(seed);
         }
 
@@ -123,7 +127,7 @@ namespace GlideZero.Game.Boot
         /// <summary>The chosen race again, from any screen of a race.</summary>
         public RaceConfig Restart(uint seed)
         {
-            if (Current == GameScreen.MainMenu || Current == GameScreen.Loadout)
+            if (Current == GameScreen.MainMenu)
                 throw new InvalidOperationException($"No race to restart on the {Current} screen.");
             return StartRace(seed);
         }

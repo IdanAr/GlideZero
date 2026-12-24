@@ -25,6 +25,14 @@ namespace GlideZero.Game.UI
             return button;
         }
 
+        /// <summary>Neither it nor anything around it is switched off.</summary>
+        public static bool IsShown(VisualElement part)
+        {
+            for (var at = part; at != null; at = at.parent)
+                if (at.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
         static T Add<T>(VisualElement parent, T part, string[] classes) where T : VisualElement
         {
             foreach (var name in classes) part.AddToClassList(name);

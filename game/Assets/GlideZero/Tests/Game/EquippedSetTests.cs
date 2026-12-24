@@ -195,8 +195,8 @@ namespace GlideZero.Game.Tests
                 set.Wear(character, colours);
                 set.Ride(board);
                 var flow = new GameFlow(null, set);
-                flow.ChooseRace(TrackLibrary.NeonCity(), RaceMode.Solo, BotDifficulty.Normal);
-                var riders = flow.ConfirmLoadout(1).Riders;
+                flow.Choose(TrackLibrary.NeonCity(), RaceMode.Solo, BotDifficulty.Normal);
+                var riders = flow.Start(1).Riders;
                 Assert.AreEqual(character, ArtLibrary.Load().Outfit(riders[0].Outfit, RidingRules.Street).Id);
                 Assert.AreEqual(colours, riders[0].Colours);
                 Assert.AreSame(board, riders[0].Board);

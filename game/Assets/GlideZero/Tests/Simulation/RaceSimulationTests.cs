@@ -170,10 +170,18 @@ namespace GlideZero.Simulation.Tests
             var sim = new RaceSimulation(RaceHarness.Config(3));
 
             // Rider 2 rolls a little way, so that progress rather than index ranks the two Dnfs.
+            Assert.IsNull(sim.SecondsLeft, "nobody has finished");
+            var left = new List<float>();
             var events = Collect(sim, (s, i) =>
-                i == 0 ? TestDrivers.FollowCentre(s, i)
-                : i == 2 && s.Tick < 300 ? Throttle()
-                : RiderInput.Neutral);
+            {
+                if (i == 0 && s.SecondsLeft != null) left.Add(s.SecondsLeft.Value);
+                return i == 0 ? TestDrivers.FollowCentre(s, i)
+                    : i == 2 && s.Tick < 300 ? Throttle()
+                    : RiderInput.Neutral;
+            });
+            Assert.AreEqual(1800, left.Count);
+            Assert.AreEqual(30f, left[0], 1e-3f);
+            Assert.AreEqual(Dt, left[1799], 1e-3f);
 
             var first = events.First(x => x.e.Type == SimEventType.Finished);
             var over = events.Single(x => x.e.Type == SimEventType.RaceOver);

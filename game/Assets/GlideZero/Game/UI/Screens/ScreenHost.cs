@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GlideZero.Game.Art;
 using GlideZero.Game.Audio;
 using GlideZero.Game.Boot;
@@ -29,19 +30,22 @@ namespace GlideZero.Game.UI
         PanelSettings _panel;
         InputActionAsset _actions;
         InputSystemUIInputModule _input;
+        InputAction _tabBefore;
+        InputAction _tabAfter;
         EventSystem _events;
-        RiderPreview _preview;
         VisualElement _shown;
         Button _default;
         Button _last;
         float _pressableAt;
 
         public VisualElement Root { get; private set; }
-        public MainMenu Menu { get; private set; }
-        public Loadout Loadout { get; private set; }
+        public Hub Menu { get; private set; }
         public RaceHud Hud { get; private set; }
         public Pause Pause { get; private set; }
         public Results Results { get; private set; }
+
+        /// <summary>The rider of the menu and of the results.</summary>
+        internal MenuStage Stage { get; private set; }
 
         /// <summary>The selected button; null while there is nothing to press.</summary>
         public Button Focused
@@ -63,7 +67,7 @@ namespace GlideZero.Game.UI
         }
 
         internal static ScreenHost Create(Transform parent, GameFlow flow, MedalStore medals, Light sun,
-            RaceRunner runner, ChaseCamera chase, SoundSettings sound)
+            RaceRunner runner, ChaseCamera chase, SoundSettings sound, IReadOnlyList<TrackDefinition> tracks = null)
         {
             var holder = new GameObject("Screens");
             holder.SetActive(false);
@@ -76,30 +80,30 @@ namespace GlideZero.Game.UI
             host._input = holder.AddComponent<InputSystemUIInputModule>();
             host.BindInput();
             holder.SetActive(true);
-            host.Build(document.rootVisualElement, flow, medals, sun, runner, chase, sound);
+            host.Build(document.rootVisualElement, flow, medals, sun, runner, chase, sound, tracks ?? TrackLibrary.All);
             return host;
         }
 
         void Build(VisualElement root, GameFlow flow, MedalStore medals, Light sun, RaceRunner runner, ChaseCamera chase,
-            SoundSettings sound)
+            SoundSettings sound, IReadOnlyList<TrackDefinition> tracks)
         {
             var art = ArtLibrary.Load();
             Root = root;
             Root.AddToClassList("root");
-            Menu = new MainMenu(TrackLibrary.All, medals, art, sound);
-            _preview = RiderPreview.Create(transform, art, flow.Tricks, sun);
-            Loadout = new Loadout(flow, art, _preview);
+            Stage = MenuStage.Create(transform, art, flow.Tricks, sun);
+            Menu = new Hub(flow, tracks, medals, art, sound, Stage);
+            Menu.Changed += ShowMenuPage;
             Hud = RaceHud.Create(transform, runner, chase, medals);
             Pause = new Pause(sound);
-            Results = new Results(_preview);
-            foreach (var screen in new[] { Menu.Root, Loadout.Root, Hud.Root, Pause.Root, Results.Root }) Root.Add(screen);
+            Results = new Results(Stage);
+            foreach (var screen in new[] { Menu.Root, Hud.Root, Pause.Root, Results.Root }) Root.Add(screen);
             Root.RegisterCallback<NavigationCancelEvent>(_ => GoBack());
             Show(flow.Current);
         }
 
         void GoBack()
         {
-            if (_shown == Loadout.Root) Loadout.GoBack();
+            if (_shown == Menu.Root) Menu.GoBack();
             else if (_shown == Results.Root) Results.GoBack();
             // Esc is the pause key too, and would pause again at once.
             else if (_shown == Pause.Root && _input.cancel.action.activeControl?.device is Gamepad) Pause.GoBack();
@@ -124,6 +128,11 @@ namespace GlideZero.Game.UI
             cancel.AddBinding("<Gamepad>/buttonEast");
             var point = map.AddAction("Point", InputActionType.PassThrough, "<Pointer>/position");
             var click = map.AddAction("Click", InputActionType.PassThrough, "<Pointer>/press");
+            var wheel = map.AddAction("Wheel", InputActionType.PassThrough, "<Mouse>/scroll");
+            _tabBefore = map.AddAction("TabBefore", InputActionType.Button, "<Keyboard>/q");
+            _tabBefore.AddBinding("<Gamepad>/leftShoulder");
+            _tabAfter = map.AddAction("TabAfter", InputActionType.Button, "<Keyboard>/e");
+            _tabAfter.AddBinding("<Gamepad>/rightShoulder");
 
             _input.actionsAsset = _actions;
             _input.move = InputActionReference.Create(move);
@@ -131,6 +140,10 @@ namespace GlideZero.Game.UI
             _input.cancel = InputActionReference.Create(cancel);
             _input.point = InputActionReference.Create(point);
             _input.leftClick = InputActionReference.Create(click);
+            _input.scrollWheel = InputActionReference.Create(wheel);
+            // The others are the input module's to switch on.
+            _tabBefore.Enable();
+            _tabAfter.Enable();
         }
 
         public void Show(GameScreen screen)
@@ -138,11 +151,9 @@ namespace GlideZero.Game.UI
             switch (screen)
             {
                 case GameScreen.MainMenu:
-                    (_shown, _default) = (Menu.Root, Menu.StartButton);
-                    break;
-                case GameScreen.Loadout:
-                    Loadout.Refresh();
-                    (_shown, _default) = (Loadout.Root, Loadout.ConfirmButton);
+                    // Home, with the records of the race just ridden.
+                    Menu.Show(Tab.Play);
+                    (_shown, _default) = (Menu.Root, Menu.Default);
                     break;
                 case GameScreen.Paused:
                     (_shown, _default) = (Pause.Root, Pause.ResumeButton);
@@ -157,19 +168,33 @@ namespace GlideZero.Game.UI
             }
             _last = null;
             _pressableAt = Time.unscaledTime + (screen == GameScreen.Results ? ResultsDelay : 0f);
-            foreach (var root in new[] { Menu.Root, Loadout.Root, Pause.Root, Results.Root })
+            foreach (var root in new[] { Menu.Root, Pause.Root, Results.Root })
                 root.style.display = root == _shown ? DisplayStyle.Flex : DisplayStyle.None;
             var racing = screen == GameScreen.Racing || screen == GameScreen.Paused;
             Hud.Root.style.display = racing ? DisplayStyle.Flex : DisplayStyle.None;
             Hud.gameObject.SetActive(racing);
-            _preview.gameObject.SetActive(screen == GameScreen.Loadout || screen == GameScreen.Results);
+            ShowStage();
             KeepSelected();
+        }
+
+        void ShowStage() => Stage.gameObject.SetActive(_shown == Results.Root || _shown == Menu.Root && Menu.ShowsRider);
+
+        /// <summary>Another page of the menu has a button of its own to begin on.</summary>
+        void ShowMenuPage()
+        {
+            if (_shown != Menu.Root) return;
+            (_default, _last) = (Menu.Default, null);
+            ShowStage();
+            _default.Focus();
         }
 
         void Update()
         {
             KeepSelected();
             HearInput();
+            if (_shown != Menu.Root || !_input.enabled) return;
+            if (_tabBefore.WasPressedThisFrame()) Menu.Previous();
+            else if (_tabAfter.WasPressedThisFrame()) Menu.Next();
         }
 
         /// <summary>
