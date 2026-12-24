@@ -20,10 +20,14 @@ namespace GlideZero.Simulation
         const float RoadStep = 4f;
         /// <summary>One that misses its moment holds the perk this long, and then just uses it.</summary>
         const float HoldSeconds = 6f;
+        /// <summary>One that waits for its moment waits no longer than this: full hands take no new perk.</summary>
+        const float WaitSeconds = 15f;
 
         // Riding
         const float BoxAhead = 40f;
         const float SlickAhead = 30f;
+        /// <summary>Metres kept from a barrel on the way to a box.</summary>
+        const float BarrelClearance = 0.4f;
         /// <summary>Metres kept from a slick, past where it reaches.</summary>
         const float SlickClearance = 0.6f;
 
@@ -67,7 +71,7 @@ namespace GlideZero.Simulation
 
             _heldSeconds += seconds;
             if (_heldSeconds <= _profile.PerkDelay) return false;
-            var use = _well ? IsTheMoment(sim, in r) : _heldSeconds >= HoldSeconds;
+            var use = _heldSeconds >= (_well ? WaitSeconds : HoldSeconds) || _well && IsTheMoment(sim, in r);
             // The next one is a new one, even if it is the same.
             if (use) _held = ItemType.None;
             return use;
@@ -166,10 +170,31 @@ namespace GlideZero.Simulation
             {
                 var box = track.ItemBoxes[i];
                 if (box.S != row || !sim.Items.BoxActive(i)) continue;
-                if (!(MathF.Abs(box.Lateral - line) >= MathF.Abs(best - line))) best = box.Lateral;
+                var way = Math.Clamp(box.Lateral, there.Low, there.High);
+                if (MathF.Abs(way - line) >= MathF.Abs(best - line) || Barred(sim, in r, metres, way - there.Lateral)) continue;
+                best = way;
             }
-            offset = Math.Clamp(best, there.Low, there.High) - there.Lateral;
+            if (float.IsNaN(best)) return false;
+            offset = best - there.Lateral;
             return true;
+        }
+
+        /// <summary>Whether something that stands still is in the way, anywhere between where the rider is and the line it would take.</summary>
+        bool Barred(RaceSimulation sim, in RiderState r, float metres, float offset)
+        {
+            var track = sim.Config.Track;
+            var keep = sim.Config.Tuning.RiderHalfWidth + BarrelClearance;
+            for (var k = 0; k < track.Obstacles.Count; k++)
+            {
+                var o = track.Obstacles[k];
+                if (o.IsTimed || o.IsFlat) continue;
+                var along = track.AlongFrom(r.S, o.S);
+                if (along + o.HalfLength <= 0f || along > metres) continue;
+                var line = _route.Ahead(0, r.S, MathF.Max(0f, along), -1).Lateral + offset;
+                if (MathF.Max(r.Lateral, line) >= o.Lateral - o.HalfWidth - keep
+                    && MathF.Min(r.Lateral, line) <= o.Lateral + o.HalfWidth + keep) return true;
+            }
+            return false;
         }
 
         /// <summary>Moves the line past the next slick that lies on it, to the nearer side with room.</summary>

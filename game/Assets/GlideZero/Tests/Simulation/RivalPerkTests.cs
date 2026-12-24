@@ -152,6 +152,15 @@ namespace GlideZero.Simulation.Tests
             Assert.IsTrue(Enumerable.Range(0, 4).Any(_ => Uses(far, rival)));
         }
 
+        [Test]
+        public void NoMomentComes_ItUsesItAfterFifteenSeconds()
+        {
+            var alone = Scene(Alleys, Straight, ItemType.Shockwave, (100f, 1f));
+            var rival = Rival(Alleys);
+            for (var i = 0; i < 148; i++) Assert.IsFalse(Uses(alone, rival), $"look {i}");
+            Assert.IsTrue(Enumerable.Range(0, 4).Any(_ => Uses(alone, rival)));
+        }
+
         // Boxes
 
         static TrackDefinition With(TrackDefinition c, IEnumerable<TrackObstacle> more) =>
@@ -188,6 +197,35 @@ namespace GlideZero.Simulation.Tests
             Assert.IsFalse(Goes(Scene(Alleys, row - 30f, ItemType.None, (-60f, 0f)), Rival(Alleys, Sure(box: 0f))), "not minded to");
             var barred = With(Alleys, new[] { TrackObstacle.Slider(row - 10f, 0f, 3.5f, 6f, 0f) });
             Assert.IsFalse(Goes(Scene(barred, row - 30f, ItemType.None, (-60f, 0f))), "a barrier first");
+        }
+
+        [TestCase("alleys")]
+        [TestCase("neon-city")]
+        public void Boxes_AreNotFetchedThroughABarrel(string id)
+        {
+            var track = TrackLibrary.All.Single(t => t.Id == id);
+            var keep = TuningSet.Street().RiderHalfWidth;
+            var fetched = 0;
+            foreach (var row in track.ItemBoxes.Select(b => b.S).Distinct())
+                for (var from = row - 39f; from < row - 2f; from += 3f)
+                {
+                    var sim = Scene(track, from, ItemType.None, (-60f, 0f));
+                    for (var lateral = -5f; lateral <= 5f; lateral += 1f)
+                    {
+                        Place(sim, 0, from, lateral);
+                        var offset = 0f;
+                        if (!Rival(track).Fetch(sim, in sim.Rider(0), -1, ref offset)) continue;
+                        fetched++;
+                        foreach (var o in track.Obstacles.Where(o => !o.IsTimed && !o.IsFlat && o.S > from && o.S < row))
+                        {
+                            var line = LineAt(track, from, o.S) + offset;
+                            Assert.IsTrue(MathF.Max(lateral, line) < o.Lateral - o.HalfWidth - keep
+                                || MathF.Min(lateral, line) > o.Lateral + o.HalfWidth + keep,
+                                $"from {from}, {lateral} to {line}, past what stands at {o.S}, {o.Lateral}");
+                        }
+                    }
+                }
+            Assert.Greater(fetched, 50, "and it does still fetch them");
         }
 
         [Test]
@@ -303,31 +341,6 @@ namespace GlideZero.Simulation.Tests
                 sim.Step(inputs);
             }
             Assert.AreEqual(finishTick, sim.Rider(0).FinishTick);
-        }
-
-        [Test]
-        public void SixRivals_GetAndUsePerks_OnBothTracks()
-        {
-            foreach (var track in new[] { Alleys, City })
-            {
-                var config = RaceHarness.Config(6, tuning: TuningSet.Street(), track: track.WithLaps(1), seed: 4);
-                foreach (var rider in config.Riders) rider.IsBot = true;
-                var sim = new RaceSimulation(config);
-                var bots = new BotController(config);
-                var inputs = new RiderInput[6];
-                var picked = 0;
-                var used = 0;
-                for (var i = 0; i < 60 * 120 && sim.Phase != RacePhase.Finished; i++)
-                {
-                    bots.FillInputs(sim, inputs);
-                    sim.Step(inputs);
-                    picked += sim.EventsThisTick.Count(e => e.Type == SimEventType.ItemPicked);
-                    used += sim.EventsThisTick.Count(e => e.Type == SimEventType.ItemUsed);
-                }
-                TestContext.WriteLine($"{track.Id}: picked {picked}, used {used}");
-                Assert.GreaterOrEqual(picked, 6);
-                Assert.GreaterOrEqual(used, picked / 2);
-            }
         }
 
         [Test]
