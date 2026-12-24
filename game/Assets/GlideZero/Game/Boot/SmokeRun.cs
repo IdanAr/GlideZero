@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using GlideZero.Game.Art;
 using GlideZero.Game.Audio;
 using GlideZero.Game.Cameras;
 using GlideZero.Game.Diagnostics;
@@ -61,7 +62,7 @@ namespace GlideZero.Game.Boot
         public static RaceConfig Config(TrackDefinition track, int count)
         {
             var street = track.Rules == RidingRules.Street;
-            var looks = StreetLooks.Rivals(0, 0, StreetLooks.Characters, Riders - 1);
+            var looks = StreetLooks.Rivals(0, 0, ArtLibrary.Load().StreetOutfits.Count, Riders - 1);
             var riders = new List<RiderEntry>();
             for (var i = 0; i < count; i++)
                 riders.Add(new RiderEntry

@@ -1,3 +1,4 @@
+using GlideZero.Game.Art;
 using System.Linq;
 using GlideZero.Game.Boot;
 using GlideZero.Game.Diagnostics;
@@ -8,6 +9,17 @@ namespace GlideZero.Game.Tests
 {
     public class SmokeRunTests
     {
+        /// <summary>What the riders wear counts, not their numbers: with two characters, number 2 is the first again.</summary>
+        [Test]
+        public void StreetRace_NobodyLooksLikeTheFirst()
+        {
+            var characters = ArtLibrary.Load().StreetOutfits.Count;
+            var riders = SmokeRun.Config(TrackLibrary.NeonCity()).Riders;
+            var looks = riders.Select(r => (r.Outfit % characters, r.Colours)).ToArray();
+            Assert.AreEqual(6, looks.Length);
+            CollectionAssert.DoesNotContain(looks.Skip(1), looks[0]);
+        }
+
         [Test]
         public void Requested_OnlyByTheExactFlag()
         {
@@ -29,12 +41,11 @@ namespace GlideZero.Game.Tests
 
         /// <summary>Six there too, as in the game, and by the street rules' own numbers.</summary>
         [Test]
-        public void Config_OnAStreetTrack_IsSixDifferentRiders()
+        public void Config_OnAStreetTrack_IsSixRiders()
         {
             var config = SmokeRun.Config(TrackLibrary.BackAlleys());
             config.Validate();
             Assert.AreEqual(6, config.Riders.Count);
-            CollectionAssert.AllItemsAreUnique(config.Riders.Select(rider => (rider.Outfit, rider.Colours)));
             Assert.IsTrue(config.Tuning.EqualsDefaults(RidingRules.Street));
         }
 
