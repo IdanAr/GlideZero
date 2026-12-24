@@ -6,7 +6,9 @@ using System.Linq;
 using GlideZero.Game.Art;
 using GlideZero.Game.Audio;
 using GlideZero.Game.Cameras;
+using GlideZero.Game.Equipment;
 using GlideZero.Game.Persistence;
+using GlideZero.Game.Race;
 using GlideZero.Game.UI;
 using GlideZero.Game.Views;
 using GlideZero.Simulation;
@@ -27,6 +29,10 @@ namespace GlideZero.Game.Boot
         const string StandOnlyFlag = "-stand";
         /// <summary>Every mix of the street riders' clothes: standing, and in every move.</summary>
         const string ClothesOnlyFlag = "-clothes";
+        /// <summary>Every head, piece and board by itself, for tools/art/parts.py to cut out.</summary>
+        const string PartsOnlyFlag = "-parts";
+        /// <summary>The Rider tab, the shop and the first start.</summary>
+        const string RiderOnlyFlag = "-rider";
         /// <summary>Moments of a race, to pick the menu's pictures from: on Sky Park, or with -alley or -city there.</summary>
         const string CardsOnlyFlag = "-cards";
         /// <summary>With -cards: one rider alone, for Time Attack.</summary>
@@ -108,6 +114,20 @@ namespace GlideZero.Game.Boot
             if (Asked(StandOnlyFlag))
             {
                 yield return Stands(art, folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(PartsOnlyFlag))
+            {
+                yield return Parts(art, folder);
+                Debug.Log("SHOWCASE done");
+                Application.Quit(0);
+                yield break;
+            }
+            if (Asked(RiderOnlyFlag))
+            {
+                yield return RiderPages(folder);
                 Debug.Log("SHOWCASE done");
                 Application.Quit(0);
                 yield break;
@@ -461,6 +481,7 @@ namespace GlideZero.Game.Boot
             flow.Equipped.Ride(Boards.Rocket);
             foreach (var trick in new[] { 1, 5 })
             {
+                menu.Rider.Open(RiderLine.Tricks);
                 menu.Rider.TrickButton(trick).Focus();
                 yield return new WaitForSecondsRealtime(1.2f);
                 yield return Shoot(Path.Combine(folder, $"Rider-trick-{trick}.png"));
@@ -474,6 +495,56 @@ namespace GlideZero.Game.Boot
             menu.Settings.AskToQuit();
             yield return AtSizes(screens, folder, "Settings-quit");
             menu.Show(Tab.Play);
+        }
+
+        /// <summary>Every list of the Rider tab, and the shop from trying on to buying. Then the first start.</summary>
+        IEnumerator RiderPages(string folder)
+        {
+            var file = Path.Combine(Application.temporaryCachePath, "showcase-locker.json");
+            File.Delete(file);
+            var medals = new MedalStore(file + ".medals");
+            var flow = new GameFlow();
+            var screens = Screens(flow, medals);
+            var (menu, tab) = (screens.Menu, screens.Menu.Rider);
+            menu.Show(Tab.Rider);
+            foreach (RiderLine line in Enum.GetValues(typeof(RiderLine)))
+            {
+                tab.Open(line);
+                yield return AtSizes(screens, folder, $"Tab-{line}");
+            }
+            flow.Locker.EarnRace(520);
+            foreach (var (line, piece) in new[] { (RiderLine.Top, 1), (RiderLine.Top, 2), (RiderLine.Legs, 2), (RiderLine.Shoes, 0) })
+            {
+                tab.Open(line);
+                tab.OpenShop(true);
+                if (piece > 0) tab.Press(piece);
+                yield return AtSizes(screens, folder, $"Shop-{line}-{piece}");
+            }
+            tab.PressBuy();
+            yield return AtSizes(screens, folder, "Shop-question");
+            yield return new WaitForSecondsRealtime(0.3f);
+            tab.PressBuy();
+            yield return new WaitForSecondsRealtime(3f);
+            yield return AtSizes(screens, folder, "Shop-bought");
+            tab.OpenShop(true);
+            yield return AtSizes(screens, folder, "Shop-too-few");
+            flow.Locker.EarnRace(5000);
+            foreach (var piece in flow.Equipped.Pieces.All) flow.Locker.TryBuy(piece);
+            tab.OpenShop(true);
+            yield return AtSizes(screens, folder, "Shop-sold-out");
+            tab.OpenShop(false);
+            yield return AtSizes(screens, folder, "Shop-all-yours");
+            ViewMaterials.Destroy(screens.gameObject);
+
+            var locker = new Locker(file, PieceCatalog.Default);
+            locker.PayMedals("neon-city", Medal.Silver);
+            var first = Screens(new GameFlow(null, EquippedSet.Load(null, locker)), medals);
+            yield return AtSizes(first, folder, "First-start");
+            first.Menu.First.ChooseHead(3);
+            first.Menu.First.ChooseSet(2);
+            yield return AtSizes(first, folder, "First-start-chosen");
+            ViewMaterials.Destroy(first.gameObject);
+            File.Delete(file);
         }
 
         /// <summary>How fast each tab is drawn, with nothing to wait for.</summary>
@@ -577,13 +648,13 @@ namespace GlideZero.Game.Boot
             Time.timeScale = 1f;
         }
 
-        static IEnumerator Save(RenderTexture from, string path)
+        static IEnumerator Save(RenderTexture from, string path, TextureFormat format = TextureFormat.RGB24)
         {
             yield return new WaitForSecondsRealtime(0.3f);
             yield return new WaitForEndOfFrame();
             var before = RenderTexture.active;
             RenderTexture.active = from;
-            var copy = new Texture2D(from.width, from.height, TextureFormat.RGB24, false);
+            var copy = new Texture2D(from.width, from.height, format, false);
             copy.ReadPixels(new Rect(0f, 0f, from.width, from.height), 0, 0);
             RenderTexture.active = before;
             File.WriteAllBytes(path, copy.EncodeToPNG());
@@ -978,6 +1049,36 @@ namespace GlideZero.Game.Boot
             {
                 yield return Picture($"trick-{i:00}");
                 yield return new WaitForSecondsRealtime(0.12f);
+            }
+        }
+
+        /// <summary>What the lists of the Rider tab show, each alone on nothing.</summary>
+        IEnumerator Parts(ArtLibrary art, string folder)
+        {
+            var stage = MenuStage.Create(transform, art, TrickCatalog.Default, FindAnyObjectByType<Light>());
+            stage.gameObject.SetActive(true);
+            stage.transform.Find("Shadow").gameObject.SetActive(false);
+            IEnumerator Only(Func<Renderer, bool> part, string id)
+            {
+                foreach (var renderer in stage.Model.GetComponentsInChildren<Renderer>()) renderer.enabled = part(renderer);
+                yield return Save(stage.Picture, Path.Combine(folder, id + ".png"), TextureFormat.RGBA32);
+            }
+            bool IsBoard(Renderer part) => part.transform.IsChildOf(stage.Model.Board);
+            var slots = (Slot[])Enum.GetValues(typeof(Slot));
+            for (var i = 0; i < art.StreetOutfits.Count; i++)
+                for (var colours = 0; colours < StreetLooks.ColoursEach; colours++)
+                {
+                    var outfit = art.StreetOutfits[i].Id;
+                    stage.Wear(Boards.Allround.Id, RiderLook.Whole(i, colours), RidingRules.Street);
+                    foreach (var slot in slots)
+                        yield return Only(part => part.name == slot.ToString(), PartPictures.Of(outfit, slot, colours));
+                    if (colours == 0)
+                        yield return Only(part => !IsBoard(part) && slots.All(slot => part.name != slot.ToString()), PartPictures.Head(outfit));
+                }
+            foreach (var board in Boards.All)
+            {
+                stage.Wear(board.Id, RiderLook.Whole(0), RidingRules.Street);
+                yield return Only(IsBoard, PartPictures.Board(board.Id));
             }
         }
 

@@ -55,6 +55,8 @@ namespace GlideZero.Game.PlayTests
             _game.SetActive(false);
             _boot = _game.AddComponent<GameBootstrap>();
             _boot.MedalPath = Path.Combine(_directory, "medals.json");
+            // Past the first start.
+            new Locker(Path.Combine(_directory, "locker.json"), PieceCatalog.Default).Start("kickstart");
             // The longest text there can be: a best time of over an hour, with a medal.
             new MedalStore(_boot.MedalPath).Record(TrackLibrary.All[0].Id, 3725.123f, Medal.Bronze);
             _game.SetActive(true);
@@ -127,8 +129,9 @@ namespace GlideZero.Game.PlayTests
                 Assert.IsTrue(area.xMin >= -0.5f && area.yMin >= -0.5f && area.xMax <= screen.xMax + 0.5f
                     && area.yMax <= screen.yMax + 0.5f, $"{name} at {area} is outside {screen}");
                 if (string.IsNullOrEmpty(part.text)) continue;
-                var text = part.MeasureTextSize(part.text, 0f, VisualElement.MeasureMode.Undefined, 0f,
-                    VisualElement.MeasureMode.Undefined);
+                var wraps = part.resolvedStyle.whiteSpace == WhiteSpace.Normal && part.ClassListContains("rider-note");
+                var text = part.MeasureTextSize(part.text, part.contentRect.width, wraps ? VisualElement.MeasureMode.AtMost
+                    : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
                 Assert.LessOrEqual(text.x, part.contentRect.width + 1.5f, name + " is wider than its place");
                 Assert.LessOrEqual(text.y, part.contentRect.height + 1.5f, name + " is taller than its place");
             }
@@ -172,11 +175,24 @@ namespace GlideZero.Game.PlayTests
                 yield return Frames(3);
                 AssertNothingIsCutOff(_boot.Screens.Root, $"{tab} {Sizes[size]}");
             }
+            foreach (var state in RiderStates())
+            {
+                state.open();
+                yield return Frames(3);
+                AssertNothingIsCutOff(_boot.Screens.Root, $"{state.name} {Sizes[size]}");
+            }
+            // The four longest names.
+            foreach (var trick in _boot.Flow.Equipped.Tricks.ToArray()) _boot.Flow.Equipped.ToggleTrick(trick);
+            foreach (var trick in _boot.Flow.Tricks.All.Select((one, i) => (one.Name.Length, i)).OrderByDescending(one => one.Length).Take(4))
+                _boot.Flow.Equipped.ToggleTrick(trick.i);
+            menu.Show(Tab.Rider);
+            yield return Frames(3);
+            AssertNothingIsCutOff(_boot.Screens.Root, $"long tricks {Sizes[size]}");
             _boot.Flow.Equipped.ToggleTrick(_boot.Flow.Equipped.Tricks[0]);
             menu.Show(Tab.Play);
             yield return Frames(3);
             AssertNothingIsCutOff(_boot.Screens.Root, $"three tricks {Sizes[size]}");
-            _boot.Flow.Equipped.ToggleTrick(7);
+            _boot.Flow.Equipped.ToggleTrick(_boot.Flow.Tricks.All.Select((_, i) => i).First(i => !_boot.Flow.Equipped.Tricks.Contains(i)));
 
             foreach (var mode in new[] { RaceMode.Solo, RaceMode.TimeAttack })
             {
@@ -209,6 +225,37 @@ namespace GlideZero.Game.PlayTests
                 // A time and its medal is little to say.
                 AssertNothingIsCutOff(_boot.Screens.Results.Root, $"results {where}", 4);
             }
+        }
+
+        /// <summary>Everything the Rider tab can show. Each starts by itself, whatever was open before.</summary>
+        IEnumerable<(string name, Action open)> RiderStates()
+        {
+            var tab = _boot.Screens.Menu.Rider;
+            void At(RiderLine line)
+            {
+                _boot.Screens.Menu.Show(Tab.Rider);
+                tab.Open(line);
+            }
+            foreach (RiderLine line in Enum.GetValues(typeof(RiderLine))) yield return ($"rider {line}", () => At(line));
+            foreach (var line in new[] { RiderLine.Top, RiderLine.Legs, RiderLine.Shoes })
+                yield return ($"shop {line}, too few coins", () =>
+                {
+                    At(line);
+                    tab.OpenShop(true);
+                });
+            yield return ("the most coins", () =>
+            {
+                _boot.Flow.Locker.EarnRace(Locker.MostCoins);
+                At(RiderLine.Top);
+                tab.OpenShop(true);
+                tab.Press(2);
+            });
+            yield return ("the question", () =>
+            {
+                At(RiderLine.Top);
+                tab.OpenShop(true);
+                tab.PressBuy();
+            });
         }
 
         static IEnumerable<Vector3> Corners(Bounds box) => Enumerable.Range(0, 8).Select(i =>
@@ -244,7 +291,7 @@ namespace GlideZero.Game.PlayTests
             return Rect.MinMaxRect(from.x, from.y, to.x, to.y);
         }
 
-        static readonly string[] Pieces = { "bar", "panel", "card", "go", "hint", "track-window", "track-filters", "track-bar" };
+        static readonly string[] Pieces = { "bar", "panel", "card", "go", "hint", "track-window", "track-filters", "track-bar", "trying" };
 
         void AssertNothingOverlaps(string where)
         {
@@ -290,6 +337,14 @@ namespace GlideZero.Game.PlayTests
                         AssertNothingOverlaps($"{tab} {character} {board.Id} {Sizes[size]}");
                     }
                 }
+            menu.Show(Tab.Rider);
+            menu.Rider.OpenShop(true);
+            for (var i = 0; i < menu.Rider.List.Count; i++)
+            {
+                menu.Rider.Press(i);
+                yield return Frames(2);
+                AssertNothingOverlaps($"trying on {i} {Sizes[size]}");
+            }
             foreach (var tab in new[] { Tab.Records, Tab.Settings })
             {
                 menu.Show(tab);
@@ -320,6 +375,8 @@ namespace GlideZero.Game.PlayTests
                 menu.Play.PickTrack();
                 menu.GoBack();
                 menu.Show(Tab.Rider);
+                menu.Rider.OpenShop(true);
+                menu.Rider.Open(RiderLine.Tricks);
                 menu.Rider.TrickButton(round % 8).Focus();
                 yield return null;
                 // The same rider and board as in the last round, after each has been up once.
@@ -473,25 +530,33 @@ namespace GlideZero.Game.PlayTests
             var stage = _boot.Screens.Stage;
             menu.Show(Tab.Rider);
             yield return Frames(3);
-            Submit(menu.Rider.CharacterButton(1));
-            Assert.AreEqual(("allround", RiderLook.Whole(1, 0), RidingRules.Street), stage.Wearing);
+            var kick = new Worn(0, 0);
+            var look = new RiderLook(1, new Worn(0, 1), kick, kick);
+            Submit(menu.Rider.LineButton(RiderLine.Head));
+            yield return Frames(2);
+            Submit(menu.Rider.RowButton(1));
+            Assert.AreEqual(("allround", new RiderLook(1, kick, kick, kick), RidingRules.Street), stage.Wearing);
+            Submit(menu.Rider.LineButton(RiderLine.Top));
+            yield return Frames(2);
             Submit(menu.Rider.ColourButton(1));
-            Assert.AreEqual(("allround", RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
-            Submit(menu.Rider.BoardButton(1));
-            Assert.AreEqual((Boards.All[1].Id, RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
+            Assert.AreEqual(("allround", look, RidingRules.Street), stage.Wearing);
+            Submit(menu.Rider.LineButton(RiderLine.Board));
+            yield return Frames(2);
+            Submit(menu.Rider.RowButton(1));
+            Assert.AreEqual((Boards.All[1].Id, look, RidingRules.Street), stage.Wearing);
             var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"),
                 new Locker(Path.Combine(_directory, "locker.json"), PieceCatalog.Default));
-            Assert.AreEqual((RiderLook.Whole(1, 1), Boards.All[1]), (kept.Look, kept.Board));
+            Assert.AreEqual((look, Boards.All[1]), (kept.Look, kept.Board));
 
             menu.Show(Tab.Play);
             yield return Frames(3);
-            Assert.AreEqual((Boards.All[1].Id, RiderLook.Whole(1, 1), RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((Boards.All[1].Id, look, RidingRules.Street), stage.Wearing);
             Submit(menu.Play.StartButton);
             yield return Frames(3);
             Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
             Assert.IsFalse(stage.isActiveAndEnabled);
             var own = _boot.Runner.Sim.Config.Riders[0];
-            Assert.AreEqual((Boards.All[1], RiderLook.Whole(1, 1)), (own.Board, own.Look));
+            Assert.AreEqual((Boards.All[1], look), (own.Board, own.Look));
             Assert.AreEqual(6, _boot.Runner.Sim.RiderCount);
         }
 
@@ -502,11 +567,17 @@ namespace GlideZero.Game.PlayTests
             var stage = _boot.Screens.Stage;
             menu.Show(Tab.Rider);
             yield return Frames(3);
+            menu.Rider.Open(RiderLine.Tricks);
+            yield return Frames(2);
             menu.Rider.TrickButton(4).Focus();
             yield return Frames(2);
             Assert.AreEqual(4, stage.Trick);
-            Submit(menu.Rider.CharacterButton(2));
-            Submit(menu.Rider.BoardButton(2));
+            menu.Rider.Open(RiderLine.Head);
+            menu.Rider.Press(2);
+            menu.Rider.Open(RiderLine.Board);
+            menu.Rider.Press(2);
+            menu.Rider.Open(RiderLine.Tricks);
+            yield return Frames(2);
             menu.Rider.TrickButton(5).Focus();
             yield return Frames(2);
             menu.Next();
@@ -515,7 +586,7 @@ namespace GlideZero.Game.PlayTests
             menu.Previous();
             yield return Frames(2);
             Assert.AreEqual(Tab.Play, menu.Open);
-            Assert.AreEqual((Boards.All[2].Id, RiderLook.Whole(2), RidingRules.Street), stage.Wearing);
+            Assert.AreEqual((Boards.All[2].Id, new RiderLook(2, new Worn(0, 0), new Worn(0, 0), new Worn(0, 0)), RidingRules.Street), stage.Wearing);
             Assert.IsTrue(stage.Standing, "home shows no trick");
         }
 
@@ -711,8 +782,8 @@ namespace GlideZero.Game.PlayTests
                 var menu = _boot.Screens.Menu;
                 menu.Show(Tab.Rider);
                 yield return Frames(3);
-                var trick = menu.Rider.TrickButton(0);
-                var place = trick.worldBound.center;
+                var line = menu.Rider.LineButton(RiderLine.Shoes);
+                var place = line.worldBound.center;
                 menu.Show(Tab.Play);
                 yield return Frames(2);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place) });
@@ -725,7 +796,7 @@ namespace GlideZero.Game.PlayTests
 
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(place + Vector2.one * 5f) });
                 yield return Frames(3);
-                Assert.AreSame(trick, _boot.Screens.Focused, "until it moves");
+                Assert.AreSame(line, _boot.Screens.Focused, "until it moves");
             }
             finally
             {
@@ -825,12 +896,15 @@ namespace GlideZero.Game.PlayTests
         {
             var screens = _boot.Screens;
             var menu = screens.Menu;
-            foreach (var page in new[] { "home", "tracks", "rider", "records", "settings", "quit" })
+            var pages = new List<(string name, Action open)>
             {
-                menu.Show(page == "rider" ? Tab.Rider : page == "records" ? Tab.Records
-                    : page == "settings" || page == "quit" ? Tab.Settings : Tab.Play);
-                if (page == "tracks") menu.Play.PickTrack();
-                if (page == "quit") menu.Settings.AskToQuit();
+                ("home", () => menu.Show(Tab.Play)), ("tracks", () => menu.Play.PickTrack()), ("records", () => menu.Show(Tab.Records)),
+                ("settings", () => menu.Show(Tab.Settings)), ("quit", () => menu.Settings.AskToQuit()),
+            };
+            pages.AddRange(RiderStates());
+            foreach (var (page, show) in pages)
+            {
+                show();
                 yield return Frames(4);
                 var all = menu.Root.Query<Button>().Where(IsShown).ToList();
                 var reached = new HashSet<Button> { screens.Focused };
@@ -840,6 +914,12 @@ namespace GlideZero.Game.PlayTests
                     var from = open.Dequeue();
                     foreach (var way in Ways)
                     {
+                        // An arrow can open another list.
+                        if (menu.Open == Tab.Rider)
+                        {
+                            show();
+                            yield return null;
+                        }
                         from.Focus();
                         yield return null;
                         Move(screens, way);
@@ -931,6 +1011,13 @@ namespace GlideZero.Game.PlayTests
                 yield return new WaitForSecondsRealtime(0.25f);
                 AssertReadable(menu.Root, tab.ToString());
             }
+            foreach (var state in RiderStates())
+            {
+                state.open();
+                yield return new WaitForSecondsRealtime(0.25f);
+                AssertReadable(menu.Root, state.name);
+            }
+            menu.Show(Tab.Settings);
             menu.Settings.AskToQuit();
             yield return new WaitForSecondsRealtime(0.25f);
             AssertReadable(menu.Root, "quit");
@@ -1064,25 +1151,169 @@ namespace GlideZero.Game.PlayTests
             var rider = screens.Menu.Rider;
             var who = rider.Root.Q(className: "rider-who");
             var gear = rider.Root.Q(className: "rider-gear");
-            foreach (var (from, to, way, starts) in new[]
+            foreach (RiderLine line in Enum.GetValues(typeof(RiderLine)))
             {
-                (who, gear, NavigationMoveEvent.Direction.Right, who.Query<Button>().ToList()),
-                (gear, who, NavigationMoveEvent.Direction.Left,
-                    gear.Query<Button>().Where(button => button == rider.BoardButton(0) || button.ClassListContains("line")).ToList())
-            })
-                foreach (var start in starts)
-                {
-                    start.Focus();
-                    yield return null;
-                    Move(screens, way);
-                    yield return null;
-                    Assert.IsTrue(to.Contains(screens.Focused), $"{way} from {start.Q<Label>()?.text ?? start.text}");
-                }
-            // Between the boards the arrows go from one to the next.
-            rider.BoardButton(2).Focus();
+                rider.LineButton(line).Focus();
+                yield return null;
+                Move(screens, NavigationMoveEvent.Direction.Right);
+                yield return Frames(2);
+                Assert.AreEqual(line, rider.Line);
+                Assert.IsTrue(gear.Contains(screens.Focused), $"right from {line}");
+                Move(screens, NavigationMoveEvent.Direction.Left);
+                yield return Frames(2);
+                Assert.AreSame(rider.LineButton(line), screens.Focused, $"left from the list of {line}");
+            }
+            // Between two buttons in a row the arrows go from one to the next.
+            rider.Open(RiderLine.Top);
+            yield return Frames(2);
+            rider.ShopButton.Focus();
+            yield return null;
             Move(screens, NavigationMoveEvent.Direction.Left);
             yield return null;
-            Assert.AreSame(rider.BoardButton(1), screens.Focused);
+            Assert.AreSame(rider.YoursButton, screens.Focused);
+        }
+
+        /// <summary>The rider in the middle, the coins and the file, all from the keys or the controller alone.</summary>
+        [UnityTest]
+        public IEnumerator APiece_IsTriedOnAndBought([Values(false, true)] bool controller)
+        {
+            IEnumerator Ok() => controller ? Press(GamepadButton.South) : Press(Key.Enter);
+            IEnumerator Go(Key key, GamepadButton button) => controller ? Press(button) : Press(key);
+            var menu = _boot.Screens.Menu;
+            var (rider, stage) = (menu.Rider, _boot.Screens.Stage);
+            _boot.Flow.Locker.EarnRace(520 - _boot.Flow.Locker.Coins);
+            menu.Show(Tab.Rider);
+            yield return Frames(3);
+            yield return Ok();
+            Assert.AreSame(rider.RowButton(0), _boot.Screens.Focused);
+            yield return Go(Key.UpArrow, GamepadButton.DpadUp);
+            yield return Go(Key.RightArrow, GamepadButton.DpadRight);
+            Assert.AreSame(rider.ShopButton, _boot.Screens.Focused);
+            yield return Ok();
+            Assert.AreEqual(rider.Look, stage.Wearing.look);
+            Assert.AreEqual(1, stage.Wearing.look.Top.Outfit, "it is on the rider");
+            Assert.AreEqual(0, _boot.Flow.Equipped.Look.Top.Outfit);
+            yield return Go(Key.DownArrow, GamepadButton.DpadDown);
+            yield return Ok();
+            Assert.AreEqual(2, stage.Wearing.look.Top.Outfit);
+            yield return Ok();
+            Assert.AreSame(rider.BuyButton, _boot.Screens.Focused);
+            yield return Ok();
+            Assert.IsTrue(rider.Asking);
+            Assert.AreEqual(520, _boot.Flow.Locker.Coins);
+            yield return Go(Key.UpArrow, GamepadButton.DpadUp);
+            Assert.IsFalse(rider.Asking, "moving away takes the question back");
+            yield return Go(Key.DownArrow, GamepadButton.DpadDown);
+            yield return Ok();
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Ok();
+            Assert.AreEqual(120, _boot.Flow.Locker.Coins);
+            Assert.AreEqual(2, stage.Wearing.look.Top.Outfit);
+            Assert.AreSame(menu.Default, _boot.Screens.Focused);
+            var locker = new Locker(Path.Combine(_directory, "locker.json"), PieceCatalog.Default);
+            var kept = EquippedSet.Load(Path.Combine(_directory, "equipped.json"), locker);
+            Assert.AreEqual((120, stage.Wearing.look), (locker.Coins, kept.Look));
+        }
+
+        [UnityTest]
+        public IEnumerator ADoubleClickOnBuy_OnlyAsks_AndTheMouseMovingAwayTakesItBack()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var rider = _boot.Screens.Menu.Rider;
+                _boot.Flow.Locker.EarnRace(5000 - _boot.Flow.Locker.Coins);
+                _boot.Screens.Menu.Show(Tab.Rider);
+                rider.OpenShop(true);
+                yield return Frames(3);
+                var clock = 10f;
+                rider.Clock = () => clock;
+                yield return Click(mouse, rider.BuyButton.worldBound.center);
+                clock += 0.15f;
+                yield return Click(mouse, rider.BuyButton.worldBound.center);
+                Assert.IsTrue(rider.Asking);
+                Assert.AreEqual(5000, _boot.Flow.Locker.Coins);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = OnScreen(rider.RowButton(1).worldBound.center) });
+                yield return Frames(3);
+                Assert.IsFalse(rider.Asking);
+                yield return Click(mouse, rider.BuyButton.worldBound.center);
+                clock += 1f;
+                yield return Click(mouse, rider.BuyButton.worldBound.center);
+                Assert.AreEqual(4600, _boot.Flow.Locker.Coins);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        /// <summary>Without the file of coins and clothes the game starts as it does for a new player.</summary>
+        IEnumerator StartAnew()
+        {
+            Object.DestroyImmediate(_game);
+            File.Delete(Path.Combine(_directory, "locker.json"));
+            _game = new GameObject("GameBootstrap");
+            _game.SetActive(false);
+            _boot = _game.AddComponent<GameBootstrap>();
+            _boot.MedalPath = Path.Combine(_directory, "medals.json");
+            _game.SetActive(true);
+            yield return Frames(3);
+        }
+
+        [UnityTest]
+        public IEnumerator FirstStart_FitsEverySize([Values(0, 1, 2, 3)] int size)
+        {
+            yield return StartAnew();
+            _screen = new RenderTexture(Sizes[size].x, Sizes[size].y, 24);
+            _boot.Screens.Target = _screen;
+            var first = _boot.Screens.Menu.First;
+            for (var i = 0; i < 4; i++)
+            {
+                first.ChooseHead(i);
+                first.ChooseSet(3 - i);
+                yield return Frames(2);
+                Assert.AreEqual(first.Look, _boot.Screens.Stage.Wearing.look);
+                AssertNothingIsCutOff(_boot.Screens.Root, $"first start {i} {Sizes[size]}");
+                AssertNothingOverlaps($"first start {i} {Sizes[size]}");
+            }
+            yield return new WaitForSecondsRealtime(0.25f);
+            AssertReadable(_boot.Screens.Menu.Root, "first start");
+        }
+
+        [UnityTest]
+        public IEnumerator FirstStart_FromTheKeysOrTheController([Values(false, true)] bool controller)
+        {
+            yield return StartAnew();
+            var screens = _boot.Screens;
+            var first = screens.Menu.First;
+            Assert.AreSame(first.HeadButton(0), screens.Focused);
+            yield return Press(controller ? Key.Q : Key.Escape);
+            yield return Press(controller ? GamepadButton.RightShoulder : GamepadButton.East);
+            Assert.IsTrue(IsShown(first.Root), "nothing skips it");
+            Assert.IsNotNull(screens.Focused);
+            IEnumerator Ok() => controller ? Press(GamepadButton.South) : Press(Key.Enter);
+            IEnumerator Go(Key key, GamepadButton button) => controller ? Press(button) : Press(key);
+            yield return Go(Key.DownArrow, GamepadButton.DpadDown);
+            yield return Ok();
+            yield return Go(Key.RightArrow, GamepadButton.DpadRight);
+            Assert.AreSame(first.SetButton(1), screens.Focused, "at the set that is picked");
+            for (var i = 0; i < 2; i++) yield return Go(Key.DownArrow, GamepadButton.DpadDown);
+            yield return Ok();
+            yield return Go(Key.DownArrow, GamepadButton.DpadDown);
+            Assert.AreSame(first.ConfirmButton, screens.Focused);
+            yield return Ok();
+            yield return Frames(2);
+            Assert.AreEqual(("counterweight", 1), (_boot.Flow.Locker.FreeSet.Id, _boot.Flow.Equipped.HeadIndex));
+            Assert.AreEqual(_boot.Flow.Equipped.Look, screens.Stage.Wearing.look);
+            Assert.AreSame(screens.Menu.Play.StartButton, screens.Focused);
+            yield return Ok();
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.MainMenu, _boot.Flow.Current, "too soon to have meant Start");
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Ok();
+            yield return Frames(2);
+            Assert.AreEqual(GameScreen.Racing, _boot.Flow.Current);
+            Assert.AreEqual(1f / 3f, _boot.Runner.Sim.Config.Riders[0].Stats.Balance, 1e-4f);
         }
 
         [UnityTest]

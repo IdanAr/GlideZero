@@ -235,6 +235,13 @@ namespace GlideZero.Game.Art
         /// <summary>A whole picture for the menus.</summary>
         public Texture2D Picture(string id) => Find(_pictures, id);
 
+        public bool HasPicture(string id)
+        {
+            foreach (var picture in _pictures)
+                if (picture.Id == id) return true;
+            return false;
+        }
+
         public Font Font(string id)
         {
             foreach (var font in _fonts)

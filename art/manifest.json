@@ -4012,6 +4012,370 @@
       "files": [
         "game/Assets/GlideZero/Art/Pictures/clock-skypark.png"
       ]
+    },
+    {
+      "id": "part-board-allround",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-board-allround.png"
+      ]
+    },
+    {
+      "id": "part-board-carver",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-board-carver.png"
+      ]
+    },
+    {
+      "id": "part-board-rocket",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-board-rocket.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-head",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-head.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-legs-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-legs-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-shoes-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-shoes-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-shoes-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-shoes-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-top-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-top-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-blue-top-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-blue-top-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-head",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-head.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-legs-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-legs-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-shoes-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-shoes-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-shoes-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-shoes-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-top-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-top-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-green-top-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-green-top-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-head",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-head.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-legs-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-legs-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-legs-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-legs-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-shoes-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-shoes-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-top-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-top-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-orange-top-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-orange-top-1.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-white-head",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-white-head.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-white-legs-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-white-legs-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-white-shoes-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-white-shoes-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-white-top-0",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-white-top-0.png"
+      ]
+    },
+    {
+      "id": "part-outfit-street-white-top-1",
+      "kind": "picture",
+      "tool": "The game itself",
+      "model": "Showcase.Parts, then tools/art/parts.py",
+      "prompt": "",
+      "taskId": "",
+      "date": "2026-12-24",
+      "credits": 0,
+      "licence": "Made for this project",
+      "files": [
+        "game/Assets/GlideZero/Art/Pictures/part-outfit-street-white-top-1.png"
+      ]
     }
   ]
 }

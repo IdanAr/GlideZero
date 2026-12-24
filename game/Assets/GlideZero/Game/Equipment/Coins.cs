@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GlideZero.Simulation;
 
 namespace GlideZero.Game.Equipment
@@ -19,6 +20,10 @@ namespace GlideZero.Game.Equipment
             new[] { 130, 115, 100, 80, 65, 50 },
         };
         static readonly int[] Medals = { 0, 50, 100, 200 };
+
+        /// <summary>For a finished race against rivals, wherever and however it ended.</summary>
+        public static int Least => Places.Min(level => level.Min());
+        public static int Most => Places.Max(level => level.Max());
 
         /// <param name="place">1 for the winner.</param>
         public static int ForPlace(int place, BotDifficulty level)

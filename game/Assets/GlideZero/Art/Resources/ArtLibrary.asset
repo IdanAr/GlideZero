@@ -665,6 +665,58 @@ MonoBehaviour:
     Picture: {fileID: 2800000, guid: 072934b5795734a2c886a23388c998d8, type: 3}
   - Id: clock-skypark
     Picture: {fileID: 2800000, guid: cea3fb03743eb4b909b3ba1ba6dcf8ec, type: 3}
+  - Id: part-board-allround
+    Picture: {fileID: 2800000, guid: 96bbfcf456f4e4f7ebfb30770346056a, type: 3}
+  - Id: part-board-carver
+    Picture: {fileID: 2800000, guid: 937be48c350ed429b92e5ecbdeae8a20, type: 3}
+  - Id: part-board-rocket
+    Picture: {fileID: 2800000, guid: f2fd021eb74a74b15bb18d55a9df13e3, type: 3}
+  - Id: part-outfit-street-blue-head
+    Picture: {fileID: 2800000, guid: c13002b3910ec4efaabb23d9c2fbac00, type: 3}
+  - Id: part-outfit-street-blue-legs-0
+    Picture: {fileID: 2800000, guid: 5b2d37c2f3f614306a241188ff0cad7a, type: 3}
+  - Id: part-outfit-street-blue-shoes-0
+    Picture: {fileID: 2800000, guid: 6173b969fe92e43489d975edb34c83d6, type: 3}
+  - Id: part-outfit-street-blue-shoes-1
+    Picture: {fileID: 2800000, guid: a6c7efeb191724faeb0548fb19aaaca7, type: 3}
+  - Id: part-outfit-street-blue-top-0
+    Picture: {fileID: 2800000, guid: 633e6fc7cf4aa42e4baf1edb2dfc332f, type: 3}
+  - Id: part-outfit-street-blue-top-1
+    Picture: {fileID: 2800000, guid: a9dc3581bdf2e4ed394b55b1877e3495, type: 3}
+  - Id: part-outfit-street-green-head
+    Picture: {fileID: 2800000, guid: 8cbf854b2c3c04328b07bc01efbd8090, type: 3}
+  - Id: part-outfit-street-green-legs-0
+    Picture: {fileID: 2800000, guid: ef7b8f725275049d2ac779c0cf7b77e1, type: 3}
+  - Id: part-outfit-street-green-shoes-0
+    Picture: {fileID: 2800000, guid: 3d8c57ef81cdd408eaf574d7b7564ddf, type: 3}
+  - Id: part-outfit-street-green-shoes-1
+    Picture: {fileID: 2800000, guid: 1557995e149a74c4abd9c486c8bec827, type: 3}
+  - Id: part-outfit-street-green-top-0
+    Picture: {fileID: 2800000, guid: a3f0aa211e919487fa6a94e09607127e, type: 3}
+  - Id: part-outfit-street-green-top-1
+    Picture: {fileID: 2800000, guid: 77c4afcb12d4845698d2e354109b8a0b, type: 3}
+  - Id: part-outfit-street-orange-head
+    Picture: {fileID: 2800000, guid: b42dc5050ee404f99a5e36df0374aa5d, type: 3}
+  - Id: part-outfit-street-orange-legs-0
+    Picture: {fileID: 2800000, guid: e1656816b41044e989134f203177ffd5, type: 3}
+  - Id: part-outfit-street-orange-legs-1
+    Picture: {fileID: 2800000, guid: 322a7985573ed4f9f95a05dd18250ec7, type: 3}
+  - Id: part-outfit-street-orange-shoes-0
+    Picture: {fileID: 2800000, guid: 0b66e584f7f8f4378a5c6351853ccce7, type: 3}
+  - Id: part-outfit-street-orange-top-0
+    Picture: {fileID: 2800000, guid: ff19fea6dcb0043cfa0085d753f3dd13, type: 3}
+  - Id: part-outfit-street-orange-top-1
+    Picture: {fileID: 2800000, guid: cd2a154997add4c44b62a2dfe79c35ef, type: 3}
+  - Id: part-outfit-street-white-head
+    Picture: {fileID: 2800000, guid: de8942c63df644ed09c69dc904d4387e, type: 3}
+  - Id: part-outfit-street-white-legs-0
+    Picture: {fileID: 2800000, guid: c6bfb9a2b28b44910b87f62e5b092ed0, type: 3}
+  - Id: part-outfit-street-white-shoes-0
+    Picture: {fileID: 2800000, guid: 4f10d124b1e614b44ad8a20dbb2215db, type: 3}
+  - Id: part-outfit-street-white-top-0
+    Picture: {fileID: 2800000, guid: 381f2a0ed45194555ab35c8ee8262b3e, type: 3}
+  - Id: part-outfit-street-white-top-1
+    Picture: {fileID: 2800000, guid: eb844c0cd943743acb1a2c3f4651d2b1, type: 3}
   _fonts:
   - Id: font-heading
     Font: {fileID: 12800000, guid: 031fc6c99c7d9458b935fed9b3030652, type: 3}

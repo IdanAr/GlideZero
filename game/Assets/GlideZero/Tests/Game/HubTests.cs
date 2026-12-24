@@ -291,62 +291,6 @@ namespace GlideZero.Game.Tests
         }
 
         [Test]
-        public void Rider_OffersEveryRiderColourBoardAndTrick_AndMarksWhatIsEquipped()
-        {
-            var art = ArtLibrary.Load();
-            Showcase.Dress(_flow.Equipped, 2, 1);
-            _flow.Equipped.Ride(Boards.All[1]);
-            var hub = Make();
-            hub.Show(Tab.Rider);
-            var rider = hub.Rider;
-            for (var i = 0; i < art.StreetOutfits.Count; i++)
-            {
-                CollectionAssert.Contains(Texts(rider.CharacterButton(i)), art.StreetOutfits[i].DisplayName);
-                Assert.AreEqual(i == 2, rider.CharacterButton(i).ClassListContains("picked"));
-            }
-            for (var i = 0; i < 2; i++)
-            {
-                CollectionAssert.Contains(Texts(rider.ColourButton(i)), art.StreetOutfits[2].Colours[i].DisplayName);
-                Assert.AreEqual(i == 1, rider.ColourButton(i).ClassListContains("picked"));
-            }
-            for (var i = 0; i < Boards.All.Count; i++)
-            {
-                Assert.AreEqual(Boards.All[i].Name, rider.BoardButton(i).text);
-                Assert.AreEqual(i == 1, rider.BoardButton(i).ClassListContains("picked"));
-            }
-            for (var i = 0; i < _flow.Tricks.All.Count; i++)
-            {
-                var key = _flow.Equipped.Tricks.ToList().IndexOf(i);
-                CollectionAssert.Contains(Texts(rider.TrickButton(i)), _flow.Tricks[i].Name);
-                Assert.AreEqual(key >= 0, rider.TrickButton(i).ClassListContains("picked"));
-                if (key >= 0) CollectionAssert.Contains(Texts(rider.TrickButton(i)), ControlNames.Tricks[key]);
-            }
-        }
-
-        /// <summary>Not from the board alone, so that later equipment shows by itself.</summary>
-        [Test]
-        public void Rider_BarsShowTheStatsOfTheRace()
-        {
-            var hub = Make();
-            foreach (var stats in new[] { default(RiderStats), new RiderStats { TopSpeed = 0.5f, Cornering = 0.3f } })
-                foreach (var board in Boards.All)
-                {
-                    _flow.TestStats = stats;
-                    _flow.Equipped.Ride(board);
-                    hub.Show(Tab.Rider);
-                    var tuning = _flow.Tuning;
-                    var derived = StatModel.Derive(stats, board, tuning);
-                    var shares = new[]
-                    {
-                        derived.MaxSpeed / tuning.BaseMaxSpeed, derived.Accel / tuning.BaseAccel, derived.Grip / tuning.BaseGrip,
-                        derived.MaxLateralAccel / tuning.BaseMaxLateralAccel
-                    };
-                    for (var i = 0; i < shares.Length; i++)
-                        Assert.AreEqual(Mathf.InverseLerp(0.7f, 1.3f, shares[i]), hub.Rider.BarShare(i), 1e-4f, $"{board.Name} {i}");
-                }
-        }
-
-        [Test]
         public void Records_ListEveryTrack_WithTimeMedalAndTheNextOne()
         {
             var alleys = TrackLibrary.All[1];

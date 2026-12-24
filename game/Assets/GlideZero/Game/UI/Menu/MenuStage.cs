@@ -20,9 +20,9 @@ namespace GlideZero.Game.UI
         const float ViewDegrees = 24f;
         /// <summary>Wider for the winner on their board, and wider still for a trick, which swings the board far out.</summary>
         const float CheerDegrees = 29f;
-        const float TrickDegrees = 38f;
+        const float TrickDegrees = 39.2f;
         /// <summary>Where a trick is done: about where the board stood, so that it swings as far to one side as to the other.</summary>
-        const float TrickX = 0.54f;
+        const float TrickX = 0.51f;
 
         const float StepOnSeconds = 0.45f;
         const float SettleSeconds = 0.3f;
@@ -120,6 +120,7 @@ namespace GlideZero.Game.UI
             return spot;
         }
 
+        /// <summary>Exactly what is equipped.</summary>
         public void Wear(EquippedSet set) => Wear(set.Board.Id, set.Look, RidingRules.Street);
 
         internal void Wear(string boardId, RiderLook look, RidingRules rules)
@@ -189,7 +190,8 @@ namespace GlideZero.Game.UI
                 hop = Mathf.Sin(through * Mathf.PI) * JumpHeight;
             }
 
-            _camera.fieldOfView = Mathf.Lerp(ViewDegrees, Trick >= 0 ? TrickDegrees : CheerDegrees, on);
+            // Away before the board is: the longest one swings out while the rider steps on.
+            _camera.fieldOfView = Mathf.Lerp(ViewDegrees, Trick >= 0 ? TrickDegrees : CheerDegrees, 1f - (1f - on) * (1f - on) * (1f - on));
             Model.transform.localPosition = new Vector3(on * (Trick >= 0 ? TrickX : Middle.x), on * Hover + hop, 0f);
             Model.transform.localRotation = Quaternion.Euler(0f, on * RidingDegrees, 0f);
             Model.Hold(1f - on);

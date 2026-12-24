@@ -187,12 +187,48 @@
 .track-hint { left: 72px; top: 986px; }
 
 /* Rider */
-.rider-who { left: 72px; top: 112px; width: 400px; }
-.rider-gear { left: 1408px; top: 112px; width: 440px; }
-.stat { flex-direction: row; align-items: center; height: 40px; }
-.stat-name { width: 170px; font-size: 24px; }
-.stat-bar { flex-grow: 1; }
-.rider-gear .stat-bar { height: 10px; }
+.rider-who { left: 72px; top: 112px; width: 430px; height: 900px; }
+.rider-gear { left: 1388px; top: 112px; width: 460px; height: 900px; }
+.rider-note { white-space: normal; font-size: 24px; margin-top: 12px; }
+.medals-paid { color: white; }
+.filler { flex-grow: 1; }
+.own-or-shop { margin-bottom: 14px; }
+.own-or-shop .chip, .colour { margin-right: 0; }
+.colour { flex-direction: row; align-items: center; justify-content: center; }
+.colour.picked { background-color: #45220F; border-color: var(--orange); color: white; }
+.piece-window { overflow: hidden; }
+.piece { flex-direction: row; align-items: center; height: 83px; margin-bottom: 10px; padding: 0 14px 0 4px; }
+.piece.picked { border-color: var(--orange); background-color: #45220F; }
+.piece-picture { width: 74px; height: 69px; margin-right: 14px; background-color: #5B6780; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.piece.wide { padding-left: 14px; }
+.piece-words { flex-grow: 1; justify-content: center; align-items: flex-start; }
+.piece-name { -unity-font: var(--narrow); -unity-font-definition: var(--narrow); font-size: 29px; height: 37px; -unity-text-align: middle-left; }
+.piece.small .piece-name { font-size: 22px; }
+.piece-line { flex-direction: row; align-items: center; align-self: stretch; }
+.piece-under { font-size: 22px; height: 30px; color: var(--quiet); margin-right: 10px; -unity-text-align: middle-left; }
+.piece-note { font-size: 24px; height: 30px; color: var(--quiet); -unity-text-align: middle-right; }
+.dab { width: 16px; height: 16px; margin-right: 5px; border-width: 1px; border-color: white; }
+.coin { width: 24px; height: 24px; border-radius: 12px; margin-right: 10px; border-width: 3px; border-color: #C98A12; background-color: #FFC93C; }
+.coins { position: absolute; right: 72px; top: 0; bottom: 0; flex-direction: row; align-items: center; }
+.coins-text { -unity-font: var(--narrow); -unity-font-definition: var(--narrow); font-size: 40px; }
+.tab-row { flex-direction: row; align-items: center; }
+.sold-out { font-size: 28px; position: absolute; left: 24px; top: 170px; }
+.stat { height: 46px; }
+.stat-words { flex-direction: row; align-items: center; height: 31px; }
+.stat-name { flex-grow: 1; font-size: 24px; -unity-text-align: middle-left; }
+.stat-before { font-size: 24px; color: var(--quiet); margin-right: 8px; }
+.stat-number { font-size: 24px; }
+.stat-bar { height: 9px; background-color: rgba(255, 255, 255, 0.2); }
+.stat-change { position: absolute; top: 0; bottom: 0; background-color: white; }
+.stat-change.lost { background-color: rgba(255, 106, 26, 0.45); }
+.stat-middle { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background-color: rgba(255, 255, 255, 0.55); }
+.buy { position: relative; height: 78px; font-size: 46px; letter-spacing: 2px; margin-top: 10px; }
+.buy.short { background-color: var(--panel); border-color: var(--edge); color: var(--quiet); font-size: 34px; letter-spacing: 0; }
+/* The selected one is always white, also among the picked. */
+.piece:focus, .colour:focus, .buy:focus { border-color: white; }
+.buy-note { height: 34px; margin-top: 6px; -unity-text-align: middle-center; }
+.trying-place { position: absolute; left: 502px; width: 886px; top: 96px; align-items: center; }
+.trying { -unity-font: var(--narrow); -unity-font-definition: var(--narrow); font-size: 30px; height: 52px; padding: 0 22px; background-color: white; color: var(--night); -unity-text-align: middle-center; }
 .trick-key { font-size: 22px; width: 104px; margin-left: 12px; background-color: white; color: var(--night); -unity-text-align: middle-center; }
 .rider-gear .line .quiet-text { font-size: 20px; }
 .rider-gear .line .line-name { font-size: 27px; }

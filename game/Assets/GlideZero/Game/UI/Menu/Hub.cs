@@ -25,14 +25,19 @@ namespace GlideZero.Game.UI
     public sealed class Hub
     {
         const int TabCount = 4;
+        /// <summary>After the first start, in which another press isn't meant for Start, which is in the same place.</summary>
+        const float SettleSeconds = 0.5f;
 
         readonly GameFlow _flow;
         readonly ArtLibrary _art;
         readonly MenuStage _stage;
         readonly VisualElement _backdrop;
         readonly VisualElement _rider;
+        Label _coins;
         readonly HubPage[] _pages;
         readonly Button[] _tabs = new Button[TabCount];
+        VisualElement _tabRow;
+        float _startsFrom = float.MinValue;
 
         /// <summary>The player wants to race, with four tricks picked.</summary>
         public event Action StartPressed;
@@ -46,11 +51,18 @@ namespace GlideZero.Game.UI
         internal RiderTab Rider { get; }
         internal RecordsTab Records { get; }
         internal SettingsTab Settings { get; }
+        /// <summary>Lies over the tabs until the player has chosen their first rider.</summary>
+        internal FirstRider First { get; }
+        /// <summary>The coins, in the tab where they are spent.</summary>
+        internal VisualElement CoinsLabel { get; private set; }
+        internal Func<float> Clock { get; set; } = () => UnityEngine.Time.unscaledTime;
 
+        bool IsFirst => !_flow.Locker.Started;
+        HubPage Shown => IsFirst ? (HubPage)First : Page(Open);
         internal HubPage Page(Tab tab) => _pages[(int)tab];
         internal Button TabButton(Tab tab) => _tabs[(int)tab];
-        internal Button Default => Page(Open).Default;
-        internal bool ShowsRider => Page(Open).ShowsRider;
+        internal Button Default => Shown.Default;
+        internal bool ShowsRider => Shown.ShowsRider;
         /// <summary>The picture behind it all.</summary>
         internal string Backdrop { get; private set; }
 
@@ -78,10 +90,20 @@ namespace GlideZero.Game.UI
             Settings = new SettingsTab(sound);
             _pages = new HubPage[] { Play, Rider, Records, Settings };
             foreach (var part in _pages) page.Add(part.Root);
+            First = new FirstRider(flow, art);
+            page.Add(First.Root);
             page.RegisterCallback<NavigationMoveEvent>(UpToTheTabs);
             MakeBar();
 
-            Play.StartPressed += Start;
+            Play.StartPressed += PressStart;
+            Rider.Changed += Update;
+            Rider.LookChanged += Dress;
+            First.LookChanged += Dress;
+            First.Done += () =>
+            {
+                _startsFrom = Clock() + SettleSeconds;
+                Show(Tab.Play);
+            };
             Play.Changed += Update;
             Settings.Changed += Update;
             Settings.QuitPressed += () => QuitPressed?.Invoke();
@@ -93,6 +115,7 @@ namespace GlideZero.Game.UI
             };
             flow.ChoiceChanged += ShowBackdrop;
             flow.Equipped.Changed += Dress;
+            flow.Locker.Changed += ShowCoins;
             Show(Tab.Play);
         }
 
@@ -102,13 +125,17 @@ namespace GlideZero.Game.UI
             var logo = ScreenParts.Box(bar, "logo");
             ScreenParts.Text(logo, "GLIDE", "logo-text");
             ScreenParts.Text(logo, "ZERO", "logo-text", "accent");
-            ScreenParts.Text(bar, ControlNames.TabBefore, "key");
+            _tabRow = ScreenParts.Box(bar, "tab-row");
+            ScreenParts.Text(_tabRow, ControlNames.TabBefore, "key");
             for (var i = 0; i < TabCount; i++)
             {
                 var tab = (Tab)i;
-                _tabs[i] = ScreenParts.Button(bar, tab.ToString(), () => Show(tab), "tab");
+                _tabs[i] = ScreenParts.Button(_tabRow, tab.ToString(), () => Show(tab), "tab");
             }
-            ScreenParts.Text(bar, ControlNames.TabAfter, "key");
+            ScreenParts.Text(_tabRow, ControlNames.TabAfter, "key");
+            CoinsLabel = ScreenParts.Box(bar, "coins");
+            ScreenParts.Box(CoinsLabel, "coin");
+            _coins = ScreenParts.Text(CoinsLabel, "", "coins-text");
             bar.RegisterCallback<NavigationMoveEvent>(move =>
             {
                 if (move.direction == NavigationMoveEvent.Direction.Down) HubPage.Select(move, Default);
@@ -118,7 +145,7 @@ namespace GlideZero.Game.UI
         /// <summary>From the highest button of a page up goes to the tabs, which needn't be right above it.</summary>
         void UpToTheTabs(NavigationMoveEvent move)
         {
-            if (move.direction != NavigationMoveEvent.Direction.Up || !(move.target is Button from)) return;
+            if (move.direction != NavigationMoveEvent.Direction.Up || !(move.target is Button from) || IsFirst) return;
             var above = Page(Open).Root.Query<Button>()
                 .Where(button => ScreenParts.IsShown(button) && button.worldBound.yMax <= from.worldBound.yMin + 1f).First();
             if (above == null) HubPage.Select(move, TabButton(Open));
@@ -129,20 +156,28 @@ namespace GlideZero.Game.UI
             Open = tab;
             for (var i = 0; i < TabCount; i++)
             {
-                _pages[i].Root.style.display = i == (int)tab ? DisplayStyle.Flex : DisplayStyle.None;
+                _pages[i].Root.style.display = i == (int)tab && !IsFirst ? DisplayStyle.Flex : DisplayStyle.None;
                 _tabs[i].EnableInClassList("picked", i == (int)tab);
             }
+            First.Root.style.display = _tabRow.style.display = DisplayStyle.None;
+            (IsFirst ? First.Root : _tabRow).style.display = DisplayStyle.Flex;
             Refresh();
             Update();
         }
 
         /// <summary>The next tab, and after the last the first.</summary>
-        public void Next() => Show((Tab)(((int)Open + 1) % TabCount));
+        public void Next() => Step(1);
 
-        public void Previous() => Show((Tab)(((int)Open + TabCount - 1) % TabCount));
+        public void Previous() => Step(TabCount - 1);
+
+        void Step(int tabs)
+        {
+            if (!IsFirst) Show((Tab)(((int)Open + tabs) % TabCount));
+        }
 
         internal void GoBack()
         {
+            if (IsFirst) return;
             if (Page(Open).GoBack()) Update();
             else if (Open != Tab.Play) Show(Tab.Play);
         }
@@ -151,13 +186,15 @@ namespace GlideZero.Game.UI
         internal void Refresh()
         {
             foreach (var page in _pages) page.Refresh();
+            if (IsFirst) First.Refresh();
+            ShowCoins();
             Dress();
         }
 
-        void Start()
+        internal void PressStart()
         {
             // A press can still come in the frame the race begins.
-            if (_flow.Current != GameScreen.MainMenu) return;
+            if (_flow.Current != GameScreen.MainMenu || IsFirst || Clock() < _startsFrom) return;
             if (_flow.Equipped.Ready) StartPressed?.Invoke();
             else Show(Tab.Rider);
         }
@@ -166,13 +203,17 @@ namespace GlideZero.Game.UI
         {
             if (_stage == null) return;
             _stage.Cheering = false;
-            _stage.Wear(_flow.Equipped);
+            var look = IsFirst ? First.Look : Open == Tab.Rider ? Rider.Look : _flow.Equipped.Look;
+            _stage.Wear(_flow.Equipped.Board.Id, look, RidingRules.Street);
         }
+
+        void ShowCoins() => _coins.text = _flow.Locker.Coins.ToString();
 
         void Update()
         {
             _rider.style.display = ShowsRider ? DisplayStyle.Flex : DisplayStyle.None;
             if (_stage != null && Open != Tab.Rider) _stage.StopTrick();
+            CoinsLabel.style.display = Open == Tab.Rider && !IsFirst ? DisplayStyle.Flex : DisplayStyle.None;
             ShowBackdrop();
             Changed?.Invoke();
         }
