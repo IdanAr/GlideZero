@@ -53,6 +53,27 @@ namespace GlideZero.Simulation.Tests
             return bends;
         }
 
+        /// <summary>Past its mouth and before its way out, a shortcut is a road of its own: the main road's walls would stand across it.</summary>
+        [TestCaseSource(nameof(TrackIds))]
+        public void Shortcuts_NeverCrossTheMainRoad(string id)
+        {
+            const float nearAnEnd = 40f;
+            var track = Track(id);
+            foreach (var shortcut in track.Shortcuts)
+                for (var s = 0f; s <= shortcut.Path.Length; s += 2f)
+                {
+                    var on = shortcut.Path.Sample(s);
+                    for (var m = 0f; m < track.LapLength; m += 2f)
+                    {
+                        if (MathF.Abs(track.AlongFrom(shortcut.EntryS, m)) < nearAnEnd && s < nearAnEnd) continue;
+                        if (MathF.Abs(track.AlongFrom(shortcut.ExitS, m)) < nearAnEnd && s > shortcut.Path.Length - nearAnEnd) continue;
+                        var road = track.Main.Sample(m);
+                        var apart = (road.Position - on.Position).Length() - road.HalfWidth - on.HalfWidth;
+                        Assert.GreaterOrEqual(apart, 1f, $"{s} m along the shortcut from {shortcut.EntryS:F0}, by the road at {m}");
+                    }
+                }
+        }
+
         [TestCaseSource(nameof(TrackIds))]
         public void RoadsNeverMeet(string id)
         {

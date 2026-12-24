@@ -25,6 +25,10 @@ namespace GlideZero.Simulation
         /// <summary>How much the line prefers to be short over being smooth.</summary>
         const float ShortShare = 0.02f;
         const int MaxEdges = 16;
+        /// <summary>Metres kept off a shortcut's opening, which a rider at its inner edge rides into,</summary>
+        const float OpeningClearance = 1.2f;
+        /// <summary>from this many metres before it.</summary>
+        const float OpeningLead = 12f;
 
         readonly TrackPath _path;
         readonly float _step;
@@ -54,7 +58,11 @@ namespace GlideZero.Simulation
 
             // First with an empty road, then through the gap nearest to that line in each row.
             Smooth(frames);
-            for (var i = 0; i < count; i++) NarrowToAGap(track, i, frames[i].HalfWidth, keep);
+            for (var i = 0; i < count; i++)
+            {
+                NarrowToAGap(track, i, frames[i].HalfWidth, keep);
+                foreach (var shortcut in track.Shortcuts) KeepOut(shortcut, i);
+            }
             for (var i = 0; i < count; i++) _lateral[i] = Math.Clamp(_lateral[i], _low[i], _high[i]);
             Smooth(frames);
             Measure(frames);
@@ -173,6 +181,20 @@ namespace GlideZero.Simulation
                 }
                 if (k < n) from = MathF.Max(from, edges[k + 1]);
             }
+        }
+
+        /// <summary>Keeps the points beside a shortcut's opening off it.</summary>
+        void KeepOut(Shortcut shortcut, int i)
+        {
+            var edge = float.MaxValue;
+            for (var d = -_step * 0.5f; d <= OpeningLead; d += Shortcut.OpeningStep)
+            {
+                var s = _path.Wrap(i * _step + d);
+                if (shortcut.InOpening(s)) edge = MathF.Min(edge, shortcut.InnerEdge(s) - OpeningClearance);
+            }
+            if (edge == float.MaxValue) return;
+            if (shortcut.Side > 0f) _high[i] = MathF.Max(_low[i], MathF.Min(_high[i], edge));
+            else _low[i] = MathF.Min(_high[i], MathF.Max(_low[i], -edge));
         }
 
         void Measure(TrackFrame[] frames)

@@ -4,9 +4,10 @@ namespace GlideZero.Simulation
 {
     /// <summary>
     /// The hard street track: a city at night in the rain, ridden clockwise. A jog and two
-    /// hairpins climb out of the start, an avenue bends diagonally across the top, a long
-    /// straight falls back down past the first shortcut, and a square chicane, with the second
-    /// one cutting inside it, leads home. Four jumps, and gates and barriers that keep time.
+    /// hairpins climb out of the start and an avenue bends diagonally across the top, where the
+    /// road swings out and back round the first shortcut. A long straight falls back down, and a
+    /// wide swing out and back, with the second one inside it, leads home. Four jumps, and gates and
+    /// barriers that keep time.
     /// </summary>
     static class NeonCity
     {
@@ -36,24 +37,26 @@ namespace GlideZero.Simulation
             lap.Turn(18f, 45f);
             var diagonal = lap.Straight(28f);
             lap.Turn(18f, 45f);
-            lap.Straight(14f);
-            lap.Turn(20f, -50f);
-            lap.Turn(20f, 100f);
-            lap.Turn(20f, -50f);
-            var down = lap.Straight(142f);
+            var corner = lap.Straight(14f);
+            lap.Turn(20f, -75f);
+            lap.Straight(10f);
+            lap.Turn(20f, 150f);
+            lap.Straight(10f);
+            lap.Turn(20f, -75f);
+            var down = lap.Straight(116f);
             lap.Turn(17f, 90f);
             lap.Straight(44f);
             lap.Turn(17f, -90f);
-            var foot = lap.Straight(32f);
+            lap.Straight(32f);
             lap.Turn(20f, 90f);
             var bottom = lap.Straight(34f);
-            lap.Turn(22f, 90f);
+            lap.Turn(22f, 70f);
             lap.Straight(10f);
-            lap.Turn(22f, -90f);
+            lap.Turn(22f, -70f);
             var square = lap.Straight(18f);
-            lap.Turn(22f, -90f);
+            lap.Turn(22f, -70f);
             lap.Straight(10f);
-            lap.Turn(22f, 90f);
+            lap.Turn(22f, 70f);
             var last = lap.Straight(40f);
             lap.Turn(18f, 90f);
             var home = lap.Stretch();
@@ -69,22 +72,22 @@ namespace GlideZero.Simulation
                 TrackObstacle.Slider(lap.At(top, 84f), 0f, SliderTravel, SliderPeriod, SliderPeriod / 2f),
             };
             Gate(o, lap.At(avenue, 36f), 0f);
-            Gate(o, lap.At(down, 90f), 1f);
+            Gate(o, lap.At(down, 102f), 1f);
 
             return new TrackDefinition("neon-city", "Neon City", true, main, Laps,
                 new[]
                 {
                     new Ramp(lap.At(start, 30f), lap.At(start, 34f), 15f),
                     new Ramp(lap.At(top, 14f), lap.At(top, 20f), 20f),
-                    new Ramp(lap.At(down, 20f), lap.At(down, 26f), 20f),
+                    new Ramp(lap.At(down, 34f), lap.At(down, 40f), 20f),
                     new Ramp(lap.At(home, 14f), lap.At(home, 20f), 20f),
                 },
-                new[] { new BoostPad(lap.At(down, 8f), 4f, -3f, 3f) },
+                new[] { new BoostPad(lap.At(down, 22f), 4f, -3f, 3f) },
                 new ItemBoxSlot[0],
                 new[]
                 {
-                    TrackLibrary.Cut(main, lap.At(down, 112f), lap.At(foot, 30f), 3f, 7f, 3.5f, 20f, -20f),
-                    TrackLibrary.Cut(main, lap.At(bottom, 25f), lap.At(last, 8f), -7f, -3f, 3.5f, 12f, 12f),
+                    TrackLibrary.Cut(main, lap.At(corner, 7f), lap.At(down, 4f), 3f, 7f, 3.5f, 16f, 16f),
+                    TrackLibrary.Cut(main, lap.At(bottom, 22f), lap.At(last, -8f), -7f, -3f, 3.5f, 14f, 35f),
                 },
                 new[] { 170f, 180f, 195f }, o, RidingRules.Street);
         }

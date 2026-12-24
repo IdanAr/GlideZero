@@ -19,7 +19,7 @@ namespace GlideZero.Simulation
             if (config.Riders == null) throw new ArgumentException("The race has no riders.", nameof(config));
 
             _brains = new IBrain[config.Riders.Count];
-            RivalLine line = null;
+            RivalRoute route = null;
             for (var i = 0; i < _brains.Length; i++)
             {
                 var entry = config.Riders[i];
@@ -27,7 +27,7 @@ namespace GlideZero.Simulation
                 var seed = unchecked(config.Seed * SeedMultiplier + (uint)i);
                 if (config.Track.Rules == RidingRules.Street)
                     _brains[i] = new RivalBrain(i, RivalProfile.For(entry.Difficulty), seed,
-                        line ??= new RivalLine(config.Track, config.Tuning));
+                        route ??= new RivalRoute(config.Track, config.Tuning));
                 else
                     _brains[i] = new BotBrain(i, BotProfile.For(entry.Difficulty), seed);
             }

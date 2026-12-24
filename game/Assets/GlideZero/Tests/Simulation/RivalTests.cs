@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 namespace GlideZero.Simulation.Tests
@@ -18,6 +19,8 @@ namespace GlideZero.Simulation.Tests
             public int ObstacleHits;
             /// <summary>Hits on the hazards that follow the race clock, of those.</summary>
             public int TimedHits;
+            public int Shortcuts;
+            public int FallsOff;
             public float TopSpeed;
             public float LongestStop;
             public ulong Hash;
@@ -36,7 +39,7 @@ namespace GlideZero.Simulation.Tests
 
         /// <summary>The rival by itself: only a player's entry may race alone, so its brain drives one.</summary>
         static (RaceSimulation sim, RivalBrain brain) Solo(BotDifficulty d, uint seed, TuningSet tuning,
-            TrackDefinition track = null)
+            TrackDefinition track = null, RivalProfile? profile = null)
         {
             track ??= Track;
             var rider = Rider(d);
@@ -46,13 +49,16 @@ namespace GlideZero.Simulation.Tests
                 Track = track, Mode = RaceMode.TimeAttack, Riders = new[] { rider }, Seed = seed,
                 Tuning = tuning, Tricks = TrickCatalog.Default,
             });
-            return (sim, new RivalBrain(0, RivalProfile.For(d), unchecked(seed * 7919u), new RivalLine(track, tuning)));
+            return (sim, new RivalBrain(0, profile ?? RivalProfile.For(d), unchecked(seed * 7919u),
+                new RivalRoute(track, tuning)));
         }
 
-        static Run Alone(BotDifficulty d, uint seed, TuningSet tuning = null, TrackDefinition track = null)
+        static Run Alone(BotDifficulty d, uint seed, TuningSet tuning = null, TrackDefinition track = null,
+            RivalProfile? profile = null, float wait = 0f, bool print = true)
         {
-            var (sim, brain) = Solo(d, seed, tuning ?? TuningSet.Street(), track);
+            var (sim, brain) = Solo(d, seed, tuning ?? TuningSet.Street(), track, profile);
             var inputs = new RiderInput[1];
+            while (sim.RaceSeconds < wait) sim.Step(inputs);
             var run = new Run();
             var stopped = 0f;
             for (var i = 0; i < 60 * 240 && sim.Phase != RacePhase.Finished; i++)
@@ -67,6 +73,8 @@ namespace GlideZero.Simulation.Tests
                 {
                     if (e.Type == SimEventType.Fell) run.Falls++;
                     if (e.Type == SimEventType.WallHit) run.WallHits++;
+                    if (e.Type == SimEventType.EnteredShortcut) run.Shortcuts++;
+                    if (e.Type == SimEventType.FellOff) run.FallsOff++;
                     if (e.Type == SimEventType.ObstacleHit)
                     {
                         run.ObstacleHits++;
@@ -75,10 +83,10 @@ namespace GlideZero.Simulation.Tests
                     if (e.Type == SimEventType.DriftStarted) run.Drifts.Add(r.S);
                 }
             }
-            if (sim.Result != null && !sim.Result.Order[0].Dnf) run.Seconds = sim.Result.Order[0].Seconds;
+            if (sim.Result != null && !sim.Result.Order[0].Dnf) run.Seconds = sim.Result.Order[0].Seconds - wait;
             run.Hash = sim.ComputeHash();
-            TestContext.WriteLine($"{sim.Config.Track.Id} {d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
-                + $"obstacles {run.ObstacleHits}, of those timed {run.TimedHits}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}");
+            if (print) TestContext.WriteLine($"{sim.Config.Track.Id} {d} {seed}: {run.Seconds:F2} s, falls {run.Falls}, walls {run.WallHits}, "
+                + $"obstacles {run.ObstacleHits}, of those timed {run.TimedHits}, shortcuts {run.Shortcuts}, off them {run.FallsOff}, drifts {run.Drifts.Count}, top {run.TopSpeed:F1}");
             return run;
         }
 
@@ -176,6 +184,61 @@ namespace GlideZero.Simulation.Tests
                 Assert.IsFalse(float.IsNaN(run.Seconds));
                 Assert.Less(run.LongestStop, 2.5f);
             }
+        }
+
+        /// <summary>Of all the times the riders of eight races came to a gate, the share they went in.</summary>
+        static float ShareTaken(BotDifficulty d) =>
+            All(d, City).Sum(r => r.Shortcuts) / (float)(Seeds * City.Laps * City.Shortcuts.Count);
+
+        [Test]
+        public void Hard_TakesMostShortcuts() => Assert.GreaterOrEqual(ShareTaken(BotDifficulty.Hard), 0.8f);
+
+        [Test]
+        public void Easy_RarelyTries() => Assert.That(ShareTaken(BotDifficulty.Easy), Is.GreaterThan(0f).And.LessThanOrEqualTo(0.2f));
+
+        static readonly BotDifficulty[] Quick = { BotDifficulty.Hard, BotDifficulty.Normal };
+        static double _lapWithout = double.NaN;
+
+        /// <summary>
+        /// Seconds a lap by those who always take the shortcuts given. Each run waits half a second
+        /// longer at the line than the last, over the 12 s in which every gate and barrier comes
+        /// round again: how a gate happens to stand would otherwise decide the result.
+        /// </summary>
+        static double LapWith(params Shortcut[] shortcuts)
+        {
+            var c = City;
+            var track = new TrackDefinition(c.Id, c.DisplayName, c.IsNight, c.Main, c.Laps, c.Ramps, c.BoostPads,
+                c.ItemBoxes, shortcuts, c.MedalSeconds, c.Obstacles, c.Rules);
+            const int waits = 24;
+            var seconds = new double[Quick.Length * waits];
+            // Each ride is a race of its own, so they can go side by side. Only the test's own thread may print.
+            Parallel.For(0, seconds.Length, new ParallelOptions { MaxDegreeOfParallelism = 6 }, i =>
+            {
+                var d = Quick[i / waits];
+                var n = (uint)(i % waits);
+                var p = RivalProfile.For(d);
+                var always = new RivalProfile(p.ReactionSeconds, p.LineNoise, p.CornerShare, p.DriftChance, p.ShoveChance, 1f);
+                seconds[i] = Alone(d, n, track: track, profile: always, wait: n * 0.5f, print: false).Seconds;
+            });
+            return seconds.Sum() / (seconds.Length * c.Laps);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void EachShortcut_SavesOneToTwoSeconds(int gate)
+        {
+            if (double.IsNaN(_lapWithout)) _lapWithout = LapWith();
+            var saved = _lapWithout - LapWith(City.Shortcuts[gate]);
+            TestContext.WriteLine($"saves {saved:F2} s a lap");
+            Assert.That(saved, Is.InRange(1.0, 2.0));
+        }
+
+        [Test]
+        public void RivalsOnShortcuts_DontGetStuck()
+        {
+            foreach (BotDifficulty d in Enum.GetValues(typeof(BotDifficulty)))
+                foreach (var run in All(d, City)) Assert.Less(run.LongestStop, 4f);
+            Assert.LessOrEqual(All(BotDifficulty.Hard, City).Average(r => r.FallsOff), 0.5);
         }
 
         [Test]
@@ -279,6 +342,8 @@ namespace GlideZero.Simulation.Tests
         {
             var easy = RivalProfile.For(BotDifficulty.Easy);
             var hard = RivalProfile.For(BotDifficulty.Hard);
+            Assert.AreEqual((0.1f, 0.5f, 0.9f), (easy.ShortcutChance,
+                RivalProfile.For(BotDifficulty.Normal).ShortcutChance, hard.ShortcutChance));
             Assert.AreEqual((0.30f, 1.2f, 0.80f, 0.4f, 0.1f),
                 (easy.ReactionSeconds, easy.LineNoise, easy.CornerShare, easy.DriftChance, easy.ShoveChance));
             Assert.AreEqual((0.08f, 0.2f, 1.0f, 1.0f, 0.9f),

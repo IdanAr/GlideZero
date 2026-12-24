@@ -50,6 +50,8 @@ namespace GlideZero.Simulation
         const float KickFreeShare = 0.95f;
         const float DriftHoldSteer = 0.06f;
         const float SecondsBetweenDrifts = 0.8f;
+        /// <summary>A drift swings wide on the way out: none with a moving hazard this close, in metres.</summary>
+        const float DriftHazardAhead = 60f;
 
         // Other riders
         const float PassAhead = 14f;
@@ -75,6 +77,14 @@ namespace GlideZero.Simulation
         /// <summary>It is beside its way through when this share of the metres to the hazard is left over.</summary>
         const float HazardReturnShare = 0.3f;
 
+        // Shortcuts
+        /// <summary>Metres before a gate at which it makes up its mind.</summary>
+        const float GateAhead = 60f;
+        /// <summary>It gives a gate up when further than this from its middle, in metres,</summary>
+        const float GateReach = 3f;
+        /// <summary>and this many more for each metre still to go.</summary>
+        const float GateReachPerMetre = 0.6f;
+
         // Boost and getting going again
         const float BoostStraight = 45f;
         const float BoostCurvature = 0.02f;
@@ -86,7 +96,7 @@ namespace GlideZero.Simulation
 
         readonly int _index;
         readonly RivalProfile _profile;
-        readonly RivalLine _line;
+        readonly RivalRoute _route;
         readonly BotTricks _tricks;
         readonly int _reactionTicks;
         readonly float _wanderPeriod;
@@ -102,6 +112,9 @@ namespace GlideZero.Simulation
         /// <summary>Where across the road it passes the next hazard, NaN when none is near, and where that one is.</summary>
         float _passAt = float.NaN;
         float _passS;
+        /// <summary>The shortcut it last made up its mind about, and the one it is going for; -1 for none.</summary>
+        int _gate = -1;
+        int _taking = -1;
 
         float _driftRest;
         float _shoveTimer;
@@ -110,11 +123,11 @@ namespace GlideZero.Simulation
         float _stuck;
         float _back;
 
-        public RivalBrain(int riderIndex, RivalProfile profile, uint seed, RivalLine line)
+        public RivalBrain(int riderIndex, RivalProfile profile, uint seed, RivalRoute route)
         {
             _index = riderIndex;
             _profile = profile;
-            _line = line ?? throw new ArgumentNullException(nameof(line));
+            _route = route ?? throw new ArgumentNullException(nameof(route));
             _tricks = new BotTricks(riderIndex, TrickErrorChance);
             _rng = new SimRandom(seed);
             for (var k = 0; k < RngWarmUp; k++) _rng.NextUInt();
@@ -177,10 +190,12 @@ namespace GlideZero.Simulation
         /// <summary>What it decides, as often as it reacts: how fast, where across the road, and whom to shove.</summary>
         void Look(RaceSimulation sim, in RiderState r, TrackDefinition track)
         {
+            ChooseTheWay(in r, track);
             _speedCap = SpeedCap(sim, in r);
             _offset = _profile.LineNoise * MathF.Sin(2f * MathF.PI * sim.RaceSeconds / _wanderPeriod + _wanderPhase);
 
-            var bends = MathF.Abs(TurnAhead(r.S, DriftAhead)) * Degrees >= DriftBendDegrees;
+            var hazard = r.PathId == 0 ? NextHazard(in r, track, DriftHazardAhead) : -1;
+            var bends = hazard < 0 && MathF.Abs(TurnAhead(in r, DriftAhead)) * Degrees >= DriftBendDegrees;
             // Drawn once for each bend.
             if (!bends) _driftWanted = false;
             else if (!_drawn) _driftWanted = _rng.NextFloat() < _profile.DriftChance;
@@ -193,35 +208,58 @@ namespace GlideZero.Simulation
                 if (other.PathId != r.PathId || other.IsIncapacitated || other.FinishTick >= 0) continue;
                 var along = track.AlongFrom(r.S, other.S);
                 var across = other.Lateral - r.Lateral;
-                if (MathF.Abs(along) < ShoveAlong && MathF.Abs(across) < ShoveAcross) ConsiderShove(in r, in other, across);
+                if (MathF.Abs(along) < ShoveAlong && MathF.Abs(across) < ShoveAcross) ConsiderShove(in r, in other, along, across);
                 else if (along > 0f && along < PassAhead && other.Speed < r.Speed) GoRound(in r, in other, along);
             }
-            DodgeHazards(sim, in r, track);
+            Dodge(sim, in r, track, hazard);
+        }
+
+        /// <summary>What the road is like so many metres ahead, the way it is going.</summary>
+        RivalRoute.Place Ahead(in RiderState r, float metres) => _route.Ahead(r.PathId, r.S, metres, _taking);
+
+        /// <summary>Draws once for each gate it comes to, and gives one up that it can no longer reach.</summary>
+        void ChooseTheWay(in RiderState r, TrackDefinition track)
+        {
+            var gate = r.PathId == 0 ? _route.GateAhead(r.S, GateAhead) : -1;
+            if (gate != _gate) _taking = gate >= 0 && _rng.NextFloat() < _profile.ShortcutChance ? gate : -1;
+            _gate = gate;
+            if (_taking < 0) return;
+            var shortcut = track.Shortcuts[_taking];
+            var left = MathF.Max(0f, track.AlongFrom(r.S, shortcut.EntryS));
+            var away = MathF.Abs((shortcut.GateLateralMin + shortcut.GateLateralMax) * 0.5f - r.Lateral);
+            if (away > GateReach + GateReachPerMetre * left) _taking = -1;
+        }
+
+        /// <summary>The first obstacle of the next row of lasers and barriers within so many metres, or -1.</summary>
+        static int NextHazard(in RiderState r, TrackDefinition track, float metres)
+        {
+            var next = -1;
+            for (var k = 0; k < track.Obstacles.Count; k++)
+            {
+                if (!track.Obstacles[k].IsTimed) continue;
+                var along = track.AlongFrom(r.S, track.Obstacles[k].S);
+                if (along < 0f || along >= metres) continue;
+                metres = along;
+                next = k;
+            }
+            return next;
         }
 
         /// <summary>
         /// Picks the nearest way past the next row of lasers and barriers, as it will be when the
         /// rider gets there. It keeps to the one it picked before for as long as that is free.
         /// </summary>
-        void DodgeHazards(RaceSimulation sim, in RiderState r, TrackDefinition track)
+        void Dodge(RaceSimulation sim, in RiderState r, TrackDefinition track, int next)
         {
-            var next = -1;
-            var along = HazardAhead;
-            for (var k = 0; k < track.Obstacles.Count; k++)
-            {
-                if (!track.Obstacles[k].IsTimed) continue;
-                var d = track.AlongFrom(r.S, track.Obstacles[k].S);
-                if (d < 0f || d >= along) continue;
-                along = d;
-                next = k;
-            }
-            if (next < 0 || r.PathId != 0)
+            var along = next < 0 ? float.MaxValue : track.AlongFrom(r.S, track.Obstacles[next].S);
+            if (along >= HazardAhead)
             {
                 _passAt = float.NaN;
                 return;
             }
 
             var s = track.Obstacles[next].S;
+            var place = Ahead(in r, along);
             var there = sim.RaceSeconds + along / MathF.Max(HazardLeastSpeed, r.Speed);
             var keep = sim.Config.Tuning.RiderHalfWidth + HazardClearance;
             Span<float> from = stackalloc float[MostInARow];
@@ -245,17 +283,17 @@ namespace GlideZero.Simulation
             }
 
             // Straight on if that is free, or else just past one side of one of them.
-            var goal = _line.Lateral(s) + _offset;
+            var goal = place.Lateral + _offset;
             if (!float.IsNaN(_passAt) && _passS == s) goal = _passAt;
-            goal = Math.Clamp(goal, _line.Low(s), _line.High(s));
+            goal = Math.Clamp(goal, place.Low, place.High);
             var best = float.NaN;
             for (var c = -1; c < 2 * n; c++)
             {
-                var place = c < 0 ? goal : c % 2 == 0 ? from[c / 2] : to[c / 2];
-                if (c >= 0 && (place < _line.Low(s) || place > _line.High(s))) continue;
+                var way = c < 0 ? goal : c % 2 == 0 ? from[c / 2] : to[c / 2];
+                if (way < place.Low || way > place.High) continue;
                 var free = true;
-                for (var k = 0; k < n; k++) free &= place <= from[k] || place >= to[k];
-                if (free && !(MathF.Abs(place - goal) >= MathF.Abs(best - goal))) best = place;
+                for (var k = 0; k < n; k++) free &= way <= from[k] || way >= to[k];
+                if (free && !(MathF.Abs(way - goal) >= MathF.Abs(best - goal))) best = way;
             }
             _passAt = float.IsNaN(best) ? goal : best;
             _passS = s;
@@ -276,7 +314,7 @@ namespace GlideZero.Simulation
             var cap = float.MaxValue;
             for (var d = 0f; d <= PlanAhead; d += PlanStep)
             {
-                var curvature = MathF.Abs(_line.Curvature(r.S + d));
+                var curvature = MathF.Abs(Ahead(in r, d).Curvature);
                 if (curvature < 0.01f) continue;
                 var v = rate / curvature;
                 if (curvature > CarefulCurvature) v = MathF.Min(v, careful);
@@ -286,18 +324,19 @@ namespace GlideZero.Simulation
         }
 
         /// <summary>Radians the line turns over the metres ahead.</summary>
-        float TurnAhead(float s, float metres)
+        float TurnAhead(in RiderState r, float metres)
         {
             var turn = 0f;
-            for (var d = 0f; d < metres; d += DriftTurnStep) turn += _line.Curvature(s + d) * DriftTurnStep;
+            for (var d = 0f; d < metres; d += DriftTurnStep) turn += Ahead(in r, d).Curvature * DriftTurnStep;
             return turn;
         }
 
-        void ConsiderShove(in RiderState r, in RiderState other, float across)
+        void ConsiderShove(in RiderState r, in RiderState other, float along, float across)
         {
             if (_shoveRest > 0f || r.Airborne || other.Airborne || other.ShovedTimer > 0f || r.StumbleTimer > 0f) return;
             var side = across < 0f ? -1 : 1;
-            var room = side > 0 ? _line.High(other.S) - other.Lateral : other.Lateral - _line.Low(other.S);
+            var there = Ahead(in r, along);
+            var room = side > 0 ? there.High - other.Lateral : other.Lateral - there.Low;
             if (room > ShoveRoom) return;
             // One draw for each chance.
             _shoveRest = ShoveRestSeconds;
@@ -309,11 +348,11 @@ namespace GlideZero.Simulation
         /// <summary>Moves the line beside a slower rider, to the side with more room.</summary>
         void GoRound(in RiderState r, in RiderState other, float along)
         {
-            var s = r.S + along;
-            var line = _line.Lateral(s) + _offset;
+            var there = Ahead(in r, along);
+            var line = there.Lateral + _offset;
             if (MathF.Abs(line - other.Lateral) >= PassRoom) return;
-            var right = _line.High(s) - other.Lateral;
-            var left = other.Lateral - _line.Low(s);
+            var right = there.High - other.Lateral;
+            var left = other.Lateral - there.Low;
             _offset += other.Lateral + (right > left ? PassRoom : -PassRoom) - line;
         }
 
@@ -324,24 +363,25 @@ namespace GlideZero.Simulation
             input.Brake = Math.Clamp((r.Speed - _speedCap) * BrakePerMetrePerSecond, 0f, 1f);
 
             var along = MathF.Max(0f, r.Speed) * LeadSeconds;
-            var ahead = r.S + along;
-            var goal = Math.Clamp(_line.Lateral(ahead) + _offset, _line.Low(ahead), _line.High(ahead));
-            goal = Math.Clamp(goal, _line.Low(r.S), _line.High(r.S));
+            var here = Ahead(in r, 0f);
+            var ahead = Ahead(in r, along);
+            var goal = Math.Clamp(ahead.Lateral + _offset, ahead.Low, ahead.High);
+            goal = Math.Clamp(goal, here.Low, here.High);
             var back = MathF.Max(LeastReturn, r.Speed * ReturnSeconds);
-            var bend = _line.Curvature(ahead);
-            var turn = MathF.Atan(_line.Slope(ahead));
+            var bend = ahead.Curvature;
+            var turn = MathF.Atan(ahead.Slope);
             // On the way past a hazard it keeps to one place across the road, not to the line.
             var left = float.IsNaN(_passAt) ? -1f : track.AlongFrom(r.S, _passS);
             if (left > 0f)
             {
-                goal = Math.Clamp(_passAt, _line.Low(r.S), _line.High(r.S));
+                goal = Math.Clamp(_passAt, here.Low, here.High);
                 back = MathF.Max(LeastReturn, MathF.Min(back, left * HazardReturnShare));
-                bend = track.Main.Sample(track.Main.Wrap(ahead)).Curvature;
+                bend = track.Main.Sample(track.Main.Wrap(r.S + along)).Curvature;
                 turn = 0f;
             }
             var most = MaxReturnDegrees / Degrees;
             // From where it will be by then: as it is going, or, sliding round a bend, along the line.
-            var slope = r.DriftSide != 0 ? _line.Slope(r.S) : MathF.Tan(r.Heading);
+            var slope = r.DriftSide != 0 ? here.Slope : MathF.Tan(r.Heading);
             var off = goal - (r.Lateral + slope * along);
             var heading = turn + Math.Clamp(MathF.Atan(off / back), -most, most);
             if (_shoveTimer > 0f && !r.Airborne) heading = _shoveSide * ShoveDegrees / Degrees;
@@ -379,11 +419,11 @@ namespace GlideZero.Simulation
         {
             if (!t.KickDrift || !_driftWanted || !_drawn || _driftRest > 0f || _shoveTimer > 0f || r.Airborne
                 || r.StumbleTimer > 0f || r.Speed < t.DriftMinSpeed || r.BrakeHeld > 0f) return false;
-            var turn = TurnAhead(r.S, DriftAhead);
+            var turn = TurnAhead(in r, DriftAhead);
             var side = MathF.Sign(turn);
             // Both to get back to the line and for the bend itself: begun on the straight, a
             // drift would turn it into the inner wall.
-            var bend = _line.Curvature(r.S + r.Speed * LeadSeconds) * r.Speed;
+            var bend = Ahead(in r, r.Speed * LeadSeconds).Curvature * r.Speed;
             if (rate * side * Degrees < DriftStartRate || bend * side * Degrees < DriftBendRate) return false;
             input.Steer = side;
             input.Brake = 1f;
@@ -397,7 +437,7 @@ namespace GlideZero.Simulation
             input.Brake = 0f;
             _driftRest = SecondsBetweenDrifts;
             var side = r.DriftSide;
-            var soon = _line.Curvature(r.S + r.Speed * (LeadSeconds + DriftEndSeconds)) * r.Speed * side * Degrees;
+            var soon = Ahead(in r, r.Speed * (LeadSeconds + DriftEndSeconds)).Curvature * r.Speed * side * Degrees;
             var needed = rate * side * Degrees;
             // A touch the other way ends it at once.
             if (soon < DriftEndRate && needed < t.DriftWideTurnDegrees || needed < -DriftTooFarRate)
@@ -413,7 +453,7 @@ namespace GlideZero.Simulation
         {
             if (r.BoostStored < 1f || r.BoostActiveTimer > 0f || r.Airborne || r.DriftSide != 0) return;
             for (var d = 0f; d <= BoostStraight; d += PlanStep)
-                if (MathF.Abs(_line.Curvature(r.S + d)) > BoostCurvature) return;
+                if (MathF.Abs(Ahead(in r, d).Curvature) > BoostCurvature) return;
             input.Boost = true;
         }
     }

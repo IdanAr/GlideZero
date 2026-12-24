@@ -15,24 +15,27 @@ namespace GlideZero.Simulation
         public readonly float DriftChance;
         /// <summary>The chance of shoving a rider who is next to a wall or an obstacle.</summary>
         public readonly float ShoveChance;
+        /// <summary>The chance of taking a shortcut it comes to.</summary>
+        public readonly float ShortcutChance;
 
         public RivalProfile(float reactionSeconds, float lineNoise, float cornerShare, float driftChance,
-            float shoveChance)
+            float shoveChance, float shortcutChance)
         {
             ReactionSeconds = reactionSeconds;
             LineNoise = lineNoise;
             CornerShare = cornerShare;
             DriftChance = driftChance;
             ShoveChance = shoveChance;
+            ShortcutChance = shortcutChance;
         }
 
         public static RivalProfile For(BotDifficulty d)
         {
             switch (d)
             {
-                case BotDifficulty.Easy: return new RivalProfile(0.30f, 1.2f, 0.80f, 0.4f, 0.1f);
-                case BotDifficulty.Normal: return new RivalProfile(0.18f, 0.6f, 0.92f, 0.8f, 0.5f);
-                case BotDifficulty.Hard: return new RivalProfile(0.08f, 0.2f, 1.0f, 1.0f, 0.9f);
+                case BotDifficulty.Easy: return new RivalProfile(0.30f, 1.2f, 0.80f, 0.4f, 0.1f, 0.1f);
+                case BotDifficulty.Normal: return new RivalProfile(0.18f, 0.6f, 0.92f, 0.8f, 0.5f, 0.5f);
+                case BotDifficulty.Hard: return new RivalProfile(0.08f, 0.2f, 1.0f, 1.0f, 0.9f, 0.9f);
                 default: throw new ArgumentOutOfRangeException(nameof(d));
             }
         }
