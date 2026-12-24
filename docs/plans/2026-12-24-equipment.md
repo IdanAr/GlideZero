@@ -47,7 +47,7 @@
 
 | File | Responsibility |
 |---|---|
-| `Simulation/TuningSet.cs`, `Simulation/Riders/{StatModel,RiderTuning,SlideRules,HitRules,BoardDefinition}.cs`, `Simulation/Race/RiderContact.cs` | What cornering and balance do, and fairer boards |
+| `Simulation/TuningSet.cs`, `Simulation/Riders/{StatModel,RiderTuning,SlideRules,HitRules,BoardDefinition}.cs`, `Simulation/Race/{RiderContact,RaceSimulation,ObstacleSystem}.cs`, `Simulation/Riders/RiderMotor.cs`, `Simulation/Items/ItemSystem.cs`, `Simulation/Tricks/TrickSystem.cs`, `Game/Views/Riders/RiderPoseMath.cs` | What cornering and balance do, and fairer boards |
 | `Tests/Simulation/{ClumsyDriver,StatWorthTests}.cs` (new) | Measuring what each stat and board is worth |
 | `tools/art/street_cut.py` (new), `fit_outfit.py`, `art/manifest.json` | Cutting street riders into four pieces |
 | `Simulation/Race/RiderLook.cs` (new), `RaceConfig.cs` | Which head and pieces a rider shows |
@@ -77,7 +77,7 @@ RiderContact.Resolve(ref a, ref b, side, t, in RiderTuning tuneA, in RiderTuning
 ```
 
 - [ ] **Step 1:** Before any change, write down finishing ticks and hash of 3 seeds on each of the three tracks, six riders, no stats. Test `NoStats_RideAsBefore` holds them. It passes now and must keep passing.
-- [ ] **Step 2:** Failing tests: `Cornering_CutsWhatADriftCosts` (0.25 to 0.15 at full), `Balance_GetsUpSooner` (stumble 0.4 to 0.24 s, fall 1.0 to 0.6 s, after a failed trick too), `Balance_WeakensAShove` (from a rider and from a shockwave), `Balance_StillFalls` (a 60 degree hit is a fall at full balance too). Implement, PASS. Commit `feat(stats): cornering and balance matter`.
+- [ ] **Step 2:** Failing tests: `Cornering_CutsWhatADriftCosts` (0.25 to 0.15 at full), `Balance_GetsUpSooner` (stumble 0.4 to 0.24 s, fall 1.0 to 0.6 s, after a failed trick too), `Balance_WeakensAShove` (from a rider and from a shockwave), `Balance_StillFalls` (a 60 degree hit is a fall at full balance too), and in `RiderPoseMathTests` `ShortFall_StillGetsUpWhole`: `RiderPoseMath` counts on every fall lasting `TuningSet.Street().CrashSeconds`, so it must take the rider's own `CrashSeconds`, or the getting up is cut off. Implement, PASS. Commit `feat(stats): cornering and balance matter`.
 - [ ] **Step 3:** `ClumsyDriver.Think(sim)` wraps `BotBrain` at Normal: it acts on what it saw 0.2 s ago, adds up to 10% wrong steering from its own seeded random numbers, and brakes 15% earlier. Test: over 50 races on each street track it is slower than the Hard driver, stumbles more, and always finishes.
 - [ ] **Step 4:** `StatWorthTests`: each value is the mean over both street tracks and both drivers, without perks, in seconds per 2 minutes. In the usual suite, 100 races each: every full stat 1.4 to 2.6; every board within 1.2 of Allround; no board best on both tracks. An `[Explicit]` one with 300 races: 1.7 to 2.3, a stat at 15 points 0.3 to 1.0, and boards within 1.0. Expected: FAIL for cornering, balance and both boards.
 - [ ] **Step 5:** Tune `...AtFullStat` numbers and the multipliers of Rocket and Carver only. Rocket stays the fastest and the worst in bends, Carver the reverse. `Boards_NoBoardBeatsAnotherOnEveryMultiplier` and Sky Park's 1.5% stay green. If cornering can't reach 1.4 within a cut of 0.8, ledger what it reaches and lower the other three to match, so that sets stay equal.
