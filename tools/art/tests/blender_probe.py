@@ -101,7 +101,8 @@ def chin():
             step = round(p.z / 0.01)
             front[step] = max(front.get(step, -9), p.y)
     face = max(y for step, y in front.items() if step * 0.01 < 0.95 * top)
-    return min(step for step, y in front.items() if y > face - 0.055) * 0.01
+    # A strong neck comes to within 6 cm of the face, so less than that is still the chin.
+    return min(step for step, y in front.items() if y > face - 0.05) * 0.01
 
 
 arguments = sys.argv[sys.argv.index("--") + 1:]

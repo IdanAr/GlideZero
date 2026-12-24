@@ -66,6 +66,30 @@ MonoBehaviour:
     - DisplayName: Violet
       MainColor: {r: 0.5568628, g: 0.3019608, b: 1, a: 1}
       Picture: {fileID: 2800000, guid: 15f0f0514bfb64b619522f38eb6bfd49, type: 3}
+  - Id: outfit-street-green
+    DisplayName: Taro
+    MainColor: {r: 0.20784314, g: 0.78039217, b: 0.34901962, a: 1}
+    Model: {fileID: 919132149155446097, guid: 12a5de6c25c164a699ab8e7fd499ced8, type: 3}
+    Rig: street_rig
+    Colours:
+    - DisplayName: Green
+      MainColor: {r: 0.20784314, g: 0.78039217, b: 0.34901962, a: 1}
+      Picture: {fileID: 2800000, guid: 5a7a55dd9aeec4395beba0d7e9dae791, type: 3}
+    - DisplayName: Yellow
+      MainColor: {r: 1, g: 0.8235294, b: 0.12156863, a: 1}
+      Picture: {fileID: 2800000, guid: 9f44ed6ae350543249107f959cf58734, type: 3}
+  - Id: outfit-street-white
+    DisplayName: Sora
+    MainColor: {r: 0.9490196, g: 0.9490196, b: 0.9490196, a: 1}
+    Model: {fileID: 919132149155446097, guid: 2bb87b100435c4498ac8c8b6cf918232, type: 3}
+    Rig: street_rig
+    Colours:
+    - DisplayName: White
+      MainColor: {r: 0.9490196, g: 0.9490196, b: 0.9490196, a: 1}
+      Picture: {fileID: 2800000, guid: 6d33c4663747d43eeafc45f6e40a057e, type: 3}
+    - DisplayName: Pink
+      MainColor: {r: 1, g: 0.37254903, b: 0.63529414, a: 1}
+      Picture: {fileID: 2800000, guid: 1484bc544c5b14d66b5c78e3f2a22742, type: 3}
   _boards:
   - Id: board-allround
     Model: {fileID: 919132149155446097, guid: 279d88f7c63d74e53ab6f077b0251873, type: 3}

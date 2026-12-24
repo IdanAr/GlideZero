@@ -464,6 +464,143 @@
       ]
     },
     {
+      "id": "outfit-street-green",
+      "kind": "outfit",
+      "rig": "street_rig",
+      "displayName": "Taro",
+      "mainColor": "#35C759",
+      "heightMetres": 1.8,
+      "headScale": 0.95,
+      "swing": 0.2,
+      "triangles": 30000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 30,000 triangles, then Meshy's rigging",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Long-legged anime proportions but with a head large enough that the figure is exactly seven heads tall, a serious young adult about 21, tall and broad with heavy shoulders and strong arms, normal sized hands and feet. Square sharp face, heavy brows, calm hard look. Shaved sides of the head, thick dark red hair tied in one big high knot on top, bare neck. Sleeveless padded street vest in strong green #35C759 with a thick collar and wide shoulders, open over a light grey long-sleeved shirt with sleeves pushed to the forearm. Wide dark slate work trousers with big pockets, gathered at the ankle, chunky black and green sneakers, bare hands. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain white background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same shaved sides and dark red top knot, same green padded vest, same light grey shirt, same dark trousers, same sneakers, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only the size of the head: make the whole head with face, ears and hair much bigger, about forty percent larger, with a thicker neck to match, so that the figure is exactly seven heads tall from the soles to the top of the skull, still a serious tough young adult, not cute, not a child. Both whole figures fully inside the picture with empty space above the hair and below the shoes. Plain white background, no text, no logos.",
+      "taskId": "01a2a7bf-337c-73cb-9fa8-e308b7941079, 01a2a7c0-de38-7697-a3bf-85d8eb5e1935",
+      "date": "2026-12-24",
+      "credits": 35,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-green/front.png",
+        "art/source/outfit-street-green/back.png",
+        "art/source/outfit-street-green/raw.glb",
+        "art/source/outfit-street-green/rigged.glb"
+      ],
+      "colours": {
+        "hair": [
+          "#670F09",
+          "#4D0F0A"
+        ],
+        "skin": [
+          "#FDC7A1",
+          "#C9977C",
+          "#6C5F51"
+        ],
+        "jacket": [
+          "#18B546",
+          "#169D3C",
+          "#137E2D"
+        ],
+        "shirt": [
+          "#E7E8EA",
+          "#C5CCC9"
+        ],
+        "trousers": [
+          "#1E252C",
+          "#1A2126"
+        ]
+      },
+      "colourName": "Green",
+      "colourways": [
+        {
+          "displayName": "Yellow",
+          "mainColor": "#FFD21F",
+          "changes": {
+            "jacket": {
+              "#18B546": "#FFD21F"
+            },
+            "shirt": {
+              "#18B546": "#FFD21F"
+            },
+            "trousers": {
+              "#18B546": "#FFD21F"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "outfit-street-white",
+      "kind": "outfit",
+      "rig": "street_rig",
+      "displayName": "Sora",
+      "mainColor": "#F2F2F2",
+      "heightMetres": 1.8,
+      "coat": [
+        "jacket",
+        "shirt"
+      ],
+      "triangles": 30000,
+      "texturePixels": 2048,
+      "tool": "Meshy",
+      "model": "Meshy 7.5 from two views, 30,000 triangles, then Meshy's rigging",
+      "prompt": "Anime character design sheet of one original street hoverboard racer, shown twice side by side at the same size: full body front view on the left, full body back view on the right, standing in a relaxed A-pose, arms straight and held well away from the body, legs apart, hands open. Long-legged anime proportions but with a head large enough that the figure is exactly seven heads tall, a serious young adult about 20, short and light with narrow shoulders, normal sized hands and feet. Sharp angular face, narrow focused eyes, cold determined look. Chin-length straight black hair cut in one blunt line, with a straight fringe. Long white street raincoat #F2F2F2 reaching the knee, flaring out towards the hem, split at the back up to the hip, open at the front, with a dark red lining that shows at the split and a short stand-up collar, over a plain dark red shirt. Slim mid grey trousers tucked into high black boots with thick soles, thin black gloves. Both whole figures fully inside the picture with empty space above the hair and below the boots. Sharp two-tone cel shading, thin confident ink lines, detailed clothing folds, serious sports-anime style, not cute, not toy-like. Plain flat mid blue-grey background, no hoverboard, no text, no letters, no logos. Then: The same character sheet with the same two views, front on the left and back on the right, same person, same face, same blunt chin-length black hair, same long white raincoat with dark red lining and back split, same dark red shirt, same grey trousers, same black gloves and high boots, same A-pose, same sharp two-tone anime cel shading and thin ink lines. Change only one thing: make the whole head with its hair clearly bigger, about a quarter larger, so that the figure is exactly seven heads tall, still a serious young adult, not cute, not a child. Both whole figures fully inside the picture with empty space above the hair and below the boots. Plain flat mid blue-grey background, no text, no logos.",
+      "taskId": "01a2a7c1-a73e-7525-8353-5e38e4d8e955, 01a2a7c3-40dd-708e-95c6-b5f04cfa4bf4",
+      "date": "2026-12-24",
+      "credits": 35,
+      "licence": "Meshy paid plan",
+      "files": [
+        "art/source/outfit-street-white/front.png",
+        "art/source/outfit-street-white/back.png",
+        "art/source/outfit-street-white/raw.glb",
+        "art/source/outfit-street-white/rigged.glb"
+      ],
+      "colours": {
+        "hair": [
+          "#050505"
+        ],
+        "skin": [
+          "#FBDAC1"
+        ],
+        "jacket": [
+          "#F9F9F9",
+          "#DBDBDE",
+          "#BAB1B2"
+        ],
+        "shirt": [
+          "#630F16",
+          "#5A0A0E"
+        ],
+        "trousers": [
+          "#4C4E53",
+          "#424247"
+        ],
+        "leather": [
+          "#050505"
+        ]
+      },
+      "colourName": "White",
+      "colourways": [
+        {
+          "displayName": "Pink",
+          "mainColor": "#FF5FA2",
+          "changes": {
+            "jacket": {
+              "#F9F9F9": "#FF5FA2"
+            },
+            "shirt": {
+              "#F9F9F9": "#FF5FA2"
+            },
+            "trousers": {
+              "#F9F9F9": "#FF5FA2"
+            }
+          }
+        }
+      ],
+      "notes": "Both views on a grey background, and the smear in the coat's back slit painted out by script."
+    },
+    {
       "id": "board-allround",
       "kind": "board",
       "lengthMetres": 1.8,

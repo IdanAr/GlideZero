@@ -27,11 +27,12 @@ def fit(root, item):
         bpy.data.objects.remove(other)
         move_joints(body, own, rig)
         bpy.data.objects.remove(own)
+    scale_head(body, rig, item.get("headScale", 1))
     clean.reduce(body, item["triangles"])
     clean.smooth(body)
     made = materials(body, item["colours"])
     finish(rig, hem_of(body, made) if item["id"] == FIRST else hem_of_first(root))
-    loosen(body, made, rig, hem_of(body, made))
+    loosen(body, made, rig, hem_of(body, made), item)
     fit_outfit.hang(body, rig)
     return rig, body, made
 
@@ -92,6 +93,16 @@ def move_joints(body, own, shared):
     body.data.update()
 
 
+def scale_head(body, rig, scale):
+    """Makes the head with its hair smaller or larger, about the joint it turns on."""
+    if scale == 1:
+        return
+    pivot = rig.data.bones[PREFIX + "Head"].head_local
+    for vertex, own in zip(body.data.vertices, weights_of(body)):
+        vertex.co = pivot + (vertex.co - pivot) * (1 + (scale - 1) * own.get("Head", 0))
+    body.data.update()
+
+
 def weights_of(body):
     names = [group.name.removeprefix(PREFIX) for group in body.vertex_groups]
     return [{names[g.group]: g.weight for g in v.groups if g.weight > 0} for v in body.data.vertices]
@@ -128,9 +139,10 @@ def hem_of(body, made):
     return float(np.percentile(heights, 4))
 
 
-def loosen(body, made, rig, hem):
+def loosen(body, made, rig, hem, item):
     points = [np.array(v.co) for v in body.data.vertices]
-    weights = loose_parts.loosen(points, made, weights_of(body), joints(rig), hem)
+    weights = loose_parts.loosen(points, made, weights_of(body), joints(rig), hem,
+                                 item.get("swing", 1), item.get("coat", ()))
     weights = evened(body, weights)
     body.vertex_groups.clear()
     names = {bone.name.removeprefix(PREFIX): bone.name for bone in rig.data.bones}

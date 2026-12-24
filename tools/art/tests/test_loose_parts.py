@@ -76,6 +76,39 @@ class LoosePartsTests(unittest.TestCase):
     def test_the_jacket_hangs_from_the_body_and_not_from_the_legs(self):
         self.assertNotIn("LeftUpLeg", loosened()["crowded"])
 
+    def test_a_stiff_jacket_swings_less_and_keeps_to_the_legs(self):
+        # Where jacket, shirt and trousers are one skin, pulling only the jacket off the legs tears it.
+        at, own = np.array([(0, 0.16, HEM)]), [{"Hips": 0.5, "LeftUpLeg": 0.5}]
+        soft, stiff = (loose_parts.loosen(at, [JACKET], own, JOINTS, HEM, swing=s)[0] for s in (1, 0.2))
+        self.assertAlmostEqual(0.2 * loose_share(soft), loose_share(stiff), delta=0.05)
+        self.assertGreater(stiff["LeftUpLeg"], 0.1)
+        self.assertAlmostEqual(1, sum(stiff.values()), places=6)
+        self.assertLessEqual(len(stiff), 4)
+
+    def test_a_long_coat_goes_with_the_legs_under_it(self):
+        rng = np.random.default_rng(1)
+        legs, bones = [], []
+        for side, way in (("Left", 1), ("Right", -1)):
+            for z in rng.uniform(0.5, 1.0, 200):
+                legs.append((way * 0.14 + rng.uniform(-0.07, 0.07), rng.uniform(-0.09, 0.09), z))
+                bend = 0.5 if z < 0.62 else 0
+                bones.append({f"{side}UpLeg": 1 - bend, f"{side}Leg": bend} if bend else {f"{side}UpLeg": 1})
+        # The cloth and its lining, a centimetre apart, with weights that disagree. Then the chest and a glove.
+        coat = [((0.16, -0.12, 0.6), {"Hips": 1}), ((0.16, -0.11, 0.6), {"LeftLeg": 1}),
+                ((0, 0.13, 0.6), {"LeftUpLeg": 1}), ((0.12, -0.1, 1.36), {"Spine2": 1}), ((0.3, 0, 0.8), {"LeftHand": 1})]
+        made = [TROUSERS] * len(legs) + [JACKET, SHIRT, JACKET, JACKET, SHIRT]
+        cloth, lining, tail, chest, glove = loose_parts.loosen(
+            np.array(legs + [at for at, _ in coat]), made, bones + [own for _, own in coat], JOINTS, HEM,
+            coat=(JACKET, SHIRT))[len(legs):]
+        for weights in (cloth, lining):
+            self.assertGreater(weights["LeftUpLeg"], 0.7)
+            self.assertNotIn("LeftLeg", weights)
+        self.assertLess(max(abs(cloth.get(b, 0) - lining.get(b, 0)) for b in {*cloth, *lining}), 0.05)
+        self.assertAlmostEqual(tail["LeftUpLeg"], tail["RightUpLeg"], delta=0.15)
+        self.assertTrue(0.05 < loose_share(tail) < 0.35)
+        self.assertEqual({"Spine2": 1}, chest)
+        self.assertEqual({"LeftHand": 1}, glove)
+
     def test_each_part_follows_its_own_bone(self):
         weights = loosened()
         def most(name):

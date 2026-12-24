@@ -16,6 +16,11 @@ HEM_REACH = 0.26
 HEM_SLACK = 0.05
 HEM_BONES = ("Spine", "Hips", "UpLeg")
 SIDES = (("Left", 1), ("Right", -1))
+# A coat to the knees: it follows its own weights above the first height over the hips, and the legs
+# under it below the second. Its tail swings a little, and its front hardly, or knees come through.
+COAT_FROM, COAT_TO = 0.09, -0.08
+MOST_TAIL, MOST_FRONT = 0.25, 0.06
+NEAR, NEAREST = 0.04, 40
 
 
 def bones(joints, hem):
@@ -43,20 +48,29 @@ def middle_of_skull(joints):
     return joints["Head"] * 0.45 + joints["HeadTop_End"] * 0.55 + np.array((0, -0.01, 0))
 
 
-def loosen(points, materials, weights, joints, hem):
-    """The weights again, with the loose bones' share taken from the others."""
+def loosen(points, materials, weights, joints, hem, swing=1, coat=()):
+    """
+    The weights again, with the loose bones' share taken from the others. Swing is how freely the
+    jacket's hem hangs, and coat what a coat to the knees and its lining are made of.
+    """
     skull = middle_of_skull(joints)
+    legs = [i for i, m in enumerate(materials) if m == "trousers" and points[i][2] > joints["LeftLeg"][2] - 0.1]
+    places = np.array([points[i] for i in legs])
     result = []
     for point, material, own in zip(points, materials, weights):
-        if material == "hair":
+        if material in coat and not on_an_arm(own):
+            down = ramp((joints["Hips"][2] + COAT_FROM - point[2]) / (COAT_FROM - COAT_TO))
+            if down > 0:
+                own = mixed(own, under(point, places, [weights[i] for i in legs]), down)
+            loose = tail(point, joints) if down > 0 else {}
+        elif material == "hair":
             loose = hair(point - skull)
         elif material != "skin" and point[2] < joints["LeftLeg"][2]:
             # Straps and shadows too: whatever is on a trouser leg goes with it.
             loose = trousers(point, own, joints)
-        elif material == "jacket":
-            if point[2] >= hem - HEM_SLACK:
-                own = off_the_legs(own)
-            loose = jacket(point, own, joints, hem)
+        elif material == "jacket" and point[2] >= hem - HEM_SLACK:
+            own = mixed(own, off_the_legs(own), swing) if swing < 1 else off_the_legs(own)
+            loose = {bone: share * swing for bone, share in jacket(point, own, joints, hem).items()}
         else:
             loose = {}
         result.append(shared(own, {bone: share for bone, share in loose.items() if share > 0.01}))
@@ -80,13 +94,44 @@ def hair(out):
 
 def jacket(point, own, joints, hem):
     held = sum(weight for bone, weight in own.items() if any(part in bone for part in HEM_BONES))
-    if point[2] < hem - HEM_SLACK:
-        return {}
     share = MOST_HEM * held * ramp((hem + HEM_REACH - point[2]) / HEM_REACH)
-    # From the middle of the back round to the open front.
-    front = ramp((joints["Spine2"][1] + 0.10 - point[1]) / 0.14)
-    side = "Left" if point[0] > 0 else "Right"
+    front, side = round_the_body(point, joints)
     return {"Loose_HemBack": share * (1 - front), f"Loose_Hem{side}": share * front}
+
+
+def round_the_body(point, joints):
+    """From 0 at the middle of the back to 1 at the open front, and which side that is."""
+    return ramp((joints["Spine2"][1] + 0.10 - point[1]) / 0.14), "Left" if point[0] > 0 else "Right"
+
+
+def tail(point, joints):
+    front, side = round_the_body(point, joints)
+    down = ramp((joints["Hips"][2] - point[2]) / (joints["Hips"][2] - joints["LeftLeg"][2]))
+    return {"Loose_HemBack": MOST_TAIL * down * (1 - front), f"Loose_Hem{side}": MOST_FRONT * down * front}
+
+
+def on_an_arm(own):
+    return sum(weight for bone, weight in own.items() if "Arm" in bone or "Hand" in bone) > 0.5
+
+
+def under(point, places, weights):
+    """What the legs near a point of a coat follow, but for the knee: cloth hangs straight past it."""
+    far = np.sum((places - point) ** 2, axis=1)
+    found = {}
+    for i in np.argsort(far)[:NEAREST]:
+        for bone, weight in weights[i].items():
+            bone = bone.replace("Foot", "UpLeg") if bone.endswith("Foot") else bone
+            bone = bone if "UpLeg" in bone else bone.replace("Leg", "UpLeg")
+            found[bone] = found.get(bone, 0) + weight / (far[i] + NEAR * NEAR)
+    total = sum(found.values())
+    return {bone: weight / total for bone, weight in found.items()}
+
+
+def mixed(first, second, share):
+    both = {bone: first.get(bone, 0) * (1 - share) + second.get(bone, 0) * share for bone in {*first, *second}}
+    strongest = sorted(((b, w) for b, w in both.items() if w > 0.01), key=lambda pair: (-pair[1], pair[0]))[:MOST_BONES]
+    total = sum(weight for _, weight in strongest)
+    return {bone: weight / total for bone, weight in strongest}
 
 
 def off_the_legs(own):

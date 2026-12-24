@@ -6,7 +6,7 @@
 ![C#](https://img.shields.io/badge/C%23-simulation%20%2B%20game-512bd4)
 ![URP](https://img.shields.io/badge/URP-17.7-blue)
 ![Blender](https://img.shields.io/badge/Blender-5.3-e87d0d?logo=blender&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1061%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1065%20passing-brightgreen)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
@@ -65,7 +65,7 @@ Key differentiators:
 
 ### Boards & Riders
 - Three boards that ride differently: **Allround**, **Rocket** (faster, less grip) and **Carver** (more grip, slower).
-- Two street riders, **Kei** and **Rin**, in two colours each, for Back Alleys and Neon City. Three outfits on Sky Park.
+- Four street riders, **Kei**, **Rin**, **Taro** and **Sora**, in two colours each, for Back Alleys and Neon City. Three outfits on Sky Park.
 - Hair, jackets and trousers move with the ride.
 
 ### Items (Sky Park)
@@ -345,11 +345,11 @@ The Mac app isn't signed by Apple. The first time, right-click it and choose **O
 
 ## Testing
 
-The project has **1,061 Unity tests** and **73 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
+The project has **1,065 Unity tests** and **76 art tool tests**. They cover the riding physics, hits, obstacles, items, tricks, computer riders, repeatable races, track layouts, cameras, menus, sounds and the art itself. Close the Unity editor before you run the Unity tests.
 
 ```bash
 tools/test.sh all         # every Unity test
-tools/test.sh editmode    # 1,021 tests of the simulation and the game code
+tools/test.sh editmode    # 1,025 tests of the simulation and the game code
 tools/test.sh playmode    # 40 tests that run the game
 tools/test.sh art         # the art tools and art/manifest.json, without starting Unity
 ```

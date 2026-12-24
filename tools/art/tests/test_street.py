@@ -32,12 +32,13 @@ class StreetTests(unittest.TestCase):
             finish(process)
         cls.models = {i: json.loads(m.read_text()) for i, m in measured.items()}
 
-    def test_there_are_two(self):
-        self.assertEqual(["outfit-street-orange", "outfit-street-blue"], IDS)
+    def test_there_are_four(self):
+        self.assertEqual([f"outfit-street-{c}" for c in ("orange", "blue", "green", "white")], IDS)
 
     def test_they_share_one_skeleton(self):
-        first, second = (self.models[i]["bones"] for i in IDS)
-        self.assertEqual(first, second)
+        first = self.models[IDS[0]]["bones"]
+        for name, model in self.models.items():
+            self.assertEqual(first, model["bones"], name)
         self.assertEqual({"street_rig"}, {m["rig"] for m in self.models.values()})
         self.assertLessEqual({f"mixamorig:{b}" for b in BODY} | {"Board"}, set(first))
         self.assertEqual(9, len([b for b in first if b.startswith("Loose_")]))

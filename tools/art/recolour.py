@@ -7,6 +7,11 @@ import numpy as np
 # How far a paint may be from the colour named, ignoring how bright it is: all of it changes
 # up to the first, none of it past the second.
 SAME, OTHER = 0.10, 0.20
+# White and grey have no hue to tell them apart. Paint darker than the first share of a white is
+# another grey, and from the second on it is that white in shadow.
+GREY, SHADOW = 0.55, 0.75
+# Fair skin is a near white too, so less may be changed along with one.
+NEAR_WHITE = 0.13
 # Pixels painted past a piece's edge, so that no old colour shows along its seams.
 MARGIN = 6
 
@@ -39,7 +44,11 @@ def apply(pixels, triangles, changes, outside=False):
             brightness = paint.max(axis=1, keepdims=True)
             away = np.linalg.norm(paint / np.maximum(brightness, 1e-3) - old / old.max(), axis=1, keepdims=True)
             # Near black every hue looks alike, so ink is left alone.
-            share = np.clip((OTHER - away) / (OTHER - SAME), 0, 1) * np.clip((brightness - 0.2) / 0.1, 0, 1)
+            white = old.max() - old.min() < 0.05
+            other = NEAR_WHITE if white else OTHER
+            share = np.clip((other - away) / (other - SAME), 0, 1) * np.clip((brightness - 0.2) / 0.1, 0, 1)
+            if white:
+                share *= np.clip((brightness / old.max() - GREY) / (SHADOW - GREY), 0, 1)
             shade = np.minimum(brightness / old.max(), 1.1)
             result += share * (np.clip(new * shade, 0, 1) - paint)
         pixels[area, :3] = np.clip(result, 0, 1)

@@ -46,6 +46,14 @@ class RecolourTests(unittest.TestCase):
         recolour.apply(pixels, {"Head": WHOLE}, {"Head": {TEAL: ORANGE}})
         self.assertLess(pixels[8, 13, 0], pixels[8, 2, 0] - 0.1)
 
+    def test_white_changes_with_its_shadows_but_grey_does_not(self):
+        pixels = picture("#F9F9F9", "#4C4E53")
+        pixels[:8, :8, :3] = recolour.rgb("#DBDBDE")
+        recolour.apply(pixels, {"Top": WHOLE}, {"Top": {"#F9F9F9": "#FF5FA2"}})
+        self.close("#FF5FA2", pixels[12, 2])
+        self.assertLess(pixels[2, 2, 1], 0.45)
+        self.close("#4C4E53", pixels[8, 13])
+
     def test_an_unknown_piece_is_refused(self):
         with self.assertRaises(SystemExit):
             recolour.apply(picture(TEAL, TEAL), {"Head": WHOLE}, {"Hat": {TEAL: ORANGE}})

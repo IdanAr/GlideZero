@@ -32,7 +32,7 @@ Sky Park is still in the menu with its old look and old riding. Skip it: Sky rui
 - **Two shortcuts,** with yellow lights along their edges. Each saves a second or two, but they are narrow and you can fall off.
 - **Four jumps a lap.** Back Alleys has a second jump too, on the way home.
 - **Five rivals.** They know the gates, the barriers and the shortcuts. Easy ones rarely dare a shortcut, Hard ones usually do.
-- **Your rider.** Choose Kei or Rin, in two colours each. Rivals never look exactly like you.
+- **Your rider.** Choose Kei, Rin, Taro or Sora, in two colours each. Rivals never look exactly like you.
 
 Give it three or four races, and one on Back Alleys, which now also has five rivals.
 
@@ -44,12 +44,13 @@ Any words are fine, also "I don't know". The first thing you think of is usually
 2. **The track.** Is the lap fun? Too many bends, too few, too long?
 3. **The gates and barriers.** Could you see in time where to go? Was any hit unfair?
 4. **Six riders.** Is the crowd fun, or a mess? Which level did you play, and was it a good fight?
-5. **The riders.** Are Kei and Rin easy to tell apart in a race? What do you think of
-   Taro and Sora, the two on the right in [this picture](../../art/concepts/anime/street-riders-four.png)?
+5. **The riders.** Are the four easy to tell apart in a race? What do you think of the two new ones,
+   Taro (green vest) and Sora (long white coat)?
 
 ## Known, so no need to report
 
-- Only two different riders so far, in two colours each, so some rivals look alike. Taro and Sora wait for your yes to their pictures.
+- There are four riders for six places, so two of the rivals are the same person in another colour.
+- Taro's vest stretches for a moment when an arm is thrown up in a stumble.
 - The sounds and the music were made by a small program and only measured, never listened to. Turn the volume down a little before
   you start.
 - The menus still have the old, rounder look. The new ones are step 2.
