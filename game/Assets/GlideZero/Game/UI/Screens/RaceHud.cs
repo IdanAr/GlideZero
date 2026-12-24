@@ -197,7 +197,7 @@ namespace GlideZero.Game.UI
 
         void ShowRecords(TrackDefinition track)
         {
-            var best = _medals.BestTime(track.Id);
+            var best = _medals.BestTime(track.RecordId);
             _best.text = best.HasValue ? $"Best {HudMath.FormatTime(best.Value)}" : "No best time yet";
             for (var i = 0; i < _targets.Length; i++) _targets[i].text = HudMath.FormatTime(track.MedalSeconds[i]);
         }

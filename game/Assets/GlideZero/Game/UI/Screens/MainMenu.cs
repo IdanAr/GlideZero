@@ -95,8 +95,8 @@ namespace GlideZero.Game.UI
         {
             for (var i = 0; i < _cards.Length; i++)
             {
-                var medal = _medals.BestMedal(_tracks[i].Id);
-                var best = _medals.BestTime(_tracks[i].Id);
+                var medal = _medals.BestMedal(_tracks[i].RecordId);
+                var best = _medals.BestTime(_tracks[i].RecordId);
                 _cards[i].MedalName.text = medal == Medal.None ? "No medal yet" : $"{medal} medal";
                 _cards[i].Time.text = best.HasValue ? HudMath.FormatTime(best.Value) : "No time yet";
                 for (var k = 0; k < MedalClasses.Length; k++)

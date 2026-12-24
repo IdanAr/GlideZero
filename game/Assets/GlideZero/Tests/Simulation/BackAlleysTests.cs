@@ -1,50 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using NUnit.Framework;
 
 namespace GlideZero.Simulation.Tests
 {
-    /// <summary>The street track's rules: hairpins to drift, rows with a way through, nothing unfair after a boost.</summary>
+    /// <summary>The street track's rules: its bends, its jumps and what stands on it. StreetTrackTests has what is fair.</summary>
     public class BackAlleysTests
     {
-        const float RowLength = 3f;
-        const float LeastGap = 6f;
-
         static readonly TrackDefinition Track = TrackLibrary.BackAlleys();
 
         static TrackFrame At(float s) => Track.Main.Sample(s);
-
-        /// <summary>Metres on along the lap from one place to the next.</summary>
-        static float Ahead(float from, float to) => (to - from + Track.LapLength) % Track.LapLength;
-
-        static IEnumerable<TrackObstacle> Solid => Track.Obstacles.Where(o => !o.IsFlat);
-
-        /// <summary>Bends, as (start, end, degrees, radius): stretches that keep turning one way.</summary>
-        static List<(float from, float to, float degrees, float radius)> Bends()
-        {
-            var bends = new List<(float, float, float, float)>();
-            var from = -1f;
-            var turned = 0f;
-            for (var s = 0f; s <= Track.LapLength; s += 0.5f)
-            {
-                var curvature = At(s).Curvature;
-                var turning = MathF.Abs(curvature) > 0.015f;
-                if (from >= 0f && (!turning || curvature * turned < 0f))
-                {
-                    bends.Add((from, s, turned * 180f / MathF.PI, 1f / MathF.Abs(At((from + s) / 2f).Curvature)));
-                    from = -1f;
-                }
-                if (turning && from < 0f)
-                {
-                    from = s;
-                    turned = 0f;
-                }
-                if (turning) turned += curvature * 0.5f;
-            }
-            return bends;
-        }
 
         [Test]
         public void ItIsAStreetTrack()
@@ -58,7 +23,27 @@ namespace GlideZero.Simulation.Tests
             Assert.AreEqual(3, Track.Laps);
             Assert.IsEmpty(Track.ItemBoxes);
             Assert.IsEmpty(Track.Shortcuts);
-            Assert.AreEqual(1, Track.Ramps.Count);
+        }
+
+        /// <summary>The first jump is taken after a boost, the second on the straight home.</summary>
+        [Test]
+        public void TwoJumps_TheSecondSteeper()
+        {
+            Assert.AreEqual(2, Track.Ramps.Count);
+            Assert.AreEqual(20f, Track.Ramps[0].LaunchAngleDeg);
+            var second = Track.Ramps[1];
+            Assert.AreEqual(25f, second.LaunchAngleDeg);
+            Assert.AreEqual(8f, second.SLip - second.SStart, 0.01f);
+            Assert.AreEqual(Track.BoostPads[1].S + 18f, second.SStart, 0.01f);
+        }
+
+        /// <summary>The lap changed, so times of the old one don't count.</summary>
+        [Test]
+        public void Records_StartAgain()
+        {
+            Assert.AreEqual("alleys-2", Track.RecordId);
+            Assert.AreEqual("alleys-2", Track.WithLaps(1).RecordId);
+            Assert.AreEqual("skypark", TrackLibrary.SkyPark().RecordId);
         }
 
         [Test]
@@ -77,7 +62,7 @@ namespace GlideZero.Simulation.Tests
         [Test]
         public void FirstBend_HasIce()
         {
-            var bend = Bends()[0];
+            var bend = StreetTrackTests.Bends(Track)[0];
             var ice = Track.Obstacles.Where(o => o.Kind == ObstacleKind.Ice).ToList();
             Assert.IsNotEmpty(ice);
             Assert.That(ice[0].S, Is.InRange(bend.from, bend.to));
@@ -86,77 +71,13 @@ namespace GlideZero.Simulation.Tests
         [Test]
         public void TwoHairpins_InARow()
         {
-            var bends = Bends();
+            var bends = StreetTrackTests.Bends(Track);
             var at = bends.FindIndex(b => MathF.Abs(b.degrees) >= 150f);
             Assert.GreaterOrEqual(at, 0);
             foreach (var bend in new[] { bends[at], bends[at + 1] })
             {
                 Assert.GreaterOrEqual(MathF.Abs(bend.degrees), 150f);
                 Assert.LessOrEqual(bend.radius, 14f);
-            }
-        }
-
-        [Test]
-        public void RoadsNeverMeet()
-        {
-            for (var a = 0f; a < Track.LapLength; a += 2f)
-                for (var b = a + 2f; b < Track.LapLength; b += 2f)
-                {
-                    var along = MathF.Min(b - a, Track.LapLength - (b - a));
-                    // Round a hairpin the road is close to itself, but never on itself.
-                    if (along < 40f) continue;
-                    var apart = (At(a).Position - At(b).Position).Length();
-                    Assert.Greater(apart, At(a).HalfWidth + At(b).HalfWidth + 3f, $"{a} and {b}");
-                }
-        }
-
-        [Test]
-        public void EveryRow_LeavesAGap()
-        {
-            foreach (var first in Solid)
-            {
-                var half = Track.Main.Sample(first.S).HalfWidth;
-                var row = Solid.Where(o => MathF.Abs(Track.AlongFrom(first.S, o.S)) <= RowLength).OrderBy(o => o.Lateral);
-                var edge = -half;
-                var widest = 0f;
-                foreach (var o in row)
-                {
-                    Assert.LessOrEqual(MathF.Abs(o.Lateral) + o.HalfWidth, half + 0.01f, $"{o.Kind} at {o.S} is on the road");
-                    widest = MathF.Max(widest, o.Lateral - o.HalfWidth - edge);
-                    edge = MathF.Max(edge, o.Lateral + o.HalfWidth);
-                }
-                Assert.GreaterOrEqual(MathF.Max(widest, half - edge), LeastGap, $"row at {first.S}");
-            }
-        }
-
-        [Test]
-        public void NoRow_SoonAfterABoostOrTheRamp()
-        {
-            var ends = Track.BoostPads.Select(p => p.S + p.Length).Concat(Track.Ramps.Select(r => r.SLip));
-            foreach (var end in ends)
-                foreach (var o in Track.Obstacles)
-                    Assert.Greater(Ahead(end, o.S - o.HalfLength), 60f, $"{o.Kind} at {o.S} after {end}");
-        }
-
-        [Test]
-        public void Grid_IsClear()
-        {
-            var last = Track.GridSlot(1).s;
-            foreach (var o in Track.Obstacles)
-                Assert.Greater(MathF.Abs(Track.AlongFrom(last, o.S)) - o.HalfLength, 25f, $"{o.Kind} at {o.S}");
-        }
-
-        [Test]
-        public void Ramp_LandsOnTheStraight()
-        {
-            var t = TuningSet.Street();
-            var ramp = Track.Ramps[0];
-            foreach (var speed in new[] { 20f, 24f, 30f })
-            {
-                var land = ramp.SLip + speed * MathF.Cos(ramp.LaunchAngleDeg * MathF.PI / 180f)
-                    * RampMath.Airtime(speed, ramp, t.Gravity);
-                for (var s = ramp.SStart; s <= land + 5f; s += 1f)
-                    Assert.Less(MathF.Abs(At(s).Curvature), 0.01f, $"{speed} m/s lands at {land}: {s} bends");
             }
         }
 

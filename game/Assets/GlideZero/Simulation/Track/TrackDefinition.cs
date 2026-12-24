@@ -14,6 +14,8 @@ namespace GlideZero.Simulation
         const float GridRowSpacing = 5f;
 
         public string Id { get; }
+        /// <summary>What best times are kept under: a new one when the lap changes, so that old times don't count.</summary>
+        public string RecordId { get; }
         public string DisplayName { get; }
         public bool IsNight { get; }
         public TrackPath Main { get; }
@@ -39,9 +41,10 @@ namespace GlideZero.Simulation
             IReadOnlyList<Ramp> ramps, IReadOnlyList<BoostPad> boostPads,
             IReadOnlyList<ItemBoxSlot> itemBoxes, IReadOnlyList<Shortcut> shortcuts,
             float[] medalSeconds, IReadOnlyList<TrackObstacle> obstacles = null,
-            RidingRules rules = RidingRules.Classic)
+            RidingRules rules = RidingRules.Classic, string recordId = null)
         {
             Id = id;
+            RecordId = recordId ?? id;
             DisplayName = displayName;
             IsNight = isNight;
             Main = main;
@@ -120,7 +123,7 @@ namespace GlideZero.Simulation
         public TrackDefinition WithLaps(int laps)
         {
             return new TrackDefinition(Id, DisplayName, IsNight, Main, laps,
-                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles, Rules);
+                Ramps, BoostPads, ItemBoxes, Shortcuts, MedalSeconds, Obstacles, Rules, RecordId);
         }
     }
 }

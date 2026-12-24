@@ -199,6 +199,28 @@ namespace GlideZero.Game.Tests
             Assert.IsTrue(config.Riders.All(r => r.Stats.Equals(RiderStats.Full)));
         }
 
+        /// <summary>The lap of Back Alleys changed, so its times are kept under another name than before.</summary>
+        [Test]
+        public void TimeAttack_OnBackAlleys_IsRecordedForTheNewLap()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "glidezero-alleys-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                var store = new MedalStore(path);
+                var flow = new GameFlow(store);
+                flow.ChooseRace(TrackLibrary.BackAlleys(), RaceMode.TimeAttack, BotDifficulty.Normal);
+                flow.ConfirmLoadout(1);
+                flow.RaceEnded(new RaceResult(new[] { new RiderResult(0, false, 125f, 1f) }));
+
+                Assert.AreEqual(125f, store.BestTime("alleys-2"));
+                Assert.IsNull(store.BestTime("alleys"));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         [Test]
         public void RaceEnded_TimeAttack_RecordsMedal_SoloAndDnfDoNot()
         {

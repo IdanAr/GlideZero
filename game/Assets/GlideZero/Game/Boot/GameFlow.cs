@@ -146,7 +146,7 @@ namespace GlideZero.Game.Boot
             {
                 if (row.Rider != PlayerRider || row.Dnf) continue;
                 EarnedMedal = MedalRules.Evaluate(row.Seconds, Track.MedalSeconds);
-                NewBest = !MedalNotSaved && _medals != null && _medals.Record(Track.Id, row.Seconds, EarnedMedal);
+                NewBest = !MedalNotSaved && _medals != null && _medals.Record(Track.RecordId, row.Seconds, EarnedMedal);
             }
         }
 

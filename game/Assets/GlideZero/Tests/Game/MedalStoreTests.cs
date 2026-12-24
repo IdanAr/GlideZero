@@ -63,6 +63,21 @@ namespace GlideZero.Game.Tests
             Assert.AreEqual(Medal.Gold, reloaded.BestMedal("skypark"));
         }
 
+        /// <summary>Times of tracks that have changed or gone are kept, and count for nothing.</summary>
+        [Test]
+        public void OldRecords_StayOutOfTheWay()
+        {
+            var old = new MedalStore(_path);
+            foreach (var id in new[] { "skypark", "neon", "alleys" }) old.Record(id, 60f, Medal.Gold);
+
+            var store = new MedalStore(_path);
+            Assert.AreEqual(60f, store.BestTime("skypark"));
+            Assert.IsNull(store.BestTime(TrackLibrary.BackAlleys().RecordId));
+            Assert.IsNull(store.BestTime("neon-city"));
+            Assert.IsTrue(store.Record("alleys-2", 130f, Medal.Bronze), "a slower time is the first of the new lap");
+            Assert.AreEqual(60f, new MedalStore(_path).BestTime("alleys"));
+        }
+
         [Test]
         public void Load_MissingFile_IsEmpty()
         {

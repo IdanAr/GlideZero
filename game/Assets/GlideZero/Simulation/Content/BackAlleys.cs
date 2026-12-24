@@ -5,7 +5,7 @@ namespace GlideZero.Simulation
     /// <summary>
     /// The street track: narrow roads between sheds by day, ridden clockwise. A short start, a
     /// right bend with ice on its inside, two hairpins in a row, a stretch of barrels, a jump,
-    /// a narrow gap, and an S-bend on the way home.
+    /// a narrow gap, an S-bend, and a steeper jump on the way home.
     /// </summary>
     static class BackAlleys
     {
@@ -58,13 +58,17 @@ namespace GlideZero.Simulation
             o.Add(Flat(ObstacleKind.Puddle, lap.At(weave, 40f), 0f, 5f, 3f));
 
             return new TrackDefinition("alleys", "Back Alleys", false, lap.Build(HalfWidth), Laps,
-                new[] { new Ramp(lap.At(jump, 24f), lap.At(jump, 30f), 20f) },
+                new[]
+                {
+                    new Ramp(lap.At(jump, 24f), lap.At(jump, 30f), 20f),
+                    new Ramp(lap.At(home, 24f), lap.At(home, 32f), 25f),
+                },
                 new[]
                 {
                     new BoostPad(lap.At(jump, 6f), 4f, -3f, 3f),
                     new BoostPad(lap.At(home, 6f), 4f, -3f, 3f),
                 },
-                new ItemBoxSlot[0], new Shortcut[0], new[] { 114f, 122f, 133f }, o, RidingRules.Street);
+                new ItemBoxSlot[0], new Shortcut[0], new[] { 114f, 122f, 133f }, o, RidingRules.Street, "alleys-2");
         }
 
         static void Row(List<TrackObstacle> obstacles, float s, params float[] laterals)
