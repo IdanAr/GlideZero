@@ -1,0 +1,40 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using GlideZero.Simulation;
+static class Drafts {
+  static TrackObstacle Barrel(float s,float l)=>new TrackObstacle(ObstacleKind.Barrel,s,l,.6f,.6f,1.8f);
+  static TrackObstacle Block(float s,float l,float hw=2.3f)=>new TrackObstacle(ObstacleKind.ConcreteBlock,s,l,.8f,hw,1.6f);
+  static TrackObstacle Slick(float s,float l,float hl=6f,float hw=3f)=>new TrackObstacle(ObstacleKind.Ice,s,l,hl,hw,0f);
+  static BoostPad Pad(float s)=>new BoostPad(s,4f,-3f,3f);
+  static readonly float[] Medals={100f,110f,120f};
+  public static Draft Sky() {
+    var a=new TrackLayout();
+    var start=a.Straight(84); var e1=a.Turn(42,60); a.Turn(42,-60); var up=a.Straight(84); a.Turn(38,90);
+    var top=a.Straight(105); a.Turn(28,-90); var b1=a.Turn(26,180); a.Turn(28,-90); var east=a.Stretch();
+    a.Turn(38,90); var fall=a.Straight(98,-5); a.Turn(34,90); var in1=a.Straight(70); var hook=a.Turn(30,-180); var in2=a.Straight(50); a.Turn(34,90); var low=a.Stretch();
+    a.Turn(36,90); var south=a.Straight(85,0); var es=a.Turn(32,-80); a.Turn(32,160); a.Turn(32,-80); var home=a.Straight(60); a.Turn(38,90); var last=a.Straight(60);
+    var m=a.Build(10f);
+    var o=new List<TrackObstacle>{ Slick(a.At(e1,40),3f,7,4), Slick(a.At(b1,40),-4f,7,4), Barrel(a.At(in1,35),6f),Barrel(a.At(in1,35),4f), Barrel(a.At(in2,20),-6f),Barrel(a.At(in2,20),-4f), Slick(a.At(hook,40),6.2f,7,2.6f), Barrel(a.At(home,44),-6.5f),Barrel(a.At(home,44),-4.7f),Barrel(a.At(home,44),-2.9f) };
+    var d=new Draft{Id="sky",Name="Sky",Track=new TrackDefinition("sky","Sky",false,m,2,new[]{new Ramp(a.At(up,12),a.At(up,16),15),new Ramp(a.At(top,14),a.At(top,20),20),new Ramp(a.At(fall,10),a.At(fall,18),25),new Ramp(a.At(low,8),a.At(low,14),20)},new[]{Pad(a.At(start,15)),Pad(a.At(south,8))},new ItemBoxSlot[0],
+      new[]{Lab.Cut(m,a.At(top,92),a.At(east,8),3.5f,9f,4f),Lab.Cut(m,a.At(south,72),a.At(home,8),3.5f,9f,4f)},Medals,o,RidingRules.Street)};
+    return d;
+  }
+  public static Draft Neon() {
+    var a=new TrackLayout();
+    var start=a.Straight(88); a.Turn(20,90); var j=a.Straight(40); a.Turn(18,-90); var up=a.Straight(40); a.Turn(14,180); var h1=a.Straight(34); a.Turn(14,-180); var h2=a.Straight(60);
+    a.Turn(20,90); var top=a.Stretch(); a.Turn(18,45); var diag=a.Straight(28); a.Turn(18,45); var w1=a.Straight(14); a.Turn(20,-50); a.Turn(20,100); a.Turn(20,-50); var down=a.Straight(142);
+    a.Turn(17,90); var s1=a.Straight(44); a.Turn(17,-90); var s2=a.Straight(32); a.Turn(20,90); var bot=a.Straight(34);
+    a.Turn(19,90); var c1=a.Straight(8); a.Turn(18,-90); var c2=a.Straight(18); a.Turn(18,-90); var c3=a.Straight(8); a.Turn(19,90); var c4=a.Straight(40); a.Turn(18,90); var home=a.Stretch();
+    var m=a.Build(8f);
+    var o=new List<TrackObstacle>{ Block(a.At(j,20),4.6f,2.6f), Block(a.At(up,22),-4.8f,2.6f), Slick(a.At(h1,17),0,5,2.6f), Block(a.At(h2,26),-4.6f,2.6f), Block(a.At(h2,50),4.8f,2.6f), Slick(a.At(diag,17),3.5f,5,2.6f), Block(a.At(down,92),-4.8f,2.6f), Slick(a.At(c2,9),3.5f,5,2.4f), };
+    return new Draft{Id="neon",Name="Neon",Track=new TrackDefinition("neon","Neon",true,m,3,new[]{new Ramp(a.At(start,30),a.At(start,34),15),new Ramp(a.At(top,14),a.At(top,20),20),new Ramp(a.At(down,20),a.At(down,26),20),new Ramp(a.At(home,14),a.At(home,20),20)},new[]{Pad(a.At(down,8))},new ItemBoxSlot[0],
+      new[]{Lab.Cut(m,a.At(down,112),a.At(s2,30),3f,7f,3.5f,20f,-20f),Lab.Cut(m,a.At(bot,25),a.At(c4,8),-7f,-3f,3.5f)},Medals,o,RidingRules.Street)};
+  }
+  /// Back Alleys as it is, with a big jump after the pad on the home straight.
+  static TrackDefinition Alleys(){ var t=TrackLibrary.BackAlleys(); var home=t.BoostPads[1].S-6f;
+    return new TrackDefinition(t.Id,t.DisplayName,t.IsNight,t.Main,t.Laps,new[]{t.Ramps[0],new Ramp(home+24f,home+32f,25f)},t.BoostPads,t.ItemBoxes,t.Shortcuts,t.MedalSeconds,t.Obstacles,t.Rules); }
+  static TrackDefinition Old(TrackDefinition t)=>new TrackDefinition(t.Id,t.DisplayName,t.IsNight,t.Main,3,t.Ramps,t.BoostPads,new ItemBoxSlot[0],new Shortcut[0],t.MedalSeconds,null,RidingRules.Street);
+  static void Main() {
+    var dir=Environment.GetEnvironmentVariable("OUT"); var list=new List<Func<Draft>>{Sky,Neon};
+    list.Insert(0,()=>new Draft{Id="alleys",Name="Back Alleys + jump",Track=Alleys()});
+    foreach(var x in new TrackDefinition[0]) Lab.Report(new Draft{Name="Old "+x.DisplayName,Track=Old(x)}); /*Old Sky*/ foreach(var make in list){ try{ var d=make(); Lab.Report(d); var n=d.Id=="neon"; File.WriteAllText(Path.Combine(dir,d.Id+".svg"),Lab.Svg(d,500,470,n?"#2b2550":d.Id=="sky"?"#cfc6ae":"#6d6a70",n?"#21d4ff":d.Id=="sky"?"#7d8f63":"#d8403a",n?"#6a2a86":"#e7a24a",n?"#fff":"#222")); }catch(Exception e){Console.WriteLine("FAILED "+e.Message);} }
+  }
+}
